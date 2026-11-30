@@ -1,18 +1,15 @@
 import type { Metadata } from "next"
-import { UnderDevelopmentView } from "@/components/under-development-view"
+import { OnlineExamManagementView } from "@/modules/online-exam/components/online-exam-management-view"
 
 export const metadata: Metadata = {
   title: "অনলাইন পরীক্ষা | শিখনারী পোর্টাল",
-  description: "শিক্ষার্থীদের জন্য লাইভ অনলাইন এমসিকিউ ও লিখিত পরীক্ষা পরিচালনা",
+  description: "শিক্ষার্থীদের জন্য লাইভ অনলাইন এমসিকিউ পরীক্ষা পরিচালনা ও অ্যান্টি-চিটিং মনিটরিং",
 }
 
 export default function OnlineExamPage() {
   return (
-    <UnderDevelopmentView
-      title="অনলাইন পরীক্ষা ব্যবস্থা"
-      description="শিক্ষার্থীদের জন্য ডিজিটাল প্রশ্নপত্রে অনলাইন পরীক্ষা গ্রহণ, টাইমার ও স্বয়ংক্রিয় রেজাল্ট শীট তৈরির সুবিধা।"
-      iconName="globe"
-      badgeText="উন্নয়ন চলছে"
-    />
+    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-200">
+      <OnlineExamManagementView />
+    </div>
   )
 }

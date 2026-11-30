@@ -457,3 +457,212 @@ model QuestionPaperHistory {
   @@index([createdAt])
   @@map("question_paper_history")
 }
+
+// ═══════════════════════════════════════════════════════════════
+// ██  Online Exam Models (MCQ-Only + Anti-Cheating)
+// ═══════════════════════════════════════════════════════════════
+
+enum OnlineExamStatus {
+  DRAFT
+  SCHEDULED
+  LIVE
+  ENDED
+  ARCHIVED
+}
+
+enum ExamAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  AUTO_SUBMITTED
+  DISQUALIFIED
+}
+
+enum ExamViolationType {
+  TAB_SWITCH
+  WINDOW_BLUR
+  FULLSCREEN_EXIT
+  COPY_ATTEMPT
+  PASTE_ATTEMPT
+  RIGHT_CLICK
+  DEVTOOLS_SHORTCUT
+  MULTIPLE_SESSION
+}
+
+model OnlineExam {
+  id          String  @id @default(cuid())
+  tenantId    String? // Populated automatically by withTenant in shared-DB mode
+  title       String
+  description String?
+
+  // Public shareable code (used in /exam/[tenantSlug]/[examCode])
+  examCode String  @unique
+  passcode String? // Optional access passcode students must enter
+
+  // Logical reference to tenant.QuestionPaper (optional)
+  questionPaperId String?
+  // Logical reference to main.AcademicClass & main.AcademicSubject
+  classId         String?
+  className       String?
+  subjectId       String?
+
+  // Schedule & Timing
+  startTime       DateTime?
+  endTime         DateTime?
+  durationMinutes Int              @default(30)
+  status          OnlineExamStatus @default(DRAFT)
+
+  // Scoring Rules
+  totalMarks           Float   @default(0)
+  passMarks            Float   @default(0)
+  negativeMarking      Boolean @default(false)
+  negativeMarkPerWrong Float   @default(0.25)
+
+  // Delivery & Anti-Cheating Controls
+  questionDisplayMode   String   @default("ONE_BY_ONE") // "ONE_BY_ONE" | "ALL_AT_ONCE"
+  noBacktracking        Boolean  @default(false)
+  enableWatermark       Boolean  @default(true)
+  enableDeviceLock      Boolean  @default(false)
+  showLeaderboard       Boolean  @default(false)
+  restrictToRoster      Boolean  @default(false)
+  allowedIdentifiers    String[] @default([])
+  requiredStudentFields Json     @default("{\"batchName\":false,\"institution\":false,\"guardianPhone\":false}")
+  shuffleQuestions      Boolean  @default(true)
+  shuffleOptions        Boolean  @default(true)
+  maxAttempts           Int      @default(1)
+  requireFullscreen     Boolean  @default(true)
+  maxTabSwitches        Int      @default(3) // 0 = log only, >0 = auto-submit/disqualify threshold
+  autoSubmitOnViolation Boolean  @default(true)
+  disableCopyPaste      Boolean  @default(true)
+  showResultImmediately Boolean  @default(true)
+  showCorrectAnswers    Boolean  @default(false)
+
+  // Audit
+  createdBy   String?
+  updatedBy   String?
+  publishedAt DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  questions OnlineExamQuestion[]
+  attempts  ExamAttempt[]
+
+  @@index([tenantId])
+  @@index([status])
+  @@index([questionPaperId])
+  @@index([deletedAt])
+  @@map("online_exam")
+}
+
+model OnlineExamQuestion {
+  id     String     @id @default(cuid())
+  examId String
+  exam   OnlineExam @relation(fields: [examId], references: [id], onDelete: Cascade)
+
+  // Logical reference to main.Mcq
+  sourceMcqId String?
+  orderIndex  Int     @default(0)
+  marks       Float   @default(1)
+
+  // Frozen MCQ snapshot (correctAnswer & explanation never sent to student during exam)
+  question      String
+  options       String[]
+  statements    String[] @default([])
+  isMath        Boolean  @default(false)
+  questionUrl   String?
+  correctAnswer String
+  explanation   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  answers ExamAnswer[]
+
+  @@index([examId])
+  @@index([examId, orderIndex])
+  @@map("online_exam_question")
+}
+
+model ExamAttempt {
+  id     String     @id @default(cuid())
+  examId String
+  exam   OnlineExam @relation(fields: [examId], references: [id], onDelete: Cascade)
+
+  // Student identity (pre-CMS: name + identifier; future CMS: studentId)
+  studentName       String
+  studentIdentifier String // Roll number, phone, or email
+  studentId         String?
+  batchName         String?
+  institution       String?
+  guardianPhone     String?
+
+  // Single-session lock token hash (SHA-256 of attemptToken)
+  attemptTokenHash String
+  deviceIdHash     String?
+
+  status ExamAttemptStatus @default(IN_PROGRESS)
+
+  startedAt       DateTime  @default(now())
+  expiresAt       DateTime // Server-authoritative deadline
+  submittedAt     DateTime?
+  lastHeartbeatAt DateTime  @default(now())
+
+  // Per-attempt deterministic shuffle maps
+  questionOrder  Json @default("[]") // string[] of OnlineExamQuestion.id
+  optionOrderMap Json @default("{}") // Record<questionId, number[]>
+
+  // Grading summary
+  score           Float @default(0)
+  correctCount    Int   @default(0)
+  wrongCount      Int   @default(0)
+  unansweredCount Int   @default(0)
+
+  // Anti-cheating counters
+  tabSwitchCount Int @default(0)
+  violationCount Int @default(0)
+
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  answers    ExamAnswer[]
+  violations ExamViolationLog[]
+
+  @@index([examId])
+  @@index([examId, studentIdentifier])
+  @@index([examId, deviceIdHash])
+  @@index([status])
+  @@map("exam_attempt")
+}
+
+model ExamAnswer {
+  id             String             @id @default(cuid())
+  attemptId      String
+  attempt        ExamAttempt        @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  examQuestionId String
+  examQuestion   OnlineExamQuestion @relation(fields: [examQuestionId], references: [id], onDelete: Cascade)
+
+  selectedOption String?
+  isFlagged      Boolean  @default(false)
+  answeredAt     DateTime @default(now())
+
+  @@unique([attemptId, examQuestionId])
+  @@index([attemptId])
+  @@map("exam_answer")
+}
+
+model ExamViolationLog {
+  id        String            @id @default(cuid())
+  attemptId String
+  attempt   ExamAttempt       @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  type      ExamViolationType
+  metadata  Json              @default("{}")
+  occurredAt DateTime         @default(now())
+
+  @@index([attemptId])
+  @@index([attemptId, occurredAt])
+  @@map("exam_violation_log")
+}

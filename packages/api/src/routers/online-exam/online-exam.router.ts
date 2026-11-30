@@ -1,0 +1,105 @@
+import { createTRPCRouter, tenantMemberProcedure } from "../../trpc"
+import {
+  browseMcqsSchema,
+  createOnlineExamSchema,
+  examIdInputSchema,
+  getMcqFilterOptionsSchema,
+  getOnlineExamByIdSchema,
+  listOnlineExamsSchema,
+  randomMcqIdsSchema,
+  replaceExamMcqsSchema,
+  updateOnlineExamSchema,
+} from "./online-exam.schema"
+import {
+  browseMcqs,
+  createOnlineExam,
+  deleteOnlineExam,
+  endOnlineExam,
+  getExamMonitor,
+  getExamResults,
+  getMcqFilterOptions,
+  getOnlineExamById,
+  getOnlineExamStats,
+  listEligibleMcqPapers,
+  listOnlineExams,
+  pickRandomMcqIds,
+  publishOnlineExam,
+  replaceExamMcqs,
+  updateOnlineExam,
+} from "./online-exam.service"
+
+export const onlineExamRouter = createTRPCRouter({
+  stats: tenantMemberProcedure.query(async ({ ctx }) => {
+    const stats = await getOnlineExamStats(ctx.tenantDb)
+    return {
+      ...stats,
+      tenantSlug: ctx.tenant.slug,
+    }
+  }),
+
+  list: tenantMemberProcedure
+    .input(listOnlineExamsSchema)
+    .query(({ ctx, input }) => listOnlineExams(ctx.tenantDb, input)),
+
+  byId: tenantMemberProcedure
+    .input(getOnlineExamByIdSchema)
+    .query(({ ctx, input }) => getOnlineExamById(ctx.tenantDb, input.id)),
+
+  eligibleMcqPapers: tenantMemberProcedure.query(({ ctx }) =>
+    listEligibleMcqPapers(ctx.tenantDb),
+  ),
+
+  create: tenantMemberProcedure
+    .input(createOnlineExamSchema)
+    .mutation(({ ctx, input }) =>
+      createOnlineExam(ctx.tenantDb, ctx.db, ctx.session.user.id, input),
+    ),
+
+  update: tenantMemberProcedure
+    .input(updateOnlineExamSchema)
+    .mutation(({ ctx, input }) =>
+      updateOnlineExam(ctx.tenantDb, ctx.session.user.id, input),
+    ),
+
+  publish: tenantMemberProcedure
+    .input(examIdInputSchema)
+    .mutation(({ ctx, input }) => publishOnlineExam(ctx.tenantDb, input.id)),
+
+  endEarly: tenantMemberProcedure
+    .input(examIdInputSchema)
+    .mutation(({ ctx, input }) => endOnlineExam(ctx.tenantDb, input.id)),
+
+  delete: tenantMemberProcedure
+    .input(examIdInputSchema)
+    .mutation(({ ctx, input }) => deleteOnlineExam(ctx.tenantDb, input.id)),
+
+  monitor: tenantMemberProcedure
+    .input(examIdInputSchema)
+    .query(({ ctx, input }) => getExamMonitor(ctx.tenantDb, input.id)),
+
+  results: tenantMemberProcedure
+    .input(examIdInputSchema)
+    .query(({ ctx, input }) => getExamResults(ctx.tenantDb, input.id)),
+
+  browseMcqs: tenantMemberProcedure
+    .input(browseMcqsSchema)
+    .query(({ ctx, input }) => browseMcqs(ctx.db, ctx.tenant.id, input)),
+
+  mcqFilterOptions: tenantMemberProcedure
+    .input(getMcqFilterOptionsSchema)
+    .query(({ ctx, input }) =>
+      getMcqFilterOptions(ctx.db, ctx.tenant.id, input.subjectId),
+    ),
+
+  replaceExamMcqs: tenantMemberProcedure
+    .input(replaceExamMcqsSchema)
+    .mutation(({ ctx, input }) =>
+      replaceExamMcqs(ctx.tenantDb, ctx.db, ctx.session.user.id, input),
+    ),
+
+  randomMcqIds: tenantMemberProcedure
+    .input(randomMcqIdsSchema)
+    .mutation(({ ctx, input }) =>
+      pickRandomMcqIds(ctx.db, ctx.tenant.id, input),
+    ),
+})

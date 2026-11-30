@@ -5,6 +5,7 @@ import { withTenant } from "./extensions/withTenant"
 export type {
   PrismaClient as TenantPrismaClient,
 } from "../generated/tenant/client"
+export * from "../generated/tenant/enums"
 export { Prisma as TenantPrisma } from "../generated/tenant/client"
 
 

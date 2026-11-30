@@ -79,8 +79,12 @@ import { questionReportRouter } from "./routers/question-report/question-report.
 import { referralRouter } from "./routers/referral/referral.router"
 import { tenantApplicationRouter } from "./routers/tenant-application/tenant-application.router"
 import { teamRouter } from "./routers/team/team.router"
+import { onlineExamRouter } from "./routers/online-exam/online-exam.router"
+import { examRunnerRouter } from "./routers/exam-runner/exam-runner.router"
 
 export const appRouter = createTRPCRouter({
+  onlineExam: onlineExamRouter,
+  examRunner: examRunnerRouter,
   team: teamRouter,
   referral: referralRouter,
   tenantApplication: tenantApplicationRouter,

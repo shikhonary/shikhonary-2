@@ -25,9 +25,14 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     !pathname.startsWith("/question-papers/create") &&
     !pathname.includes("/cost");
 
-  // Check if current route is full-screen studio builder or distribution picker
+  const isOnlineExamPickerRoute = pathname.startsWith("/online-exam/picker/");
+  const hideSidebar = isQuestionPaperDetailRoute || isOnlineExamPickerRoute;
+
+  // Check if current route is full-screen studio builder or distribution/exam picker
   const isStudioRoute =
-    pathname.includes("/builder") || pathname.includes("/distributions/");
+    pathname.includes("/builder") ||
+    pathname.includes("/distributions/") ||
+    isOnlineExamPickerRoute;
 
   // Auto-collapse on screens less than desktop view (1280px / xl breakpoint)
   useEffect(() => {
@@ -53,8 +58,8 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             : "min-h-screen overflow-x-clip"
         }`}
       >
-        {/* Side Navigation (Desktop & Tablet) - Hidden on /question-papers/[id] routes */}
-        {!isQuestionPaperDetailRoute && (
+        {/* Side Navigation (Desktop & Tablet) - Hidden on /question-papers/[id] and /online-exam/picker/[id] routes */}
+        {!hideSidebar && (
           <DashboardSidebar
             collapsed={isCollapsed}
             onToggle={() => setIsCollapsed((prev) => !prev)}
@@ -66,15 +71,15 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           className={`flex flex-1 flex-col transition-all duration-300 w-full min-w-0 max-w-full ${
             isStudioRoute
               ? "h-full max-h-full min-h-0 overflow-hidden ml-0"
-              : isQuestionPaperDetailRoute
+              : hideSidebar
               ? "min-h-screen ml-0"
               : isCollapsed
               ? "min-h-screen md:ml-20"
               : "min-h-screen md:ml-64"
           }`}
         >
-          {/* Top Navigation (Sticky Header) - Hidden on studio routes (builder and picker) */}
-          {!isStudioRoute && <DashboardHeader />}
+          {/* Top Navigation (Sticky Header) - Hidden on studio routes and online exam picker */}
+          {!isStudioRoute && !isOnlineExamPickerRoute && <DashboardHeader />}
 
           {/* Main Workspace Canvas */}
           <main
@@ -83,6 +88,8 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 ? "flex-1 h-full min-h-0 max-h-full overflow-hidden p-0"
                 : isQuestionPaperDetailRoute
                 ? "flex-grow p-0"
+                : isOnlineExamPickerRoute
+                ? "flex-grow p-4 sm:p-6"
                 : "flex-grow p-4 sm:p-6 pb-20 md:pb-6"
             }`}
           >
@@ -91,8 +98,8 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         </div>
       </div>
 
-      {/* Mobile Bottom Navigation Bar - Hidden on detail and builder routes */}
-      {!isQuestionPaperDetailRoute && <MobileBottomNav />}
+      {/* Mobile Bottom Navigation Bar - Hidden on detail, builder, and picker routes */}
+      {!hideSidebar && <MobileBottomNav />}
 
       {/* Speed Dial AI Assistant - Hidden on studio routes since builder has its own drawer and picker has dedicated workspace */}
       {!isStudioRoute && <SpeedDialAssistant />}
