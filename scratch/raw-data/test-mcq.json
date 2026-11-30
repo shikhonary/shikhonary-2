@@ -1,21 +1,21 @@
 {
-  "subjectId": "cmwxhwt2a00006ctoeigqqb3a",
+  "subjectId": "cmx1krgn90000a8too6ceoxda",
   "className": "Nine",
-  "chapterTitle": "কেন্দ্রীয় ব্যাংক",
+  "chapterTitle": "বাংলাদেশ সরকারের অর্থব্যবস্থা",
   "questions": [
     {
       "type": "SINGLE",
-      "question": "কেন্দ্রীয় ব্যাংক কী জাতীয় প্রতিষ্ঠান?",
+      "question": "নিচের কোনটির বিনিময়ে জনগণ সরকারের নিকট থেকে প্রত্যক্ষ সুযোগ-সুবিধা আশা করতে পারে না?",
       "options": [
-        "অমুনাফাভোগী",
-        "মুনাফাভোগী",
-        "সুদের প্রতিষ্ঠান",
-        "ঋণদানকারী প্রতিষ্ঠান"
+        "প্রশাসনিক ফিস",
+        "অর্থনৈতিক সেবা",
+        "আয়কর",
+        "ডাক বিভাগ"
       ],
-      "answer": "অমুনাফাভোগী",
+      "answer": "আয়কর",
       "explanation": null,
       "reference": [
-        "দি. বো. ১৯"
+        "ঢা. বো. ২৬"
       ],
       "statements": [],
       "context": null,
@@ -28,17 +28,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "সুসংগঠিত মুদ্রা বাজার গঠন কোন ব্যাংকের অন্যতম উদ্দেশ্য?",
+      "question": "বাংলাদেশে মূল্য সংযোজন কর কখন চালু হয়েছে?",
       "options": [
-        "বাংলাদেশ ব্যাংক",
-        "সোনালী ব্যাংক",
-        "জনতা ব্যাংক",
-        "অগ্রণী ব্যাংক"
+        "১৯৯০-৯১",
+        "১৯৯১-৯২",
+        "১৯৯২-৯৩",
+        "১৯৯৩-৯৪"
       ],
-      "answer": "বাংলাদেশ ব্যাংক",
+      "answer": "১৯৯১-৯২",
       "explanation": null,
       "reference": [
-        "চ. বো. ২৫; সকল বোর্ড ১৬"
+        "সি. বো., ম. বো. ২৬; ঢা. বো., চ. বো., য. বো. ২৪; কু. বো., চ. বো. ২৩; সকল বোর্ড ১৮, ১৬; আওয়ার লেডি অব ফাতিমা গার্লস হাই স্কুল, কুমিল্লা, নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -51,17 +51,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "নিচের কোন প্রতিষ্ঠান নোট ও মুদ্রা প্রচলন করে?",
+      "question": "সরকারকে দেশের বিভিন্ন উৎস থেকে অর্থ সংগ্রহ করতে হয় কেন?",
       "options": [
-        "বাংলাদেশ ডেভেলপমেন্ট ব্যাংক লি.",
-        "বাংলাদেশ ব্যাংক",
-        "সোনালী ব্যাংক লি.",
-        "জনতা ব্যাংক লি."
+        "বৈদেশিক ঋণ পরিশোধের জন্য",
+        "বৈদেশিক বিনিয়োগ বৃদ্ধির জন্য",
+        "ব্যাংকিং খাতের উন্নয়নের জন্য",
+        "আর্থ-সামাজিক উন্নয়নের জন্য"
       ],
-      "answer": "বাংলাদেশ ব্যাংক",
+      "answer": "আর্থ-সামাজিক উন্নয়নের জন্য",
       "explanation": null,
       "reference": [
-        "দি. বো. ২৩"
+        "দি. বো. ২৬"
       ],
       "statements": [],
       "context": null,
@@ -74,17 +74,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "দেশের অর্থনৈতিক স্থিতিশীলতা নিশ্চিতকরণ ও মুদ্রাস্ফীতি নিয়ন্ত্রণের জন্য কোনটি একান্ত জরুরি?",
+      "question": "VAT-এর পূর্ণরূপ কী?",
       "options": [
-        "কর্মসংস্থান",
-        "শিল্পোন্নয়ন",
-        "ঋণ নিয়ন্ত্রণ",
-        "বৈদেশিক বিনিময়"
+        "Value Advance Tax",
+        "Value Added Tax",
+        "Vocational Added Tax",
+        "Varieties Added Tax"
       ],
-      "answer": "ঋণ নিয়ন্ত্রণ",
+      "answer": "Value Added Tax",
       "explanation": null,
       "reference": [
-        "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা; নি. প. ২৫"
+        "সি. বো. ২৬; ব. বো. ২৬, ২৫; দি. বো. ২৪; রা. বো. ২৩"
       ],
       "statements": [],
       "context": null,
@@ -97,17 +97,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "মুদ্রা প্রচলন করে কোন ব্যাংক?",
+      "question": "উৎপাদনের মূল্য সংযোজনের ওপর যে কর আরোপ করা হয় তা হলো—",
       "options": [
-        "কেন্দ্রীয় ব্যাংক",
-        "বাণিজ্যিক ব্যাংক",
-        "বিনিয়োগ ব্যাংক",
-        "শিল্প ব্যাংক"
+        "Income Tax",
+        "Excise Duties",
+        "Custom Duties",
+        "VAT"
       ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
+      "answer": "VAT",
       "explanation": null,
       "reference": [
-        "সকল বোর্ড ১৬"
+        "নীলফামারী সরকারি উচ্চ বিদ্যালয়, নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -120,17 +120,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন ব্যাংক বৈদেশিক মুদ্রার আগমন ও নির্গমন নিয়ন্ত্রণ করে?",
+      "question": "একজন সংগঠকের আয়ের ওপর কোন ধরনের কর ধার্য করা হয়?",
       "options": [
-        "বাণিজ্যিক ব্যাংক",
-        "আমদানি ও রপ্তানি ব্যাংক",
-        "বাংলাদেশ ব্যাংক",
-        "বিনিময় ব্যাংক"
+        "সম্পত্তি কর",
+        "প্রমোদ কর",
+        "উন্নয়ন কর",
+        "আয়কর"
       ],
-      "answer": "বাংলাদেশ ব্যাংক",
+      "answer": "আয়কর",
       "explanation": null,
       "reference": [
-        "য. বো. ২৪; চ. বো. ১৯"
+        "ব. বো. ২৬; ঢা. বো. ১৯"
       ],
       "statements": [],
       "context": null,
@@ -143,83 +143,14 @@
     },
     {
       "type": "SINGLE",
-      "question": "কেন্দ্রীয় ব্যাংক দেশীয় মুদ্রার মান অক্ষুণ্ণ রাখতে চেষ্টা করে কীভাবে?",
+      "question": "উৎপাদনের বিভিন্ন স্তরে সরকার একটি নির্দিষ্ট হারে যে কর আরোপ করে তা নিচের কোনটি?",
       "options": [
-        "বৈদেশিক মুদ্রার আগমন নিয়ন্ত্রণ করে",
-        "চাহিদা অনুযায়ী মুদ্রা প্রচলন করে",
-        "আমদানি ও রপ্তানিকে দেশের অনুকূলে রেখে",
-        "বৈদেশিক বিনিময় নিয়ন্ত্রণ করে"
+        "আয় ও মুনাফার উপর কর",
+        "অন্যান্য কর ও শুল্ক",
+        "আবগারি শুল্ক",
+        "মূল্য সংযোজন কর"
       ],
-      "answer": "বৈদেশিক বিনিময় নিয়ন্ত্রণ করে",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৪; ঢা. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিকাশ ঘরের দায়িত্ব পালন করে কোন ব্যাংক?",
-      "options": [
-        "সোনালী ব্যাংক",
-        "জনতা ব্যাংক",
-        "রূপালী ব্যাংক",
-        "কেন্দ্রীয় ব্যাংক"
-      ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৫; ম. বো. ২৫, ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কেন্দ্রীয় ব্যাংক বাণিজ্যিক ব্যাংকসমূহের মধ্যকার লেনদেন নিষ্পত্তি করে কেন?",
-      "options": [
-        "অর্থনৈতিক উন্নয়নকে ত্বরান্বিত করতে",
-        "অতিরিক্ত ঋণ প্রদানকে রহিত করতে",
-        "অর্থ বাজারকে স্থিতিশীল করতে",
-        "পুরো ব্যাংকিং ব্যবস্থায় সমন্বয় বজায় রাখতে"
-      ],
-      "answer": "পুরো ব্যাংকিং ব্যবস্থায় সমন্বয় বজায় রাখতে",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোন মন্তব্যটি সঠিক?",
-      "options": [
-        "মুনাফা অর্জনের উদ্দেশ্যে কেন্দ্রীয় ব্যাংক গঠিত",
-        "মুদ্রাবাজারের অভিভাবক হলো বাণিজ্যিক ব্যাংক",
-        "কেন্দ্রীয় ব্যাংক মুদ্রাবাজারে ঋণ নিয়ন্ত্রণ করে",
-        "বাণিজ্যিক ব্যাংকগুলো নিকাশ ঘরের দায়িত্ব পালন করে"
-      ],
-      "answer": "কেন্দ্রীয় ব্যাংক মুদ্রাবাজারে ঋণ নিয়ন্ত্রণ করে",
+      "answer": "মূল্য সংযোজন কর",
       "explanation": null,
       "reference": [
         "য. বো. ২০"
@@ -235,17 +166,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "নিচের কোনটির মাধ্যমে কেন্দ্রীয় ব্যাংক বিনিময় মাধ্যম সৃষ্টি করে?",
+      "question": "সরকারি অর্থব্যবস্থায় কী নিয়ে আলোচনা হয়?",
       "options": [
-        "খোলাবাজার নীতি",
-        "হুন্ডি",
-        "ব্যাংক হার নীতি",
-        "ঋণ"
+        "আয়-ব্যয়",
+        "লাভ-ক্ষতি",
+        "জাতীয় সমস্যা ও সমাধান",
+        "জাতীয় উন্নয়ন ও প্রবৃদ্ধি"
       ],
-      "answer": "হুন্ডি",
+      "answer": "আয়-ব্যয়",
       "explanation": null,
       "reference": [
-        "র. বো. ২৫"
+        "বগুড়া সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -258,17 +189,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কেন্দ্রীয় ব্যাংকের উদ্দেশ্য কোনটি?",
+      "question": "সরকারের আয়ের উৎস প্রধানত কয়টি?",
       "options": [
-        "বিনিময়ের মাধ্যমে",
-        "মূল্যস্তর স্থিতিশীল রাখা",
-        "কর্মসংস্থান সৃষ্টি",
-        "সঞ্চয়ের প্রবণতা সৃষ্টি"
+        "২টি",
+        "৩টি",
+        "৫টি",
+        "৭টি"
       ],
-      "answer": "মূল্যস্তর স্থিতিশীল রাখা",
+      "answer": "২টি",
       "explanation": null,
       "reference": [
-        "কুমিল্লা হাই স্কুল; নি. প. ২৪"
+        "নীলফামারী সরকারি উচ্চ বিদ্যালয়, নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -281,21 +212,44 @@
     },
     {
       "type": "SINGLE",
-      "question": "দ্রব্যমূল্য বা মুদ্রাস্ফীতি নিয়ন্ত্রণে রাখার জন্য সর্বদা কী নিয়ন্ত্রণে রাখতে হয়?",
+      "question": "মূল্য সংযোজন কর বহন করে কে?",
       "options": [
-        "ঋণ নিয়ন্ত্রণ",
-        "বিনিয়োগ নিয়ন্ত্রণ",
-        "মুদ্রাবাজার নিয়ন্ত্রণ",
-        "জনসংখ্যা নিয়ন্ত্রণ"
+        "বিক্রেতা",
+        "ক্রেতা ও বিক্রেতা",
+        "ক্রেতা",
+        "সরকার"
       ],
-      "answer": "মুদ্রাবাজার নিয়ন্ত্রণ",
+      "answer": "ক্রেতা",
+      "explanation": null,
+      "reference": [
+        "মীরপুর গার্লস আইডিয়াল ল্যাবরেটরী ইনস্টিটিউট, ঢাকা, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "জনাব '$X$' যত টাকা বেতন পান তা থেকে একটি নির্দিষ্ট অংশ কর দেন। জনাব '$X$' এর দেওয়া কর কোন ধরনের কর?",
+      "options": [
+        "আয়কর",
+        "আমদানি কর",
+        "যানবাহন কর",
+        "মূল্য সংযোজন কর"
+      ],
+      "answer": "আয়কর",
       "explanation": null,
       "reference": [
         "য. বো. ২৩"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -304,17 +258,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "নিচের কোনটি বাংলাদেশের মুদ্রাবাজারের অভিভাবক?",
+      "question": "বাংলাদেশ সরকারের আয়ের অন্যতম উৎস কোনটি?",
       "options": [
-        "সোনালী ব্যাংক",
-        "জনতা ব্যাংক",
-        "বাংলাদেশ ব্যাংক",
-        "অগ্রণী ব্যাংক"
+        "আয়কর",
+        "সম্পূরক শুল্ক",
+        "ভূমি রাজস্ব",
+        "মূল্য সংযোজন কর"
       ],
-      "answer": "বাংলাদেশ ব্যাংক",
+      "answer": "আয়কর",
       "explanation": null,
       "reference": [
-        "ব. বো. ২৪; সকল বোর্ড ১৫"
+        "সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল, নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -327,17 +281,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "দেশে ঋণ নিয়ন্ত্রণের দায়িত্ব কোন ব্যাংকের?",
+      "question": "নিচের কোনটি কর রাজস্ব?",
       "options": [
-        "সোনালী ব্যাংক",
-        "বাংলাদেশ ব্যাংক",
-        "অগ্রণী ব্যাংক",
-        "সীমান্ত ব্যাংক"
+        "যানবাহন কর",
+        "ভাড়া ও ইজারা",
+        "জরিমানা",
+        "টোল ও লেভি"
       ],
-      "answer": "বাংলাদেশ ব্যাংক",
+      "answer": "যানবাহন কর",
       "explanation": null,
       "reference": [
-        "চ. বো. ২৫"
+        "ঢা. বো. ২৬"
       ],
       "statements": [],
       "context": null,
@@ -350,17 +304,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "ঋণ নিয়ন্ত্রণ কেন্দ্রীয় ব্যাংকের কোন ধরনের কাজ?",
+      "question": "বাবুলের বিস্কুট কারখানায় উৎপাদিত বিস্কুটের পরিমাণের উপর কর প্রদান করতে হয়। এটা কোন ধরনের কর?",
       "options": [
-        "সাধারণ কাজ",
-        "সরকারের ব্যাংক হিসেবে কাজ",
-        "অন্যান্য ব্যাংকের ব্যাংকার হিসেবে কাজ",
-        "বিবিধ কাজ"
+        "বাণিজ্য শুল্ক",
+        "আবগারি শুল্ক",
+        "আয়কর",
+        "সম্পূরক কর"
       ],
-      "answer": "সাধারণ কাজ",
+      "answer": "আবগারি শুল্ক",
       "explanation": null,
       "reference": [
-        "কু. বো. ১৯"
+        "ব. বো. ২৩"
       ],
       "statements": [],
       "context": null,
@@ -373,17 +327,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "ঋণ নিয়ন্ত্রণ করার জন্য কেন্দ্রীয় ব্যাংক কী কাজ করে?",
+      "question": "রাজস্ব সংগ্রহ ছাড়াও বিভিন্ন ক্ষতিকর দ্রব্যের ভোগ হ্রাস করার জন্য যে শুল্ক ধার্য করা হয়, তাকে কী বলে?",
       "options": [
-        "সুদের হার হ্রাস করে",
-        "সুদের হার বৃদ্ধি করে",
-        "জমার হার হ্রাস-বৃদ্ধি করে",
-        "সবগুলো"
+        "আবগারি শুল্ক",
+        "সম্পূরক শুল্ক",
+        "মাদক শুল্ক",
+        "আমদানি শুল্ক"
       ],
-      "answer": "সবগুলো",
+      "answer": "আবগারি শুল্ক",
       "explanation": null,
       "reference": [
-        "ম. বো. ২০"
+        "ম. বো. ২৬; য. বো., চ. বো. ২৫; সি. বো. ২৪"
       ],
       "statements": [],
       "context": null,
@@ -396,17 +350,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "নিচের কোন নীতি ব্যবহার করে কেন্দ্রীয় ব্যাংক বাণিজ্যিক ব্যাংকসমূহের ঋণ নিয়ন্ত্রণ করে?",
+      "question": "রাজস্ব সংগ্রহ ছাড়াও আবগারি শুল্ক ধার্যের উদ্দেশ্য হলো—",
       "options": [
-        "তারল্য",
-        "ব্যাংক হার",
-        "বিনিয়োগ",
-        "নিরাপত্তার"
+        "বেকারত্ব দূর করা",
+        "ক্ষতিকর দ্রব্যের ভোগ হ্রাস করা",
+        "দ্রব্যমূল্য স্থিতিশীল রাখা",
+        "দুর্নীতি দমন করা"
       ],
-      "answer": "ব্যাংক হার",
+      "answer": "ক্ষতিকর দ্রব্যের ভোগ হ্রাস করা",
       "explanation": null,
       "reference": [
-        "রা. বো. ১৯"
+        "সি. বো. ২৩"
       ],
       "statements": [],
       "context": null,
@@ -419,17 +373,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোনটি কেন্দ্রীয় ব্যাংকের কাজ?",
+      "question": "নিচের কোন পণ্যের ওপর আবগারি শুল্ক ধার্য করা হয়?",
       "options": [
-        "ঋণ আমানত সৃষ্টি",
-        "মুদ্রার ক্রয়ক্ষমতা নিয়ন্ত্রণ",
-        "ঋণ মঞ্জুর",
-        "বিনিময় বিল ভাঙানো"
+        "রপ্তানিকৃত পণ্য",
+        "বিদেশ ভ্রমণ",
+        "আমদানিকৃত যন্ত্রপাতি",
+        "চা, চিনি"
       ],
-      "answer": "মুদ্রার ক্রয়ক্ষমতা নিয়ন্ত্রণ",
+      "answer": "চা, চিনি",
       "explanation": null,
       "reference": [
-        "দি. বো. ২০"
+        "সি. বো. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -442,17 +396,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "নিচের কোন ব্যাংক মুদ্রার ক্রয়ক্ষমতা সংরক্ষণ করে?",
+      "question": "দেশের অভ্যন্তরে উৎপাদিত দ্রব্যের ওপর যে কর ধার্য করা হয় তাকে কী বলে?",
       "options": [
-        "বাণিজ্যিক ব্যাংক",
-        "বিশেষায়িত ব্যাংক",
-        "কেন্দ্রীয় ব্যাংক",
-        "সমবায় ব্যাংক"
+        "সম্পূরক শুল্ক",
+        "আমদানি শুল্ক",
+        "আবগারি শুল্ক",
+        "মূল্য সংযোজন কর"
       ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
+      "answer": "আবগারি শুল্ক",
       "explanation": null,
       "reference": [
-        "ম. বো. ২০"
+        "দি. বো. ২৬"
       ],
       "statements": [],
       "context": null,
@@ -465,17 +419,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "দেশের মুদ্রার বিনিময় হার কীসের ওপর নির্ভর করে?",
+      "question": "মি. জনি একটি মোবাইল ফোন ক্রয় করেন। বিধি মোতাবেক কর প্রদান করার পরও অতিরিক্ত কিছু কর প্রদান করেন। এ অতিরিক্ত করকে কী বলে?",
       "options": [
-        "বৈদেশিক মোট অর্থের ওপর",
-        "মোট স্বর্ণের পরিমাণের ওপর",
-        "বৈদেশিক মুদ্রা রিজার্ভের ওপর",
-        "স্বর্ণ রিজার্ভের ওপর"
+        "ভ্যাট",
+        "আবগারি শুল্ক",
+        "সম্পূরক শুল্ক",
+        "প্রশাসনিক ফিস"
       ],
-      "answer": "বৈদেশিক মুদ্রা রিজার্ভের ওপর",
+      "answer": "সম্পূরক শুল্ক",
       "explanation": null,
       "reference": [
-        "য. বো. ২৫"
+        "সি. বো. ২০"
       ],
       "statements": [],
       "context": null,
@@ -488,17 +442,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন ব্যাংক মূল্যস্তরকে স্থিতিশীল রাখে?",
+      "question": "সরকার অনেক দ্রব্যসামগ্রীর ওপর বিভিন্ন শুল্ক ও কর আরোপের পরেও অতিরিক্ত যে শুল্ক আরোপ করে তাকে কী বলে?",
       "options": [
-        "কর্মসংস্থান ব্যাংক",
-        "একক ব্যাংক",
-        "স্বায়ত্তশাসিত ব্যাংক",
-        "কেন্দ্রীয় ব্যাংক"
+        "আমদানি শুল্ক",
+        "আবগারি শুল্ক",
+        "মাদক শুল্ক",
+        "সম্পূরক শুল্ক"
       ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
+      "answer": "সম্পূরক শুল্ক",
       "explanation": null,
       "reference": [
-        "য. বো. ২৪; সি. বো. ২০"
+        "সকল বোর্ড ১৭"
       ],
       "statements": [],
       "context": null,
@@ -511,17 +465,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোনটি কেন্দ্রীয় ব্যাংকের সাধারণ কাজ?",
+      "question": "নিচের কোন উৎস হতে সরকারের আয় হয়?",
       "options": [
-        "সরকারি ঋণের তদারকি করা",
-        "ব্যাংক ব্যবস্থার উন্নয়ন করা",
-        "শিল্প উন্নয়নে নীতি নির্ধারণ করা",
-        "ঋণের ব্যবহার নিশ্চিত করা"
+        "হাসপাতাল স্থাপন",
+        "খাদ্য ও পশুপালন",
+        "বৃক্ষরোপণ",
+        "প্রমোদ কর"
       ],
-      "answer": "ব্যাংক ব্যবস্থার উন্নয়ন করা",
+      "answer": "প্রমোদ কর",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ১৯"
+        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -534,17 +488,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "'Handle Government Transaction' কথাটি কোন ব্যাংকের জন্য প্রযোজ্য?",
+      "question": "Excise Duties কী?",
       "options": [
-        "কেন্দ্রীয় ব্যাংক",
-        "বাণিজ্যিক ব্যাংক",
-        "গ্রামীণ ব্যাংক",
-        "বাংলাদেশ কৃষি ব্যাংক"
+        "আমদানি শুল্ক",
+        "মাদক শুল্ক",
+        "বাড়তি শুল্ক",
+        "আবগারি শুল্ক"
       ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
+      "answer": "আবগারি শুল্ক",
       "explanation": null,
       "reference": [
-        "সি. বো. ২৪"
+        "সামসুল হক খান স্কুল এন্ড কলেজ, ঢাকা, নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -557,17 +511,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "অর্থের মান নির্ধারণে ভূমিকা পালন করে—",
+      "question": "Custom Duties অর্থ কী?",
       "options": [
-        "শিল্প ব্যাংক",
-        "জনতা ব্যাংক লিমিটেড",
-        "ঢাকা ব্যাংক লিমিটেড",
-        "বাংলাদেশ ব্যাংক"
+        "সম্পূরক শুল্ক",
+        "আমদানি শুল্ক",
+        "রপ্তানি শুল্ক",
+        "আবগারি শুল্ক"
       ],
-      "answer": "বাংলাদেশ ব্যাংক",
+      "answer": "আমদানি শুল্ক",
       "explanation": null,
       "reference": [
-        "রা. বো. ২৪"
+        "জামালপুর জিলা স্কুল, নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -580,152 +534,14 @@
     },
     {
       "type": "SINGLE",
-      "question": "Banker of all Banks হিসেবে কোন ব্যাংক কাজ করে?",
+      "question": "Supplementary Duties অর্থ কী?",
       "options": [
-        "বাণিজ্যিক ব্যাংক",
-        "আন্তর্জাতিক ব্যাংক",
-        "চেইন ব্যাংক",
-        "কেন্দ্রীয় ব্যাংক"
+        "আবগারি শুল্ক",
+        "আমদানি শুল্ক",
+        "সম্পূরক শুল্ক",
+        "মাদক শুল্ক"
       ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২৪"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "দেশের বাণিজ্যিক ব্যাংকগুলোকে তাদের আমানতের একটি নির্দিষ্ট অংশ কোথায় জমা রাখতে হয়?",
-      "options": [
-        "বাংলাদেশ ব্যাংকে",
-        "সোনালী ব্যাংকে",
-        "ট্রাস্ট ব্যাংকে",
-        "অগ্রণী ব্যাংকে"
-      ],
-      "answer": "বাংলাদেশ ব্যাংকে",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন ব্যাংক আমানতের একটি অংশ বাধ্যতামূলকভাবে কেন্দ্রীয় ব্যাংকে রিজার্ভ হিসেবে জমা রাখে?",
-      "options": [
-        "বাণিজ্যিক ব্যাংক",
-        "সমবায় ব্যাংক",
-        "বিনিময় ব্যাংক",
-        "শিল্প ব্যাংক"
-      ],
-      "answer": "বাণিজ্যিক ব্যাংক",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "একটি ব্যাংকের চেক অন্য আরেকটি ব্যাংকে জমা করে চেকের অর্থ সংগ্রহ করলে নিচের কোন কাজটি সম্পন্ন হবে?",
-      "options": [
-        "ঋণ নিয়ন্ত্রণ",
-        "নিকাশ ঘর",
-        "জনকল্যাণ",
-        "প্রতিনিধিত্ব"
-      ],
-      "answer": "নিকাশ ঘর",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কেন্দ্রীয় ব্যাংক কী জাতীয় প্রতিষ্ঠান?",
-      "options": [
-        "অমুনাফাভোগী",
-        "মুনাফাভোগী",
-        "সুদের প্রতিষ্ঠান",
-        "ঋণদানকারী প্রতিষ্ঠান"
-      ],
-      "answer": "অমুনাফাভোগী",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "সুসংগঠিত মুদ্রা বাজার গঠন কোন ব্যাংকের অন্যতম উদ্দেশ্য?",
-      "options": [
-        "বাংলাদেশ ব্যাংক",
-        "সোনালী ব্যাংক",
-        "জনতা ব্যাংক",
-        "অগ্রণী ব্যাংক"
-      ],
-      "answer": "বাংলাদেশ ব্যাংক",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২৫; সকল বোর্ড ১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোন প্রতিষ্ঠান নোট ও মুদ্রা প্রচলন করে?",
-      "options": [
-        "বাংলাদেশ ডেভেলপমেন্ট ব্যাংক লি.",
-        "বাংলাদেশ ব্যাংক",
-        "সোনালী ব্যাংক লি.",
-        "জনতা ব্যাংক লি."
-      ],
-      "answer": "বাংলাদেশ ব্যাংক",
+      "answer": "সম্পূরক শুল্ক",
       "explanation": null,
       "reference": [
         "দি. বো. ২৩"
@@ -741,17 +557,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "দেশের অর্থনৈতিক স্থিতিশীলতা নিশ্চিতকরণ ও মুদ্রাস্ফীতি নিয়ন্ত্রণের জন্য কোনটি একান্ত জরুরি?",
+      "question": "আবগারি শুল্ক কীসের ওপর ধার্য করা হয়?",
       "options": [
-        "কর্মসংস্থান",
-        "শিল্পোন্নয়ন",
-        "ঋণ নিয়ন্ত্রণ",
-        "বৈদেশিক বিনিময়"
+        "বাণিজ্য আয়ের ওপর",
+        "দেশের অভ্যন্তরে উৎপাদিত দ্রব্যের ওপর",
+        "আমদানি দ্রব্যের ওপর",
+        "রপ্তানি দ্রব্যের ওপর"
       ],
-      "answer": "ঋণ নিয়ন্ত্রণ",
+      "answer": "দেশের অভ্যন্তরে উৎপাদিত দ্রব্যের ওপর",
       "explanation": null,
       "reference": [
-        "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা; নি. প. ২৫"
+        "দি. বো. ১৯"
       ],
       "statements": [],
       "context": null,
@@ -764,17 +580,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "মুদ্রা প্রচলন করে কোন ব্যাংক?",
+      "question": "স্পিরিট ও দিয়াশলাই উৎপাদনের ওপর কোন ধরনের শুল্ক আরোপ করা হয়?",
       "options": [
-        "কেন্দ্রীয় ব্যাংক",
-        "বাণিজ্যিক ব্যাংক",
-        "বিনিয়োগ ব্যাংক",
-        "শিল্প ব্যাংক"
+        "আমদানি শুল্ক",
+        "আবগারি শুল্ক",
+        "সম্পূরক শুল্ক",
+        "রপ্তানি শুল্ক"
       ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
+      "answer": "আবগারি শুল্ক",
       "explanation": null,
       "reference": [
-        "সকল বোর্ড ১৬"
+        "ব. বো. ১৯"
       ],
       "statements": [],
       "context": null,
@@ -787,428 +603,14 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন ব্যাংক বৈদেশিক মুদ্রার আগমন ও নির্গমন নিয়ন্ত্রণ করে?",
+      "question": "কোন শুল্ক দ্বারা ক্ষতিকর দ্রব্যের ভোগ হ্রাস করা যায়?",
       "options": [
-        "বাণিজ্যিক ব্যাংক",
-        "আমদানি ও রপ্তানি ব্যাংক",
-        "বাংলাদেশ ব্যাংক",
-        "বিনিময় ব্যাংক"
+        "আমদানি শুল্ক",
+        "আবগারি শুল্ক",
+        "ব্যয় কর",
+        "মূল্য সংযোজন কর"
       ],
-      "answer": "বাংলাদেশ ব্যাংক",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২৪; চ. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কেন্দ্রীয় ব্যাংক দেশীয় মুদ্রার মান অক্ষুণ্ণ রাখতে চেষ্টা করে কীভাবে?",
-      "options": [
-        "বৈদেশিক মুদ্রার আগমন নিয়ন্ত্রণ করে",
-        "চাহিদা অনুযায়ী মুদ্রা প্রচলন করে",
-        "আমদানি ও রপ্তানিকে দেশের অনুকূলে রেখে",
-        "বৈদেশিক বিনিময় নিয়ন্ত্রণ করে"
-      ],
-      "answer": "বৈদেশিক বিনিময় নিয়ন্ত্রণ করে",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৪; ঢা. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিকাশ ঘরের দায়িত্ব পালন করে কোন ব্যাংক?",
-      "options": [
-        "সোনালী ব্যাংক",
-        "জনতা ব্যাংক",
-        "রূপালী ব্যাংক",
-        "কেন্দ্রীয় ব্যাংক"
-      ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৫; ম. বো. ২৫, ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কেন্দ্রীয় ব্যাংক বাণিজ্যিক ব্যাংকসমূহের মধ্যকার লেনদেন নিষ্পত্তি করে কেন?",
-      "options": [
-        "অর্থনৈতিক উন্নয়নকে ত্বরান্বিত করতে",
-        "অতিরিক্ত ঋণ প্রদানকে রহিত করতে",
-        "অর্থ বাজারকে স্থিতিশীল করতে",
-        "পুরো ব্যাংকিং ব্যবস্থায় সমন্বয় বজায় রাখতে"
-      ],
-      "answer": "পুরো ব্যাংকিং ব্যবস্থায় সমন্বয় বজায় রাখতে",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোন মন্তব্যটি সঠিক?",
-      "options": [
-        "মুনাফা অর্জনের উদ্দেশ্যে কেন্দ্রীয় ব্যাংক গঠিত",
-        "মুদ্রাবাজারের অভিভাবক হলো বাণিজ্যিক ব্যাংক",
-        "কেন্দ্রীয় ব্যাংক মুদ্রাবাজারে ঋণ নিয়ন্ত্রণ করে",
-        "বাণিজ্যিক ব্যাংকগুলো নিকাশ ঘরের দায়িত্ব পালন করে"
-      ],
-      "answer": "কেন্দ্রীয় ব্যাংক মুদ্রাবাজারে ঋণ নিয়ন্ত্রণ করে",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২০"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটির মাধ্যমে কেন্দ্রীয় ব্যাংক বিনিময় মাধ্যম সৃষ্টি করে?",
-      "options": [
-        "খোলাবাজার নীতি",
-        "হুন্ডি",
-        "ব্যাংক হার নীতি",
-        "ঋণ"
-      ],
-      "answer": "হুন্ডি",
-      "explanation": null,
-      "reference": [
-        "র. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কেন্দ্রীয় ব্যাংকের উদ্দেশ্য কোনটি?",
-      "options": [
-        "বিনিময়ের মাধ্যমে",
-        "মূল্যস্তর স্থিতিশীল রাখা",
-        "কর্মসংস্থান সৃষ্টি",
-        "সঞ্চয়ের প্রবণতা সৃষ্টি"
-      ],
-      "answer": "মূল্যস্তর স্থিতিশীল রাখা",
-      "explanation": null,
-      "reference": [
-        "কুমিল্লা হাই স্কুল; নি. প. ২৪"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "দ্রব্যমূল্য বা মুদ্রাস্ফীতি নিয়ন্ত্রণে রাখার জন্য সর্বদা কী নিয়ন্ত্রণে রাখতে হয়?",
-      "options": [
-        "ঋণ নিয়ন্ত্রণ",
-        "বিনিয়োগ নিয়ন্ত্রণ",
-        "মুদ্রাবাজার নিয়ন্ত্রণ",
-        "জনসংখ্যা নিয়ন্ত্রণ"
-      ],
-      "answer": "মুদ্রাবাজার নিয়ন্ত্রণ",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি বাংলাদেশের মুদ্রাবাজারের অভিভাবক?",
-      "options": [
-        "সোনালী ব্যাংক",
-        "জনতা ব্যাংক",
-        "বাংলাদেশ ব্যাংক",
-        "অগ্রণী ব্যাংক"
-      ],
-      "answer": "বাংলাদেশ ব্যাংক",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৪; সকল বোর্ড ১৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "দেশে ঋণ নিয়ন্ত্রণের দায়িত্ব কোন ব্যাংকের?",
-      "options": [
-        "সোনালী ব্যাংক",
-        "বাংলাদেশ ব্যাংক",
-        "অগ্রণী ব্যাংক",
-        "সীমান্ত ব্যাংক"
-      ],
-      "answer": "বাংলাদেশ ব্যাংক",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "ঋণ নিয়ন্ত্রণ কেন্দ্রীয় ব্যাংকের কোন ধরনের কাজ?",
-      "options": [
-        "সাধারণ কাজ",
-        "সরকারের ব্যাংক হিসেবে কাজ",
-        "অন্যান্য ব্যাংকের ব্যাংকার হিসেবে কাজ",
-        "বিবিধ কাজ"
-      ],
-      "answer": "সাধারণ কাজ",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "ঋণ নিয়ন্ত্রণ করার জন্য কেন্দ্রীয় ব্যাংক কী কাজ করে?",
-      "options": [
-        "সুদের হার হ্রাস করে",
-        "সুদের হার বৃদ্ধি করে",
-        "জমার হার হ্রাস-বৃদ্ধি করে",
-        "সবগুলো"
-      ],
-      "answer": "সবগুলো",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২০"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোন নীতি ব্যবহার করে কেন্দ্রীয় ব্যাংক বাণিজ্যিক ব্যাংকসমূহের ঋণ নিয়ন্ত্রণ করে?",
-      "options": [
-        "তারল্য",
-        "ব্যাংক হার",
-        "বিনিয়োগ",
-        "নিরাপত্তার"
-      ],
-      "answer": "ব্যাংক হার",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোনটি কেন্দ্রীয় ব্যাংকের কাজ?",
-      "options": [
-        "ঋণ আমানত সৃষ্টি",
-        "মুদ্রার ক্রয়ক্ষমতা নিয়ন্ত্রণ",
-        "ঋণ মঞ্জুর",
-        "বিনিময় বিল ভাঙানো"
-      ],
-      "answer": "মুদ্রার ক্রয়ক্ষমতা নিয়ন্ত্রণ",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২০"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোন ব্যাংক মুদ্রার ক্রয়ক্ষমতা সংরক্ষণ করে?",
-      "options": [
-        "বাণিজ্যিক ব্যাংক",
-        "বিশেষায়িত ব্যাংক",
-        "কেন্দ্রীয় ব্যাংক",
-        "সমবায় ব্যাংক"
-      ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২০"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "দেশের মুদ্রার বিনিময় হার কীসের ওপর নির্ভর করে?",
-      "options": [
-        "বৈদেশিক মোট অর্থের ওপর",
-        "মোট স্বর্ণের পরিমাণের ওপর",
-        "বৈদেশিক মুদ্রা রিজার্ভের ওপর",
-        "স্বর্ণ রিজার্ভের ওপর"
-      ],
-      "answer": "বৈদেশিক মুদ্রা রিজার্ভের ওপর",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন ব্যাংক মূল্যস্তরকে স্থিতিশীল রাখে?",
-      "options": [
-        "কর্মসংস্থান ব্যাংক",
-        "একক ব্যাংক",
-        "স্বায়ত্তশাসিত ব্যাংক",
-        "কেন্দ্রীয় ব্যাংক"
-      ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২৪; সি. বো. ২০"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোনটি কেন্দ্রীয় ব্যাংকের সাধারণ কাজ?",
-      "options": [
-        "সরকারি ঋণের তদারকি করা",
-        "ব্যাংক ব্যবস্থার উন্নয়ন করা",
-        "শিল্প উন্নয়নে নীতি নির্ধারণ করা",
-        "ঋণের ব্যবহার নিশ্চিত করা"
-      ],
-      "answer": "ব্যাংক ব্যবস্থার উন্নয়ন করা",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "'Handle Government Transaction' কথাটি কোন ব্যাংকের জন্য প্রযোজ্য?",
-      "options": [
-        "কেন্দ্রীয় ব্যাংক",
-        "বাণিজ্যিক ব্যাংক",
-        "গ্রামীণ ব্যাংক",
-        "বাংলাদেশ কৃষি ব্যাংক"
-      ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
+      "answer": "আবগারি শুল্ক",
       "explanation": null,
       "reference": [
         "সি. বো. ২৪"
@@ -1224,14 +626,14 @@
     },
     {
       "type": "SINGLE",
-      "question": "অর্থের মান নির্ধারণে ভূমিকা পালন করে—",
+      "question": "নিচের কোনটির ওপর আবগারি শুল্ক ধার্য করা হয়?",
       "options": [
-        "শিল্প ব্যাংক",
-        "জনতা ব্যাংক লিমিটেড",
-        "ঢাকা ব্যাংক লিমিটেড",
-        "বাংলাদেশ ব্যাংক"
+        "কোমল পানীয়",
+        "বিদেশ ভ্রমণ",
+        "পেট্রোল ও গ্যাস",
+        "যানবাহন"
       ],
-      "answer": "বাংলাদেশ ব্যাংক",
+      "answer": "কোমল পানীয়",
       "explanation": null,
       "reference": [
         "রা. বো. ২৪"
@@ -1247,17 +649,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "Banker of all Banks হিসেবে কোন ব্যাংক কাজ করে?",
+      "question": "সরকারের কোন শুল্ক আদায়ের মাধ্যমে আয় বৃদ্ধি ছাড়াও সামাজিক কল্যাণ বৃদ্ধি পায়?",
       "options": [
-        "বাণিজ্যিক ব্যাংক",
-        "আন্তর্জাতিক ব্যাংক",
-        "চেইন ব্যাংক",
-        "কেন্দ্রীয় ব্যাংক"
+        "অন্যান্য শুল্ক",
+        "মাদক শুল্ক",
+        "রপ্তানি শুল্ক",
+        "সম্পূরক শুল্ক"
       ],
-      "answer": "কেন্দ্রীয় ব্যাংক",
+      "answer": "মাদক শুল্ক",
       "explanation": null,
       "reference": [
-        "দি. বো. ২৪"
+        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -1270,14 +672,842 @@
     },
     {
       "type": "SINGLE",
-      "question": "দেশের বাণিজ্যিক ব্যাংকগুলোকে তাদের আমানতের একটি নির্দিষ্ট অংশ কোথায় জমা রাখতে হয়?",
+      "question": "চা ও চিনি উৎপাদনের ওপর কোনটি ধার্য করা হয়?",
       "options": [
-        "বাংলাদেশ ব্যাংকে",
-        "সোনালী ব্যাংকে",
-        "ট্রাস্ট ব্যাংকে",
-        "অগ্রণী ব্যাংকে"
+        "আবগারি শুল্ক",
+        "বাণিজ্য শুল্ক",
+        "মূল্য সংযোজন কর",
+        "সম্পদ কর"
       ],
-      "answer": "বাংলাদেশ ব্যাংকে",
+      "answer": "আবগারি শুল্ক",
+      "explanation": null,
+      "reference": [
+        "লালবাগ সরকারি মডেল স্কুল এন্ড কলেজ, ঢাকা, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "'পি' সাহেব গ্রামীণ ব্যাংকের ব্যবস্থাপক পদে চাকরি করে বার্ষিক আয় করেন প্রায় ৩,০০,০০০ টাকা। 'পি' সাহেবের জন্য কী প্রযোজ্য?",
+      "options": [
+        "আয়কর",
+        "যানবাহন কর",
+        "বিলাস জীবনযাপন",
+        "মূল্য সংযোজন কর"
+      ],
+      "answer": "আয়কর",
+      "explanation": null,
+      "reference": [
+        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "মোবাইল কলের ওপর নির্ধারিত কর ছাড়াও সরকার অতিরিক্ত কিছু কর ধার্য করেছে। এ অতিরিক্ত করটি কোন ধরনের?",
+      "options": [
+        "আবগারি শুল্ক",
+        "সম্পূরক শুল্ক",
+        "মূল্য সংযোজন কর",
+        "সম্পত্তি কর"
+      ],
+      "answer": "সম্পূরক শুল্ক",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ১৯"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি কর বহির্ভূত রাজস্ব আয়ের উৎস?",
+      "options": [
+        "ভূমি উন্নয়ন কর",
+        "যানবাহন কর",
+        "টোল ও লেভি",
+        "নন-জুডিশিয়াল স্ট্যাম্প"
+      ],
+      "answer": "টোল ও লেভি",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২৫; সি. বো., কু. বো. ২৪; য. বো., দি. বো. ১৮"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি সরকারের কর বহির্ভূত আয়ের উৎস?",
+      "options": [
+        "আবগারি শুল্ক",
+        "ভূমি রাজস্ব",
+        "স্ট্যাম্প",
+        "জরিমানা"
+      ],
+      "answer": "জরিমানা",
+      "explanation": null,
+      "reference": [
+        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি কর বহির্ভূত রাজস্ব?",
+      "options": [
+        "সুদ",
+        "আমদানি শুল্ক",
+        "আবগারি শুল্ক",
+        "সম্পূরক শুল্ক"
+      ],
+      "answer": "সুদ",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সরকার টোল আদায় করে কোনটি থেকে?",
+      "options": [
+        "কারখানা",
+        "হাট",
+        "সেতু",
+        "পেট্রোল পাম্প"
+      ],
+      "answer": "সেতু",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "দান ও অনুদান কোন ধরনের রাজস্বের অন্তর্ভুক্ত?",
+      "options": [
+        "কর রাজস্ব",
+        "কর বহির্ভূত রাজস্ব",
+        "সম্পূরক শুল্ক",
+        "মূল্য সংযোজন কর"
+      ],
+      "answer": "কর বহির্ভূত রাজস্ব",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ১৯"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ভূমির মালিকানা ও ভোগ দখলের জন্য ভূমির মালিক সরকারকে কোন কর দেয়?",
+      "options": [
+        "ভাড়া ও ইজারা",
+        "লভ্যাংশ ও মুনাফা",
+        "ভূমি রাজস্ব",
+        "টোল ও লেভি"
+      ],
+      "answer": "ভূমি রাজস্ব",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটি কর বহির্ভূত রাজস্ব আয়?",
+      "options": [
+        "রেলওয়ে",
+        "সম্পূরক শুল্ক",
+        "যানবাহন কর",
+        "আয়কর"
+      ],
+      "answer": "রেলওয়ে",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সরকার জনগণকে প্রশাসনিক সেবা দিয়ে কী আদায় করে?",
+      "options": [
+        "কর",
+        "শুল্ক",
+        "খাজনা",
+        "ফি"
+      ],
+      "answer": "ফি",
+      "explanation": null,
+      "reference": [
+        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "যমুনা সেতু দিয়ে যাওয়ার জন্য প্রতিটি বাস ৮০০ টাকা দেয়। এটি কী?",
+      "options": [
+        "ফিস",
+        "কর",
+        "টোল",
+        "খাজনা"
+      ],
+      "answer": "টোল",
+      "explanation": null,
+      "reference": [
+        "সিভিল এভিয়েশন স্কুল এন্ড কলেজ, কুর্মিটোলা, ঢাকা, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সরকারের কোন বিভাগ বহুমুখী সেবা প্রদান করে?",
+      "options": [
+        "ডাক বিভাগ",
+        "সরকারি ব্যাংক",
+        "রেলওয়ে",
+        "বিআরটিসি"
+      ],
+      "answer": "ডাক বিভাগ",
+      "explanation": null,
+      "reference": [
+        "জামালপুর জিলা স্কুল, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ন্যাশনাল সার্ভিস প্রকল্পের মেয়াদ কত বছর?",
+      "options": [
+        "১",
+        "২",
+        "৩",
+        "৪"
+      ],
+      "answer": "২",
+      "explanation": null,
+      "reference": [
+        "রাজবাড়ী সরকারি উচ্চ বিদ্যালয়, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সরকার কোনটি বার্ষিক উন্নয়ন কর্মসূচির আওতায় ব্যয় করে থাকে?",
+      "options": [
+        "পল্লি উন্নয়ন ও গৃহায়ণ",
+        "কেন্দ্রীয় সরকারের কাজ",
+        "জনস্বাস্থ্য বিভাগের কাজ",
+        "প্রকৌশল বিভাগের কাজ"
+      ],
+      "answer": "পল্লি উন্নয়ন ও গৃহায়ণ",
+      "explanation": null,
+      "reference": [
+        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "শিল্প দূষণ থেকে পরিবেশকে রক্ষা করতে কোন মন্ত্রণালয় থেকে ব্যয় করা হয়?",
+      "options": [
+        "অর্থ মন্ত্রণালয়",
+        "পরিবেশ ও বন",
+        "স্থানীয় সরকার",
+        "শিল্প মন্ত্রণালয়"
+      ],
+      "answer": "পরিবেশ ও বন",
+      "explanation": null,
+      "reference": [
+        "চট্টগ্রাম সিটি কর্পোরেশন আন্তঃ বিদ্যালয়, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "বাংলাদেশ সরকারের অনুন্নয়ন ব্যয় বরাদ্দের খাত কতটি?",
+      "options": [
+        "৯টি",
+        "১৮টি",
+        "৩০টি",
+        "৫৫টি"
+      ],
+      "answer": "১৮টি",
+      "explanation": null,
+      "reference": [
+        "সিডিএ গার্লস স্কুল এন্ড কলেজ, চট্টগ্রাম, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন খাতের ব্যয় অপ্রকাশিত থাকে?",
+      "options": [
+        "প্রতিরক্ষা",
+        "শিক্ষা",
+        "চিকিৎসা",
+        "নিরাপত্তা"
+      ],
+      "answer": "প্রতিরক্ষা",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৬; য. বো., দি. বো. ২৩"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সামুদ্রিক সীমানা রক্ষার জন্য সাজ-সরঞ্জাম ক্রয় কোন ধরনের ব্যয়কে নির্দেশ করে?",
+      "options": [
+        "প্রশাসনিক ব্যয়",
+        "জনশৃঙ্খলা ও নিরাপত্তা ব্যয়",
+        "প্রতিরক্ষা ব্যয়",
+        "প্রযুক্তি ব্যয়"
+      ],
+      "answer": "প্রতিরক্ষা ব্যয়",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "মুক্তিযোদ্ধাদের সম্মানীভাতা প্রদান করা হয় কোন খাত থেকে?",
+      "options": [
+        "সামাজিক নিরাপত্তা ও কল্যাণ",
+        "জনশৃঙ্খলা ও নিরাপত্তা",
+        "প্রতিরক্ষা",
+        "জনপ্রশাসন"
+      ],
+      "answer": "সামাজিক নিরাপত্তা ও কল্যাণ",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "আয় ও ব্যয়ের সুবিন্যস্ত হিসাবকে কী বলে?",
+      "options": [
+        "মূলধন",
+        "মুনাফা",
+        "রাজস্ব",
+        "বাজেট"
+      ],
+      "answer": "বাজেট",
+      "explanation": null,
+      "reference": [
+        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সরকারি অর্থব্যবস্থার মূল চালিকাশক্তি কী?",
+      "options": [
+        "সুষম বাজেট",
+        "অসম বাজেট",
+        "বাজেট",
+        "উদ্বৃত্ত বাজেট"
+      ],
+      "answer": "বাজেট",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২৫; ম. বো. ২০"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "বাজেট সংসদে পাসের পর কার সম্মতি নিয়ে সরকারের বাজেট কার্যকর হয়?",
+      "options": [
+        "রাষ্ট্রপতির",
+        "প্রধানমন্ত্রীর",
+        "মন্ত্রীপরিষদের",
+        "স্পিকারের"
+      ],
+      "answer": "রাষ্ট্রপতির",
+      "explanation": null,
+      "reference": [
+        "যশোর জিলা স্কুল"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটি বাংলাদেশের আর্থিক বছর?",
+      "options": [
+        "জানুয়ারি-ডিসেম্বর",
+        "জুলাই-জুন",
+        "জুন-জুলাই",
+        "নভেম্বর-অক্টোবর"
+      ],
+      "answer": "জুলাই-জুন",
+      "explanation": null,
+      "reference": [
+        "দি. বো., ব. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "আয়-ব্যয়ের প্রকৃতি অনুযায়ী বাজেটকে কয়ভাগে ভাগ করা যায়?",
+      "options": [
+        "দুই",
+        "তিন",
+        "চার",
+        "পাঁচ"
+      ],
+      "answer": "দুই",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৬; দি. বো. ২৪; ঢা. বো., কু. বো. ২৩"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অর্থনৈতিক উন্নয়ন ও প্রবৃদ্ধি অর্জন কোন বাজেটের মূল লক্ষ্য?",
+      "options": [
+        "উদ্বৃত্ত বাজেট",
+        "মূলধন বাজেট",
+        "রাজস্ব বাজেট",
+        "ঘাটতি বাজেট"
+      ],
+      "answer": "মূলধন বাজেট",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন বাজেট কর রাজস্ব ও কর বহির্ভূত রাজস্ব থেকে চলতি আয় সংগ্রহ করে?",
+      "options": [
+        "চলতি বাজেট",
+        "অসম বাজেট",
+        "সুষম বাজেট",
+        "মূলধন বাজেট"
+      ],
+      "answer": "চলতি বাজেট",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি মূলধন বাজেটের অন্তর্ভুক্ত?",
+      "options": [
+        "শিক্ষা প্রতিষ্ঠানের ভবন নির্মাণ",
+        "চাকরিজীবীদের বেতন প্রদান",
+        "পুলিশ প্রশাসনের জন্য ব্যয়",
+        "প্রশাসনিক কার্যাবলির ব্যয়"
+      ],
+      "answer": "শিক্ষা প্রতিষ্ঠানের ভবন নির্মাণ",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "আয়-ব্যয়ের ভারসাম্যের দৃষ্টিকোণ থেকে বাংলাদেশ সরকারের বর্তমান বাজেট হলো—",
+      "options": [
+        "ঘাটতি বাজেট",
+        "মূলধন বাজেট",
+        "উদ্বৃত্ত বাজেট",
+        "সুষম বাজেট"
+      ],
+      "answer": "ঘাটতি বাজেট",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সাধারণত কোন বাজেটে উদ্বৃত্ত থাকে?",
+      "options": [
+        "মূলধনী",
+        "চলতি",
+        "সুষম",
+        "উন্নয়নমূলক"
+      ],
+      "answer": "চলতি",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সাধারণত কোন বাজেটে উদ্বৃত্ত থাকে না?",
+      "options": [
+        "চলতি বাজেটে",
+        "ঘাটতি বাজেটে",
+        "সুষম বাজেটে",
+        "মূলধনী বাজেটে"
+      ],
+      "answer": "মূলধনী বাজেটে",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "বৈদেশিক দান-অনুদান কোন বাজেটে অন্তর্ভুক্ত থাকে?",
+      "options": [
+        "রাজস্ব",
+        "ঘাটতি",
+        "সুষম",
+        "মূলধন"
+      ],
+      "answer": "মূলধন",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সরকার অভ্যন্তরীণ ও বৈদেশিক উৎস হতে ঋণ গ্রহণ করে কেন?",
+      "options": [
+        "উন্নয়নমূলক কর্মকাণ্ড পরিচালনার জন্য",
+        "সরকারি কর্মচারীদের বেতন দেওয়ার জন্য",
+        "প্রতিরক্ষা ব্যয় নির্বাহের জন্য",
+        "কর্মসংস্থান সৃষ্টির জন্য"
+      ],
+      "answer": "উন্নয়নমূলক কর্মকাণ্ড পরিচালনার জন্য",
+      "explanation": null,
+      "reference": [
+        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অর্থনৈতিক স্থিতিশীলতার জন্য প্রয়োজন কোনটি?",
+      "options": [
+        "সুষম বাজেট",
+        "অসম বাজেট",
+        "উদ্বৃত্ত বাজেট",
+        "ঘাটতি বাজেট"
+      ],
+      "answer": "সুষম বাজেট",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২০"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ব্যয় অপেক্ষা আয় বেশি হয় কোনটিতে?",
+      "options": [
+        "উদ্বৃত্ত বাজেট",
+        "ঘাটতি বাজেট",
+        "সুষম বাজেট",
+        "রাজস্ব বাজেট"
+      ],
+      "answer": "উদ্বৃত্ত বাজেট",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "বাংলাদেশ একটি উন্নয়নশীল দেশ। বাংলাদেশের মতো একটি দেশে কোন বাজেট সহায়ক নয়?",
+      "options": [
+        "উদ্বৃত্ত",
+        "ঘাটতি",
+        "সুষম",
+        "চলতি"
+      ],
+      "answer": "উদ্বৃত্ত",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ঘাটতি বাজেটের ক্ষেত্রে কোনটি সঠিক?",
+      "options": [
+        "মোট আয় = মোট ব্যয়",
+        "মোট আয় > মোট ব্যয়",
+        "মোট আয় – মোট ব্যয় = ০",
+        "মোট আয় < মোট ব্যয়"
+      ],
+      "answer": "মোট আয় < মোট ব্যয়",
       "explanation": null,
       "reference": [
         "চ. বো. ২৫"
@@ -1293,17 +1523,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন ব্যাংক আমানতের একটি অংশ বাধ্যতামূলকভাবে কেন্দ্রীয় ব্যাংকে রিজার্ভ হিসেবে জমা রাখে?",
+      "question": "বাজেটের ঘাটতি পূরণে মাত্রাতিরিক্ত মুদ্রা ছাপালে নিচের কোনটি ঘটবে?",
       "options": [
-        "বাণিজ্যিক ব্যাংক",
-        "সমবায় ব্যাংক",
-        "বিনিময় ব্যাংক",
-        "শিল্প ব্যাংক"
+        "অর্থনৈতিক উন্নয়ন ত্বরান্বিত হবে",
+        "দ্রব্যমূল্য হ্রাস পাবে",
+        "অর্থনীতির ভিত্তি মজবুত হবে",
+        "আয় বৈষম্য দেখা দেবে"
       ],
-      "answer": "বাণিজ্যিক ব্যাংক",
+      "answer": "আয় বৈষম্য দেখা দেবে",
       "explanation": null,
       "reference": [
-        "দি. বো. ২৫"
+        "ব. বো. ২৪"
       ],
       "statements": [],
       "context": null,
@@ -1316,21 +1546,809 @@
     },
     {
       "type": "SINGLE",
-      "question": "একটি ব্যাংকের চেক অন্য আরেকটি ব্যাংকে জমা করে চেকের অর্থ সংগ্রহ করলে নিচের কোন কাজটি সম্পন্ন হবে?",
+      "question": "কোন বাজেট প্রণয়নের ফলে সমাজে আয় বৈষম্য দেখা দিতে পারে?",
       "options": [
-        "ঋণ নিয়ন্ত্রণ",
-        "নিকাশ ঘর",
-        "জনকল্যাণ",
-        "প্রতিনিধিত্ব"
+        "মূলধনী",
+        "রাজস্ব",
+        "সুষম",
+        "ঘাটতি"
       ],
-      "answer": "নিকাশ ঘর",
+      "answer": "ঘাটতি",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ২৫"
+        "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
       "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "যে বাজেটে আয় অপেক্ষা ব্যয় বেশি থাকে তাকে কী বলে?",
+      "options": [
+        "সুষম বাজেট",
+        "ঘাটতি বাজেট",
+        "মূলধনী বাজেট",
+        "রাজস্ব বাজেট"
+      ],
+      "answer": "ঘাটতি বাজেট",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০, ১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন বাজেট প্রণয়ন করলে দেশের অর্থনৈতিক স্থিতিশীলতা বজায় থাকে?",
+      "options": [
+        "অসম বাজেট",
+        "ঘাটতি বাজেট",
+        "উদ্বৃত্ত বাজেট",
+        "সুষম বাজেট"
+      ],
+      "answer": "সুষম বাজেট",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "বাজেট কে উপস্থাপন করেন?",
+      "options": [
+        "প্রধানমন্ত্রী",
+        "রাষ্ট্রপতি",
+        "অর্থমন্ত্রী",
+        "প্রধান বিচারপতি"
+      ],
+      "answer": "অর্থমন্ত্রী",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "বাংলাদেশ সরকারের দৈনন্দিন আয়-ব্যয়ের হিসাব দেখানো হয় কোন বাজেটে?",
+      "options": [
+        "চলতি বাজেটে",
+        "মূলধনী বাজেটে",
+        "উন্নয়ন বাজেটে",
+        "অ-উন্নয়ন বাজেটে"
+      ],
+      "answer": "অ-উন্নয়ন বাজেটে",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ১৯"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটি অনুন্নয়ন বাজেটের খাত?",
+      "options": [
+        "শিল্প",
+        "প্রতিরক্ষা",
+        "বিদ্যুৎ ও জ্বালানি",
+        "কৃষি"
+      ],
+      "answer": "প্রতিরক্ষা",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ১৯"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটি উন্নয়ন বাজেট ব্যয় খাতের অন্তর্ভুক্ত?",
+      "options": [
+        "কৃষি ও শিল্প উন্নয়ন",
+        "জনপ্রশাসন ও প্রতিরক্ষা",
+        "জনশৃঙ্খলা ও নিরাপত্তা",
+        "সামাজিক নিরাপত্তা"
+      ],
+      "answer": "কৃষি ও শিল্প উন্নয়ন",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৫; য. বো. ১৮; ঢা. বো. ২০"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটি উন্নয়ন বাজেট?",
+      "options": [
+        "বিদ্যুৎ ও জ্বালানি",
+        "প্রতিরক্ষা",
+        "জনপ্রশাসন",
+        "সামাজিক নিরাপত্তা"
+      ],
+      "answer": "বিদ্যুৎ ও জ্বালানি",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটি চলতি ব্যয়?",
+      "options": [
+        "VAT",
+        "আয়কর",
+        "শিক্ষা",
+        "অর্থনৈতিক সেবা"
+      ],
+      "answer": "শিক্ষা",
+      "explanation": null,
+      "reference": [
+        "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "উন্নয়ন বাজেটের লক্ষ্য কোনটি?",
+      "options": [
+        "দেশ রক্ষা",
+        "অর্থনৈতিক প্রবৃদ্ধি অর্জন",
+        "সংস্কৃতির উন্নয়ন",
+        "জনশৃঙ্খলা ও নিরাপত্তা"
+      ],
+      "answer": "অর্থনৈতিক প্রবৃদ্ধি অর্জন",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "বাংলাদেশের বাজেট কোন ধরনের?",
+      "options": [
+        "উদ্বৃত্ত বাজেট",
+        "ঘাটতি বাজেট",
+        "সুষম বাজেট",
+        "মূলধন বাজেট"
+      ],
+      "answer": "ঘাটতি বাজেট",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ১৯"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "উদ্বৃত্ত বাজেটে মোট আয় ও ব্যয়ের পার্থক্য কীরূপ?",
+      "options": [
+        "ধনাত্মক",
+        "ঋণাত্মক",
+        "শূন্য",
+        "অসীম"
+      ],
+      "answer": "ধনাত্মক",
+      "explanation": null,
+      "reference": [
+        "সামসুল হক খান স্কুল এন্ড কলেজ, ঢাকা, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন বাজেটে আয়-ব্যয় সমান থাকে না?",
+      "options": [
+        "সুষম",
+        "অসম",
+        "চলতি",
+        "মূলধনী"
+      ],
+      "answer": "অসম",
+      "explanation": null,
+      "reference": [
+        "সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "জাতীয় সংসদে খসড়া বাজেট উপস্থাপন করেন কে?",
+      "options": [
+        "প্রধানমন্ত্রী",
+        "রাষ্ট্রপতি",
+        "প্রধান বিচারপতি",
+        "অর্থমন্ত্রী"
+      ],
+      "answer": "অর্থমন্ত্রী",
+      "explanation": null,
+      "reference": [
+        "সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "বাংলাদেশ সরকারের আয়ের উৎসসমূহ হলো—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "ii ও iii",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২৬; য. বো. ২৫; সকল বোর্ড ১৮"
+      ],
+      "statements": [
+        "জনস্বাস্থ্য",
+        "মূল্য সংযোজন কর",
+        "প্রশাসনিক ফি"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "আবগারি শুল্ক ধার্য করা হয়—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২৪"
+      ],
+      "statements": [
+        "দেশের ভিতরে উৎপাদিত দ্রব্যের ওপর",
+        "দেশের ভিতরে ব্যবহৃত দ্রব্যের ওপর",
+        "ক্ষতিকর দ্রব্যের ওপর"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "সাম্প্রতিককালে বাংলাদেশের জনস্বাস্থ্য খাতে ব্যয়ের পরিমাণ বৃদ্ধি পাওয়ার কারণ হলো প্রতি ইউনিয়নে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২৬"
+      ],
+      "statements": [
+        "চিকিৎসা সেবা চালুকরণ",
+        "চিকিৎসক নিয়োগ",
+        "স্বাস্থ্যকর্মী নিয়োগ"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "দারিদ্র্য বিমোচনে অসচ্ছল প্রতিবন্ধীদের জন্য বরাদ্দ বৃদ্ধি করা হলে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "বগুড়া সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
+      ],
+      "statements": [
+        "সামাজিক নিরাপত্তা বাড়বে",
+        "পারিবারিক কষ্ট লাঘব হবে",
+        "দেশের উন্নয়নের মূলধারায় সম্পৃক্ত হবে"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "চলতি বাজেটের মধ্যে পড়ে—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "নৌবাহিনী কলেজ, ঢাকা, নি. প. ২৫"
+      ],
+      "statements": [
+        "পুলিশ প্রশাসনের ব্যয়",
+        "বিচার বিভাগের জন্য ব্যয়",
+        "মহিলা ও যুব উন্নয়নের জন্য ব্যয়"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "চলতি বাজেটে দেখানো হয়—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "ii ও iii",
+      "explanation": null,
+      "reference": [
+        "জয়পুরহাট সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
+      ],
+      "statements": [
+        "বার্ষিক উন্নয়ন কর্মসূচি",
+        "সরকারি রাজস্ব আয়",
+        "প্রশাসনিক ব্যয়ের বিবরণী"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "বাংলাদেশের মতো উন্নয়নশীল দেশে ঘাটতি বাজেট মঙ্গলজনক। কারণ—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "নেত্রকোণা সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
+      ],
+      "statements": [
+        "মাথাপিছু আয় বৃদ্ধি পায়",
+        "প্রাকৃতিক সম্পদের পরিপূর্ণ ব্যবহার হয়",
+        "কর্মসংস্থান বৃদ্ধি পায়"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "সোহানের দেওয়া অতিরিক্ত টাকা হলো—",
+      "options": [
+        "আয়কর",
+        "মুনাফা কর",
+        "যানবাহন কর",
+        "মূল্য সংযোজন কর"
+      ],
+      "answer": "মূল্য সংযোজন কর",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ১৯"
+      ],
+      "statements": [],
+      "context": "সোহান একটি দোকান থেকে একটি প্যান্ট কেনার সময় লক্ষ করলেন যে, প্যান্টের গায়ে লেখা মূল্যের চেয়ে অতিরিক্ত টাকা দিতে হচ্ছে।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "প্যান্টের ক্ষেত্রে যে যে পর্যায়ে কর সংযোজিত হয়েছে তা হলো—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ১৯"
+      ],
+      "statements": [
+        "কাঁচামাল",
+        "চূড়ান্ত পণ্য",
+        "মাধ্যমিক পণ্য"
+      ],
+      "context": "সোহান একটি দোকান থেকে একটি প্যান্ট কেনার সময় লক্ষ করলেন যে, প্যান্টের গায়ে লেখা মূল্যের চেয়ে অতিরিক্ত টাকা দিতে হচ্ছে।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "ড্রাইভার কর্তৃক প্রদত্ত অর্থ কোন ধরনের কর?",
+      "options": [
+        "ভাড়া ও ইজারা",
+        "রেজিস্ট্রেশন ফি",
+        "যানবাহন কর",
+        "টোল ও লেভি"
+      ],
+      "answer": "টোল ও লেভি",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৬"
+      ],
+      "statements": [],
+      "context": "হাফসা দিনাজপুর থেকে ঢাকা যাওয়ার সময় গাড়ির চালককে সেতু পার হওয়ার পূর্বে নির্দিষ্ট পরিমাণ অর্থ পরিশোধ করতে দেখলো।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উদ্দীপকে বর্ণিত কর আদায় করলে দেশের—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৬"
+      ],
+      "statements": [
+        "অর্থনৈতিক উন্নয়ন হবে",
+        "জীবনযাত্রার মান বাড়বে",
+        "আয়-বৈষম্য হবে"
+      ],
+      "context": "হাফসা দিনাজপুর থেকে ঢাকা যাওয়ার সময় গাড়ির চালককে সেতু পার হওয়ার পূর্বে নির্দিষ্ট পরিমাণ অর্থ পরিশোধ করতে দেখলো।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উদ্দীপকটি সরকারের কোন খাতের ব্যয়ের ইঙ্গিত রয়েছে?",
+      "options": [
+        "প্রতিরক্ষা",
+        "জনপ্রশাসন",
+        "জনশৃঙ্খলা ও নিরাপত্তা",
+        "স্থানীয় সরকার ও পল্লি উন্নয়ন"
+      ],
+      "answer": "জনপ্রশাসন",
+      "explanation": null,
+      "reference": [
+        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা, নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": "মাহিদুল সাহেব সচিবালয়ের একজন উচ্চপদস্থ কর্মকর্তা। তাকে একটি মন্ত্রণালয়ের সকল কর্মচারীদের বেতন-ভাতার হিসাব রাখতে হয়।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উক্ত খাতে ব্যয়ের উদ্দেশ্য হলো—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা, নি. প. ২৫"
+      ],
+      "statements": [
+        "সুষ্ঠুভাবে রাষ্ট্র পরিচালনা করা",
+        "দেশকে বিদেশি আগ্রাসন হতে রক্ষা করা",
+        "সরকারি কর্মচারীদের বেতন দেওয়া"
+      ],
+      "context": "মাহিদুল সাহেব সচিবালয়ের একজন উচ্চপদস্থ কর্মকর্তা। তাকে একটি মন্ত্রণালয়ের সকল কর্মচারীদের বেতন-ভাতার হিসাব রাখতে হয়।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "'$X$' দেশে কোন ধরনের বাজেট বিদ্যমান?",
+      "options": [
+        "সুষম বাজেট",
+        "ঘাটতি বাজেট",
+        "উদ্বৃত্ত বাজেট",
+        "মূলধনী বাজেট"
+      ],
+      "answer": "ঘাটতি বাজেট",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২৪"
+      ],
+      "statements": [],
+      "context": "রাসেল '$X$' দেশের নাগরিক। সে দেশে ২০২১-২২ অর্থবছরে বাজেটে মোট রাজস্ব প্রাপ্তি ২০২৪২ কোটি টাকা কিন্তু সরকারি ব্যয় ৬০৫৩০ কোটি টাকা।",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উক্ত বাজেটের অর্থায়নে বৈদেশিক উৎস—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২৪"
+      ],
+      "statements": [
+        "বৈদেশিক ঋণ",
+        "বৈদেশিক সাহায্য",
+        "বন্ডের মাধ্যমে ঋণ"
+      ],
+      "context": "রাসেল '$X$' দেশের নাগরিক। সে দেশে ২০২১-২২ অর্থবছরে বাজেটে মোট রাজস্ব প্রাপ্তি ২০২৪২ কোটি টাকা কিন্তু সরকারি ব্যয় ৬০৫৩০ কোটি টাকা।",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উদ্দীপকে আসবাবপত্রের ওপর আরোপিত বাড়তি কর কোন ধরনের?",
+      "options": [
+        "রপ্তানি শুল্ক",
+        "আমদানি শুল্ক",
+        "মূল্য সংযোজন কর",
+        "সম্পূরক শুল্ক"
+      ],
+      "answer": "সম্পূরক শুল্ক",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৬"
+      ],
+      "statements": [],
+      "context": "'$X$' দেশের সরকার বাজেটের ঘাটতি অর্থ সংগ্রহের জন্য দেশেই উৎপাদিত আসবাবপত্রের ওপর VAT থাকা সত্ত্বেও অতিরিক্ত কর ধার্য করেন।",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উদ্দীপকে '$X$' দেশের বাজেটে যে দিকটির ওপর আলোকপাত করা হয়েছে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৬"
+      ],
+      "statements": [
+        "ঘাটতি অর্থসংস্থান",
+        "তহবিলের অভ্যন্তরীণ উৎস বৃদ্ধি",
+        "সুষম বাজেট প্রণয়ন"
+      ],
+      "context": "'$X$' দেশের সরকার বাজেটের ঘাটতি অর্থ সংগ্রহের জন্য দেশেই উৎপাদিত আসবাবপত্রের ওপর VAT থাকা সত্ত্বেও অতিরিক্ত কর ধার্য করেন।",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "'$B$' দেশের সরকারের বাজেট কোন ধরনের?",
+      "options": [
+        "ব্যক্তিগত",
+        "সুষম",
+        "উদ্বৃত্ত",
+        "ঘাটতি"
+      ],
+      "answer": "উদ্বৃত্ত",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২৬"
+      ],
+      "statements": [],
+      "context": "২০২৩-২০২৪ অর্থবছরে '$B$' দেশের বাজেটে প্রত্যাশিত আয় ১০,০০০ কোটি টাকা এবং প্রত্যাশিত ব্যয় ৮,০০০ কোটি টাকা। এছাড়াও '$B$' দেশটির সরকার বিনামূল্যে পাঠ্যবই বিতরণ করে এবং নারী শিক্ষার্থীদের জন্য উপবৃত্তি চালু করে।",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "'$B$' দেশের সরকারের উল্লিখিত ব্যয়ের খাতটি যথাযথভাবে বাস্তবায়িত হলে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২৬"
+      ],
+      "statements": [
+        "দেশের আর্থ-সামাজিক উন্নয়ন নিশ্চিত হবে",
+        "জনশৃঙ্খলা ও রাষ্ট্রীয় নিরাপত্তা বিঘ্নিত হবে",
+        "সার্বিকভাবে প্রভূত জনকল্যাণ বৃদ্ধি পাবে"
+      ],
+      "context": "২০২৩-২০২৪ অর্থবছরে '$B$' দেশের বাজেটে প্রত্যাশিত আয় ১০,০০০ কোটি টাকা এবং প্রত্যাশিত ব্যয় ৮,০০০ কোটি টাকা। এছাড়াও '$B$' দেশটির সরকার বিনামূল্যে পাঠ্যবই বিতরণ করে এবং নারী শিক্ষার্থীদের জন্য উপবৃত্তি চালু করে।",
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,

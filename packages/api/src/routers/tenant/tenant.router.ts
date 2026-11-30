@@ -1,4 +1,9 @@
-import { createTRPCRouter, superAdminProcedure, tenantMemberProcedure } from "../../trpc"
+import {
+  createTRPCRouter,
+  superAdminProcedure,
+  tenantMemberProcedure,
+  tenantAdminProcedure,
+} from "../../trpc"
 import {
   bulkTenantActionSchema,
   createTenantSchema,
@@ -116,7 +121,7 @@ export const tenantRouter = createTRPCRouter({
     .query(({ ctx }) => getTenantProfile(ctx.db, ctx.tenant.id)),
 
   /** Update current tenant profile */
-  updateCurrent: tenantMemberProcedure
+  updateCurrent: tenantAdminProcedure
     .input(updateTenantProfileSchema)
     .mutation(({ ctx, input }) => updateTenantProfile(ctx.db, ctx.tenant.id, input)),
 })

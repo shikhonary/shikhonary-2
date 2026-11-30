@@ -17,14 +17,17 @@ const handler = (req: NextRequest) =>
         "Referrer-Policy": "strict-origin-when-cross-origin",
       },
     }),
-    onError:
-      process.env.NODE_ENV === "development"
-        ? ({ path, error }) => {
-            console.error(`tRPC error on [${path ?? "<no-path>"}]:`, error);
-          }
-        : ({ path, error }) => {
-            console.error(`tRPC error on [${path ?? "<no-path>"}]: ${error.message}`);
-          },
+    onError: ({ path, error }) => {
+      // Expected client auth errors (sign-out, session expiry) should not pollute error logs
+      if (error.code === "UNAUTHORIZED") {
+        return;
+      }
+      if (process.env.NODE_ENV === "development") {
+        console.error(`tRPC error on [${path ?? "<no-path>"}]:`, error);
+      } else {
+        console.error(`tRPC error on [${path ?? "<no-path>"}]: ${error.message}`);
+      }
+    },
   });
 
 export { handler as GET, handler as POST };

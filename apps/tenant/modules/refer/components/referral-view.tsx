@@ -37,6 +37,7 @@ import {
   TrendingUp,
   Inbox,
 } from "lucide-react"
+import { SocialShareModal } from "./social-share-modal"
 import { cn } from "@workspace/ui/lib/utils"
 
 const toBengaliDigits = (num?: number | string | null): string => {
@@ -67,6 +68,7 @@ export function ReferralView() {
   const queryClient = useQueryClient()
   const [copiedCode, setCopiedCode] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false)
   const [activeFilter, setActiveFilter] = useState<"ALL" | "REWARDED" | "PENDING">("ALL")
 
   // Form states for inviting a peer institution
@@ -135,21 +137,6 @@ export function ReferralView() {
     setTimeout(() => setCopiedLink(false), 2000)
   }
 
-  const handleWhatsAppShare = () => {
-    if (!codeData) return
-    const text = `আসসালামু আলাইকুম! আমাদের প্রতিষ্ঠান শিখনারী প্ল্যাটফর্ম ব্যবহার করে স্বয়ংক্রিয় এআই প্রশ্নপত্র প্রণয়ন করছে। আপনার প্রতিষ্ঠানের জন্যও শিখনারী ব্যবহার করতে পারেন। এই লিংকে যুক্ত হলেই উভয় প্রতিষ্ঠান ৫০টি ফ্রি এআই ক্রেডিট বোনাস পাবে: ${effectiveReferralLink}`
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`
-    window.open(url, "_blank")
-  }
-
-  const handleEmailShare = () => {
-    if (!codeData) return
-    const subject = "শিখনারী প্ল্যাটফর্মে যোগদানের আমন্ত্রণ"
-    const body = `আসসালামু আলাইকুম,\n\nআমরা আমাদের প্রতিষ্ঠানের পরীক্ষার প্রশ্নপত্র তৈরি ও প্রশ্নব্যাংক অনুসন্ধানে শিখনারী (Shikhonary) প্ল্যাটফর্ম ব্যবহার করছি।\n\nআপনিও আপনার স্কুলের জন্য যুক্ত হতে পারেন। নিচের রেফারেল লিংকের মাধ্যমে যুক্ত হলে উভয় প্রতিষ্ঠানই ৫০টি ফ্রি এআই ক্রেডিট বোনাস লাভ করবে:\n\n${effectiveReferralLink}\n\nরেফারেল কোড: ${codeData.code}\n\nধন্যবাদ!`
-    const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    window.location.href = mailto
-  }
-
   const handleInviteSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!institutionName.trim() || !email.trim()) {
@@ -175,7 +162,7 @@ export function ReferralView() {
     {
       title: "সফল রূপান্তর",
       value: `${toBengaliDigits(statsData?.activeInstitutions ?? 0)}টি`,
-      subtitle: "অ্যাডমিন পোর্টাল সক্রিয় করেছে",
+      subtitle: "প্রথম সাবস্ক্রিপশন সম্পন্ন করেছে",
       icon: CheckCircle2,
       iconColor: "text-emerald-600 dark:text-emerald-400",
       iconBg: "bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/40",
@@ -183,7 +170,7 @@ export function ReferralView() {
     {
       title: "অর্জিত বোনাস ক্রেডিট",
       value: `${toBengaliDigits(statsData?.totalEarnedCredits ?? 0)} ক্রেডিট`,
-      subtitle: "সরাসরি ওয়ালেটে যুক্ত হয়েছে",
+      subtitle: "প্রতি সাবস্ক্রিপশনে ৩০০ ক্রেডিট অর্জিত",
       icon: Coins,
       iconColor: "text-amber-600 dark:text-amber-400",
       iconBg: "bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-800/40",
@@ -191,7 +178,7 @@ export function ReferralView() {
     {
       title: "অপেক্ষমাণ রূপান্তর",
       value: `${toBengaliDigits(statsData?.pendingReferrals ?? 0)}টি`,
-      subtitle: `যোগদানে সম্ভাব্য +${toBengaliDigits(statsData?.potentialBonusCredits ?? 0)} ক্রেডিট`,
+      subtitle: `প্রথম সাবস্ক্রিপশনে সম্ভাব্য +${toBengaliDigits(statsData?.potentialBonusCredits ?? 0)} ক্রেডিট`,
       icon: Clock,
       iconColor: "text-blue-600 dark:text-blue-400",
       iconBg: "bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-800/40",
@@ -215,11 +202,11 @@ export function ReferralView() {
               </h1>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 shrink-0 font-headline">
                 <Sparkles className="w-3 h-3 text-emerald-500" />
-                <span>প্রতি রেফারেলে ৩০০ ক্রেডিট</span>
+                <span>আপনি পাবেন ৩০০ ক্রেডিট, আমন্ত্রিত প্রতিষ্ঠান পাবে ১০০ ক্রেডিট</span>
               </span>
             </div>
             <p className="mt-1.5 text-xs sm:text-[13px] text-muted-foreground font-body line-clamp-1 max-w-2xl">
-              অন্যান্য শিক্ষক ও প্রতিষ্ঠানকে শিখনারী রেফার করে আকর্ষণীয় বোনাস ক্রেডিট ও বিশেষ রিওয়ার্ড অর্জন করুন
+              অন্যান্য প্রতিষ্ঠানকে শিখনারী রেফার করুন। আমন্ত্রিত প্রতিষ্ঠান প্রথম সাবস্ক্রিপশন সম্পন্ন করলেই তারা পাবে ১০০ বোনাস ক্রেডিট এবং আপনার অ্যাকাউন্টে যোগ হবে ৩০০ ক্রেডিট।
             </p>
           </div>
         </div>
@@ -371,7 +358,7 @@ export function ReferralView() {
               কোড ও লিংক শেয়ার করে বোনাস ক্রেডিট অর্জন করুন
             </h3>
             <p className="text-xs sm:text-[13px] text-muted-foreground leading-relaxed font-body">
-              আপনার রেফারেল কোড বা লিংকের মাধ্যমে কোনো প্রতিষ্ঠান যুক্ত হয়ে অ্যাডমিন আমন্ত্রণ গ্রহণ করলে উভয়েই পাবেন আকর্ষণীয় ফ্রি এআই ক্রেডিট।
+              আপনার রেফারেল কোড বা লিংকের মাধ্যমে কোনো প্রতিষ্ঠান যুক্ত হয়ে প্রথম সাবস্ক্রিপশন সম্পন্ন করলেই আপনি পাবেন ৩০০ ক্রেডিট এবং নতুন প্রতিষ্ঠান পাবে ১০০ ক্রেডিট বোনাস।
             </p>
           </div>
 
@@ -396,7 +383,7 @@ export function ReferralView() {
             </Button>
           </div>
 
-          {/* Full Link Input with Copy */}
+          {/* Full Link Input with Copy & Share */}
           <div className="space-y-1.5">
             <Label className="text-xs font-bold text-slate-700 dark:text-slate-300 font-headline">
               সরাসরি রেফারেল ইনভাইটেশন লিংক
@@ -411,41 +398,46 @@ export function ReferralView() {
                 variant="outline"
                 onClick={handleCopyLink}
                 disabled={isCodeLoading}
-                className="h-10.5 px-4 rounded-xl border-border bg-card hover:bg-muted text-xs font-bold font-headline shrink-0 gap-1.5 cursor-pointer"
+                className="h-10.5 px-3.5 rounded-xl border-border bg-card hover:bg-muted text-xs font-bold font-headline shrink-0 gap-1.5 cursor-pointer shadow-2xs"
               >
                 {copiedLink ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4 text-muted-foreground" />}
                 <span className="hidden sm:inline">{copiedLink ? "কপি হয়েছে" : "কপি"}</span>
               </Button>
+              <Button
+                onClick={() => setIsShareModalOpen(true)}
+                disabled={isCodeLoading}
+                className="h-10.5 px-4 rounded-xl bg-primary hover:bg-primary/95 text-white text-xs font-bold font-headline shrink-0 gap-1.5 cursor-pointer shadow-xs active:scale-95 transition-all"
+              >
+                <Share2 className="w-4 h-4" />
+                <span>শেয়ার করুন</span>
+              </Button>
             </div>
           </div>
 
-          {/* Social Share Buttons */}
-          <div className="pt-3 border-t border-border/50 space-y-2">
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 font-headline block">
-              দ্রুত শেয়ার করুন:
+          {/* Quick Share Trigger Banner */}
+          <div className="pt-3 border-t border-border/50 flex items-center justify-between flex-wrap gap-2.5">
+            <span className="text-xs text-muted-foreground font-solaiman">
+              মেসেঞ্জার, হোয়াটসঅ্যাপ, এক্স বা অন্য মাধ্যমে এক ক্লিকে লিংক পাঠাতে চান?
             </span>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleWhatsAppShare}
-                className="rounded-xl border border-emerald-200/80 dark:border-emerald-800/40 bg-emerald-50/60 dark:bg-emerald-950/30 hover:bg-emerald-100/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold font-headline gap-1.5 h-9.5 px-3.5 cursor-pointer shadow-2xs"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>হোয়াটসঅ্যাপে পাঠান</span>
-              </Button>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleEmailShare}
-                className="rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-card hover:bg-muted text-foreground text-xs font-bold font-headline gap-1.5 h-9.5 px-3.5 cursor-pointer shadow-2xs"
-              >
-                <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <span>ইমেইলে পাঠান</span>
-              </Button>
-            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsShareModalOpen(true)}
+              className="rounded-xl border border-indigo-200/80 dark:border-primary/30 bg-indigo-50/50 dark:bg-primary/10 text-indigo-700 dark:text-primary text-xs font-bold font-solaiman gap-1.5 h-8.5 px-3 cursor-pointer shadow-2xs"
+            >
+              <Share2 className="size-3.5" />
+              <span>সোশ্যাল অপশন দেখুন</span>
+            </Button>
           </div>
+
+          {/* Social Share Modal */}
+          <SocialShareModal
+            open={isShareModalOpen}
+            onOpenChange={setIsShareModalOpen}
+            referralCode={codeData?.code || "SHIK-SCHOOL"}
+            referralLink={effectiveReferralLink}
+            institutionName={codeData?.tenant?.nameBn || codeData?.tenant?.name}
+          />
         </div>
 
         {/* Right: Direct Peer Invite Form (5 Cols) */}
@@ -525,7 +517,7 @@ export function ReferralView() {
 
           <div className="p-3 rounded-xl bg-muted/30 border border-border/40 text-[11px] text-muted-foreground leading-relaxed flex items-center gap-2 font-body">
             <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>নতুন প্রতিষ্ঠানটি যুক্ত হলেই উভয় প্রতিষ্ঠানই বোনাস ক্রেডিট উপভোগ করবে।</span>
+            <span>নতুন প্রতিষ্ঠানটি প্রথম সাবস্ক্রিপশন সম্পন্ন করলেই তারা পাবে ১০০ বোনাস ক্রেডিট এবং আপনার প্রতিষ্ঠান পাবে ৩০০ ক্রেডিট।</span>
           </div>
         </div>
       </div>
@@ -641,8 +633,8 @@ export function ReferralView() {
                     )}
                   >
                     {ref.status === "REWARDED"
-                      ? `+${toBengaliDigits(ref.referrerBonusCredits)} ক্রেডিট`
-                      : "প্রক্রিয়াধীন (+৫০)"}
+                      ? `+${toBengaliDigits(ref.referrerBonusCredits || 300)} ক্রেডিট`
+                      : "সাবস্ক্রিপশনের অপেক্ষায় (+৩০০)"}
                   </span>
                 </div>
               </article>
@@ -752,11 +744,11 @@ export function ReferralView() {
                     <TableCell className="py-4 px-6 text-right font-headline font-bold font-solaiman">
                       {ref.status === "REWARDED" ? (
                         <span className="text-emerald-600 dark:text-emerald-400 text-sm">
-                          +{toBengaliDigits(ref.referrerBonusCredits)} ক্রেডিট
+                          +{toBengaliDigits(ref.referrerBonusCredits || 300)} ক্রেডিট
                         </span>
                       ) : (
                         <span className="text-amber-600 dark:text-amber-400 text-xs font-normal">
-                          প্রক্রিয়াধীন (+৩০০)
+                          সাবস্ক্রিপশনের অপেক্ষায় (+৩০০)
                         </span>
                       )}
                     </TableCell>
@@ -793,10 +785,10 @@ export function ReferralView() {
               ২
             </div>
             <h4 className="font-headline font-bold text-sm text-foreground">
-              প্রতিষ্ঠান যুক্ত ও সক্রিয়করণ
+              প্রতিষ্ঠান যুক্ত ও সাবস্ক্রিপশন গ্রহণ
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed font-body">
-              নতুন প্রতিষ্ঠানটি শিখনারী প্ল্যাটফর্মে যুক্ত হয়ে অ্যাডমিন আমন্ত্রণ গ্রহণ করবে এবং পোর্টাল চালু করবে।
+              নতুন প্রতিষ্ঠানটি শিখনারী প্ল্যাটফর্মে যুক্ত হয়ে তাদের প্রয়োজনীয় প্যাকেজে প্রথম সাবস্ক্রিপশন সম্পন্ন করবে।
             </p>
           </div>
 
@@ -805,10 +797,10 @@ export function ReferralView() {
               ৩
             </div>
             <h4 className="font-headline font-bold text-sm text-foreground">
-              উভয় পক্ষের বোনাস লাভ
+              উভয় প্রতিষ্ঠানের বোনাস লাভ
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed font-body">
-              নতুন স্কুল যোগদানের সাথে সাথে আপনি পাবেন ৩০০টি ফ্রি এআই ক্রেডিট এবং নতুন স্কুল পাবে ১০০টি ওয়েলকাম ক্রেডিট!
+              প্রথম সাবস্ক্রিপশন নিশ্চিত হতেই আপনার অ্যাকাউন্টে জমা হবে ৩০০ ক্রেডিট এবং আমন্ত্রিত প্রতিষ্ঠান পাবে ১০০ ক্রেডিট বোনাস!
             </p>
           </div>
         </div>

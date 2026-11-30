@@ -1,4 +1,10 @@
-import { createTRPCRouter, superAdminProcedure, tenantMemberProcedure } from "../../trpc"
+import {
+  createTRPCRouter,
+  superAdminProcedure,
+  tenantMemberProcedure,
+  tenantAdminProcedure,
+  tenantOwnerProcedure,
+} from "../../trpc"
 import {
   cancelSubscriptionSchema,
   changeSubscriptionPlanSchema,
@@ -36,11 +42,11 @@ export const subscriptionRouter = createTRPCRouter({
     listSubscriptionPlans(ctx.db, { isActive: true, limit: 20 })
   ),
 
-  getMyInvoices: tenantMemberProcedure.query(({ ctx }) =>
+  getMyInvoices: tenantAdminProcedure.query(({ ctx }) =>
     getTenantInvoices(ctx.db, ctx.tenant.id)
   ),
 
-  requestPlanChange: tenantMemberProcedure
+  requestPlanChange: tenantOwnerProcedure
     .input(requestPlanChangeSchema)
     .mutation(({ ctx, input }) =>
       tenantChangeSubscriptionPlan(ctx.db, ctx.tenant.id, ctx.session.user.id, input)

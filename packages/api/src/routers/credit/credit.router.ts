@@ -1,4 +1,9 @@
-import { createTRPCRouter, tenantMemberProcedure } from "../../trpc"
+import {
+  createTRPCRouter,
+  tenantMemberProcedure,
+  tenantAdminProcedure,
+  tenantOwnerProcedure,
+} from "../../trpc"
 import {
   listCreditTransactionsSchema,
   estimatePaperCostSchema,
@@ -20,13 +25,13 @@ export const creditRouter = createTRPCRouter({
 
   listPacks: tenantMemberProcedure.query(({ ctx }) => listCreditPacks(ctx.db)),
 
-  purchasePack: tenantMemberProcedure
+  purchasePack: tenantOwnerProcedure
     .input(purchaseCreditPackSchema)
     .mutation(({ ctx, input }) =>
       purchaseCreditPack(ctx.db, ctx.tenant.id, input)
     ),
 
-  getTransactions: tenantMemberProcedure
+  getTransactions: tenantAdminProcedure
     .input(listCreditTransactionsSchema)
     .query(({ ctx, input }) =>
       listTenantCreditTransactions(ctx.db, ctx.tenant.id, input)

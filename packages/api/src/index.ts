@@ -1,7 +1,14 @@
 /**
  * Public barrel for @workspace/api.
  */
-export { createTRPCContext } from "./trpc"
+export {
+  createTRPCContext,
+  requireTenantRoles,
+  tenantOwnerProcedure,
+  tenantAdminProcedure,
+  tenantTeacherProcedure,
+} from "./trpc"
+export { TenantRole } from "@workspace/db/main"
 export type {
   TRPCContext,
   AuthedTRPCContext,
@@ -832,6 +839,18 @@ export type { NormalizedQuestionItem } from "./routers/question-bank/question-ba
 export * from "./routers/seen-comprehension/seen-comprehension.schema"
 export * from "./routers/rearrange/rearrange.schema"
 export * from "./routers/content-tracker/content-tracker.schema"
+
+// ── Notification System Exports ─────────────────────────────
+export * from "./routers/notification/notification.schema"
+export { NotificationDispatcher } from "./services/notification-dispatcher"
+export type { DispatchNotificationInput } from "./services/notification-dispatcher"
+export { notificationEmitter } from "./services/notification-events"
+export type { NotificationLiveEvent } from "./services/notification-events"
+export { getFirebaseAdmin, sendMulticastPush } from "./services/firebase-admin"
+
+// ── Team & Member Management Exports ───────────────────────
+export * from "./routers/team/team.schema"
+
 
 
 

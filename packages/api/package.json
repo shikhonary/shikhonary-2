@@ -17,6 +17,7 @@
     "@workspace/db": "workspace:*",
     "@workspace/email": "workspace:*",
     "@workspace/utils": "workspace:*",
+    "firebase-admin": "^14.5.1",
     "server-only": "^0.0.1",
     "superjson": "^2.2.2",
     "zod": "^3.25.0"

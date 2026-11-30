@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
+import { NotificationDispatcher } from "../../services/notification-dispatcher"
 import type {
   SubmitTenantApplicationInput,
   ListTenantApplicationsInput,
@@ -71,7 +72,7 @@ export async function submitTenantApplication(
     })
   }
 
-  return db.onboardingApplication.create({
+  const newApp = await db.onboardingApplication.create({
     data: {
       userId,
       type: input.type || "SCHOOL",
@@ -87,6 +88,25 @@ export async function submitTenantApplication(
       district: true,
     },
   })
+
+  // Real-time & Push notification to all Super Admins
+  void NotificationDispatcher.sendToSuperAdmins(
+    {
+      title: "নতুন প্রতিষ্ঠান নিবন্ধন আবেদন",
+      titleBn: "নতুন প্রতিষ্ঠান নিবন্ধন আবেদন",
+      message: `"${newApp.name}" প্রতিষ্ঠানটি প্ল্যাটফর্মে যুক্ত হতে নতুন নিবন্ধন আবেদন জমা দিয়েছে।`,
+      messageBn: `"${newApp.name}" প্রতিষ্ঠানটি প্ল্যাটফর্মে যুক্ত হতে নতুন নিবন্ধন আবেদন জমা দিয়েছে।`,
+      category: "ONBOARDING",
+      priority: "HIGH",
+      actionUrl: "/tenants/applications",
+      metadata: { applicationId: newApp.id, type: newApp.type },
+    },
+    db
+  ).catch((err) =>
+    console.error("[TenantApplication] Failed sending admin notification:", err)
+  )
+
+  return newApp
 }
 
 export async function getMyTenantApplication(db: PrismaClient, userId: string) {
@@ -195,7 +215,7 @@ export async function rejectTenantApplication(
     throw new TRPCError({ code: "NOT_FOUND", message: "আবেদন খুঁজে পাওয়া যায়নি।" })
   }
 
-  return db.onboardingApplication.update({
+  const updatedApp = await db.onboardingApplication.update({
     where: { id: input.id },
     data: {
       status: "REJECTED",
@@ -204,4 +224,23 @@ export async function rejectTenantApplication(
       reviewedAt: new Date(),
     },
   })
+
+  // Notify the applicant
+  void NotificationDispatcher.send(
+    {
+      userId: application.userId,
+      title: "প্রতিষ্ঠান নিবন্ধন আবেদনের সিদ্ধান্ত",
+      titleBn: "প্রতিষ্ঠান নিবন্ধন আবেদনের সিদ্ধান্ত",
+      message: `আপনার "${application.name}" প্রতিষ্ঠানের নিবন্ধন আবেদনটি পর্যালোচনা শেষে নামঞ্জুর করা হয়েছে। কারণ: ${input.rejectionReason}`,
+      messageBn: `আপনার "${application.name}" প্রতিষ্ঠানের নিবন্ধন আবেদনটি পর্যালোচনা শেষে নামঞ্জুর করা হয়েছে। কারণ: ${input.rejectionReason}`,
+      category: "ONBOARDING",
+      priority: "NORMAL",
+      actionUrl: "/onboarding",
+    },
+    db
+  ).catch((err) =>
+    console.error("[TenantApplication] Failed sending applicant notification:", err)
+  )
+
+  return updatedApp
 }

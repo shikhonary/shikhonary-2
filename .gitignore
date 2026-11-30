@@ -48,5 +48,8 @@ packages/db/generated/
 *.tsbuildinfo
 next-env.d.ts
 
+# credentials
+service-account*.json
+
 # local agent configs
 .agents/

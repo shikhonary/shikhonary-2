@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "cross-env NODE_OPTIONS=\"--disable-warning=DEP0205\" next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -29,6 +29,7 @@
     "better-auth": "latest",
     "client-only": "^0.0.1",
     "date-fns": "^4.4.0",
+    "firebase": "^13.4.0",
     "katex": "^0.16.21",
     "lucide-react": "^1.25.0",
     "next": "16.2.6",
@@ -52,6 +53,7 @@
     "@types/react-dom": "^19",
     "@workspace/eslint-config": "workspace:^",
     "@workspace/typescript-config": "workspace:*",
+    "cross-env": "^10.1.0",
     "eslint": "^9",
     "typescript": "^5"
   }

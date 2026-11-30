@@ -140,6 +140,25 @@ export const MobileSubscriptionView: React.FC<MobileSubscriptionViewProps> = ({
       <main className="px-2.5 py-3 space-y-4">
         {activeTab === "plans" && (
           <div className="space-y-4">
+            {subscriptionDetails?.pendingReferralBonus && (
+              <div className="rounded-2xl border border-amber-500/30 bg-amber-50/60 dark:bg-amber-950/20 p-3.5 space-y-1.5 shadow-xs font-solaiman">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="size-4 text-amber-500 shrink-0" />
+                    <span className="font-bold text-xs text-slate-900 dark:text-foreground">
+                      প্রথম সাবস্ক্রিপশনে ১০০ বোনাস ক্রেডিট!
+                    </span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
+                    +১০০ বোনাস
+                  </span>
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {subscriptionDetails.pendingReferralBonus.referrerName}-এর আমন্ত্রণে প্রথম সাবস্ক্রিপশন সম্পন্ন করলেই আপনার অ্যাকাউন্টে ১০০ বোনাস ক্রেডিট জমা হবে।
+                </p>
+              </div>
+            )}
+
             <BillingCycleToggle
               value={billingCycle}
               onChange={onBillingCycleChange}

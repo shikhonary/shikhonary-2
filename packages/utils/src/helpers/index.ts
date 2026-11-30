@@ -34,17 +34,42 @@ export function truncateText(text: string, maxLength: number): string {
   return `${text.slice(0, maxLength)}...`
 }
 
+const PLATFORM_RESERVED_SUBDOMAINS = new Set([
+  "www",
+  "app",
+  "portal",
+  "admin",
+  "dashboard",
+  "api",
+  "auth",
+  "tenant",
+  "staging",
+  "preview",
+  "mail",
+  "cdn",
+])
+
+// Known cloud provider domains that run the platform itself rather than a single tenant
+const PLATFORM_HOSTING_DOMAINS = [
+  "vercel.app",
+  "railway.app",
+  "onrender.com",
+  "fly.dev",
+  "pages.dev",
+  "workers.dev",
+]
+
 /**
  * Parses a tenant slug or custom domain from an HTTP Host header value.
  *
  * Resolution logic:
  *  1. Localhost subdomains   → "test.localhost[:port]"  → slug = "test"
- *  2. Main-domain subdomains → "test.up-hub.com"        → slug = "test"
- *  3. Custom domains         → "myunion.gov.bd"         → customDomain = "myunion.gov.bd"
- *  4. Bare root / unknown    → "localhost" / "up-hub.com" → both null
+ *  2. Main-domain subdomains → "test.shikhonary.com"    → slug = "test"
+ *  3. Custom domains         → "myinstitution.edu.bd"   → customDomain = "myinstitution.edu.bd"
+ *  4. Bare root / platform   → "shikhonary.com", "app.shikhonary.com", "localhost" → both null
  *
  * @param host        Raw value of the HTTP Host header (may include port)
- * @param mainDomain  The root domain of the platform (e.g. "up-hub.com").
+ * @param mainDomain  The root domain of the platform (e.g. "shikhonary.com").
  *                    Callers should derive this from their env vars and pass it in.
  *                    Defaults to "" which means only localhost subdomain detection runs.
  */
@@ -54,8 +79,8 @@ export function parseTenantHost(
 ): { slug: string | null; customDomain: string | null } {
   if (!host) return { slug: null, customDomain: null }
 
-  // Strip port (e.g. "test.localhost:3001" → "test.localhost")
-  const clean = host.split(":")[0] ?? ""
+  // Strip port (e.g. "test.localhost:3001" → "test.localhost", "basic.bec-admin.cloud:443" → "basic.bec-admin.cloud")
+  const clean = (host.split(":")[0] ?? "").toLowerCase().trim()
   if (!clean) return { slug: null, customDomain: null }
 
   // ── Localhost subdomains ──────────────────────────────────────────────────
@@ -63,26 +88,66 @@ export function parseTenantHost(
   if (clean.endsWith("localhost")) {
     const parts = clean.split(".")
     const sub = parts.length === 2 ? parts[0] : null
-    if (sub && sub !== "www") return { slug: sub, customDomain: null }
+    if (sub && !PLATFORM_RESERVED_SUBDOMAINS.has(sub)) {
+      return { slug: sub, customDomain: null }
+    }
     return { slug: null, customDomain: null }
   }
 
-  // ── Main-domain subdomains ────────────────────────────────────────────────
-  // "test.up-hub.com" → sub = "test"
-  const root = mainDomain.replace(/^https?:\/\//, "")
+  // Normalize root domain: strip protocol, path, and port
+  const root = mainDomain
+    .replace(/^https?:\/\//, "")
+    .split("/")[0]
+    ?.split(":")[0]
+    ?.toLowerCase()
+    .trim() ?? ""
+
+  // ── Exact Platform Root Match ─────────────────────────────────────────────
+  // e.g. "bec-admin.cloud" or "shikhonary.com" bare domain
+  if (root && clean === root) {
+    return { slug: null, customDomain: null }
+  }
+
+  // ── Explicit Main-domain subdomains ───────────────────────────────────────
+  // e.g. "basic.bec-admin.cloud" with root "bec-admin.cloud" → sub = "basic"
   if (root && clean !== root && clean.endsWith(`.${root}`)) {
     const sub = clean.slice(0, -(root.length + 1))
-    if (sub && sub !== "www") return { slug: sub, customDomain: null }
+    // If it's a platform subdomain (e.g. app.shikhonary.com, admin.shikhonary.com), it's not a tenant slug
+    if (sub && !PLATFORM_RESERVED_SUBDOMAINS.has(sub)) {
+      return { slug: sub, customDomain: clean }
+    }
     return { slug: null, customDomain: null }
+  }
+
+  // Ignore common hosting provider domains & raw IP addresses so they aren't treated as tenant custom domains
+  const isHostingProvider = PLATFORM_HOSTING_DOMAINS.some(
+    (domain) => clean === domain || clean.endsWith(`.${domain}`)
+  )
+  const isIpAddress = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(clean)
+
+  if (isHostingProvider || isIpAddress) {
+    return { slug: null, customDomain: null }
+  }
+
+  // ── Multi-part Subdomain / Platform Fallback ───────────────────────────────
+  // Handles cases where root is not set, set to localhost:3001, or platform is deployed
+  // on a custom domain like "basic.bec-admin.cloud" (parts >= 3: ["basic", "bec-admin", "cloud"])
+  const cleanParts = clean.split(".")
+  if (cleanParts.length >= 3) {
+    const candidateSub = cleanParts[0]
+    // If first segment is not a reserved system subdomain and is a valid slug format
+    if (candidateSub && !PLATFORM_RESERVED_SUBDOMAINS.has(candidateSub) && /^[a-z0-9-]+$/.test(candidateSub)) {
+      return { slug: candidateSub, customDomain: clean }
+    }
+    // If it's a reserved subdomain like "admin.bec-admin.cloud", it's a platform route, not a tenant
+    if (candidateSub && PLATFORM_RESERVED_SUBDOMAINS.has(candidateSub)) {
+      return { slug: null, customDomain: null }
+    }
   }
 
   // ── Custom domain ─────────────────────────────────────────────────────────
-  // Anything that is not the bare root domain is treated as a custom domain
-  if (!root || clean !== root) {
-    return { slug: null, customDomain: clean }
-  }
-
-  return { slug: null, customDomain: null }
+  // A verified external custom domain configured for an institution (e.g. "school.edu.bd")
+  return { slug: null, customDomain: clean }
 }
 
 /**

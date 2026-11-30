@@ -2,6 +2,8 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { useQueryClient } from "@tanstack/react-query"
+import { useNotifications } from "@/modules/notification/hooks/use-notifications"
 import { authClient } from "@workspace/auth/client"
 import {
   LayoutDashboard,
@@ -28,6 +30,7 @@ import {
   Hash,
   SlidersHorizontal,
   Inbox,
+  Share2,
   type LucideIcon,
 } from "lucide-react"
 import Image from "next/image"
@@ -56,6 +59,7 @@ const navGroups: NavGroup[] = [
     items: [
       { href: "/tenants", label: "Schools & Colleges", icon: GraduationCap },
       { href: "/tenants/applications", label: "Onboarding Requests", icon: Inbox },
+      { href: "/refer", label: "Referral Program", icon: Share2 },
     ],
   },
   {
@@ -144,10 +148,22 @@ interface SideNavProps {
 export function SideNav({ isCollapsed = false, onToggle }: SideNavProps) {
   const pathname = usePathname()
   const router = useRouter()
+  const queryClient = useQueryClient()
+
+  const { unregisterDeviceToken } = useNotifications()
 
   const handleSignOut = async () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("shikhonary_signing_out", "true")
+    }
+    try {
+      await unregisterDeviceToken()
+    } catch {
+      // Ignore if device token unregister fails
+    }
+    queryClient.clear()
     await authClient.signOut()
-    router.push("/auth/sign-in")
+    window.location.href = "/auth/sign-in"
   }
 
   return (

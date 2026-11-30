@@ -7,5 +7,9 @@ export const metadata: Metadata = {
 }
 
 export default function ResourcePricingPage() {
-  return <ResourcePricingView />
+  return (
+    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200">
+      <ResourcePricingView />
+    </div>
+  )
 }

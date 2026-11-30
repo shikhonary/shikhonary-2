@@ -17,8 +17,9 @@ import { TrustAndSupportSection } from "../components/trust-and-support/trust-an
 import { PlanChangeModal } from "../components/modals/plan-change-modal"
 import { CreditRechargeModal } from "../components/credits/credit-recharge-modal"
 import { MobileSubscriptionView } from "../components/mobile/mobile-subscription-view"
-import { naturalizePlanName, naturalizePlanDescription } from "../../utils"
+import { naturalizePlanName, naturalizePlanDescription, toBengaliDigits } from "../../utils"
 import type { SubscriptionPlanItem, BillingCycle } from "../../types"
+import { Sparkles } from "lucide-react"
 
 export const SubscriptionPlansView: React.FC = () => {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("MONTHLY")
@@ -113,6 +114,28 @@ export const SubscriptionPlansView: React.FC = () => {
             onOpenRechargeModal={() => setIsRechargeModalOpen(true)}
           />
 
+          {/* Pending Referral Bonus Welcome Offer Banner */}
+          {subscriptionDetails?.pendingReferralBonus && (
+            <div className="rounded-2xl border border-amber-500/30 bg-amber-50/60 dark:bg-amber-950/20 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs font-solaiman">
+              <div className="flex items-center gap-3">
+                <div className="size-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/20">
+                  <Sparkles className="size-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-foreground">
+                    রেফারেল অফার: প্রথম সাবস্ক্রিপশনে ১০০ বোনাস ক্রেডিট!
+                  </h4>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                    {subscriptionDetails.pendingReferralBonus.referrerName}-এর আমন্ত্রণে যুক্ত থাকায় যেকোনো পেইড প্ল্যানে প্রথম সাবস্ক্রিপশন সম্পন্ন করলেই আপনার ওয়ালেটে ১০০ বোনাস ক্রেডিট স্বয়ংক্রিয়ভাবে জমা হবে।
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0 self-start sm:self-auto">
+                +{toBengaliDigits(subscriptionDetails.pendingReferralBonus.bonusCredits || 100)} বোনাস ক্রেডিট
+              </span>
+            </div>
+          )}
+
           {/* Available Subscription Plans Grid */}
           <section className="space-y-4 pt-4">
             <div className="text-center space-y-1">
@@ -174,6 +197,7 @@ export const SubscriptionPlansView: React.FC = () => {
           setIsModalOpen(false)
           setSelectedPlanForModal(null)
         }}
+        pendingReferralBonus={subscriptionDetails?.pendingReferralBonus}
       />
 
       {/* Credit Recharge Top-up Modal */}

@@ -33,9 +33,11 @@ export interface TenantInfo {
   email?: string | null;
 }
 
+export type TenantRole = "OWNER" | "ADMIN" | "TEACHER" | "OPERATOR";
+
 export interface MembershipInfo {
   id: string;
-  role: string;
+  role: TenantRole | string;
   joinedAt: Date;
 }
 
@@ -123,4 +125,24 @@ export function useTenant(): TenantContextValue {
     throw new Error("useTenant must be used within TenantProvider");
   }
   return ctx;
+}
+
+/**
+ * Access the tenant role and pre-calculated permissions for the current user.
+ */
+export function useTenantRole() {
+  const { membership } = useTenant();
+  const role = (membership?.role as TenantRole) || "TEACHER";
+
+  return {
+    role,
+    isOwner: role === "OWNER",
+    isAdmin: role === "ADMIN" || role === "OWNER",
+    isTeacher: role === "TEACHER",
+    isOperator: role === "OPERATOR",
+    canManageBilling: role === "OWNER",
+    canManageBranding: role === "OWNER" || role === "ADMIN",
+    canManageMembers: role === "OWNER" || role === "ADMIN",
+    canCreateExams: role === "OWNER" || role === "ADMIN" || role === "TEACHER",
+  };
 }

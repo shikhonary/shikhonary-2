@@ -9,7 +9,7 @@
   "scripts": {
     "lint": "eslint \"src/**/*.ts*\"",
     "typecheck": "tsc --noEmit",
-    "dev": "email dev -d src/emails -p 3005"
+    "dev": "cross-env NODE_OPTIONS=\"--disable-warning=DEP0205\" email dev -d src/emails -p 3005"
   },
   "dependencies": {
     "@react-email/components": "^0.0.31",
@@ -18,11 +18,13 @@
     "resend": "^4.0.1"
   },
   "devDependencies": {
+    "@react-email/ui": "^6.11.17",
     "@types/node": "^20.0.0",
     "@types/react": "^19.0.0",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
-    "react-email": "^3.0.3",
+    "cross-env": "^10.1.0",
+    "react-email": "^6.11.17",
     "typescript": "^5"
   }
 }

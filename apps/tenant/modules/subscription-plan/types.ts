@@ -93,6 +93,10 @@ export interface TenantSubscriptionDetails {
     storageMB: number
     credits: number
   }
+  pendingReferralBonus?: {
+    bonusCredits: number
+    referrerName: string
+  } | null
 }
 
 export interface InvoiceItem {

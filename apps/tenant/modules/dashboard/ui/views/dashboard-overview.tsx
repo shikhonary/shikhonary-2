@@ -1,48 +1,50 @@
-"use client"
+"use client";
 
-import React from "react"
-import { trpc } from "@/trpc/client"
-import { useQuery } from "@tanstack/react-query"
-import { DashboardHero } from "../components/dashboard-hero"
-import { DashboardStatCards } from "../components/dashboard-stat-cards"
-import { RecentQuestionPapers } from "../components/recent-question-papers"
-import { ClassDistributionChart } from "../components/class-distribution-chart"
-import { CreditPlanCard } from "../components/credit-plan-card"
-import { RecentActivityTimeline } from "../components/recent-activity-timeline"
-import { Skeleton } from "@workspace/ui/components/skeleton"
+import React from "react";
+import { trpc } from "@/trpc/client";
+import { useQuery } from "@tanstack/react-query";
+import { DashboardHero } from "../components/dashboard-hero";
+import { DashboardStatCards } from "../components/dashboard-stat-cards";
+import { RecentQuestionPapers } from "../components/recent-question-papers";
+import { AcademicQuickLaunch } from "../components/academic-quick-launch";
+import { ClassDistributionChart } from "../components/class-distribution-chart";
+import { CreditPlanCard } from "../components/credit-plan-card";
+import { RecentActivityTimeline } from "../components/recent-activity-timeline";
+import { Skeleton } from "@workspace/ui/components/skeleton";
 
 export function DashboardOverview() {
-  const { data, isLoading, error } = useQuery(
+  const { data, isLoading } = useQuery(
     trpc.tenantDashboard.stats.queryOptions()
-  )
+  );
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-6">
+      <div className="w-full space-y-5 sm:space-y-6">
         {/* Hero skeleton */}
-        <Skeleton className="h-44 w-full rounded-3xl" />
+        <Skeleton className="h-28 sm:h-32 w-full rounded-2xl sm:rounded-3xl" />
 
         {/* Stat cards skeleton */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
         </div>
 
         {/* Content grid skeleton */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <Skeleton className="h-80 rounded-3xl" />
-            <Skeleton className="h-60 rounded-3xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+          <div className="lg:col-span-2 space-y-5">
+            <Skeleton className="h-72 rounded-2xl sm:rounded-3xl" />
+            <Skeleton className="h-44 rounded-2xl sm:rounded-3xl" />
           </div>
-          <div className="space-y-6">
-            <Skeleton className="h-64 rounded-3xl" />
-            <Skeleton className="h-64 rounded-3xl" />
+          <div className="space-y-5">
+            <Skeleton className="h-44 rounded-2xl sm:rounded-3xl" />
+            <Skeleton className="h-44 rounded-2xl sm:rounded-3xl" />
+            <Skeleton className="h-48 rounded-2xl sm:rounded-3xl" />
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   const metrics = data?.metrics || {
@@ -52,45 +54,44 @@ export function DashboardOverview() {
     totalQuestions: 0,
     creditBalance: 0,
     lifetimeCreditsSpent: 0,
-  }
+  };
 
-  const recentPapers = data?.recentPapers || []
-  const classDistribution = data?.classDistribution || []
-  const recentHistory = data?.recentHistory || []
-  const subscription = data?.subscription || null
+  const recentPapers = data?.recentPapers || [];
+  const classDistribution = data?.classDistribution || [];
+  const recentHistory = data?.recentHistory || [];
+  const subscription = data?.subscription || null;
 
   return (
-    <div className="w-full space-y-6 sm:space-y-8 animate-in fade-in duration-200">
-      {/* 1. Hero / Header Banner */}
+    <div className="w-full space-y-5 sm:space-y-6 animate-in fade-in duration-200">
+      {/* 1. Slim Modern Hero & Quick Launch Strip */}
       <DashboardHero />
 
-      {/* 2. Key Metrics Row */}
+      {/* 2. Key Metrics Row (4 Compact KPI Cards) */}
       <DashboardStatCards metrics={metrics} />
 
-      {/* 3. Main Operational Grid: 2/3 and 1/3 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column (2/3 width on desktop) */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Recent Question Papers */}
+      {/* 3. Main Operational Workspace (2/3 Hub + 1/3 Intelligence Rail) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
+        {/* Left Column (2/3 width on desktop): Recent Papers Hub + Academic Launch */}
+        <div className="lg:col-span-2 space-y-5">
           <RecentQuestionPapers papers={recentPapers} />
-
-          {/* Class-wise Question Paper Breakdown */}
-          <ClassDistributionChart data={classDistribution} />
+          <AcademicQuickLaunch />
         </div>
 
-        {/* Right Column (1/3 width on desktop) */}
-        <div className="space-y-6">
+        {/* Right Column (1/3 width on desktop): Insights, Wallet & Timeline */}
+        <div className="space-y-5">
           {/* AI Credits & Subscription Tier */}
           <CreditPlanCard
             creditBalance={metrics.creditBalance}
             subscription={subscription}
           />
 
-          {/* Audit History & AI Action Timeline */}
+          {/* Class-wise Question Paper Breakdown */}
+          <ClassDistributionChart data={classDistribution} />
+
+          {/* Audit History & Activity Timeline */}
           <RecentActivityTimeline history={recentHistory} />
         </div>
       </div>
     </div>
-  )
+  );
 }
-

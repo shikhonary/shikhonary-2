@@ -13,56 +13,71 @@ import { TenantProvider } from "@/modules/layout/ui/components/tenant-provider";
 const PreviewLayout = async ({ children }: { children: React.ReactNode }) => {
   const reqHeaders = await headers();
   
-  // 1. Resolve tenant from hostname using shared parseTenantHost helper.
-  const host = reqHeaders.get("host");
-  const { slug, customDomain } = parseTenantHost(host, process.env["NEXT_PUBLIC_APP_URL"]);
+  // 1. Resolve tenant from hostname using shared parseTenantHost helper (supports reverse proxies).
+  const host = reqHeaders.get("x-forwarded-host") || reqHeaders.get("host");
+  const platformDomain =
+    process.env["NEXT_PUBLIC_TENANT_URL"] ||
+    process.env["NEXT_PUBLIC_APP_URL"] ||
+    process.env["BETTER_AUTH_URL"];
+  const { slug, customDomain } = parseTenantHost(host, platformDomain);
 
-  let tenantWhere:
-    | { slug: string; isActive: boolean; isSuspended: boolean }
-    | { customDomain: string; customDomainVerified: boolean; isActive: boolean; isSuspended: boolean }
-    | null = null;
+  let tenant = null;
 
-  if (slug) {
-    tenantWhere = { slug, isActive: true, isSuspended: false };
-  } else if (customDomain) {
-    tenantWhere = { customDomain, customDomainVerified: true, isActive: true, isSuspended: false };
-  } else {
-    // Bare localhost (no subdomain) — fall back to the first active tenant.
-    const firstTenant = await db.tenant.findFirst({
-      where: { isActive: true },
-      select: { slug: true },
+  if (slug || customDomain) {
+    tenant = await db.tenant.findFirst({
+      where: {
+        OR: [
+          ...(slug ? [{ slug }, { subdomain: slug }] : []),
+          ...(customDomain ? [{ customDomain }] : []),
+        ],
+      },
+      select: {
+        id: true,
+        name: true,
+        nameBn: true,
+        slug: true,
+        logo: true,
+        isActive: true,
+        isSuspended: true,
+        phone: true,
+        email: true,
+        divisionId: true,
+        districtId: true,
+        upazilaId: true,
+        unionId: true,
+        division: { select: { name: true, nameBn: true } },
+        district: { select: { name: true, nameBn: true } },
+        upazila: { select: { name: true, nameBn: true } },
+        union: { select: { name: true, nameBn: true } },
+      },
     });
-    if (firstTenant) {
-      tenantWhere = { slug: firstTenant.slug, isActive: true, isSuspended: false };
-    }
   }
 
-  if (!tenantWhere) {
-    notFound();
+  if (!tenant) {
+    // Bare localhost / fallback — fall back to the first active tenant.
+    tenant = await db.tenant.findFirst({
+      where: { isActive: true, isSuspended: false },
+      select: {
+        id: true,
+        name: true,
+        nameBn: true,
+        slug: true,
+        logo: true,
+        isActive: true,
+        isSuspended: true,
+        phone: true,
+        email: true,
+        divisionId: true,
+        districtId: true,
+        upazilaId: true,
+        unionId: true,
+        division: { select: { name: true, nameBn: true } },
+        district: { select: { name: true, nameBn: true } },
+        upazila: { select: { name: true, nameBn: true } },
+        union: { select: { name: true, nameBn: true } },
+      },
+    });
   }
-
-  const tenant = await db.tenant.findFirst({
-    where: tenantWhere,
-    select: {
-      id: true,
-      name: true,
-      nameBn: true,
-      slug: true,
-      logo: true,
-      isActive: true,
-      isSuspended: true,
-      phone: true,
-      email: true,
-      divisionId: true,
-      districtId: true,
-      upazilaId: true,
-      unionId: true,
-      division: { select: { name: true, nameBn: true } },
-      district: { select: { name: true, nameBn: true } },
-      upazila: { select: { name: true, nameBn: true } },
-      union: { select: { name: true, nameBn: true } },
-    },
-  });
 
   if (!tenant) {
     notFound();

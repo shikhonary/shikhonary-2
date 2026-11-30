@@ -48,7 +48,7 @@ export function InviteAdminModal() {
         tenantId,
         email: email.trim(),
         name: name.trim() || undefined,
-        role,
+        role: role as "OWNER" | "ADMIN" | "TEACHER" | "OPERATOR",
         message: message.trim() || undefined,
       })
       toast.success(`${email}-এর জন্য আমন্ত্রণ লিঙ্ক সফলভাবে তৈরি ও পাঠানো হয়েছে।`)

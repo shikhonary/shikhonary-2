@@ -1,10 +1,36 @@
 {
-  "subjectId": "cmwxhwt2a00006ctoeigqqb3a",
+  "subjectId": "cmx1krgn90000a8too6ceoxda",
   "className": "Nine",
-  "chapterTitle": "কেন্দ্রীয় ব্যাংক",
+  "chapterTitle": "বাংলাদেশ সরকারের অর্থব্যবস্থা",
   "questions": [
     {
-      "question": "কেন্দ্রীয় ব্যাংকের উৎপত্তির কারণ ব্যাখ্যা করো।",
+      "question": "সরকারি অর্থব্যবস্থা বলতে কী বোঝায়?",
+      "answer": null,
+      "reference": [
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা",
+        "বাংলাদেশ বিমানবাহিনী শাহীন কলেজ, চট্টগ্রাম",
+        "যশোর জিলা স্কুল"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "বাংলাদেশের সরকারি আয়ের প্রধান উৎস কয়টি এবং কী কী?",
+      "answer": null,
+      "reference": [
+        "নোয়াখালী জিলা স্কুল"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "কর ও মুনাফার মধ্যে পার্থক্য কী?",
       "answer": null,
       "reference": [],
       "difficulty": "MEDIUM",
@@ -14,7 +40,20 @@
       "attachmentDescription": null
     },
     {
-      "question": "অর্থ বা মুদ্রা বাজার সম্পর্কে ধারণা দাও।",
+      "question": "আবগারি শুল্ক বলতে কী বোঝায়? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "ঢাকা বোর্ড ২০২৬",
+        "রাজশাহী বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "আয়করকে কেন বাংলাদেশ সরকারের আয়ের মূল উৎস বলা হয়?",
       "answer": null,
       "reference": [],
       "difficulty": "MEDIUM",
@@ -24,7 +63,7 @@
       "attachmentDescription": null
     },
     {
-      "question": "জনকল্যাণমূলক অমুনাফাভোগী প্রতিষ্ঠান সম্পর্কে লেখো।",
+      "question": "সরকার আয় করে কেন?",
       "answer": null,
       "reference": [],
       "difficulty": "MEDIUM",
@@ -34,9 +73,14 @@
       "attachmentDescription": null
     },
     {
-      "question": "কেন্দ্রীয় ব্যাংকের উদ্দেশ্য ব্যাখ্যা করো।",
+      "question": "মূল্য সংযোজন কর বলতে কী বোঝায়? অথবা, মূল্য সংযোজন কর বা VAT এর ধারণা উদাহরণসহ বোঝাও।",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "ঢাকা বোর্ড ২০২৬",
+        "কৃষি বিশ্ববিদ্যালয় হাই স্কুল, ময়মনসিংহ",
+        "যশোর জিলা স্কুল",
+        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -44,9 +88,13 @@
       "attachmentDescription": null
     },
     {
-      "question": "মূলধন বাজার ও মুদ্রা বাজারের মধ্যে পার্থক্য তুলে ধরো।",
+      "question": "মূল্য সংযোজন কর কীভাবে আরোপ করা হয়? ব্যাখ্যা করো। অথবা, দ্রব্যের মূল্যের সাথে যে কর আরোপ করা হয় তা কোন ধরনের কর?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "বরিশাল বোর্ড ২০২৬",
+        "বাংলাদেশ নৌবাহিনী স্কুল ও কলেজ, চট্টগ্রাম",
+        "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -54,9 +102,12 @@
       "attachmentDescription": null
     },
     {
-      "question": "মুদ্রা বাজার নিয়ন্ত্রণ সম্পর্কে লেখো।",
+      "question": "আবগারি শুল্ক ধার্য করার উদ্দেশ্য কী? ব্যাখ্যা করো। অথবা, আবগারি শুল্ক কেন আরোপ করা হয়?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "চট্টগ্রাম বোর্ড ২০২৬",
+        "নৌবাহিনী কলেজ, ঢাকা"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -64,9 +115,27 @@
       "attachmentDescription": null
     },
     {
-      "question": "মুদ্রা বাজার নিয়ন্ত্রণের প্রয়োজনীয়তা দেখা দেয় কেন?",
+      "question": "সম্পূরক শুল্ক কাকে বলে? অথবা, সম্পূরক শুল্কের ধারণা দাও।",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "ঢাকা রেসিডেনসিয়াল মডেল কলেজ",
+        "বাংলাদেশ নৌবাহিনী স্কুল ও কলেজ, চট্টগ্রাম"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "সম্পূরক শুল্ক কেন আরোপ করা হয়? ব্যাখ্যা করো। অথবা, কীভাবে সম্পূরক শুল্ক আরোপ করা হয়?",
+      "answer": null,
+      "reference": [
+        "সিলেট বোর্ড ২০২৬",
+        "যশোর বোর্ড ২০২৬",
+        "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়",
+        "কুমিল্লা বোর্ড ২০২৬"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -74,9 +143,36 @@
       "attachmentDescription": null
     },
     {
-      "question": "'অর্থব্যবস্থার নিয়ন্ত্রক হিসেবে কেন্দ্রীয় ব্যাংক জন্ম লাভ করে'— মতামত দাও।",
+      "question": "কর রাজস্ব বলতে কী বোঝায়?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "রাজশাহী বোর্ড ২০২৬",
+        "সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "ভূমি উন্নয়ন কর কাকে বলে?",
+      "answer": null,
+      "reference": [
+        "জালালাবাদ ক্যান্টনমেন্ট বোর্ড হাই স্কুল, সিলেট"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "আয়কর সম্পর্কে সংক্ষেপে লেখো।",
+      "answer": null,
+      "reference": [
+        "কুষ্টিয়া সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -84,9 +180,35 @@
       "attachmentDescription": null
     },
     {
-      "question": "সম্পদের সুষম বণ্টন কী? ব্যাখ্যা দাও।",
+      "question": "মূল্য সংযোজন কর কাকে বলে? বাংলাদেশে কোন অর্থ বছর থেকে মূল্য সংযোজন কর চালু করা হয়েছে? মাথাপিছু জিডিপি পাওয়ার সূত্রটি লেখো।",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "সরকারি করোনেশন মাধ্যমিক বালিকা বিদ্যালয়, খুলনা"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "টোল ও লেভি বলতে কী বোঝায়?",
+      "answer": null,
+      "reference": [
+        "সরকারি করোনেশন মাধ্যমিক বালিকা বিদ্যালয়, খুলনা"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "সরকার কেন জনস্বাস্থ্য খাতে অর্থ ব্যয় করে?",
+      "answer": null,
+      "reference": [
+        "ময়মনসিংহ বোর্ড ২০২৬"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -94,9 +216,11 @@
       "attachmentDescription": null
     },
     {
-      "question": "কেন্দ্রীয় ব্যাংক কীভাবে মূলধন গঠনে সহায়তা করে?",
+      "question": "প্রতিরক্ষা খাতের ব্যয় অপ্রকাশিত থাকে কেন?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "সিলেট বোর্ড ২০২৬"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -104,18 +228,23 @@
       "attachmentDescription": null
     },
     {
-      "question": "সুসংগঠিত ব্যাংকিং ব্যবস্থা সম্পর্কে লেখো।",
+      "question": "সামাজিক নিরাপত্তা কর্মসূচিতে সরকারের ব্যয় কী কী?",
       "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
+      "reference": [
+        "নোয়াখালী জিলা স্কুল"
+      ],
+      "difficulty": "EASY",
       "isMath": false,
       "hasAttachment": false,
+      "attachmentType": null,
       "attachmentDescription": null
     },
     {
-      "question": "কেন্দ্রীয় ব্যাংক কীভাবে সহজ বিনিময় মাধ্যম সৃষ্টি করে?",
+      "question": "সরকার পরিবহন ও যোগাযোগ খাতে ব্যয় করে কেন?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -123,9 +252,12 @@
       "attachmentDescription": null
     },
     {
-      "question": "মুদ্রার ক্রয়ক্ষমতা নিয়ন্ত্রণ সম্পর্কে ব্যাখ্যা দাও।",
+      "question": "শিক্ষা ও প্রযুক্তি খাতে সরকারের পর্যাপ্ত অর্থ ব্যয় করা প্রয়োজন কেন? অথবা, শিক্ষা ও প্রযুক্তি খাতে সরকার পর্যাপ্ত অর্থ ব্যয় করে কেন?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "যশোর বোর্ড ২০২৬",
+        "নৌবাহিনী কলেজ, ঢাকা"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -133,9 +265,11 @@
       "attachmentDescription": null
     },
     {
-      "question": "বৈদেশিক মুদ্রার তহবিল সংরক্ষণ সম্পর্কে আলোচনা করো।",
+      "question": "শিক্ষার উন্নয়নে বাংলাদেশ সরকার কীভাবে অর্থ ব্যয় করে?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "কৃষি বিশ্ববিদ্যালয় হাই স্কুল, ময়মনসিংহ"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -143,9 +277,11 @@
       "attachmentDescription": null
     },
     {
-      "question": "'সরকারের ঋণ গ্রহণে তদারকি করে কেন্দ্রীয় ব্যাংক'— আলোচনা করো।",
+      "question": "দারিদ্র্য বিমোচনে সরকারের ভূমিকা লেখো।",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "সফিউদ্দিন সরকার একাডেমি এন্ড কলেজ, গাজীপুর"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -153,9 +289,25 @@
       "attachmentDescription": null
     },
     {
-      "question": "সরকারের উপদেষ্টা হিসেবে কেন্দ্রীয় ব্যাংকের কাজ উল্লেখ করো।",
+      "question": "বাজেট বলতে কী বোঝায়?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "নেত্রকোণা সরকারি বালিকা উচ্চ বিদ্যালয়",
+        "পাবনা জিলা স্কুল",
+        "যশোর জিলা স্কুল"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "বাজেটকে সরকারি অর্থব্যবস্থার মূল চালিকাশক্তি বলা হয় কেন?",
+      "answer": null,
+      "reference": [
+        "নৌবাহিনী কলেজ, ঢাকা"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -163,9 +315,11 @@
       "attachmentDescription": null
     },
     {
-      "question": "'কেন্দ্রীয় ব্যাংক ঋণের শেষ আশ্রয়স্থল'— ব্যাখ্যা করো।",
+      "question": "অসম বাজেট শ্রেণিবিভাগ ব্যাখ্যা করো।",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "দিনাজপুর বোর্ড ২০২৬"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -173,9 +327,49 @@
       "attachmentDescription": null
     },
     {
-      "question": "শিল্প উন্নয়নে কেন্দ্রীয় ব্যাংকের ভূমিকা উল্লেখ করো।",
+      "question": "মূলধন বাজেটের ধারণা দাও। অথবা, মূলধন বাজেট কাকে বলে?",
+      "answer": null,
+      "reference": [
+        "বিএএফ শাহীন কলেজ, তেজগাঁও, ঢাকা",
+        "ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, রংপুর",
+        "সরকারি হরচন্দ্র বালিকা উচ্চ বিদ্যালয়, ঝালকাঠি",
+        "যশোর জিলা স্কুল"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "ঘাটতি বাজেট বলতে কী বোঝায়?",
       "answer": null,
       "reference": [],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চলতি বাজেট বলতে কী বোঝায়?",
+      "answer": null,
+      "reference": [
+        "ঢাকা বোর্ড ২০২৬",
+        "বিএএফ শাহীন কলেজ, তেজগাঁও, ঢাকা"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চলতি বাজেটকে অ-উন্নয়ন বাজেট বলা হয় কেন? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "বরিশাল বোর্ড ২০২৬"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -183,9 +377,23 @@
       "attachmentDescription": null
     },
     {
-      "question": "'কেন্দ্রীয় ব্যাংক একটি আন্তর্জাতিক সম্পর্ক স্থাপনকারী প্রতিষ্ঠান'— মতামত দাও।",
+      "question": "বাংলাদেশের বাজেটকে সাধারণত কয়ভাগে বিভক্ত করে উপস্থাপন করা হয় এবং এগুলো কী কী? তা লেখো।",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "সরকারি করোনেশন মাধ্যমিক বালিকা বিদ্যালয়, খুলনা"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "অসম বাজেট কোনটি? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -193,9 +401,12 @@
       "attachmentDescription": null
     },
     {
-      "question": "বাংলাদেশের কেন্দ্রীয় ব্যাংকের গঠন সম্পর্কে লেখো।",
+      "question": "উন্নয়নমূলক বাজেটের ধারণাটি ব্যাখ্যা করো। অথবা, উন্নয়ন বাজেট বলতে কী বোঝায়?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "রাজশাহী বোর্ড ২০২৬",
+        "কুষ্টিয়া সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -203,9 +414,11 @@
       "attachmentDescription": null
     },
     {
-      "question": "বাংলাদেশ ব্যাংকের ব্যবস্থাপনা সম্পর্কিত ধারণা দাও।",
+      "question": "উন্নয়ন বাজেট এবং তার প্রধান বৈশিষ্ট্য কী?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "পটুয়াখালী কালেক্টরেট স্কুল এন্ড কলেজ"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -213,9 +426,23 @@
       "attachmentDescription": null
     },
     {
-      "question": "বাংলাদেশ ব্যাংকের বিভাগসমূহ কী কী? উল্লেখ করো।",
+      "question": "সুষম বাজেট বলতে কী বোঝায়?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চলতি ও মূলধনি বাজেটের মধ্যে ভিন্ন কেন?",
+      "answer": null,
+      "reference": [
+        "ফরিদপুর জিলা স্কুল"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -223,9 +450,24 @@
       "attachmentDescription": null
     },
     {
-      "question": "বাধ্যতামূলক তহবিল সংরক্ষণ কী? ব্যাখ্যা করো।",
+      "question": "মোট আয় > মোট ব্যয় হয় কোন বাজেটে?",
       "answer": null,
       "reference": [],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "উন্নয়নশীল দেশে ঘাটতি বাজেট প্রণয়ন মঙ্গলজনক— ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "দিনাজপুর বোর্ড ২০২৬",
+        "ইস্পাহানী পাবলিক স্কুল ও কলেজ, কুমিল্লা",
+        "নেত্রকোণা সরকারি বালিকা উচ্চ বিদ্যালয়",
+        "বাংলাদেশ বিমানবাহিনী শাহীন কলেজ, চট্টগ্রাম"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -233,9 +475,25 @@
       "attachmentDescription": null
     },
     {
-      "question": "কেন্দ্রীয় ব্যাংক ও বাণিজ্যিক ব্যাংকের মধ্যে দুটি সম্পর্ক উল্লেখ করো।",
+      "question": "উদ্বৃত্ত বাজেট বলতে কী বোঝায়?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
+      ],
+      "difficulty": "EASY",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "অ-উন্নয়ন বাজেট বলতে কী বোঝায়? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "দিনাজপুর বোর্ড ২০২৬",
+        "ইস্পাহানী পাবলিক স্কুল ও কলেজ, কুমিল্লা",
+        "পাবনা জিলা স্কুল"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -243,9 +501,23 @@
       "attachmentDescription": null
     },
     {
-      "question": "দেশের অর্থনৈতিক উন্নয়নে কেন্দ্রীয় ব্যাংকের ভূমিকা আলোচনা করো।",
+      "question": "মূলধনি বাজেটকে কেন উন্নয়ন বাজেট বলে?",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "ঢাকা রেসিডেনসিয়াল মডেল কলেজ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "অ-উন্নয়ন বাজেট প্রণয়ন করার উদ্দেশ্য কী?",
+      "answer": null,
+      "reference": [
+        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,

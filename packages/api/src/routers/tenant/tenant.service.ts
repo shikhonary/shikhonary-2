@@ -1,6 +1,8 @@
-import type { PrismaClient } from "@workspace/db/main"
+import { TenantRole, type PrismaClient } from "@workspace/db/main"
 import { provisionTenantDb, deleteTenantDb } from "@workspace/db"
 import { sendInvitationEmail } from "@workspace/email"
+import { NotificationDispatcher } from "../../services/notification-dispatcher"
+import { processReferralRewardOnFirstSubscription } from "../referral/referral.service"
 import { conflict, notFound } from "../../utils/errors"
 import type {
   BulkTenantActionInput,
@@ -467,91 +469,17 @@ export async function createTenant(
     })
 
     if (matchedReferralCode) {
-      if (applicationId) {
-        // Immediate dual reward since tenant is active with an admin immediately
-        const REFERRER_BONUS = 300
-        const REFEREE_BONUS = 100
-        const now = new Date()
-
-        const referrer = await tx.tenant.findUnique({
-          where: { id: matchedReferralCode.referrerTenantId },
-          select: { creditBalance: true, name: true, nameBn: true },
-        })
-
-        if (referrer) {
-          const referrerNewBalance = referrer.creditBalance + REFERRER_BONUS
-          await tx.tenant.update({
-            where: { id: matchedReferralCode.referrerTenantId },
-            data: { creditBalance: referrerNewBalance },
-          })
-          await tx.creditTransaction.create({
-            data: {
-              tenantId: matchedReferralCode.referrerTenantId,
-              type: "REFERRAL_BONUS",
-              amount: REFERRER_BONUS,
-              balance: referrerNewBalance,
-              description: `রেফারেল বোনাস: "${createdTenant.nameBn || createdTenant.name}" যোগদানে অর্জিত`,
-              metadata: {
-                referredTenantId: createdTenant.id,
-                applicationId,
-              },
-            },
-          })
-        }
-
-        await tx.tenant.update({
-          where: { id: createdTenant.id },
-          data: { creditBalance: REFEREE_BONUS },
-        })
-        await tx.creditTransaction.create({
-          data: {
-            tenantId: createdTenant.id,
-            type: "REFERRAL_BONUS",
-            amount: REFEREE_BONUS,
-            balance: REFEREE_BONUS,
-            description: `রেফারেল স্বাগতম বোনাস: "${referrer?.nameBn || referrer?.name}"-এর আমন্ত্রণে অর্জিত`,
-            metadata: {
-              referrerTenantId: matchedReferralCode.referrerTenantId,
-              applicationId,
-            },
-          },
-        })
-
-        await tx.referral.create({
-          data: {
-            referralCodeId: matchedReferralCode.id,
-            referrerTenantId: matchedReferralCode.referrerTenantId,
-            referredTenantId: createdTenant.id,
-            referredInstitutionName: createdTenant.nameBn || createdTenant.name,
-            referredEmail: createdTenant.email || null,
-            referredPhone: createdTenant.phone || null,
-            status: "REWARDED",
-            referrerBonusCredits: REFERRER_BONUS,
-            refereeBonusCredits: REFEREE_BONUS,
-            rewardedAt: now,
-          },
-        })
-
-        await tx.referralCode.update({
-          where: { id: matchedReferralCode.id },
-          data: {
-            totalConverted: { increment: 1 },
-            totalEarnedCredits: { increment: REFERRER_BONUS },
-          },
-        })
-      } else {
-        await tx.referral.create({
-          data: {
-            referralCodeId: matchedReferralCode.id,
-            referrerTenantId: matchedReferralCode.referrerTenantId,
-            referredTenantId: createdTenant.id,
-            referredInstitutionName: createdTenant.nameBn || createdTenant.name,
-            referredEmail: createdTenant.email || null,
-            referredPhone: createdTenant.phone || null,
-            status: "PENDING",
-          },
-        })
-      }
+      await tx.referral.create({
+        data: {
+          referralCodeId: matchedReferralCode.id,
+          referrerTenantId: matchedReferralCode.referrerTenantId,
+          referredTenantId: createdTenant.id,
+          referredInstitutionName: createdTenant.nameBn || createdTenant.name,
+          referredEmail: createdTenant.email || null,
+          referredPhone: createdTenant.phone || null,
+          status: "PENDING",
+        },
+      })
     }
 
     // If created from an onboarding application, link the applicant user as ADMIN of this tenant
@@ -564,7 +492,7 @@ export async function createTenant(
           data: {
             userId: app.userId,
             tenantId: createdTenant.id,
-            role: "ADMIN",
+            role: TenantRole.OWNER,
             isActive: true,
           },
         })
@@ -600,6 +528,10 @@ export async function createTenant(
             pricePerYear: plan.yearlyPriceBDT,
           },
         })
+
+        if (matchedReferralCode) {
+          await processReferralRewardOnFirstSubscription(tx, createdTenant.id)
+        }
       }
     }
 
@@ -623,6 +555,39 @@ export async function createTenant(
         union: true,
       }
     })
+
+    // If tenant was approved from an onboarding application, notify the applicant
+    if (input.applicationId) {
+      db.onboardingApplication
+        .findUnique({
+          where: { id: input.applicationId },
+          select: { userId: true, name: true },
+        })
+        .then((app) => {
+          if (app?.userId) {
+            void NotificationDispatcher.send(
+              {
+                userId: app.userId,
+                title: "প্রতিষ্ঠান নিবন্ধন সফলভাবে অনুমোদিত হয়েছে!",
+                titleBn: "প্রতিষ্ঠান নিবন্ধন সফলভাবে অনুমোদিত হয়েছে!",
+                message: `অভিনন্দন! আপনার "${tenant.name}" প্রতিষ্ঠানটির আবেদন অনুমোদিত হয়েছে। ক্লাউড পোর্টাল ব্যবহারের জন্য প্রস্তুত।`,
+                messageBn: `অভিনন্দন! আপনার "${tenant.name}" প্রতিষ্ঠানটির আবেদন অনুমোদিত হয়েছে। ক্লাউড পোর্টাল ব্যবহারের জন্য প্রস্তুত।`,
+                category: "ONBOARDING",
+                priority: "HIGH",
+                actionUrl: "/",
+                metadata: { tenantId: tenant.id, slug: tenant.slug },
+              },
+              db
+            ).catch((err) =>
+              console.error("[TenantService] Failed sending approval notification:", err)
+            )
+          }
+        })
+        .catch((err) =>
+          console.error("[TenantService] Error retrieving application for notification:", err)
+        )
+    }
+
     return flattenTenantGeographics(finalTenant)
   } catch (err: any) {
     console.error(`Provisioning error for ${tenant.slug}:`, err)
@@ -858,7 +823,7 @@ export async function sendTenantInvitation(
       tenantId: input.tenantId,
       email,
       name: input.name,
-      role: input.role || "STAFF",
+      role: (input.role as TenantRole) || TenantRole.TEACHER,
       message: input.message,
       token,
       expiresAt,
@@ -867,7 +832,7 @@ export async function sendTenantInvitation(
     },
     update: {
       name: input.name,
-      role: input.role || "STAFF",
+      role: (input.role as TenantRole) || TenantRole.TEACHER,
       message: input.message,
       token,
       expiresAt,

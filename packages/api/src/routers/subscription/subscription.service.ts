@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { conflict, notFound } from "../../utils/errors"
+import { processReferralRewardOnFirstSubscription } from "../referral/referral.service"
 import type {
   CancelSubscriptionInput,
   ChangeSubscriptionPlanInput,
@@ -111,6 +112,9 @@ export async function createSubscription(
         reason: "Initial subscription creation",
       },
     })
+
+    // Disburse referral reward on first subscription if tenant was referred
+    await processReferralRewardOnFirstSubscription(tx, input.tenantId, sub.id)
 
     return sub
   })
@@ -334,7 +338,7 @@ export async function getTenantSubscriptionDetails(
   }
 
   // Query tenant credit balance & total usage from main db
-  const [tenantRecord, lastCreditTransaction] = await Promise.all([
+  const [tenantRecord, lastCreditTransaction, pendingReferral] = await Promise.all([
     db.tenant.findUnique({
       where: { id: tenantId },
       select: { creditBalance: true, totalCreditsUsed: true },
@@ -343,6 +347,17 @@ export async function getTenantSubscriptionDetails(
       where: { tenantId },
       orderBy: { createdAt: "desc" },
       select: { balance: true },
+    }),
+    db.referral.findFirst({
+      where: {
+        referredTenantId: tenantId,
+        status: "PENDING",
+      },
+      include: {
+        referrerTenant: {
+          select: { name: true, nameBn: true },
+        },
+      },
     }),
   ])
 
@@ -383,6 +398,15 @@ export async function getTenantSubscriptionDetails(
       storageMB: 25,
       credits: creditBalance,
     },
+    pendingReferralBonus: pendingReferral
+      ? {
+          bonusCredits: 100,
+          referrerName:
+            pendingReferral.referrerTenant?.nameBn ||
+            pendingReferral.referrerTenant?.name ||
+            "পার্টনার প্রতিষ্ঠান",
+        }
+      : null,
   }
 }
 
@@ -475,6 +499,9 @@ export async function tenantChangeSubscriptionPlan(
         },
       },
     })
+
+    // ── Auto-Disburse Referral Reward on First Subscription (300 to Referrer, 100 to Referee) ──
+    await processReferralRewardOnFirstSubscription(tx, tenantId, updated.id)
 
     return updated
   })

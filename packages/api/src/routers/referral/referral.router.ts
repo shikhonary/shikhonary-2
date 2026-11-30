@@ -1,5 +1,10 @@
 import { db } from "@workspace/db/main"
-import { createTRPCRouter, publicProcedure, tenantMemberProcedure } from "../../trpc"
+import {
+  createTRPCRouter,
+  publicProcedure,
+  tenantAdminProcedure,
+  superAdminProcedure,
+} from "../../trpc"
 import {
   getReferralStatsSchema,
   invitePeerSchema,
@@ -16,22 +21,22 @@ import {
 
 export const referralRouter = createTRPCRouter({
   /** Get or generate current tenant's unique referral code & share link */
-  getMyCode: tenantMemberProcedure.query(({ ctx }) =>
+  getMyCode: tenantAdminProcedure.query(({ ctx }) =>
     getOrCreateTenantReferralCode(ctx.db, ctx.tenant.id)
   ),
 
   /** Get referral program metrics for current tenant */
-  getStats: tenantMemberProcedure
+  getStats: tenantAdminProcedure
     .input(getReferralStatsSchema)
     .query(({ ctx }) => getReferralStats(ctx.db, ctx.tenant.id)),
 
   /** List institutions referred by current tenant */
-  getHistory: tenantMemberProcedure
+  getHistory: tenantAdminProcedure
     .input(listReferralsSchema)
     .query(({ ctx, input }) => listTenantReferrals(ctx.db, ctx.tenant.id, input)),
 
   /** Directly invite a peer institution / create referral lead */
-  invitePeer: tenantMemberProcedure
+  invitePeer: tenantAdminProcedure
     .input(invitePeerSchema)
     .mutation(({ ctx, input }) =>
       invitePeerInstitution(ctx.db, ctx.tenant.id, input)
@@ -41,4 +46,38 @@ export const referralRouter = createTRPCRouter({
   validateCode: publicProcedure
     .input(validateReferralCodeSchema)
     .query(({ input }) => validateReferralCode(db, input)),
+
+  /** Super admin platform-wide referral metrics and overview */
+  getAdminOverview: superAdminProcedure.query(async ({ ctx }) => {
+    const [totalReferrals, activeReferrals, pendingReferrals, totalCodes, recentReferrals] =
+      await Promise.all([
+        ctx.db.referral.count(),
+        ctx.db.referral.count({ where: { status: "REWARDED" } }),
+        ctx.db.referral.count({ where: { status: "PENDING" } }),
+        ctx.db.referralCode.count({ where: { isActive: true } }),
+        ctx.db.referral.findMany({
+          take: 15,
+          orderBy: { createdAt: "desc" },
+          include: {
+            referrerTenant: { select: { id: true, name: true, nameBn: true } },
+            referredTenant: { select: { id: true, name: true, nameBn: true } },
+          },
+        }),
+      ])
+
+    const baseUrl =
+      process.env.NEXT_PUBLIC_TENANT_URL ||
+      process.env.NEXT_PUBLIC_APP_URL ||
+      "http://localhost:3001"
+    const platformInviteLink = `${baseUrl.replace(/\/$/, "")}/onboarding`
+
+    return {
+      totalReferrals,
+      activeReferrals,
+      pendingReferrals,
+      totalCodes,
+      platformInviteLink,
+      recentReferrals,
+    }
+  }),
 })

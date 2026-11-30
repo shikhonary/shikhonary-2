@@ -3,8 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@workspace/auth/client";
-import { useTenant } from "@/modules/layout/ui/components/tenant-provider";
+import { useTenant, useTenantRole } from "@/modules/layout/ui/components/tenant-provider";
+import { useNotifications } from "@/modules/notification/hooks/use-notifications";
 import {
   Menu,
   LayoutDashboard,
@@ -21,6 +23,7 @@ import {
   Globe,
   Share2,
   Sparkles,
+  Search,
 } from "lucide-react";
 import {
   Sheet,
@@ -42,21 +45,39 @@ import {
 import { useCreditBalance } from "@/modules/subscription-plan/services/use-subscription";
 import { CreditRechargeModal } from "@/modules/subscription-plan/ui/components/credits/credit-recharge-modal";
 import { toBengaliDigits } from "@/modules/subscription-plan/utils";
+import { NotificationBell } from "@/modules/notification/ui/notification-bell";
+import { GlobalCommandPalette } from "@/modules/layout/ui/components/global-command-palette";
 
 export function DashboardHeader() {
   const { user, membership, tenant } = useTenant();
+  const { canManageBilling, canManageBranding } = useTenantRole();
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { unregisterDeviceToken } = useNotifications();
 
   const [isRechargeModalOpen, setIsRechargeModalOpen] = React.useState(false);
+  const [isCommandOpen, setIsCommandOpen] = React.useState(false);
 
   // Fetch live credit balance
   const { data: creditData, isLoading: isCreditLoading } = useCreditBalance();
   const creditBalance = creditData?.creditBalance ?? 0;
 
   const handleSignOut = async () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("shikhonary_signing_out", "true");
+    }
+    try {
+      await unregisterDeviceToken();
+    } catch {
+      // Ignore if unregister fails
+    }
+    queryClient.cancelQueries();
+    queryClient.setDefaultOptions({
+      queries: { enabled: false, retry: false },
+    });
     await authClient.signOut();
-    router.push("/auth/sign-in");
+    window.location.href = "/auth/sign-in";
   };
 
   const getFirstLetter = () => {
@@ -111,7 +132,8 @@ export function DashboardHeader() {
 
   return (
     <>
-      <header className="w-full min-w-0 h-16 sticky top-0 bg-card border-b border-border flex justify-between items-center px-3 sm:px-6 z-40 shadow-xs">
+      <header className="w-full min-w-0 h-16 sticky top-0 bg-card border-b border-border z-40 shadow-xs px-4 sm:px-6">
+        <div className="w-full min-w-0 max-w-7xl mx-auto h-full flex justify-between items-center">
         
         {/* Left Side: Mobile Drawer trigger + Brand Identity */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -208,8 +230,8 @@ export function DashboardHeader() {
             </SheetContent>
           </Sheet>
 
-          {/* Mobile Header Brand Identity (Visible on small screens) */}
-          <div className="flex md:hidden items-center gap-2 min-w-0">
+          {/* Mobile Header Brand Identity: Logo only (Clean & compact on small screens) */}
+          <div className="flex md:hidden items-center min-w-0">
             <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 border border-indigo-500/20 flex items-center justify-center bg-indigo-500/10 shadow-2xs">
               {tenant.logo ? (
                 <img src={tenant.logo} alt={tenant.name} className="w-full h-full object-cover" />
@@ -217,39 +239,35 @@ export function DashboardHeader() {
                 <GraduationCap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               )}
             </div>
-            <div className="min-w-0">
-              <h2 className="font-headline text-xs font-bold text-foreground leading-tight truncate max-w-[130px] xs:max-w-[170px] sm:max-w-[220px]">
-                {unionDisplayName}
-              </h2>
-              <span className="text-[9px] text-indigo-600 dark:text-indigo-400 font-bold leading-none block font-headline">
-                শিখনারী পোর্টাল
-              </span>
-            </div>
           </div>
 
-          {/* Desktop Left Breadcrumb / Institutional Workspace Identity */}
-          <div className="hidden md:flex items-center gap-2.5 text-xs font-body min-w-0">
-            <span className="font-headline font-bold text-foreground truncate max-w-[280px] lg:max-w-md">
-              {unionDisplayName}
+          {/* Desktop Global Command Search Trigger */}
+          <button
+            type="button"
+            onClick={() => setIsCommandOpen(true)}
+            className="hidden md:flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-border/80 bg-muted/40 hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-all duration-150 cursor-pointer shadow-2xs group w-64 lg:w-80 text-left"
+            title="গ্লোবাল সার্চ ও কমান্ড প্যালেট (Ctrl + K)"
+          >
+            <Search className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+            <span className="text-xs font-solaiman text-muted-foreground group-hover:text-foreground flex-1 truncate">
+              পেজ বা অ্যাকশন খুঁজুন...
             </span>
-            <span className="text-border/70">•</span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold font-headline bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/50 shrink-0">
-              <Sparkles className="w-3 h-3 text-indigo-500" />
-              <span>অ্যাকাডেমিক ড্যাশবোর্ড</span>
-            </span>
-          </div>
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-muted-foreground bg-background rounded-md border border-border/70 shadow-2xs select-none">
+              <span className="text-xs">⌘</span>K
+            </kbd>
+          </button>
         </div>
 
         {/* Right Side: Credit Balance + Recharge Button + User Profile */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {/* Credit Wallet Badge with Recharge Action & Navigation to /credits */}
-          <div className="flex items-center gap-1.5 p-1 pl-2.5 pr-1 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/25 shadow-2xs">
+          <div className="flex items-center gap-1.5 p-1 pl-2 sm:pl-2.5 pr-1 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/25 shadow-2xs">
             <Link
               href="/credits"
-              className="flex items-center gap-1.5 hover:opacity-80 transition-opacity"
+              className="flex items-center gap-1 sm:gap-1.5 hover:opacity-80 transition-opacity"
               title="ক্রেডিট প্ল্যান ও ব্যালেন্স পর্যালোচনা করুন"
             >
-              <Coins className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 fill-amber-500/20" />
+              <Coins className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 dark:text-amber-400 shrink-0 fill-amber-500/20" />
               
               <div className="flex items-baseline gap-1">
                 <span
@@ -258,7 +276,7 @@ export function DashboardHeader() {
                 >
                   {isCreditLoading ? "..." : toBengaliDigits(creditBalance)}
                 </span>
-                <span className="text-[10px] sm:text-[11px] font-semibold text-amber-800/80 dark:text-amber-300/80 hidden xs:inline">
+                <span className="text-[10px] sm:text-[11px] font-semibold text-amber-800/80 dark:text-amber-300/80 hidden sm:inline">
                   ক্রেডিট
                 </span>
               </div>
@@ -266,13 +284,16 @@ export function DashboardHeader() {
 
             <Link
               href="/credits"
-              className="ml-1 px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shadow-xs flex items-center gap-0.5 transition-all active:scale-95 cursor-pointer"
+              className="ml-0.5 sm:ml-1 p-1 sm:px-2.5 sm:py-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shadow-xs flex items-center justify-center gap-0.5 transition-all active:scale-95 cursor-pointer shrink-0"
               title="ক্রেডিট রিচার্জ করুন"
             >
-              <Plus className="w-3 h-3 stroke-[3]" />
-              <span>রিচার্জ</span>
+              <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3 stroke-[3]" />
+              <span className="hidden sm:inline">রিচার্জ</span>
             </Link>
           </div>
+
+          {/* Real-time & Push Notification Bell */}
+          <NotificationBell />
 
           {/* User dropdown menu trigger */}
           <DropdownMenu>
@@ -297,59 +318,150 @@ export function DashboardHeader() {
               </button>
             </DropdownMenuTrigger>
             
-            <DropdownMenuContent className="w-56 mt-1 rounded-2xl bg-card border border-border shadow-xl" align="end">
-              <DropdownMenuLabel className="pb-1.5 pt-2">
-                <div className="flex flex-col text-left">
-                  <span className="text-sm font-bold text-foreground truncate">{user?.name || "ব্যবহারকারী"}</span>
-                  <span className="text-[11px] font-medium text-muted-foreground truncate mt-0.5">{user?.email}</span>
-                  <div className="mt-2 pt-1.5 border-t border-border/50 flex flex-col gap-1">
-                    <span className="text-[11px] font-bold text-foreground font-headline truncate" title={unionDisplayName}>
-                      {unionDisplayName}
+            <DropdownMenuContent
+              className="w-68 sm:w-72 mt-1.5 rounded-2xl bg-card border border-border shadow-xl p-1.5 font-solaiman"
+              align="end"
+            >
+              {/* Profile Card Header */}
+              <DropdownMenuLabel className="p-2.5 rounded-xl bg-muted/40 border border-border/50 mb-1">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full overflow-hidden border border-border shrink-0 flex items-center justify-center bg-card shadow-2xs">
+                    {user?.image ? (
+                      <img
+                        alt={user?.name || "প্রোফাইল"}
+                        className="w-full h-full object-cover"
+                        src={user.image}
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-primary/10 text-primary font-black flex items-center justify-center text-sm uppercase select-none">
+                        {getFirstLetter()}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col min-w-0 text-left">
+                    <span className="text-xs sm:text-sm font-bold text-foreground truncate">
+                      {user?.name || "ব্যবহারকারী"}
                     </span>
-                    <span className="px-1.5 py-0.5 bg-primary/10 text-primary text-[9px] font-bold rounded-md uppercase w-max font-headline">
-                      {membership.role === "ADMIN" ? "প্রতিষ্ঠান প্রশাসক (Admin)" : membership.role === "TEACHER" ? "শিক্ষক" : membership.role === "OWNER" ? "মালিক" : membership.role}
+                    <span className="text-[11px] text-muted-foreground truncate">
+                      {user?.email}
                     </span>
+                    <div className="flex items-center gap-1.5 mt-1">
+                      <span className="px-1.5 py-0.2 rounded-md bg-primary/10 text-primary text-[9px] font-bold font-solaiman shrink-0 border border-primary/20">
+                        {membership.role === "OWNER"
+                          ? "👑 প্রতিষ্ঠান প্রধান"
+                          : membership.role === "ADMIN"
+                          ? "🛡️ অ্যাডমিন কোঅর্ডিনেটর"
+                          : membership.role === "TEACHER"
+                          ? "🎓 শিক্ষক"
+                          : membership.role === "OPERATOR"
+                          ? "💻 কম্পিউটার অপারেটর"
+                          : membership.role}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </DropdownMenuLabel>
-              
-              <DropdownMenuSeparator />
-              
-              <DropdownMenuItem asChild>
-                <Link href="/credits" className="flex items-center gap-2 w-full cursor-pointer">
-                  <Coins className="h-3.5 w-3.5 text-amber-500" />
-                  <span>ক্রেডিট প্ল্যান ও ওয়ালেট</span>
-                </Link>
+
+              {/* Quick Credit Strip (Live balance glance) */}
+              <div className="px-2.5 py-2 my-1 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between text-xs font-solaiman">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Coins className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span className="font-extrabold text-amber-900 dark:text-amber-200">
+                    {isCreditLoading ? "..." : toBengaliDigits(creditBalance)} ক্রেডিট
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsRechargeModalOpen(true)}
+                  className="px-2 py-0.5 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold shadow-2xs transition-colors cursor-pointer"
+                >
+                  + রিচার্জ
+                </button>
+              </div>
+
+              <DropdownMenuSeparator className="my-1 border-border/40" />
+
+              {/* Action items */}
+              <DropdownMenuItem
+                onClick={() => setIsCommandOpen(true)}
+                className="flex items-center justify-between p-2 rounded-xl cursor-pointer font-solaiman text-xs text-foreground hover:bg-muted"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Search className="h-4 w-4 text-muted-foreground" />
+                  <span>কমান্ড প্যালেট সার্চ</span>
+                </div>
+                <kbd className="text-[9px] font-mono text-muted-foreground bg-muted px-1 rounded border border-border">
+                  ⌘K
+                </kbd>
               </DropdownMenuItem>
 
               <DropdownMenuItem asChild>
-                <Link href="/subscription" className="flex items-center gap-2 w-full cursor-pointer">
-                  <GraduationCap className="h-3.5 w-3.5 text-primary" />
-                  <span>সাবস্ক্রিপশন প্ল্যান</span>
+                <Link
+                  href="/credits"
+                  className="flex items-center gap-2.5 p-2 rounded-xl cursor-pointer font-solaiman text-xs text-foreground hover:bg-muted"
+                >
+                  <Coins className="h-4 w-4 text-amber-500" />
+                  <span>ক্রেডিট ওয়ালেট ও হিসাব</span>
                 </Link>
               </DropdownMenuItem>
 
-              <DropdownMenuItem asChild>
-                <Link href="/profile" className="flex items-center gap-2 w-full cursor-pointer">
-                  <Settings className="h-3.5 w-3.5" />
-                  <span>প্রতিষ্ঠান প্রোফাইল ও সেটিংস</span>
-                </Link>
-              </DropdownMenuItem>
-              
-              <DropdownMenuSeparator />
-              
+              {canManageBilling && (
+                <DropdownMenuItem asChild>
+                  <Link
+                    href="/subscription"
+                    className="flex items-center gap-2.5 p-2 rounded-xl cursor-pointer font-solaiman text-xs text-foreground hover:bg-muted"
+                  >
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    <span>সাবস্ক্রিপশন ও প্ল্যান</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
+
+              {canManageBilling && (
+                <DropdownMenuItem asChild>
+                  <Link
+                    href="/refer"
+                    className="flex items-center gap-2.5 p-2 rounded-xl cursor-pointer font-solaiman text-xs text-foreground hover:bg-muted"
+                  >
+                    <Share2 className="h-4 w-4 text-purple-500" />
+                    <span>রেফার ও বোনাস রিওয়ার্ডস</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
+
+              {canManageBranding && (
+                <DropdownMenuItem asChild>
+                  <Link
+                    href="/profile"
+                    className="flex items-center gap-2.5 p-2 rounded-xl cursor-pointer font-solaiman text-xs text-foreground hover:bg-muted"
+                  >
+                    <Settings className="h-4 w-4 text-muted-foreground" />
+                    <span>প্রতিষ্ঠান প্রোফাইল ও সেটিংস</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
+
+              <DropdownMenuSeparator className="my-1 border-border/40" />
+
               <DropdownMenuItem
                 onClick={handleSignOut}
-                className="flex items-center gap-2 cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
+                className="flex items-center gap-2.5 p-2 rounded-xl cursor-pointer font-solaiman text-xs text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive transition-colors"
               >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>লগ আউট</span>
+                <LogOut className="h-4 w-4" />
+                <span className="font-bold">লগ আউট</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
         </div>
+        </div>
       </header>
+
+      {/* Global Command Palette Dialog */}
+      <GlobalCommandPalette
+        open={isCommandOpen}
+        onOpenChange={setIsCommandOpen}
+      />
 
       {/* Credit Recharge Modal */}
       <CreditRechargeModal

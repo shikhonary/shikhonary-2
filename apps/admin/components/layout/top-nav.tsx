@@ -2,8 +2,11 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { useQueryClient } from "@tanstack/react-query"
 import { authClient } from "@workspace/auth/client"
 import { useCurrentUser } from "@/modules/user/services/use-user"
+import { NotificationBell } from "@/modules/notification/ui/notification-bell"
+import { useNotifications } from "@/modules/notification/hooks/use-notifications"
 import {
   Menu,
   LayoutDashboard,
@@ -116,10 +119,21 @@ export function TopNav() {
   const { session, user, roles, isLoading } = useCurrentUser()
   const pathname = usePathname()
   const router = useRouter()
+  const queryClient = useQueryClient()
+  const { unregisterDeviceToken } = useNotifications()
 
   const handleSignOut = async () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("shikhonary_signing_out", "true")
+    }
+    try {
+      await unregisterDeviceToken()
+    } catch {
+      // Ignore if device token unregister fails
+    }
+    queryClient.clear()
     await authClient.signOut()
-    router.push("/auth/sign-in")
+    window.location.href = "/auth/sign-in"
   }
 
   // Helper to extract first character of the name, fallback to "U"
@@ -222,12 +236,8 @@ export function TopNav() {
           />
         </div>
 
-        <button
-          className="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container transition-colors cursor-pointer active:opacity-80"
-          title="Notifications"
-        >
-          <span className="material-symbols-outlined text-xl">notifications</span>
-        </button>
+        {/* Real-time Notification Bell */}
+        <NotificationBell />
 
         <button
           className="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container transition-colors cursor-pointer active:opacity-80"

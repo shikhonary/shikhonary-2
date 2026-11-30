@@ -183,7 +183,7 @@ export async function invitePeerInstitution(
       invitationLink: codeInfo.referralLink,
       message:
         input.message ||
-        `আপনাকে শিখনারী প্ল্যাটফর্মে যুক্ত হতে আমন্ত্রণ জানানো হয়েছে। যুক্ত হলেই ৫০টি ফ্রি এআই কোয়েশ্চেন ক্রেডিট বোনাস পাবেন।`,
+        `আপনাকে শিখনারী প্ল্যাটফর্মে যুক্ত হতে আমন্ত্রণ জানানো হয়েছে। প্রথম সাবস্ক্রিপশনে ১০০টি প্রশ্নব্যাংক ক্রেডিট ওয়েলকাম বোনাস পাবেন।`,
     })
   } catch (err) {
     console.warn("[Referral] Failed to dispatch email notification:", err)
@@ -225,5 +225,115 @@ export async function validateReferralCode(db: PrismaClient, input: ValidateRefe
     referrerTenantName:
       referralCode.referrerTenant.nameBn || referralCode.referrerTenant.name,
     tenant: referralCode.referrerTenant,
+  }
+}
+
+/**
+ * Disburse referral rewards upon referee's first subscription:
+ * - Referrer receives 300 credits
+ * - Referee receives 100 bonus credits on their first subscription
+ */
+export async function processReferralRewardOnFirstSubscription(
+  db: PrismaClient | any,
+  referredTenantId: string,
+  subscriptionId?: string
+) {
+  try {
+    const pendingReferral = await db.referral.findFirst({
+      where: {
+        referredTenantId,
+        status: "PENDING",
+      },
+      include: {
+        referralCode: true,
+        referrerTenant: { select: { id: true, name: true, nameBn: true, creditBalance: true } },
+        referredTenant: { select: { id: true, name: true, nameBn: true, creditBalance: true } },
+      },
+    })
+
+    if (!pendingReferral || !pendingReferral.referrerTenant || !pendingReferral.referredTenant) {
+      return { rewarded: false }
+    }
+
+    const REFERRER_BONUS = 300
+    const REFEREE_BONUS = 100
+    const now = new Date()
+
+    // 1. Award Referrer (+300 credits)
+    const referrerNewBalance = (pendingReferral.referrerTenant.creditBalance || 0) + REFERRER_BONUS
+    await db.tenant.update({
+      where: { id: pendingReferral.referrerTenantId },
+      data: { creditBalance: referrerNewBalance },
+    })
+
+    await db.creditTransaction.create({
+      data: {
+        tenantId: pendingReferral.referrerTenantId,
+        type: "REFERRAL_BONUS",
+        amount: REFERRER_BONUS,
+        balance: referrerNewBalance,
+        description: `রেফারেল রিওয়ার্ড: "${pendingReferral.referredTenant.nameBn || pendingReferral.referredTenant.name}" প্রথম সাবস্ক্রিপশন সম্পন্ন করায় অর্জিত (৩০০ ক্রেডিট)`,
+        metadata: {
+          referralId: pendingReferral.id,
+          referredTenantId,
+          subscriptionId,
+        },
+      },
+    })
+
+    // 2. Award Referee (+100 credits on first subscription)
+    const currentReferee = await db.tenant.findUnique({
+      where: { id: referredTenantId },
+      select: { creditBalance: true },
+    })
+    const refereeNewBalance = (currentReferee?.creditBalance || 0) + REFEREE_BONUS
+
+    await db.tenant.update({
+      where: { id: referredTenantId },
+      data: { creditBalance: refereeNewBalance },
+    })
+
+    await db.creditTransaction.create({
+      data: {
+        tenantId: referredTenantId,
+        type: "REFERRAL_BONUS",
+        amount: REFEREE_BONUS,
+        balance: refereeNewBalance,
+        description: `রেফারেল স্বাগতম বোনাস: "${pendingReferral.referrerTenant.nameBn || pendingReferral.referrerTenant.name}"-এর আমন্ত্রণে প্রথম সাবস্ক্রিপশনে অর্জিত (১০০ ক্রেডিট)`,
+        metadata: {
+          referralId: pendingReferral.id,
+          referrerTenantId: pendingReferral.referrerTenantId,
+          subscriptionId,
+        },
+      },
+    })
+
+    // 3. Mark Referral as REWARDED & update ReferralCode conversion stats
+    await db.referral.update({
+      where: { id: pendingReferral.id },
+      data: {
+        status: "REWARDED",
+        referrerBonusCredits: REFERRER_BONUS,
+        refereeBonusCredits: REFEREE_BONUS,
+        rewardedAt: now,
+      },
+    })
+
+    await db.referralCode.update({
+      where: { id: pendingReferral.referralCodeId },
+      data: {
+        totalConverted: { increment: 1 },
+        totalEarnedCredits: { increment: REFERRER_BONUS },
+      },
+    })
+
+    return {
+      rewarded: true,
+      referrerBonus: REFERRER_BONUS,
+      refereeBonus: REFEREE_BONUS,
+    }
+  } catch (err) {
+    console.error("[Referral Reward] Failed to disburse first subscription bonus:", err)
+    return { rewarded: false, error: err }
   }
 }

@@ -8,8 +8,12 @@ export default function NoAccessPage() {
   const router = useRouter()
 
   const handleSignOut = async () => {
+    try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("shikhonary_fcm_token") : null
+      if (token) localStorage.removeItem("shikhonary_fcm_token")
+    } catch {}
     await authClient.signOut()
-    router.push("/auth/sign-in")
+    window.location.href = "/auth/sign-in"
   }
 
   return (

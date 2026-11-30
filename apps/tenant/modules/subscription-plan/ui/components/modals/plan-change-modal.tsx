@@ -21,6 +21,10 @@ interface PlanChangeModalProps {
   billingCycle: BillingCycle
   isOpen: boolean
   onClose: () => void
+  pendingReferralBonus?: {
+    bonusCredits: number
+    referrerName: string
+  } | null
 }
 
 export const PlanChangeModal: React.FC<PlanChangeModalProps> = ({
@@ -29,6 +33,7 @@ export const PlanChangeModal: React.FC<PlanChangeModalProps> = ({
   billingCycle,
   isOpen,
   onClose,
+  pendingReferralBonus,
 }) => {
   const [reason, setReason] = useState("")
   const changePlanMutation = useChangeSubscriptionPlan()
@@ -103,6 +108,20 @@ export const PlanChangeModal: React.FC<PlanChangeModalProps> = ({
               </strong>
             </div>
           </div>
+
+          {pendingReferralBonus && (
+            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-800 dark:text-amber-200 flex items-start gap-2.5 font-solaiman">
+              <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+              <div className="space-y-0.5 text-xs">
+                <p className="font-bold">
+                  🎁 প্রথম সাবস্ক্রিপশন বোনাস: +{toBengaliDigits(pendingReferralBonus.bonusCredits || 100)} ক্রেডিট
+                </p>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {pendingReferralBonus.referrerName}-এর আমন্ত্রণে যুক্ত থাকায় সাবস্ক্রিপশন নিশ্চিত হতেই আপনার ওয়ালেটে ১০০ বোনাস ক্রেডিট স্বয়ংক্রিয়ভাবে জমা হবে।
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         <DialogFooter className="flex flex-row items-center gap-2 pt-2">

@@ -24,6 +24,9 @@ model User {
   roles               Role[]
   memberships         TenantMember[]
   tenants             Tenant[]       @relation("TenantOwner")
+  notifications       Notification[]
+  deviceTokens        DeviceToken[]
+  notificationPreferences NotificationPreference[]
 
   // ── Authoring Relations ──
   createdMcqs                        Mcq[]                         @relation("McqCreator")
@@ -353,6 +356,8 @@ model Tenant {
   subtractions                Subtraction[]
   multiplications             Multiplication[]
   mathDivisions               MathDivision[]
+  notifications               Notification[]
+  deviceTokens                DeviceToken[]
 
   @@index([isActive])
   @@index([deletedAt, isActive])
@@ -365,39 +370,47 @@ model Tenant {
   @@map("tenant")
 }
 
+enum TenantRole {
+  OWNER
+  ADMIN
+  TEACHER
+  OPERATOR
+}
+
 model TenantMember {
-  id        String   @id @default(cuid())
+  id        String     @id @default(cuid())
   userId    String
   tenantId  String
-  role      String   @default("MEMBER")
-  isActive  Boolean  @default(true)
-  joinedAt  DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  role      TenantRole @default(TEACHER)
+  isActive  Boolean    @default(true)
+  joinedAt  DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([userId, tenantId])
   @@index([tenantId])
+  @@index([tenantId, role])
   @@map("tenant_member")
 }
 
 model TenantInvitation {
-  id           String    @id @default(cuid())
+  id           String     @id @default(cuid())
   tenantId     String
   email        String
-  role         String    @default("STAFF")
-  token        String    @unique
+  role         TenantRole @default(TEACHER)
+  token        String     @unique
   expiresAt    DateTime
   invitedBy    String
   acceptedAt   DateTime?
   acceptedBy   String?
   message      String?
   name         String?
-  status       String    @default("PENDING")
+  status       String     @default("PENDING")
   referralCode String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
@@ -3785,3 +3798,95 @@ model QuestionReport {
   @@index([resolvedById])
   @@map("question_report")
 }
+
+// ── Notification System ───────────────────────────────────
+
+enum NotificationCategory {
+  SYSTEM
+  ONBOARDING
+  ACADEMIC
+  ATTENDANCE
+  FEE_PAYMENT
+  EXAM_RESULT
+  ADMISSION
+  SECURITY
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum NotificationChannel {
+  IN_APP
+  PUSH
+  ALL
+}
+
+model Notification {
+  id        String               @id @default(cuid())
+  tenantId  String?
+  userId    String
+
+  title     String
+  titleBn   String?
+  message   String
+  messageBn String?
+
+  category  NotificationCategory @default(SYSTEM)
+  priority  NotificationPriority @default(NORMAL)
+  channel   NotificationChannel  @default(ALL)
+
+  actionUrl String?
+  metadata  Json                 @default("{}")
+
+  isRead    Boolean              @default(false)
+  readAt    DateTime?
+
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant    Tenant?              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@index([tenantId, category])
+  @@map("notification")
+}
+
+model DeviceToken {
+  id         String    @id @default(cuid())
+  userId     String
+  tenantId   String?
+  token      String    @unique
+  platform   String    @default("WEB")
+  userAgent  String?
+  isActive   Boolean   @default(true)
+  lastSeenAt DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant     Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isActive])
+  @@map("device_token")
+}
+
+model NotificationPreference {
+  id           String               @id @default(cuid())
+  userId       String
+  tenantId     String?
+  category     NotificationCategory
+  inAppEnabled Boolean              @default(true)
+  pushEnabled  Boolean              @default(true)
+  emailEnabled Boolean              @default(false)
+
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category, tenantId])
+  @@map("notification_preference")
+}
+

@@ -156,7 +156,7 @@ export const sendInvitationSchema = z.object({
   tenantId: z.string().min(1),
   email: z.string().email("Please enter a valid email address."),
   name: z.string().optional(),
-  role: z.string().default("STAFF"),
+  role: z.enum(["OWNER", "ADMIN", "TEACHER", "OPERATOR"]).default("TEACHER"),
   message: z.string().optional(),
 })
 

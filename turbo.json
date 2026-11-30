@@ -1,6 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
+  "globalPassThroughEnv": ["NODE_OPTIONS"],
   "tasks": {
     "build": {
       "dependsOn": ["^build", "^generate"],
@@ -26,7 +27,7 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["MAIN_DATABASE_URL", "TENANT_DATABASE_URL"]
+      "env": ["MAIN_DATABASE_URL", "TENANT_DATABASE_URL", "NODE_OPTIONS"]
     }
   }
 }

@@ -3,17 +3,42 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { trpc } from "@/trpc/client"
 import { toast } from "@workspace/ui/components/sonner"
+import { authClient } from "@workspace/auth/client"
 
 export function useMySubscription() {
-  return useQuery(trpc.subscription.getMySubscription.queryOptions())
+  const { data: session } = authClient.useSession()
+  const isSigningOut =
+    typeof window !== "undefined" &&
+    sessionStorage.getItem("shikhonary_signing_out") === "true"
+
+  return useQuery({
+    ...trpc.subscription.getMySubscription.queryOptions(),
+    enabled: Boolean(session?.user?.id) && !isSigningOut,
+  })
 }
 
 export function useAvailableSubscriptionPlans() {
-  return useQuery(trpc.subscription.listAvailablePlans.queryOptions())
+  const { data: session } = authClient.useSession()
+  const isSigningOut =
+    typeof window !== "undefined" &&
+    sessionStorage.getItem("shikhonary_signing_out") === "true"
+
+  return useQuery({
+    ...trpc.subscription.listAvailablePlans.queryOptions(),
+    enabled: Boolean(session?.user?.id) && !isSigningOut,
+  })
 }
 
 export function useSubscriptionInvoices() {
-  return useQuery(trpc.subscription.getMyInvoices.queryOptions())
+  const { data: session } = authClient.useSession()
+  const isSigningOut =
+    typeof window !== "undefined" &&
+    sessionStorage.getItem("shikhonary_signing_out") === "true"
+
+  return useQuery({
+    ...trpc.subscription.getMyInvoices.queryOptions(),
+    enabled: Boolean(session?.user?.id) && !isSigningOut,
+  })
 }
 
 export function useChangeSubscriptionPlan() {
@@ -38,17 +63,39 @@ export function useChangeSubscriptionPlan() {
 }
 
 export function useCreditBalance() {
-  return useQuery(trpc.credit.getBalance.queryOptions())
+  const { data: session } = authClient.useSession()
+  const isSigningOut =
+    typeof window !== "undefined" &&
+    sessionStorage.getItem("shikhonary_signing_out") === "true"
+
+  return useQuery({
+    ...trpc.credit.getBalance.queryOptions(),
+    enabled: Boolean(session?.user?.id) && !isSigningOut,
+  })
 }
 
 export function useCreditTransactions(limit: number = 10) {
-  return useQuery(
-    trpc.credit.getTransactions.queryOptions({ limit })
-  )
+  const { data: session } = authClient.useSession()
+  const isSigningOut =
+    typeof window !== "undefined" &&
+    sessionStorage.getItem("shikhonary_signing_out") === "true"
+
+  return useQuery({
+    ...trpc.credit.getTransactions.queryOptions({ limit }),
+    enabled: Boolean(session?.user?.id) && !isSigningOut,
+  })
 }
 
 export function useCreditPacks() {
-  return useQuery(trpc.credit.listPacks.queryOptions())
+  const { data: session } = authClient.useSession()
+  const isSigningOut =
+    typeof window !== "undefined" &&
+    sessionStorage.getItem("shikhonary_signing_out") === "true"
+
+  return useQuery({
+    ...trpc.credit.listPacks.queryOptions(),
+    enabled: Boolean(session?.user?.id) && !isSigningOut,
+  })
 }
 
 export function usePurchaseCreditPack() {

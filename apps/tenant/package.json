@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack --port 3001",
+    "dev": "cross-env NODE_OPTIONS=\"--disable-warning=DEP0205\" next dev --turbopack --port 3001",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -38,6 +38,7 @@
     "ai": "^7.0.127",
     "better-auth": "^1.4.12",
     "date-fns": "^4.1.0",
+    "firebase": "^13.4.0",
     "framer-motion": "^12.34.0",
     "html-to-image": "^1.11.13",
     "html2canvas": "^1.4.1",
@@ -76,6 +77,7 @@
     "@types/react-katex": "^3.0.4",
     "@workspace/eslint-config": "workspace:^",
     "@workspace/typescript-config": "workspace:*",
+    "cross-env": "^10.1.0",
     "eslint": "^9.39.2",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"

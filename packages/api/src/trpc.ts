@@ -18,7 +18,7 @@ import "server-only"
 
 import { initTRPC, TRPCError } from "@trpc/server"
 import { auth } from "@workspace/auth/server"
-import { db } from "@workspace/db/main"
+import { db, TenantRole } from "@workspace/db/main"
 import type { PrismaClient, Role } from "@workspace/db/main"
 import { tenantDb, getTenantDb } from "@workspace/db/tenant"
 import type { TenantPrismaClient } from "@workspace/db/tenant"
@@ -80,7 +80,7 @@ export type TenantMemberTRPCContext = AuthedTRPCContext & {
   }
   membership: {
     id: string
-    role: string
+    role: TenantRole
     isActive: boolean
     joinedAt: Date
   }
@@ -139,7 +139,15 @@ const loggingMiddleware = t.middleware(async ({ path, type, next }) => {
       console.log(`[tRPC] ✓ ${type} ${path} — ${durationMs}ms`)
     }
   } else {
-    if (process.env.NODE_ENV !== "production") {
+    // Expected client errors like UNAUTHORIZED during sign-out or session expiry
+    // should not pollute the server error log with full stack traces.
+    const isClientAuthError = result.error.code === "UNAUTHORIZED"
+
+    if (isClientAuthError) {
+      if (process.env.NODE_ENV !== "production") {
+        console.warn(`[tRPC] ⚠ ${type} ${path} — ${result.error.code}: ${result.error.message}`)
+      }
+    } else if (process.env.NODE_ENV !== "production") {
       console.error(`[tRPC] ✗ ${type} ${path} — ${durationMs}ms`, result.error)
     } else {
       console.error(`[tRPC] error on ${path}: ${result.error.message}`)
@@ -271,94 +279,270 @@ export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
  */
 export const tenantMemberProcedure = protectedProcedure.use(
   async ({ ctx, next }) => {
-    const { slug, customDomain } = parseTenantHost(
-      ctx.headers.get("host"),
-      process.env["NEXT_PUBLIC_APP_URL"],
-    )
+    const host = ctx.headers.get("x-forwarded-host") || ctx.headers.get("host")
+    const platformDomain =
+      process.env["NEXT_PUBLIC_TENANT_URL"] ||
+      process.env["NEXT_PUBLIC_APP_URL"] ||
+      process.env["BETTER_AUTH_URL"]
+    const { slug, customDomain } = parseTenantHost(host, platformDomain)
 
-    // Build a tenant filter based on what was parsed from the Host header.
-    // When on bare localhost (no subdomain) we skip the filter so that local
-    // tooling / Postman still works — the first ADMIN membership is used.
-    type TenantFilter =
-      | { slug: string; isActive: true; isSuspended: false }
-      | { customDomain: string; customDomainVerified: true; isActive: true; isSuspended: false }
-      | undefined
+    const tenantSelect = {
+      id: true,
+      name: true,
+      nameBn: true,
+      slug: true,
+      logo: true,
+      isActive: true,
+      isSuspended: true,
+      suspendReason: true,
+      createdById: true,
+      connectionString: true,
+    }
 
-    const tenantFilter: TenantFilter = slug
-      ? { slug, isActive: true, isSuspended: false }
-      : customDomain
-        ? { customDomain, customDomainVerified: true, isActive: true, isSuspended: false }
-        : undefined
-
-    const membership = await db.tenantMember.findFirst({
-      where: {
-        userId: ctx.session.user.id,
-        isActive: true,
-        role: "ADMIN",
-        ...(tenantFilter ? { tenant: tenantFilter } : {}),
-      },
-      select: {
-        id: true,
-        role: true,
-        isActive: true,
-        joinedAt: true,
-        tenant: {
-          select: {
-            id: true,
-            name: true,
-            nameBn: true,
-            slug: true,
-            logo: true,
-            isActive: true,
-            isSuspended: true,
-            suspendReason: true,
-            connectionString: true,
-          },
-        },
-      },
+    const isSuperAdmin = ctx.roles.some((r) => {
+      const upper = r.name?.toUpperCase()
+      return upper === "SUPER_ADMIN" || upper === "SUPERADMIN"
     })
 
-    if (!membership) {
-      throw new TRPCError({
-        code: "FORBIDDEN",
-        message: slug
-          ? `You do not have admin access to tenant "${slug}".`
-          : "You do not have admin access to any tenant.",
+    let targetTenant: any = null
+    if (slug || customDomain) {
+      targetTenant = await db.tenant.findFirst({
+        where: {
+          OR: [
+            ...(slug ? [{ slug }, { subdomain: slug }] : []),
+            ...(customDomain ? [{ customDomain }] : []),
+          ],
+        },
+        select: tenantSelect,
       })
     }
 
-    if (!membership.tenant.isActive) {
+    type ResolvedMember = {
+      id: string
+      role: string
+      isActive: boolean
+      joinedAt: Date
+      tenant: typeof targetTenant
+    }
+
+    let finalMembership: ResolvedMember | null = null
+
+    // 1. Try to resolve membership matching the requested tenant (if host indicated a target tenant)
+    if (targetTenant) {
+      const existing = await db.tenantMember.findFirst({
+        where: {
+          userId: ctx.session.user.id,
+          tenantId: targetTenant.id,
+        },
+        select: {
+          id: true,
+          role: true,
+          isActive: true,
+          joinedAt: true,
+        },
+      })
+
+      if (existing) {
+        finalMembership = {
+          ...existing,
+          tenant: targetTenant,
+        }
+      } else {
+        // Auto-heal if creator, superadmin, or approved applicant
+        const isCreator = targetTenant.createdById === ctx.session.user.id
+        let hasApprovedApp = false
+        if (!isCreator && !isSuperAdmin) {
+          const app = await db.onboardingApplication.findFirst({
+            where: {
+              userId: ctx.session.user.id,
+              status: "APPROVED",
+            },
+            select: { id: true },
+          })
+          hasApprovedApp = Boolean(app)
+        }
+
+        if (isCreator || isSuperAdmin || hasApprovedApp) {
+          const createdMember = await db.tenantMember.upsert({
+            where: {
+              userId_tenantId: {
+                userId: ctx.session.user.id,
+                tenantId: targetTenant.id,
+              },
+            },
+            create: {
+              userId: ctx.session.user.id,
+              tenantId: targetTenant.id,
+              role: TenantRole.OWNER,
+              isActive: true,
+            },
+            update: {
+              isActive: true,
+            },
+            select: {
+              id: true,
+              role: true,
+              isActive: true,
+              joinedAt: true,
+            },
+          })
+          finalMembership = {
+            ...createdMember,
+            tenant: targetTenant,
+          }
+        }
+      }
+    }
+
+    // 2. Fallback: If no target tenant matched by host or user not in host tenant,
+    // resolve any tenant membership the user possesses
+    if (!finalMembership) {
+      const fallbackMember = await db.tenantMember.findFirst({
+        where: {
+          userId: ctx.session.user.id,
+        },
+        orderBy: {
+          joinedAt: "asc",
+        },
+        select: {
+          id: true,
+          role: true,
+          isActive: true,
+          joinedAt: true,
+          tenant: { select: tenantSelect },
+        },
+      })
+
+      if (fallbackMember) {
+        finalMembership = fallbackMember
+      } else {
+        // Check if user created ANY tenant (Owner)
+        const ownedTenant = await db.tenant.findFirst({
+          where: {
+            createdById: ctx.session.user.id,
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+          select: tenantSelect,
+        })
+
+        if (ownedTenant) {
+          const createdMember = await db.tenantMember.upsert({
+            where: {
+              userId_tenantId: {
+                userId: ctx.session.user.id,
+                tenantId: ownedTenant.id,
+              },
+            },
+            create: {
+              userId: ctx.session.user.id,
+              tenantId: ownedTenant.id,
+              role: TenantRole.OWNER,
+              isActive: true,
+            },
+            update: {
+              isActive: true,
+            },
+            select: {
+              id: true,
+              role: true,
+              isActive: true,
+              joinedAt: true,
+            },
+          })
+          finalMembership = {
+            ...createdMember,
+            tenant: ownedTenant,
+          }
+        } else if (isSuperAdmin) {
+          const anyActive = await db.tenant.findFirst({
+            where: { isActive: true },
+            select: tenantSelect,
+          })
+          if (anyActive) {
+            finalMembership = {
+              id: "super-admin-root",
+              role: TenantRole.OWNER,
+              isActive: true,
+              joinedAt: new Date(),
+              tenant: anyActive,
+            }
+          }
+        }
+      }
+    }
+
+    if (!finalMembership) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: slug
+          ? `You do not have access to tenant "${slug}".`
+          : "You do not have access to any tenant.",
+      })
+    }
+
+    if (!finalMembership.isActive) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Your membership in this tenant is deactivated.",
+      })
+    }
+
+    if (!finalMembership.tenant.isActive) {
       throw new TRPCError({
         code: "FORBIDDEN",
         message: "This tenant is no longer active.",
       })
     }
 
-    if (membership.tenant.isSuspended) {
+    if (finalMembership.tenant.isSuspended) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: `This tenant is suspended${membership.tenant.suspendReason ? `: ${membership.tenant.suspendReason}` : "."}`,
+        message: `This tenant is suspended${finalMembership.tenant.suspendReason ? `: ${finalMembership.tenant.suspendReason}` : "."}`,
       })
     }
 
-    const { connectionString, ...tenantWithoutSecret } = membership.tenant
+    const { connectionString, ...tenantWithoutSecret } = finalMembership.tenant
 
     return next({
       ctx: {
         ...ctx,
         db: db as PrismaClient,
-        tenantDb: getTenantDb(membership.tenant.id, connectionString) as TenantPrismaClient,
+        tenantDb: getTenantDb(finalMembership.tenant.id, connectionString) as TenantPrismaClient,
         tenant: tenantWithoutSecret,
         membership: {
-          id: membership.id,
-          role: membership.role,
-          isActive: membership.isActive,
-          joinedAt: membership.joinedAt,
+          id: finalMembership.id,
+          role: finalMembership.role as TenantRole,
+          isActive: finalMembership.isActive,
+          joinedAt: finalMembership.joinedAt,
         },
       },
     })
   },
 )
+
+/**
+ * Role-Based Access Control (RBAC) helpers for Tenant App.
+ */
+export const requireTenantRoles = (allowedRoles: TenantRole[]) =>
+  tenantMemberProcedure.use(({ ctx, next }) => {
+    if (!allowedRoles.includes(ctx.membership.role)) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "এই কাজটি সম্পন্ন করার জন্য আপনার পর্যাপ্ত প্রাতিষ্ঠানিক অনুমতি নেই।",
+      })
+    }
+    return next({ ctx })
+  })
+
+export const tenantOwnerProcedure = requireTenantRoles([TenantRole.OWNER])
+export const tenantAdminProcedure = requireTenantRoles([TenantRole.OWNER, TenantRole.ADMIN])
+export const tenantTeacherProcedure = requireTenantRoles([
+  TenantRole.OWNER,
+  TenantRole.ADMIN,
+  TenantRole.TEACHER,
+])
 
 /**
  * `publicTenantProcedure` — Resolves the tenant from the request Host header.
