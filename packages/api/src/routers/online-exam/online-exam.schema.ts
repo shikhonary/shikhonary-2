@@ -140,3 +140,9 @@ export const randomMcqIdsSchema = z.object({
   subjectId: z.string().min(1).optional(),
   count: z.number().int().min(1).max(200).default(20),
 })
+
+export const removeExamQuestionSchema = z.object({
+  examId: z.string().min(1),
+  questionId: z.string().min(1),
+})
+

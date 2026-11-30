@@ -28,6 +28,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import {
   AlertTriangle,
   ArrowLeft,
+  CheckCircle2,
   ChevronRight,
   Loader2,
   Lock,
@@ -64,6 +65,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
   const [targetCount, setTargetCount] = useState<number>(25)
   const [tempTarget, setTempTarget] = useState<number>(25)
   const [targetEditOpen, setTargetEditOpen] = useState(false)
+  const [onlySelected, setOnlySelected] = useState(false)
   const [initialized, setInitialized] = useState(false)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
 
@@ -449,6 +451,8 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
           onChangeSelectedIds={setSelectedIds}
           marksPerQuestion={marksPerQuestion}
           targetCount={targetCount}
+          onlySelected={onlySelected}
+          onToggleOnlySelected={() => setOnlySelected((prev) => !prev)}
         />
       )}
 
@@ -480,7 +484,23 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
             <Button
-              className="w-full md:w-auto rounded-xl md:rounded-full h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold cursor-pointer gap-1.5 text-xs px-5 shrink-0 shadow-xs transition-all active:scale-95"
+              type="button"
+              variant="outline"
+              className={cn(
+                "flex-1 md:flex-none rounded-xl md:rounded-full h-9 border font-bold cursor-pointer text-xs px-3.5 gap-1.5 shadow-2xs transition-all active:scale-95",
+                onlySelected
+                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/40"
+                  : "border-border/70 text-foreground hover:bg-muted/70 bg-card",
+              )}
+              onClick={() => setOnlySelected((prev) => !prev)}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>
+                {onlySelected ? "সকল প্রশ্ন দেখুন" : "নির্বাচিত প্রশ্ন দেখুন"}
+              </span>
+            </Button>
+            <Button
+              className="flex-1 md:flex-none rounded-xl md:rounded-full h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold cursor-pointer gap-1.5 text-xs px-5 shrink-0 shadow-xs transition-all active:scale-95"
               disabled={saveMutation.isPending || isLiveOrCompleted}
               onClick={handleInitiateSave}
             >

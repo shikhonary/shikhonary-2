@@ -1101,6 +1101,29 @@ export function McqPickerPanel({
 
         {/* Scrollable Question Cards Container (1 MCQ/row mobile, 2 MCQs/row desktop) */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4">
+          {/* Selected questions review notice banner */}
+          {isOnlySelectedActive && (
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-3 text-emerald-800 dark:text-emerald-300 text-xs shadow-2xs animate-in fade-in duration-200">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>
+                  আপনি বর্তমানে শুধুমাত্র নির্বাচিত <strong className="font-bold">{toBengaliDigits(selectedIds.length)}টি</strong> প্রশ্ন দেখছেন।
+                </span>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 cursor-pointer rounded-lg font-bold shrink-0 bg-transparent"
+                onClick={() => {
+                  toggleOnlySelected()
+                  setPage(1)
+                }}
+              >
+                সকল প্রশ্ন দেখুন
+              </Button>
+            </div>
+          )}
+
           {isLoading ? (
             <div className="py-24 text-center flex flex-col items-center justify-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
@@ -1111,8 +1134,25 @@ export function McqPickerPanel({
               </p>
             </div>
           ) : items.length === 0 ? (
-            <div className="py-12 text-center text-sm text-muted-foreground rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card">
-              এই ফিল্টারে কোনো এমসিকিউ প্রশ্ন পাওয়া যায়নি।
+            <div className="py-12 text-center text-sm text-muted-foreground rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-6 space-y-3">
+              {isOnlySelectedActive ? (
+                <div className="space-y-2">
+                  <p>কোনো প্রশ্ন নির্বাচিত করা নেই।</p>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 text-xs cursor-pointer rounded-xl font-bold"
+                    onClick={() => {
+                      toggleOnlySelected()
+                      setPage(1)
+                    }}
+                  >
+                    সকল প্রশ্ন দেখুন
+                  </Button>
+                </div>
+              ) : (
+                <p>এই ফিল্টারে কোনো এমসিকিউ প্রশ্ন পাওয়া যায়নি।</p>
+              )}
             </div>
           ) : (
             <PickerContext.Provider

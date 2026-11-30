@@ -871,3 +871,82 @@ export async function pickRandomMcqIds(
 
   return ids.slice(0, input.count)
 }
+
+export async function removeExamQuestion(
+  tenantDb: TenantPrismaClient,
+  userId: string,
+  input: {
+    examId: string
+    questionId: string
+  },
+) {
+  const exam = await tenantDb.onlineExam.findFirst({
+    where: { id: input.examId, deletedAt: null },
+    include: {
+      questions: {
+        orderBy: { orderIndex: "asc" },
+      },
+    },
+  })
+
+  if (!exam) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Online exam not found." })
+  }
+
+  if (
+    exam.status === "LIVE" ||
+    exam.status === "ENDED" ||
+    exam.status === "ARCHIVED"
+  ) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "চলমান বা সমাপ্ত পরীক্ষার প্রশ্ন মুছে ফেলা যাবে না।",
+    })
+  }
+
+  const questionToDelete = exam.questions.find((q) => q.id === input.questionId)
+  if (!questionToDelete) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Question not found in this exam.",
+    })
+  }
+
+  if (exam.questions.length <= 1) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "পরীক্ষায় কমপক্ষে ১টি প্রশ্ন থাকতে হবে। সব প্রশ্ন মুছে ফেলা যাবে না।",
+    })
+  }
+
+  const remainingQuestions = exam.questions.filter((q) => q.id !== input.questionId)
+  const marksPerQ = remainingQuestions[0]?.marks || 1
+  const newTotalMarks = Math.round(remainingQuestions.length * marksPerQ * 100) / 100
+
+  await tenantDb.$transaction(async (tx) => {
+    await tx.onlineExamQuestion.delete({
+      where: { id: input.questionId },
+    })
+
+    // Re-index remaining questions
+    for (let i = 0; i < remainingQuestions.length; i++) {
+      if (remainingQuestions[i].orderIndex !== i) {
+        await tx.onlineExamQuestion.update({
+          where: { id: remainingQuestions[i].id },
+          data: { orderIndex: i },
+        })
+      }
+    }
+
+    await tx.onlineExam.update({
+      where: { id: exam.id },
+      data: {
+        totalMarks: newTotalMarks,
+        updatedBy: userId,
+      },
+    })
+  })
+
+  return { success: true, remainingCount: remainingQuestions.length }
+}
+

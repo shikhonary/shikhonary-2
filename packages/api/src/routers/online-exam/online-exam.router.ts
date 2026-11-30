@@ -7,6 +7,7 @@ import {
   getOnlineExamByIdSchema,
   listOnlineExamsSchema,
   randomMcqIdsSchema,
+  removeExamQuestionSchema,
   replaceExamMcqsSchema,
   updateOnlineExamSchema,
 } from "./online-exam.schema"
@@ -24,6 +25,7 @@ import {
   listOnlineExams,
   pickRandomMcqIds,
   publishOnlineExam,
+  removeExamQuestion,
   replaceExamMcqs,
   updateOnlineExam,
 } from "./online-exam.service"
@@ -101,5 +103,11 @@ export const onlineExamRouter = createTRPCRouter({
     .input(randomMcqIdsSchema)
     .mutation(({ ctx, input }) =>
       pickRandomMcqIds(ctx.db, ctx.tenant.id, input),
+    ),
+
+  removeQuestion: tenantMemberProcedure
+    .input(removeExamQuestionSchema)
+    .mutation(({ ctx, input }) =>
+      removeExamQuestion(ctx.tenantDb, ctx.session.user.id, input),
     ),
 })
