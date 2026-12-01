@@ -30,7 +30,6 @@ import {
   ArrowUpDown,
   Bookmark,
   BookOpen,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -84,8 +83,6 @@ interface McqPickerPanelProps {
   onChangeSelectedIds: (ids: string[]) => void
   marksPerQuestion?: number
   targetCount?: number
-  onlySelected?: boolean
-  onToggleOnlySelected?: () => void
 }
 
 export function McqPickerPanel({
@@ -94,15 +91,7 @@ export function McqPickerPanel({
   onChangeSelectedIds,
   marksPerQuestion = 1,
   targetCount = 0,
-  onlySelected,
-  onToggleOnlySelected,
 }: McqPickerPanelProps) {
-  const [localOnlySelected, setLocalOnlySelected] = useState(false)
-  const isOnlySelectedActive =
-    onlySelected !== undefined ? onlySelected : localOnlySelected
-  const toggleOnlySelected =
-    onToggleOnlySelected || (() => setLocalOnlySelected((v) => !v))
-
   const [search, setSearch] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [chapterId, setChapterId] = useState("All")
@@ -162,7 +151,6 @@ export function McqPickerPanel({
       search: debouncedSearch.trim() || undefined,
       page,
       limit,
-      selectedOnlyIds: isOnlySelectedActive ? selectedIds : undefined,
     }),
   )
 
@@ -178,7 +166,7 @@ export function McqPickerPanel({
     } else {
       if (targetCount > 0 && selectedIds.length >= targetCount) {
         toast.error(
-          `আপনি সর্বোচ্চ ${toBengaliDigits(targetCount)}টি প্রশ্ন সিলেক্ট করতে পারবেন (নির্ধারিত টার্গেট পূর্ণ হয়েছে)।`
+          `আপনি সর্বোচ্চ ${toBengaliDigits(targetCount)}টি প্রশ্ন নির্বাচন করতে পারবেন (নির্ধারিত সংখ্যা পূর্ণ হয়েছে)।`
         )
         return
       }
@@ -198,7 +186,6 @@ export function McqPickerPanel({
   const hasAnyFilter =
     hasActiveOwnership ||
     hasActiveBookmarked ||
-    isOnlySelectedActive ||
     hasActiveChapter ||
     hasActiveMcqType ||
     hasActiveBoard ||
@@ -209,7 +196,6 @@ export function McqPickerPanel({
   const activeFilterCount =
     (hasActiveOwnership ? 1 : 0) +
     (hasActiveBookmarked ? 1 : 0) +
-    (isOnlySelectedActive ? 1 : 0) +
     (hasActiveChapter ? 1 : 0) +
     (hasActiveMcqType ? 1 : 0) +
     (hasActiveBoard ? 1 : 0) +
@@ -227,7 +213,6 @@ export function McqPickerPanel({
     setOwnership("ALL")
     setSort("newest")
     setOnlyBookmarked(false)
-    if (isOnlySelectedActive) toggleOnlySelected()
     setPage(1)
   }
 
@@ -311,44 +296,6 @@ export function McqPickerPanel({
         </span>
       </div>
 
-      {/* 2. Selected Questions Toggle Tile */}
-      <div
-        onClick={() => {
-          toggleOnlySelected()
-          setPage(1)
-        }}
-        className={cn(
-          "p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.98]",
-          isOnlySelectedActive
-            ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 shadow-2xs"
-            : "bg-muted/30 border-border/60 hover:bg-muted/60 text-foreground",
-        )}
-      >
-        <div className="flex items-center gap-2">
-          <CheckCircle2
-            className={cn(
-              "w-4 h-4",
-              isOnlySelectedActive
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-muted-foreground",
-            )}
-          />
-          <span className="font-headline font-semibold text-xs">
-            নির্বাচিত প্রশ্নসমূহ
-          </span>
-        </div>
-        <span
-          className={cn(
-            "px-2 py-0.5 rounded-full text-[10px] font-bold font-headline transition-colors",
-            isOnlySelectedActive
-              ? "bg-emerald-600 text-white"
-              : "bg-muted text-muted-foreground",
-          )}
-        >
-          {toBengaliDigits(selectedIds.length)}
-        </span>
-      </div>
-
       {/* 2. Chapter Filter Group */}
       {includeChapter && (
       <div className="space-y-1.5">
@@ -403,7 +350,7 @@ export function McqPickerPanel({
         <div className="flex items-center justify-between">
           <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5 font-headline">
             <HelpCircle className="w-3.5 h-3.5 text-primary" />
-            <span>MCQ ধরন</span>
+            <span>বহুনির্বাচনি ধরন</span>
           </label>
           {hasActiveMcqType && (
             <button
@@ -781,34 +728,6 @@ export function McqPickerPanel({
                 </span>
               </button>
 
-              {/* Mobile Selected Filter Pill */}
-              <button
-                type="button"
-                onClick={() => {
-                  toggleOnlySelected()
-                  setPage(1)
-                }}
-                className={cn(
-                  "md:hidden h-9 px-2.5 rounded-lg border inline-flex items-center gap-1 text-xs font-bold font-headline transition-all cursor-pointer shrink-0 active:scale-95 shadow-2xs",
-                  isOnlySelectedActive
-                    ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                    : "bg-card border-border/70 text-foreground hover:bg-muted/50",
-                )}
-                title="নির্বাচিত প্রশ্ন ফিল্টার"
-              >
-                <CheckCircle2
-                  className={cn(
-                    "w-3.5 h-3.5",
-                    isOnlySelectedActive
-                      ? "text-white"
-                      : "text-emerald-600 dark:text-emerald-400",
-                  )}
-                />
-                <span className="text-[11px] font-semibold">
-                  ({toBengaliDigits(selectedIds.length)})
-                </span>
-              </button>
-
               {/* Mobile Filter Sheet Trigger Button & Content */}
               <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
                 <SheetTrigger asChild>
@@ -857,7 +776,7 @@ export function McqPickerPanel({
                           <p className="text-[10px] font-normal text-muted-foreground font-body leading-none mt-0.5">
                             {activeFilterCount > 0
                               ? `${toBengaliDigits(activeFilterCount)}টি ফিল্টার সক্রিয় রয়েছে`
-                              : "সার্চ ও ফিল্টার সিলেক্ট করুন"}
+                              : "প্রশ্ন খুঁজুন ও ফিল্টার নির্বাচন করুন"}
                           </p>
                         </div>
                       </div>
@@ -943,24 +862,6 @@ export function McqPickerPanel({
                   </span>
                 )}
 
-                {isOnlySelectedActive && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-xs font-medium font-body shadow-2xs animate-in fade-in duration-150 shrink-0">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>নির্বাচিত ({toBengaliDigits(selectedIds.length)}টি)</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        toggleOnlySelected()
-                        setPage(1)
-                      }}
-                      className="rounded-full p-0.5 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer ml-0.5 shrink-0"
-                      title="নির্বাচিত ফিল্টার বাদ দিন"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </span>
-                )}
-
                 {hasActiveOwnership && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/25 text-xs font-medium font-body shadow-2xs animate-in fade-in duration-150 shrink-0">
                     <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
@@ -1016,7 +917,7 @@ export function McqPickerPanel({
                         setPage(1)
                       }}
                       className="rounded-full p-0.5 hover:bg-primary/20 text-primary transition-colors cursor-pointer ml-0.5 shrink-0"
-                      title="MCQ ধরন ফিল্টার বাদ দিন"
+                      title="বহুনির্বাচনি ধরন ফিল্টার বাদ দিন"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -1101,29 +1002,6 @@ export function McqPickerPanel({
 
         {/* Scrollable Question Cards Container (1 MCQ/row mobile, 2 MCQs/row desktop) */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4">
-          {/* Selected questions review notice banner */}
-          {isOnlySelectedActive && (
-            <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-3 text-emerald-800 dark:text-emerald-300 text-xs shadow-2xs animate-in fade-in duration-200">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>
-                  আপনি বর্তমানে শুধুমাত্র নির্বাচিত <strong className="font-bold">{toBengaliDigits(selectedIds.length)}টি</strong> প্রশ্ন দেখছেন।
-                </span>
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-7 text-xs border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 cursor-pointer rounded-lg font-bold shrink-0 bg-transparent"
-                onClick={() => {
-                  toggleOnlySelected()
-                  setPage(1)
-                }}
-              >
-                সকল প্রশ্ন দেখুন
-              </Button>
-            </div>
-          )}
-
           {isLoading ? (
             <div className="py-24 text-center flex flex-col items-center justify-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
@@ -1134,25 +1012,8 @@ export function McqPickerPanel({
               </p>
             </div>
           ) : items.length === 0 ? (
-            <div className="py-12 text-center text-sm text-muted-foreground rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-6 space-y-3">
-              {isOnlySelectedActive ? (
-                <div className="space-y-2">
-                  <p>কোনো প্রশ্ন নির্বাচিত করা নেই।</p>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 text-xs cursor-pointer rounded-xl font-bold"
-                    onClick={() => {
-                      toggleOnlySelected()
-                      setPage(1)
-                    }}
-                  >
-                    সকল প্রশ্ন দেখুন
-                  </Button>
-                </div>
-              ) : (
-                <p>এই ফিল্টারে কোনো এমসিকিউ প্রশ্ন পাওয়া যায়নি।</p>
-              )}
+            <div className="py-12 text-center text-sm text-muted-foreground rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card">
+              এই ফিল্টারে কোনো এমসিকিউ প্রশ্ন পাওয়া যায়নি।
             </div>
           ) : (
             <PickerContext.Provider

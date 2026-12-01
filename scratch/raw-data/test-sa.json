@@ -1,348 +1,8 @@
 {
-  "subjectId": "cmx1krgn90000a8too6ceoxda",
-  "className": "Nine",
-  "chapterTitle": "বাংলাদেশ সরকারের অর্থব্যবস্থা",
+  "chapterTitle": "আলোর প্রতিসরণ",
   "questions": [
     {
-      "question": "সরকারি অর্থব্যবস্থা বলতে কী বোঝায়?",
-      "answer": null,
-      "reference": [
-        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা",
-        "বাংলাদেশ বিমানবাহিনী শাহীন কলেজ, চট্টগ্রাম",
-        "যশোর জিলা স্কুল"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "বাংলাদেশের সরকারি আয়ের প্রধান উৎস কয়টি এবং কী কী?",
-      "answer": null,
-      "reference": [
-        "নোয়াখালী জিলা স্কুল"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "কর ও মুনাফার মধ্যে পার্থক্য কী?",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "আবগারি শুল্ক বলতে কী বোঝায়? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "ঢাকা বোর্ড ২০২৬",
-        "রাজশাহী বোর্ড ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "আয়করকে কেন বাংলাদেশ সরকারের আয়ের মূল উৎস বলা হয়?",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সরকার আয় করে কেন?",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "মূল্য সংযোজন কর বলতে কী বোঝায়? অথবা, মূল্য সংযোজন কর বা VAT এর ধারণা উদাহরণসহ বোঝাও।",
-      "answer": null,
-      "reference": [
-        "ঢাকা বোর্ড ২০২৬",
-        "কৃষি বিশ্ববিদ্যালয় হাই স্কুল, ময়মনসিংহ",
-        "যশোর জিলা স্কুল",
-        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "মূল্য সংযোজন কর কীভাবে আরোপ করা হয়? ব্যাখ্যা করো। অথবা, দ্রব্যের মূল্যের সাথে যে কর আরোপ করা হয় তা কোন ধরনের কর?",
-      "answer": null,
-      "reference": [
-        "বরিশাল বোর্ড ২০২৬",
-        "বাংলাদেশ নৌবাহিনী স্কুল ও কলেজ, চট্টগ্রাম",
-        "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "আবগারি শুল্ক ধার্য করার উদ্দেশ্য কী? ব্যাখ্যা করো। অথবা, আবগারি শুল্ক কেন আরোপ করা হয়?",
-      "answer": null,
-      "reference": [
-        "চট্টগ্রাম বোর্ড ২০২৬",
-        "নৌবাহিনী কলেজ, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সম্পূরক শুল্ক কাকে বলে? অথবা, সম্পূরক শুল্কের ধারণা দাও।",
-      "answer": null,
-      "reference": [
-        "ঢাকা রেসিডেনসিয়াল মডেল কলেজ",
-        "বাংলাদেশ নৌবাহিনী স্কুল ও কলেজ, চট্টগ্রাম"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সম্পূরক শুল্ক কেন আরোপ করা হয়? ব্যাখ্যা করো। অথবা, কীভাবে সম্পূরক শুল্ক আরোপ করা হয়?",
-      "answer": null,
-      "reference": [
-        "সিলেট বোর্ড ২০২৬",
-        "যশোর বোর্ড ২০২৬",
-        "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়",
-        "কুমিল্লা বোর্ড ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "কর রাজস্ব বলতে কী বোঝায়?",
-      "answer": null,
-      "reference": [
-        "রাজশাহী বোর্ড ২০২৬",
-        "সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "ভূমি উন্নয়ন কর কাকে বলে?",
-      "answer": null,
-      "reference": [
-        "জালালাবাদ ক্যান্টনমেন্ট বোর্ড হাই স্কুল, সিলেট"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "আয়কর সম্পর্কে সংক্ষেপে লেখো।",
-      "answer": null,
-      "reference": [
-        "কুষ্টিয়া সরকারি বালিকা উচ্চ বিদ্যালয়"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "মূল্য সংযোজন কর কাকে বলে? বাংলাদেশে কোন অর্থ বছর থেকে মূল্য সংযোজন কর চালু করা হয়েছে? মাথাপিছু জিডিপি পাওয়ার সূত্রটি লেখো।",
-      "answer": null,
-      "reference": [
-        "সরকারি করোনেশন মাধ্যমিক বালিকা বিদ্যালয়, খুলনা"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "টোল ও লেভি বলতে কী বোঝায়?",
-      "answer": null,
-      "reference": [
-        "সরকারি করোনেশন মাধ্যমিক বালিকা বিদ্যালয়, খুলনা"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সরকার কেন জনস্বাস্থ্য খাতে অর্থ ব্যয় করে?",
-      "answer": null,
-      "reference": [
-        "ময়মনসিংহ বোর্ড ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "প্রতিরক্ষা খাতের ব্যয় অপ্রকাশিত থাকে কেন?",
-      "answer": null,
-      "reference": [
-        "সিলেট বোর্ড ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সামাজিক নিরাপত্তা কর্মসূচিতে সরকারের ব্যয় কী কী?",
-      "answer": null,
-      "reference": [
-        "নোয়াখালী জিলা স্কুল"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সরকার পরিবহন ও যোগাযোগ খাতে ব্যয় করে কেন?",
-      "answer": null,
-      "reference": [
-        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "শিক্ষা ও প্রযুক্তি খাতে সরকারের পর্যাপ্ত অর্থ ব্যয় করা প্রয়োজন কেন? অথবা, শিক্ষা ও প্রযুক্তি খাতে সরকার পর্যাপ্ত অর্থ ব্যয় করে কেন?",
-      "answer": null,
-      "reference": [
-        "যশোর বোর্ড ২০২৬",
-        "নৌবাহিনী কলেজ, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "শিক্ষার উন্নয়নে বাংলাদেশ সরকার কীভাবে অর্থ ব্যয় করে?",
-      "answer": null,
-      "reference": [
-        "কৃষি বিশ্ববিদ্যালয় হাই স্কুল, ময়মনসিংহ"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "দারিদ্র্য বিমোচনে সরকারের ভূমিকা লেখো।",
-      "answer": null,
-      "reference": [
-        "সফিউদ্দিন সরকার একাডেমি এন্ড কলেজ, গাজীপুর"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "বাজেট বলতে কী বোঝায়?",
-      "answer": null,
-      "reference": [
-        "নেত্রকোণা সরকারি বালিকা উচ্চ বিদ্যালয়",
-        "পাবনা জিলা স্কুল",
-        "যশোর জিলা স্কুল"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "বাজেটকে সরকারি অর্থব্যবস্থার মূল চালিকাশক্তি বলা হয় কেন?",
-      "answer": null,
-      "reference": [
-        "নৌবাহিনী কলেজ, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "অসম বাজেট শ্রেণিবিভাগ ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "দিনাজপুর বোর্ড ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "মূলধন বাজেটের ধারণা দাও। অথবা, মূলধন বাজেট কাকে বলে?",
-      "answer": null,
-      "reference": [
-        "বিএএফ শাহীন কলেজ, তেজগাঁও, ঢাকা",
-        "ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, রংপুর",
-        "সরকারি হরচন্দ্র বালিকা উচ্চ বিদ্যালয়, ঝালকাঠি",
-        "যশোর জিলা স্কুল"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "ঘাটতি বাজেট বলতে কী বোঝায়?",
+      "question": "আলোর প্রতিসরণ বলতে কী বোঝায়?",
       "answer": null,
       "reference": [],
       "difficulty": "EASY",
@@ -352,24 +12,9 @@
       "attachmentDescription": null
     },
     {
-      "question": "চলতি বাজেট বলতে কী বোঝায়?",
+      "question": "গ্লাসের পানিতে পেন্সিল ডোবালে বেঁকে গিয়েছে বলে মনে হয় কিন্তু তেলে ডোবালে ভেঙে গিয়েছে বলে মনে হয়। এমনটি মনে হওয়ার কারণ ব্যাখ্যা করো।",
       "answer": null,
-      "reference": [
-        "ঢাকা বোর্ড ২০২৬",
-        "বিএএফ শাহীন কলেজ, তেজগাঁও, ঢাকা"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "চলতি বাজেটকে অ-উন্নয়ন বাজেট বলা হয় কেন? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "বরিশাল বোর্ড ২০২৬"
-      ],
+      "reference": [],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -377,23 +22,9 @@
       "attachmentDescription": null
     },
     {
-      "question": "বাংলাদেশের বাজেটকে সাধারণত কয়ভাগে বিভক্ত করে উপস্থাপন করা হয় এবং এগুলো কী কী? তা লেখো।",
+      "question": "একটি কাচের গ্লাসে কয়েন রেখে পানি ঢালতে থাকলে ধীরে ধীরে তা উপরে উঠে যাচ্ছে বলে মনে হয় কেন? ব্যাখ্যা করো।",
       "answer": null,
-      "reference": [
-        "সরকারি করোনেশন মাধ্যমিক বালিকা বিদ্যালয়, খুলনা"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "অসম বাজেট কোনটি? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
-      ],
+      "reference": [],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -401,12 +32,9 @@
       "attachmentDescription": null
     },
     {
-      "question": "উন্নয়নমূলক বাজেটের ধারণাটি ব্যাখ্যা করো। অথবা, উন্নয়ন বাজেট বলতে কী বোঝায়?",
+      "question": "একটি কাচদণ্ডকে গ্লিসারিনে নিমজ্জিত করলে দেখা যায় না কেন? ব্যাখ্যা করো।",
       "answer": null,
-      "reference": [
-        "রাজশাহী বোর্ড ২০২৬",
-        "কুষ্টিয়া সরকারি বালিকা উচ্চ বিদ্যালয়"
-      ],
+      "reference": [],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -414,11 +42,9 @@
       "attachmentDescription": null
     },
     {
-      "question": "উন্নয়ন বাজেট এবং তার প্রধান বৈশিষ্ট্য কী?",
+      "question": "প্রতিসরণাঙ্ক আপতন কোণের উপর নির্ভর করে না- ব্যাখ্যা করো।",
       "answer": null,
-      "reference": [
-        "পটুয়াখালী কালেক্টরেট স্কুল এন্ড কলেজ"
-      ],
+      "reference": [],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -426,23 +52,9 @@
       "attachmentDescription": null
     },
     {
-      "question": "সুষম বাজেট বলতে কী বোঝায়?",
+      "question": "স্নেলের সূত্রটি ব্যাখ্যা করো।",
       "answer": null,
-      "reference": [
-        "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "চলতি ও মূলধনি বাজেটের মধ্যে ভিন্ন কেন?",
-      "answer": null,
-      "reference": [
-        "ফরিদপুর জিলা স্কুল"
-      ],
+      "reference": [],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -450,7 +62,207 @@
       "attachmentDescription": null
     },
     {
-      "question": "মোট আয় > মোট ব্যয় হয় কোন বাজেটে?",
+      "question": "নির্দিষ্ট বর্ণের আলোর জন্য নির্দিষ্ট দুটি মাধ্যমের আপেক্ষিক প্রতিসরণাঙ্ক সর্বদা ধ্রুব সংখ্যা হয় কেন? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "বিভিন্ন মাধ্যমে আলোর বেগ পরিবর্তনের সাথে আলোর প্রতিসরণের ঘটনা ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "ঘন মাধ্যমে আলোর বেগ কম হয় কেন? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "ঘন মাধ্যমে আলোর বেগ কম, এ রকম অবস্থায় কোনো কিছু কি আলো থেকে দ্রুত যেতে পারবে?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "মরীচিকা কীভাবে সৃষ্টি হয় ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চিত্রের সাহায্যে পূর্ণ অভ্যন্তরীণ প্রতিফলন ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: ঘন মাধ্যম থেকে হালকা মাধ্যমে আলোক রশ্মির পূর্ণ অভ্যন্তরীণ প্রতিফলন"
+    },
+    {
+      "question": "বিকেল বেলায় রংধনু স্পষ্ট দেখা যায় কেন?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "রংধনু সৃষ্টির জন্য বাতাসে পানির কণা থাকতে হয় কেন?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "এক টুকরা কাচের চেয়ে এক টুকরা হীরার সংকট কোণের মান কম কেন?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "সংকট কোণ ও প্রতিসরণাঙ্কের মধ্যে সম্পর্ক দেখাও।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "হীরকের ক্রান্তি কোণ ২৪° বলতে কী বোঝ?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "অপটিক্যাল ফাইবারে কীভাবে তথ্য স্থানান্তরিত হয়? অথবা, টেলিকমিউনিকেশনে আলোর প্রতিসরণ কীভাবে ব্যবহৃত হয়? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "প্রিজম ও লেন্সের মধ্যে দুটি পার্থক্য লেখো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "উত্তল লেন্সকে অভিসারী লেন্স বলা হয় কেন ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "অবতল লেন্সের ফোকাস দূরত্ব ঋণাত্মক কেন ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "উত্তল ও অবতল লেন্সের মধ্যে দুটি পার্থক্য লিখো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "কোনো উত্তল লেন্সে বস্তুর নির্দিষ্ট অবস্থানের জন্য ফোকাস দূরত্ব ও বিবর্ধনের মধ্যে সম্পর্ক নির্ণয় করো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "অবতল লেন্সের ফোকাস দূরত্ব অবাস্তব কেন?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "দর্পণ ও লেন্সের মধ্যে পার্থক্য লেখো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "একটি কাঠির অগ্রভাগে আগুন জ্বালিয়ে কাঠিটিকে দ্রুত ঘুরালে আগুনের বৃত্তাকার বলয় দেখা যায় কেন- ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "অভিসারী ও অপসারী লেন্স বলতে কী বোঝায়?",
       "answer": null,
       "reference": [],
       "difficulty": "EASY",
@@ -460,14 +272,9 @@
       "attachmentDescription": null
     },
     {
-      "question": "উন্নয়নশীল দেশে ঘাটতি বাজেট প্রণয়ন মঙ্গলজনক— ব্যাখ্যা করো।",
+      "question": "লেন্সের ক্ষমতা ধনাত্মক বা ঋণাত্মক হয় কেন? লেখো।",
       "answer": null,
-      "reference": [
-        "দিনাজপুর বোর্ড ২০২৬",
-        "ইস্পাহানী পাবলিক স্কুল ও কলেজ, কুমিল্লা",
-        "নেত্রকোণা সরকারি বালিকা উচ্চ বিদ্যালয়",
-        "বাংলাদেশ বিমানবাহিনী শাহীন কলেজ, চট্টগ্রাম"
-      ],
+      "reference": [],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -475,11 +282,9 @@
       "attachmentDescription": null
     },
     {
-      "question": "উদ্বৃত্ত বাজেট বলতে কী বোঝায়?",
+      "question": "প্রধান ফোকাস বলতে কী বোঝ?",
       "answer": null,
-      "reference": [
-        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
-      ],
+      "reference": [],
       "difficulty": "EASY",
       "isMath": false,
       "hasAttachment": false,
@@ -487,13 +292,9 @@
       "attachmentDescription": null
     },
     {
-      "question": "অ-উন্নয়ন বাজেট বলতে কী বোঝায়? ব্যাখ্যা করো।",
+      "question": "কোনো লেন্সের ফোকাস দূরত্ব কমালে, ঐ লেন্সের সামনে রাখা বস্তুকে আরও বড় দেখায় কেন? ব্যাখ্যা করো।",
       "answer": null,
-      "reference": [
-        "দিনাজপুর বোর্ড ২০২৬",
-        "ইস্পাহানী পাবলিক স্কুল ও কলেজ, কুমিল্লা",
-        "পাবনা জিলা স্কুল"
-      ],
+      "reference": [],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -501,23 +302,9 @@
       "attachmentDescription": null
     },
     {
-      "question": "মূলধনি বাজেটকে কেন উন্নয়ন বাজেট বলে?",
+      "question": "লেন্সের ক্ষমতা ফোকাস দূরত্বের উপর কীভাবে নির্ভর করে।",
       "answer": null,
-      "reference": [
-        "ঢাকা রেসিডেনসিয়াল মডেল কলেজ"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "অ-উন্নয়ন বাজেট প্রণয়ন করার উদ্দেশ্য কী?",
-      "answer": null,
-      "reference": [
-        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
-      ],
+      "reference": [],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,

@@ -7,12 +7,59 @@ export type GradeResult = {
   unansweredCount: number
 }
 
+const BENGALI_LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ"]
+const ENGLISH_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"]
+
+/**
+ * Resolves stored OnlineExamQuestion.correctAnswer (which may be a 0-based index,
+ * Bengali letter ক-ঘ, English letter A-D, or literal option text) to canonical
+ * matching option text so grading works reliably against selectedOption text.
+ */
+export function resolveCorrectOptionText(
+  correctAnswer: string,
+  options?: string[],
+): string {
+  const normalized = correctAnswer.trim()
+  if (!options || options.length === 0) return normalized
+
+  // 1. Direct option text match
+  const direct = options.find((opt) => opt.trim() === normalized)
+  if (direct !== undefined) return direct.trim()
+
+  // 2. Numeric index ("0", "1", "2", "3")
+  if (/^\d+$/.test(normalized)) {
+    const idx = parseInt(normalized, 10)
+    if (idx >= 0 && idx < options.length && options[idx] !== undefined) {
+      return options[idx].trim()
+    }
+  }
+
+  // 3. Bengali option letter ("ক", "খ", "গ", "ঘ")
+  const bnIdx = BENGALI_LETTERS.indexOf(normalized)
+  if (bnIdx >= 0 && bnIdx < options.length && options[bnIdx] !== undefined) {
+    return options[bnIdx].trim()
+  }
+
+  // 4. English option letter ("A", "B", "C", "D")
+  const enIdx = ENGLISH_LETTERS.indexOf(normalized.toUpperCase())
+  if (enIdx >= 0 && enIdx < options.length && options[enIdx] !== undefined) {
+    return options[enIdx].trim()
+  }
+
+  return normalized
+}
+
 /**
  * Computes the score for an attempt strictly on the server using
  * frozen OnlineExamQuestion.correctAnswer and exam negative marking rules.
  */
 export function computeAttemptScore(params: {
-  questions: Array<{ id: string; correctAnswer: string; marks: number }>
+  questions: Array<{
+    id: string
+    correctAnswer: string
+    options?: string[]
+    marks: number
+  }>
   answers: Array<{ examQuestionId: string; selectedOption: string | null }>
   negativeMarking: boolean
   negativeMarkPerWrong: number
@@ -34,7 +81,8 @@ export function computeAttemptScore(params: {
       continue
     }
 
-    if (selected.trim() === q.correctAnswer.trim()) {
+    const expected = resolveCorrectOptionText(q.correctAnswer, q.options)
+    if (selected.trim() === expected) {
       correctCount += 1
       score += q.marks
     } else {
@@ -45,7 +93,6 @@ export function computeAttemptScore(params: {
     }
   }
 
-  // Clamp at 0? Keep exact or clamp at 0 — standard MCQ exams allow 0 floor or raw.
   // Rounding to 2 decimals avoids floating point drift (e.g. 12.7500000001).
   const roundedScore = Math.round(score * 100) / 100
 
@@ -73,7 +120,7 @@ export async function finalizeAttemptInDb(
         exam: {
           include: {
             questions: {
-              select: { id: true, correctAnswer: true, marks: true },
+              select: { id: true, correctAnswer: true, options: true, marks: true },
             },
           },
         },

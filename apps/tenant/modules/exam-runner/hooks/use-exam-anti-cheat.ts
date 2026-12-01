@@ -25,22 +25,28 @@ export function useExamAntiCheat({
   onViolation,
 }: UseExamAntiCheatOptions) {
   const [isFullscreen, setIsFullscreen] = useState(true)
+  const [fullscreenSupported, setFullscreenSupported] = useState(true)
   const lastViolationAtRef = useRef<Record<string, number>>({})
+  const graceUntilRef = useRef<number>(0)
 
   const emitViolation = (
     type: ViolationType,
     metadata?: Record<string, unknown>,
   ) => {
     const now = Date.now()
+    if (now < graceUntilRef.current && (type === "WINDOW_BLUR" || type === "FULLSCREEN_EXIT")) {
+      return
+    }
     const last = lastViolationAtRef.current[type] ?? 0
-    // Deduplicate rapid duplicate browser events within 800ms
-    if (now - last < 800) return
+    // Deduplicate rapid duplicate browser events within 900ms
+    if (now - last < 900) return
     lastViolationAtRef.current[type] = now
     onViolation(type, metadata)
   }
 
   const enterFullscreen = async () => {
     try {
+      graceUntilRef.current = Date.now() + 1200
       if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
         await document.documentElement.requestFullscreen()
       }
@@ -51,12 +57,23 @@ export function useExamAntiCheat({
   }
 
   useEffect(() => {
+    if (typeof document === "undefined") return
+    const supported = Boolean(
+      document.fullscreenEnabled && document.documentElement.requestFullscreen,
+    )
+    setFullscreenSupported(supported)
+  }, [])
+
+  useEffect(() => {
     if (!enabled) return
+
+    // Brief grace window when session starts so initial fullscreen / focus transitions settle
+    graceUntilRef.current = Date.now() + 1200
 
     const syncFullscreen = () => {
       const active = Boolean(document.fullscreenElement)
       setIsFullscreen(active)
-      if (requireFullscreen && !active) {
+      if (requireFullscreen && fullscreenSupported && !active) {
         emitViolation("FULLSCREEN_EXIT")
       }
     }
@@ -118,7 +135,12 @@ export function useExamAntiCheat({
       }
     }
 
-    if (requireFullscreen) {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ""
+    }
+
+    if (requireFullscreen && fullscreenSupported) {
       setIsFullscreen(Boolean(document.fullscreenElement))
       document.addEventListener("fullscreenchange", syncFullscreen)
     }
@@ -129,6 +151,7 @@ export function useExamAntiCheat({
     document.addEventListener("cut", handleCopy)
     document.addEventListener("paste", handlePaste)
     window.addEventListener("keydown", handleKeyDown)
+    window.addEventListener("beforeunload", handleBeforeUnload)
 
     return () => {
       document.removeEventListener("fullscreenchange", syncFullscreen)
@@ -139,11 +162,13 @@ export function useExamAntiCheat({
       document.removeEventListener("cut", handleCopy)
       document.removeEventListener("paste", handlePaste)
       window.removeEventListener("keydown", handleKeyDown)
+      window.removeEventListener("beforeunload", handleBeforeUnload)
     }
-  }, [enabled, requireFullscreen, disableCopyPaste])
+  }, [enabled, requireFullscreen, fullscreenSupported, disableCopyPaste])
 
   return {
-    isFullscreen: !requireFullscreen || isFullscreen,
+    isFullscreen: !requireFullscreen || !fullscreenSupported || isFullscreen,
+    fullscreenSupported,
     enterFullscreen,
   }
 }

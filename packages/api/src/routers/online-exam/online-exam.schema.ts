@@ -10,9 +10,11 @@ export const onlineExamStatusSchema = z.enum([
 
 export const listOnlineExamsSchema = z.object({
   status: onlineExamStatusSchema.optional(),
+  classId: z.string().min(1).optional(),
   search: z.string().trim().optional(),
+  sort: z.enum(["All", "newest", "oldest", "title_asc", "title_desc"]).optional(),
   page: z.number().int().min(1).default(1),
-  limit: z.number().int().min(1).max(100).default(20),
+  limit: z.number().int().min(1).max(100).default(10),
 })
 
 export const getOnlineExamByIdSchema = z.object({
@@ -123,7 +125,6 @@ export const browseMcqsSchema = z.object({
   search: z.string().trim().optional(),
   page: z.number().int().min(1).default(1),
   limit: z.number().int().min(1).max(50).default(20),
-  selectedOnlyIds: z.array(z.string()).optional(),
 })
 
 export const getMcqFilterOptionsSchema = z.object({

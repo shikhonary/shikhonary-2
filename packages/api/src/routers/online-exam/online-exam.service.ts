@@ -38,10 +38,11 @@ export async function listOnlineExams(
   tenantDb: TenantPrismaClient,
   input: z.infer<typeof listOnlineExamsSchema>,
 ) {
-  const { status, search, page, limit } = input
+  const { status, classId, search, sort, page, limit } = input
   const where = {
     deletedAt: null,
     ...(status ? { status } : {}),
+    ...(classId ? { classId } : {}),
     ...(search
       ? {
           OR: [
@@ -53,10 +54,19 @@ export async function listOnlineExams(
       : {}),
   }
 
+  const orderBy =
+    sort === "oldest"
+      ? ({ createdAt: "asc" } as const)
+      : sort === "title_asc"
+        ? ({ title: "asc" } as const)
+        : sort === "title_desc"
+          ? ({ title: "desc" } as const)
+          : ({ createdAt: "desc" } as const)
+
   const [items, total] = await Promise.all([
     tenantDb.onlineExam.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy,
       skip: (page - 1) * limit,
       take: limit,
       include: {
@@ -80,7 +90,11 @@ export async function listOnlineExams(
   }
 }
 
-export async function getOnlineExamById(tenantDb: TenantPrismaClient, id: string) {
+export async function getOnlineExamById(
+  tenantDb: TenantPrismaClient,
+  mainDb: PrismaClient,
+  id: string,
+) {
   const exam = await tenantDb.onlineExam.findFirst({
     where: { id, deletedAt: null },
     include: {
@@ -100,7 +114,50 @@ export async function getOnlineExamById(tenantDb: TenantPrismaClient, id: string
     })
   }
 
-  return exam
+  const sourceMcqIds = exam.questions
+    .map((q) => q.sourceMcqId)
+    .filter((mcqId): mcqId is string => Boolean(mcqId))
+
+  const sourceMcqs =
+    sourceMcqIds.length > 0
+      ? await mainDb.mcq.findMany({
+          where: { id: { in: sourceMcqIds } },
+          select: {
+            id: true,
+            type: true,
+            questionUrl: true,
+            attachments: {
+              select: {
+                id: true,
+                type: true,
+                caption: true,
+                content: true,
+                url: true,
+                table: true,
+                bottomContent: true,
+                tableBorder: true,
+                position: true,
+              },
+            },
+          },
+        })
+      : []
+
+  const mcqMetaMap = new Map(sourceMcqs.map((m) => [m.id, m]))
+
+  return {
+    ...exam,
+    questions: exam.questions.map((q) => {
+      const meta = q.sourceMcqId ? mcqMetaMap.get(q.sourceMcqId) : undefined
+      return {
+        ...q,
+        mcqType:
+          meta?.type ?? (q.statements.length > 0 ? "MULTIPLE" : "SINGLE"),
+        questionUrl: q.questionUrl ?? meta?.questionUrl ?? null,
+        attachments: meta?.attachments ?? [],
+      }
+    }),
+  }
 }
 
 /**
@@ -602,7 +659,6 @@ export async function browseMcqs(
     search?: string
     page: number
     limit: number
-    selectedOnlyIds?: string[]
   },
 ) {
   const {
@@ -617,7 +673,6 @@ export async function browseMcqs(
     search,
     page,
     limit,
-    selectedOnlyIds,
   } = input
 
   const ownershipClause =
@@ -637,9 +692,6 @@ export async function browseMcqs(
     ...(board ? { reference: { has: board } } : {}),
     ...(source ? { source } : {}),
     ...(difficulty ? { difficulty } : {}),
-    ...(selectedOnlyIds !== undefined
-      ? { id: { in: selectedOnlyIds.length > 0 ? selectedOnlyIds : ["__NONE__"] } }
-      : {}),
     ...(search
       ? {
           question: { contains: search, mode: "insensitive" as const },
@@ -930,9 +982,10 @@ export async function removeExamQuestion(
 
     // Re-index remaining questions
     for (let i = 0; i < remainingQuestions.length; i++) {
-      if (remainingQuestions[i].orderIndex !== i) {
+      const q = remainingQuestions[i]
+      if (q && q.orderIndex !== i) {
         await tx.onlineExamQuestion.update({
-          where: { id: remainingQuestions[i].id },
+          where: { id: q.id },
           data: { orderIndex: i },
         })
       }

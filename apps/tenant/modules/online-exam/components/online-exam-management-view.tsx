@@ -1,12 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { trpc } from "@/trpc/client"
 import { toast } from "@workspace/ui/components/sonner"
-import { Button } from "@workspace/ui/components/button"
-import { Plus, ShieldCheck } from "lucide-react"
 import { OnlineExamPageHeader } from "./online-exam-page-header"
 import { OnlineExamStatsCards } from "./online-exam-stats-cards"
 import {
@@ -14,30 +11,48 @@ import {
   type OnlineExamViewMode,
 } from "./online-exam-filter-bar"
 import { OnlineExamDataTable } from "./online-exam-data-table"
-import { OnlineExamMobileList } from "./online-exam-mobile-list"
+import { OnlineExamPagination } from "./online-exam-pagination"
 
 export function OnlineExamManagementView() {
   const queryClient = useQueryClient()
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedStatus, setSelectedStatus] = useState("ALL")
+  const [selectedClassId, setSelectedClassId] = useState("All")
+  const [selectedStatus, setSelectedStatus] = useState("All")
+  const [selectedSort, setSelectedSort] = useState("All")
   const [viewMode, setViewMode] = useState<OnlineExamViewMode>("table")
+  const [currentPage, setCurrentPage] = useState(1)
+  const [limit, setLimit] = useState(10)
 
   const { data: stats, isLoading: loadingStats } = useQuery(
     trpc.onlineExam.stats.queryOptions(),
   )
-  const { data: listData, isLoading: loadingList } = useQuery(
+
+  const { data: classesData } = useQuery({
+    ...trpc.academicClass.list.queryOptions({ limit: 100 }),
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+  const classes = classesData?.academicClasses ?? []
+
+  const {
+    data: listData,
+    isLoading: loadingList,
+    isError,
+  } = useQuery(
     trpc.onlineExam.list.queryOptions({
-      status: selectedStatus === "ALL" ? undefined : (selectedStatus as any),
+      status: selectedStatus === "All" ? undefined : (selectedStatus as any),
+      classId: selectedClassId === "All" ? undefined : selectedClassId,
       search: searchQuery.trim() || undefined,
-      page: 1,
-      limit: 20,
+      sort: selectedSort === "All" ? undefined : (selectedSort as any),
+      page: currentPage,
+      limit,
     }),
   )
 
   const publishMutation = useMutation(
     trpc.onlineExam.publish.mutationOptions({
       onSuccess: () => {
-        toast.success("পরীক্ষাটি এখন লাইভ করা হয়েছে!")
+        toast.success("পরীক্ষাটি সফলভাবে প্রকাশ করা হয়েছে (চলমান)!")
         queryClient.invalidateQueries({ queryKey: [["onlineExam"]] })
       },
       onError: (err) => toast.error(err.message),
@@ -57,7 +72,7 @@ export function OnlineExamManagementView() {
   const deleteMutation = useMutation(
     trpc.onlineExam.delete.mutationOptions({
       onSuccess: () => {
-        toast.success("পরীক্ষাটি আর্কাইভ করা হয়েছে।")
+        toast.success("পরীক্ষাটি সফলভাবে সরানো হয়েছে।")
         queryClient.invalidateQueries({ queryKey: [["onlineExam"]] })
       },
       onError: (err) => toast.error(err.message),
@@ -68,7 +83,7 @@ export function OnlineExamManagementView() {
     const slug = stats?.tenantSlug || "demo"
     const origin = typeof window !== "undefined" ? window.location.origin : ""
     const url = `${origin}/exam/${slug}/${examCode}`
-    const text = passcode ? `${url}\nPasscode: ${passcode}` : url
+    const text = passcode ? `${url}\nপ্রবেশ কোড: ${passcode}` : url
     navigator.clipboard.writeText(text)
     toast.success("শিক্ষার্থীদের পরীক্ষার লিংক কপি হয়েছে!")
   }
@@ -79,9 +94,11 @@ export function OnlineExamManagementView() {
     deleteMutation.isPending
 
   const items = listData?.items ?? []
+  const totalItems = listData?.total ?? 0
+  const totalPages = listData?.totalPages ?? Math.max(1, Math.ceil(totalItems / limit))
 
   return (
-    <div className="space-y-6 font-solaiman">
+    <div className="w-full space-y-6 sm:space-y-8 font-solaiman">
       {/* Header */}
       <OnlineExamPageHeader />
 
@@ -91,77 +108,69 @@ export function OnlineExamManagementView() {
         live={stats?.live ?? 0}
         draftAndScheduled={(stats?.draft ?? 0) + (stats?.scheduled ?? 0)}
         totalAttempts={stats?.totalAttempts ?? 0}
-        isLoading={loadingStats}
+        isLoading={loadingStats || loadingList}
       />
 
-      {/* Filter & View Mode Bar */}
+      {/* Filter & View Mode Bar (matching QuestionPaperFilterBar) */}
       <OnlineExamFilterBar
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val)
+          setCurrentPage(1)
+        }}
+        selectedClassId={selectedClassId}
+        onClassChange={(val) => {
+          setSelectedClassId(val)
+          setCurrentPage(1)
+        }}
         selectedStatus={selectedStatus}
-        onStatusChange={setSelectedStatus}
+        onStatusChange={(val) => {
+          setSelectedStatus(val)
+          setCurrentPage(1)
+        }}
+        selectedSort={selectedSort}
+        onSortChange={(val) => {
+          setSelectedSort(val)
+          setCurrentPage(1)
+        }}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         onResetAll={() => {
           setSearchQuery("")
-          setSelectedStatus("ALL")
+          setSelectedClassId("All")
+          setSelectedStatus("All")
+          setSelectedSort("All")
+          setCurrentPage(1)
         }}
+        classes={classes}
       />
 
-      {/* Empty / Loading / Data */}
-      {loadingList ? (
-        <div className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-12 text-center text-sm text-muted-foreground">
-          অনলাইন পরীক্ষা লোড হচ্ছে...
-        </div>
-      ) : items.length === 0 ? (
-        <div className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-12 text-center space-y-3 shadow-xs">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 flex items-center justify-center text-primary mx-auto">
-            <ShieldCheck className="w-6 h-6" />
-          </div>
-          <h3 className="font-bold text-base font-headline">
-            কোনো অনলাইন পরীক্ষা পাওয়া যায়নি
-          </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
-            আপনার তৈরি করা যেকোনো এমসিকিউ প্রশ্নপত্রকে ফুলস্ক্রিন লক ও ট্যাব-সুইচ
-            প্রতিরোধসহ নিরাপদ অনলাইন পরীক্ষায় রূপান্তর করুন।
-          </p>
-          <Button
-            asChild
-            className="rounded-2xl h-10 px-5"
-          >
-            <Link href="/online-exam/create">
-              <Plus className="mr-1.5 w-4 h-4" />
-              প্রথম পরীক্ষা তৈরি করুন
-            </Link>
-          </Button>
-        </div>
-      ) : (
-        <>
-          {/* Desktop View — Table or Grid (hidden on mobile per DESIGN_CONCEPT.md) */}
-          <div className="hidden md:block">
-            <OnlineExamDataTable
-              items={items}
-              viewMode={viewMode}
-              onCopyLink={copyExamLink}
-              onPublish={(id) => publishMutation.mutate({ id })}
-              onEnd={(id) => endMutation.mutate({ id })}
-              onDelete={(id) => deleteMutation.mutate({ id })}
-              isMutating={isMutating}
-            />
-          </div>
+      {/* Data Table / Card Grid (matching QuestionPaperDataTable) */}
+      <OnlineExamDataTable
+        items={items}
+        isLoading={loadingList}
+        isError={isError}
+        viewMode={viewMode}
+        onCopyLink={copyExamLink}
+        onPublish={(id) => publishMutation.mutate({ id })}
+        onEnd={(id) => endMutation.mutate({ id })}
+        onDelete={(id) => deleteMutation.mutate({ id })}
+        isMutating={isMutating}
+      />
 
-          {/* Mobile View — Always Card Layout (hidden on desktop per DESIGN_CONCEPT.md) */}
-          <div className="md:hidden">
-            <OnlineExamMobileList
-              items={items}
-              onCopyLink={copyExamLink}
-              onPublish={(id) => publishMutation.mutate({ id })}
-              onEnd={(id) => endMutation.mutate({ id })}
-              onDelete={(id) => deleteMutation.mutate({ id })}
-              isMutating={isMutating}
-            />
-          </div>
-        </>
+      {/* Pagination (matching QuestionPaperPagination) */}
+      {!loadingList && !isError && totalItems > 0 && (
+        <OnlineExamPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          limit={limit}
+          onPageChange={setCurrentPage}
+          onLimitChange={(newLimit) => {
+            setLimit(newLimit)
+            setCurrentPage(1)
+          }}
+        />
       )}
     </div>
   )

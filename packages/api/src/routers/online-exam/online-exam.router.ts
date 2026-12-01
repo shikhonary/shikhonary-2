@@ -45,7 +45,7 @@ export const onlineExamRouter = createTRPCRouter({
 
   byId: tenantMemberProcedure
     .input(getOnlineExamByIdSchema)
-    .query(({ ctx, input }) => getOnlineExamById(ctx.tenantDb, input.id)),
+    .query(({ ctx, input }) => getOnlineExamById(ctx.tenantDb, ctx.db, input.id)),
 
   eligibleMcqPapers: tenantMemberProcedure.query(({ ctx }) =>
     listEligibleMcqPapers(ctx.tenantDb),

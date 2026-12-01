@@ -1,21 +1,21 @@
 {
-  "subjectId": "cmx1krgn90000a8too6ceoxda",
+  "subjectId": "cmx4etb71000084tocq2jjdfe",
   "className": "Nine",
-  "chapterTitle": "বাংলাদেশ সরকারের অর্থব্যবস্থা",
+  "chapterTitle": "আলোর প্রতিসরণ",
   "questions": [
     {
       "type": "SINGLE",
-      "question": "নিচের কোনটির বিনিময়ে জনগণ সরকারের নিকট থেকে প্রত্যক্ষ সুযোগ-সুবিধা আশা করতে পারে না?",
+      "question": "কোন মাধ্যমে আলোর বেগ সবচেয়ে বেশি?",
       "options": [
-        "প্রশাসনিক ফিস",
-        "অর্থনৈতিক সেবা",
-        "আয়কর",
-        "ডাক বিভাগ"
+        "পানি",
+        "বায়ু",
+        "কাচ",
+        "বরফ"
       ],
-      "answer": "আয়কর",
+      "answer": "বায়ু",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ২৬"
+        "বি. বো. ২০২০"
       ],
       "statements": [],
       "context": null,
@@ -28,224 +28,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "বাংলাদেশে মূল্য সংযোজন কর কখন চালু হয়েছে?",
+      "question": "হীরকের পরম প্রতিসরণাঙ্ক 2.41 হলে, হীরকে আলোকের বেগ কত?",
       "options": [
-        "১৯৯০-৯১",
-        "১৯৯১-৯২",
-        "১৯৯২-৯৩",
-        "১৯৯৩-৯৪"
+        "$2.41 \\times 10^8\\text{ ms}^{-1}$",
+        "$1.24 \\times 10^8\\text{ ms}^{-1}$",
+        "$4.1 \\times 10^8\\text{ ms}^{-1}$",
+        "$4.82 \\times 10^8\\text{ ms}^{-1}$"
       ],
-      "answer": "১৯৯১-৯২",
+      "answer": "$1.24 \\times 10^8\\text{ ms}^{-1}$",
       "explanation": null,
       "reference": [
-        "সি. বো., ম. বো. ২৬; ঢা. বো., চ. বো., য. বো. ২৪; কু. বো., চ. বো. ২৩; সকল বোর্ড ১৮, ১৬; আওয়ার লেডি অব ফাতিমা গার্লস হাই স্কুল, কুমিল্লা, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "সরকারকে দেশের বিভিন্ন উৎস থেকে অর্থ সংগ্রহ করতে হয় কেন?",
-      "options": [
-        "বৈদেশিক ঋণ পরিশোধের জন্য",
-        "বৈদেশিক বিনিয়োগ বৃদ্ধির জন্য",
-        "ব্যাংকিং খাতের উন্নয়নের জন্য",
-        "আর্থ-সামাজিক উন্নয়নের জন্য"
-      ],
-      "answer": "আর্থ-সামাজিক উন্নয়নের জন্য",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "VAT-এর পূর্ণরূপ কী?",
-      "options": [
-        "Value Advance Tax",
-        "Value Added Tax",
-        "Vocational Added Tax",
-        "Varieties Added Tax"
-      ],
-      "answer": "Value Added Tax",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২৬; ব. বো. ২৬, ২৫; দি. বো. ২৪; রা. বো. ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "উৎপাদনের মূল্য সংযোজনের ওপর যে কর আরোপ করা হয় তা হলো—",
-      "options": [
-        "Income Tax",
-        "Excise Duties",
-        "Custom Duties",
-        "VAT"
-      ],
-      "answer": "VAT",
-      "explanation": null,
-      "reference": [
-        "নীলফামারী সরকারি উচ্চ বিদ্যালয়, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "একজন সংগঠকের আয়ের ওপর কোন ধরনের কর ধার্য করা হয়?",
-      "options": [
-        "সম্পত্তি কর",
-        "প্রমোদ কর",
-        "উন্নয়ন কর",
-        "আয়কর"
-      ],
-      "answer": "আয়কর",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৬; ঢা. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "উৎপাদনের বিভিন্ন স্তরে সরকার একটি নির্দিষ্ট হারে যে কর আরোপ করে তা নিচের কোনটি?",
-      "options": [
-        "আয় ও মুনাফার উপর কর",
-        "অন্যান্য কর ও শুল্ক",
-        "আবগারি শুল্ক",
-        "মূল্য সংযোজন কর"
-      ],
-      "answer": "মূল্য সংযোজন কর",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২০"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "সরকারি অর্থব্যবস্থায় কী নিয়ে আলোচনা হয়?",
-      "options": [
-        "আয়-ব্যয়",
-        "লাভ-ক্ষতি",
-        "জাতীয় সমস্যা ও সমাধান",
-        "জাতীয় উন্নয়ন ও প্রবৃদ্ধি"
-      ],
-      "answer": "আয়-ব্যয়",
-      "explanation": null,
-      "reference": [
-        "বগুড়া সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "সরকারের আয়ের উৎস প্রধানত কয়টি?",
-      "options": [
-        "২টি",
-        "৩টি",
-        "৫টি",
-        "৭টি"
-      ],
-      "answer": "২টি",
-      "explanation": null,
-      "reference": [
-        "নীলফামারী সরকারি উচ্চ বিদ্যালয়, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "মূল্য সংযোজন কর বহন করে কে?",
-      "options": [
-        "বিক্রেতা",
-        "ক্রেতা ও বিক্রেতা",
-        "ক্রেতা",
-        "সরকার"
-      ],
-      "answer": "ক্রেতা",
-      "explanation": null,
-      "reference": [
-        "মীরপুর গার্লস আইডিয়াল ল্যাবরেটরী ইনস্টিটিউট, ঢাকা, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "জনাব '$X$' যত টাকা বেতন পান তা থেকে একটি নির্দিষ্ট অংশ কর দেন। জনাব '$X$' এর দেওয়া কর কোন ধরনের কর?",
-      "options": [
-        "আয়কর",
-        "আমদানি কর",
-        "যানবাহন কর",
-        "মূল্য সংযোজন কর"
-      ],
-      "answer": "আয়কর",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২৩"
+        "নেত্রকোণা সরকারি বালিকা উচ্চ বিদ্যালয়; উদয়ন মাধ্যমিক বিদ্যালয়, বরিশাল"
       ],
       "statements": [],
       "context": null,
@@ -258,642 +51,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "বাংলাদেশ সরকারের আয়ের অন্যতম উৎস কোনটি?",
+      "question": "কাঁচের প্রতিসরণাঙ্ক 1.5, কাঁচে আলোর বেগ $2 \\times 10^8\\text{ ms}^{-1}$ হলে বায়ুতে আলোর বেগ কত?",
       "options": [
-        "আয়কর",
-        "সম্পূরক শুল্ক",
-        "ভূমি রাজস্ব",
-        "মূল্য সংযোজন কর"
+        "$1.5 \\times 10^8\\text{ ms}^{-1}$",
+        "$2 \\times 10^8\\text{ ms}^{-1}$",
+        "$2.5 \\times 10^8\\text{ ms}^{-1}$",
+        "$3 \\times 10^8\\text{ ms}^{-1}$"
       ],
-      "answer": "আয়কর",
+      "answer": "$3 \\times 10^8\\text{ ms}^{-1}$",
       "explanation": null,
       "reference": [
-        "সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল, নি. প. ২৫"
+        "দি. বো. ২০২৫"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি কর রাজস্ব?",
-      "options": [
-        "যানবাহন কর",
-        "ভাড়া ও ইজারা",
-        "জরিমানা",
-        "টোল ও লেভি"
-      ],
-      "answer": "যানবাহন কর",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "বাবুলের বিস্কুট কারখানায় উৎপাদিত বিস্কুটের পরিমাণের উপর কর প্রদান করতে হয়। এটা কোন ধরনের কর?",
-      "options": [
-        "বাণিজ্য শুল্ক",
-        "আবগারি শুল্ক",
-        "আয়কর",
-        "সম্পূরক কর"
-      ],
-      "answer": "আবগারি শুল্ক",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "রাজস্ব সংগ্রহ ছাড়াও বিভিন্ন ক্ষতিকর দ্রব্যের ভোগ হ্রাস করার জন্য যে শুল্ক ধার্য করা হয়, তাকে কী বলে?",
-      "options": [
-        "আবগারি শুল্ক",
-        "সম্পূরক শুল্ক",
-        "মাদক শুল্ক",
-        "আমদানি শুল্ক"
-      ],
-      "answer": "আবগারি শুল্ক",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২৬; য. বো., চ. বো. ২৫; সি. বো. ২৪"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "রাজস্ব সংগ্রহ ছাড়াও আবগারি শুল্ক ধার্যের উদ্দেশ্য হলো—",
-      "options": [
-        "বেকারত্ব দূর করা",
-        "ক্ষতিকর দ্রব্যের ভোগ হ্রাস করা",
-        "দ্রব্যমূল্য স্থিতিশীল রাখা",
-        "দুর্নীতি দমন করা"
-      ],
-      "answer": "ক্ষতিকর দ্রব্যের ভোগ হ্রাস করা",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোন পণ্যের ওপর আবগারি শুল্ক ধার্য করা হয়?",
-      "options": [
-        "রপ্তানিকৃত পণ্য",
-        "বিদেশ ভ্রমণ",
-        "আমদানিকৃত যন্ত্রপাতি",
-        "চা, চিনি"
-      ],
-      "answer": "চা, চিনি",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "দেশের অভ্যন্তরে উৎপাদিত দ্রব্যের ওপর যে কর ধার্য করা হয় তাকে কী বলে?",
-      "options": [
-        "সম্পূরক শুল্ক",
-        "আমদানি শুল্ক",
-        "আবগারি শুল্ক",
-        "মূল্য সংযোজন কর"
-      ],
-      "answer": "আবগারি শুল্ক",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "মি. জনি একটি মোবাইল ফোন ক্রয় করেন। বিধি মোতাবেক কর প্রদান করার পরও অতিরিক্ত কিছু কর প্রদান করেন। এ অতিরিক্ত করকে কী বলে?",
-      "options": [
-        "ভ্যাট",
-        "আবগারি শুল্ক",
-        "সম্পূরক শুল্ক",
-        "প্রশাসনিক ফিস"
-      ],
-      "answer": "সম্পূরক শুল্ক",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২০"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "সরকার অনেক দ্রব্যসামগ্রীর ওপর বিভিন্ন শুল্ক ও কর আরোপের পরেও অতিরিক্ত যে শুল্ক আরোপ করে তাকে কী বলে?",
-      "options": [
-        "আমদানি শুল্ক",
-        "আবগারি শুল্ক",
-        "মাদক শুল্ক",
-        "সম্পূরক শুল্ক"
-      ],
-      "answer": "সম্পূরক শুল্ক",
-      "explanation": null,
-      "reference": [
-        "সকল বোর্ড ১৭"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোন উৎস হতে সরকারের আয় হয়?",
-      "options": [
-        "হাসপাতাল স্থাপন",
-        "খাদ্য ও পশুপালন",
-        "বৃক্ষরোপণ",
-        "প্রমোদ কর"
-      ],
-      "answer": "প্রমোদ কর",
-      "explanation": null,
-      "reference": [
-        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "Excise Duties কী?",
-      "options": [
-        "আমদানি শুল্ক",
-        "মাদক শুল্ক",
-        "বাড়তি শুল্ক",
-        "আবগারি শুল্ক"
-      ],
-      "answer": "আবগারি শুল্ক",
-      "explanation": null,
-      "reference": [
-        "সামসুল হক খান স্কুল এন্ড কলেজ, ঢাকা, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "Custom Duties অর্থ কী?",
-      "options": [
-        "সম্পূরক শুল্ক",
-        "আমদানি শুল্ক",
-        "রপ্তানি শুল্ক",
-        "আবগারি শুল্ক"
-      ],
-      "answer": "আমদানি শুল্ক",
-      "explanation": null,
-      "reference": [
-        "জামালপুর জিলা স্কুল, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "Supplementary Duties অর্থ কী?",
-      "options": [
-        "আবগারি শুল্ক",
-        "আমদানি শুল্ক",
-        "সম্পূরক শুল্ক",
-        "মাদক শুল্ক"
-      ],
-      "answer": "সম্পূরক শুল্ক",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "আবগারি শুল্ক কীসের ওপর ধার্য করা হয়?",
-      "options": [
-        "বাণিজ্য আয়ের ওপর",
-        "দেশের অভ্যন্তরে উৎপাদিত দ্রব্যের ওপর",
-        "আমদানি দ্রব্যের ওপর",
-        "রপ্তানি দ্রব্যের ওপর"
-      ],
-      "answer": "দেশের অভ্যন্তরে উৎপাদিত দ্রব্যের ওপর",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "স্পিরিট ও দিয়াশলাই উৎপাদনের ওপর কোন ধরনের শুল্ক আরোপ করা হয়?",
-      "options": [
-        "আমদানি শুল্ক",
-        "আবগারি শুল্ক",
-        "সম্পূরক শুল্ক",
-        "রপ্তানি শুল্ক"
-      ],
-      "answer": "আবগারি শুল্ক",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন শুল্ক দ্বারা ক্ষতিকর দ্রব্যের ভোগ হ্রাস করা যায়?",
-      "options": [
-        "আমদানি শুল্ক",
-        "আবগারি শুল্ক",
-        "ব্যয় কর",
-        "মূল্য সংযোজন কর"
-      ],
-      "answer": "আবগারি শুল্ক",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২৪"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটির ওপর আবগারি শুল্ক ধার্য করা হয়?",
-      "options": [
-        "কোমল পানীয়",
-        "বিদেশ ভ্রমণ",
-        "পেট্রোল ও গ্যাস",
-        "যানবাহন"
-      ],
-      "answer": "কোমল পানীয়",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২৪"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "সরকারের কোন শুল্ক আদায়ের মাধ্যমে আয় বৃদ্ধি ছাড়াও সামাজিক কল্যাণ বৃদ্ধি পায়?",
-      "options": [
-        "অন্যান্য শুল্ক",
-        "মাদক শুল্ক",
-        "রপ্তানি শুল্ক",
-        "সম্পূরক শুল্ক"
-      ],
-      "answer": "মাদক শুল্ক",
-      "explanation": null,
-      "reference": [
-        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "চা ও চিনি উৎপাদনের ওপর কোনটি ধার্য করা হয়?",
-      "options": [
-        "আবগারি শুল্ক",
-        "বাণিজ্য শুল্ক",
-        "মূল্য সংযোজন কর",
-        "সম্পদ কর"
-      ],
-      "answer": "আবগারি শুল্ক",
-      "explanation": null,
-      "reference": [
-        "লালবাগ সরকারি মডেল স্কুল এন্ড কলেজ, ঢাকা, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "'পি' সাহেব গ্রামীণ ব্যাংকের ব্যবস্থাপক পদে চাকরি করে বার্ষিক আয় করেন প্রায় ৩,০০,০০০ টাকা। 'পি' সাহেবের জন্য কী প্রযোজ্য?",
-      "options": [
-        "আয়কর",
-        "যানবাহন কর",
-        "বিলাস জীবনযাপন",
-        "মূল্য সংযোজন কর"
-      ],
-      "answer": "আয়কর",
-      "explanation": null,
-      "reference": [
-        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "মোবাইল কলের ওপর নির্ধারিত কর ছাড়াও সরকার অতিরিক্ত কিছু কর ধার্য করেছে। এ অতিরিক্ত করটি কোন ধরনের?",
-      "options": [
-        "আবগারি শুল্ক",
-        "সম্পূরক শুল্ক",
-        "মূল্য সংযোজন কর",
-        "সম্পত্তি কর"
-      ],
-      "answer": "সম্পূরক শুল্ক",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি কর বহির্ভূত রাজস্ব আয়ের উৎস?",
-      "options": [
-        "ভূমি উন্নয়ন কর",
-        "যানবাহন কর",
-        "টোল ও লেভি",
-        "নন-জুডিশিয়াল স্ট্যাম্প"
-      ],
-      "answer": "টোল ও লেভি",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৫; সি. বো., কু. বো. ২৪; য. বো., দি. বো. ১৮"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি সরকারের কর বহির্ভূত আয়ের উৎস?",
-      "options": [
-        "আবগারি শুল্ক",
-        "ভূমি রাজস্ব",
-        "স্ট্যাম্প",
-        "জরিমানা"
-      ],
-      "answer": "জরিমানা",
-      "explanation": null,
-      "reference": [
-        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি কর বহির্ভূত রাজস্ব?",
-      "options": [
-        "সুদ",
-        "আমদানি শুল্ক",
-        "আবগারি শুল্ক",
-        "সম্পূরক শুল্ক"
-      ],
-      "answer": "সুদ",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "সরকার টোল আদায় করে কোনটি থেকে?",
-      "options": [
-        "কারখানা",
-        "হাট",
-        "সেতু",
-        "পেট্রোল পাম্প"
-      ],
-      "answer": "সেতু",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "দান ও অনুদান কোন ধরনের রাজস্বের অন্তর্ভুক্ত?",
-      "options": [
-        "কর রাজস্ব",
-        "কর বহির্ভূত রাজস্ব",
-        "সম্পূরক শুল্ক",
-        "মূল্য সংযোজন কর"
-      ],
-      "answer": "কর বহির্ভূত রাজস্ব",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "ভূমির মালিকানা ও ভোগ দখলের জন্য ভূমির মালিক সরকারকে কোন কর দেয়?",
-      "options": [
-        "ভাড়া ও ইজারা",
-        "লভ্যাংশ ও মুনাফা",
-        "ভূমি রাজস্ব",
-        "টোল ও লেভি"
-      ],
-      "answer": "ভূমি রাজস্ব",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোনটি কর বহির্ভূত রাজস্ব আয়?",
-      "options": [
-        "রেলওয়ে",
-        "সম্পূরক শুল্ক",
-        "যানবাহন কর",
-        "আয়কর"
-      ],
-      "answer": "রেলওয়ে",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -902,17 +74,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "সরকার জনগণকে প্রশাসনিক সেবা দিয়ে কী আদায় করে?",
+      "question": "কোনটি পানির প্রতিসরণাঙ্ক?",
       "options": [
-        "কর",
-        "শুল্ক",
-        "খাজনা",
-        "ফি"
+        "1.00",
+        "1.33",
+        "1.52",
+        "2.42"
       ],
-      "answer": "ফি",
+      "answer": "1.33",
       "explanation": null,
       "reference": [
-        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
+        "রা. বো. ২০২৫"
       ],
       "statements": [],
       "context": null,
@@ -925,21 +97,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "যমুনা সেতু দিয়ে যাওয়ার জন্য প্রতিটি বাস ৮০০ টাকা দেয়। এটি কী?",
+      "question": "পানিতে আলোর বেগ হলো—",
       "options": [
-        "ফিস",
-        "কর",
-        "টোল",
-        "খাজনা"
+        "$1.24 \\times 10^8\\text{ ms}^{-1}$",
+        "$2 \\times 10^8\\text{ ms}^{-1}$",
+        "$2.26 \\times 10^8\\text{ ms}^{-1}$",
+        "$3 \\times 10^8\\text{ ms}^{-1}$"
       ],
-      "answer": "টোল",
+      "answer": "$2.26 \\times 10^8\\text{ ms}^{-1}$",
       "explanation": null,
       "reference": [
-        "সিভিল এভিয়েশন স্কুল এন্ড কলেজ, কুর্মিটোলা, ঢাকা, নি. প. ২৫"
+        "চ. বো. ২০২০"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -948,21 +120,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "সরকারের কোন বিভাগ বহুমুখী সেবা প্রদান করে?",
+      "question": "পানির সাপেক্ষে বায়ুর প্রতিসরণাঙ্ক 0.75 এবং বায়ুতে আলোর বেগ $3 \\times 10^8\\text{ ms}^{-1}$ হলে পানিতে আলোর বেগ কত?",
       "options": [
-        "ডাক বিভাগ",
-        "সরকারি ব্যাংক",
-        "রেলওয়ে",
-        "বিআরটিসি"
+        "$4.43 \\times 10^9\\text{ ms}^{-1}$",
+        "$2.50 \\times 10^9\\text{ ms}^{-1}$",
+        "$3.99 \\times 10^8\\text{ ms}^{-1}$",
+        "$2.25 \\times 10^8\\text{ ms}^{-1}$"
       ],
-      "answer": "ডাক বিভাগ",
+      "answer": "$2.25 \\times 10^8\\text{ ms}^{-1}$",
       "explanation": null,
       "reference": [
-        "জামালপুর জিলা স্কুল, নি. প. ২৫"
+        "কু. বো. ২০১৯"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -971,17 +143,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "ন্যাশনাল সার্ভিস প্রকল্পের মেয়াদ কত বছর?",
+      "question": "নিচের কোনটিতে আলোর প্রতিসরণাঙ্কের মান সবচেয়ে বেশি?",
       "options": [
-        "১",
-        "২",
-        "৩",
-        "৪"
+        "শূন্য মাধ্যম",
+        "পানি",
+        "বায়ু",
+        "কাঁচ"
       ],
-      "answer": "২",
+      "answer": "কাঁচ",
       "explanation": null,
       "reference": [
-        "রাজবাড়ী সরকারি উচ্চ বিদ্যালয়, নি. প. ২৫"
+        "ঢা. বো. ২০২৫; ব. বো. ২০২০"
       ],
       "statements": [],
       "context": null,
@@ -994,21 +166,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "সরকার কোনটি বার্ষিক উন্নয়ন কর্মসূচির আওতায় ব্যয় করে থাকে?",
+      "question": "যদি $_a\\eta_b = 1.52$ এবং $\\angle i = 60^\\circ$ হলে $\\angle r = ?$",
       "options": [
-        "পল্লি উন্নয়ন ও গৃহায়ণ",
-        "কেন্দ্রীয় সরকারের কাজ",
-        "জনস্বাস্থ্য বিভাগের কাজ",
-        "প্রকৌশল বিভাগের কাজ"
+        "30.73",
+        "31.73",
+        "32.73",
+        "34.73"
       ],
-      "answer": "পল্লি উন্নয়ন ও গৃহায়ণ",
+      "answer": "34.73",
       "explanation": null,
       "reference": [
-        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
+        "য. বো. ২০১৯; ময়মনসিংহ জিলা স্কুল; চিটাগাং আইডিয়াল হাই স্কুল"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1017,17 +189,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "শিল্প দূষণ থেকে পরিবেশকে রক্ষা করতে কোন মন্ত্রণালয় থেকে ব্যয় করা হয়?",
+      "question": "পূর্ণ অভ্যন্তরীণ প্রতিফলন হয় যখন—",
       "options": [
-        "অর্থ মন্ত্রণালয়",
-        "পরিবেশ ও বন",
-        "স্থানীয় সরকার",
-        "শিল্প মন্ত্রণালয়"
+        "প্রতিসরণ কোণ < আপতন কোণ",
+        "আপতন কোণ > প্রতিফলন কোণ",
+        "ক্রান্তি কোণ < প্রতিসরণ কোণ",
+        "আপতন কোণ > ক্রান্তি কোণ"
       ],
-      "answer": "পরিবেশ ও বন",
+      "answer": "আপতন কোণ > ক্রান্তি কোণ",
       "explanation": null,
       "reference": [
-        "চট্টগ্রাম সিটি কর্পোরেশন আন্তঃ বিদ্যালয়, নি. প. ২৫"
+        "ব. বো. ২০২৪; ঢাকা ক্যান্টনমেন্ট গার্লস পাবলিক স্কুল এন্ড কলেজ"
       ],
       "statements": [],
       "context": null,
@@ -1040,21 +212,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "বাংলাদেশ সরকারের অনুন্নয়ন ব্যয় বরাদ্দের খাত কতটি?",
+      "question": "ঘন থেকে হালকা মাধ্যমে প্রতিসরণের ক্ষেত্রে প্রতিসরণ কোণের সর্বোচ্চ মান কত?",
       "options": [
-        "৯টি",
-        "১৮টি",
-        "৩০টি",
-        "৫৫টি"
+        "$45^\\circ$",
+        "$60^\\circ$",
+        "$90^\\circ$",
+        "$120^\\circ$"
       ],
-      "answer": "১৮টি",
+      "answer": "$90^\\circ$",
       "explanation": null,
       "reference": [
-        "সিডিএ গার্লস স্কুল এন্ড কলেজ, চট্টগ্রাম, নি. প. ২৫"
+        "ম. বো. ২০২০"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1063,21 +235,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন খাতের ব্যয় অপ্রকাশিত থাকে?",
+      "question": "যদি $\\eta_a = 1, \\eta_b = 1.538$ এবং প্রতিসরণ কোণ $19^\\circ$ হয় তবে আপতন কোণ এর মান কত?",
       "options": [
-        "প্রতিরক্ষা",
-        "শিক্ষা",
-        "চিকিৎসা",
-        "নিরাপত্তা"
+        "$60^\\circ$",
+        "$45^\\circ$",
+        "$30^\\circ$",
+        "$0^\\circ$"
       ],
-      "answer": "প্রতিরক্ষা",
+      "answer": "$30^\\circ$",
       "explanation": null,
       "reference": [
-        "ম. বো. ২৬; য. বো., দি. বো. ২৩"
+        "কুমিল্লা কালেক্টরেট স্কুল ও কলেজ"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1086,21 +258,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "সামুদ্রিক সীমানা রক্ষার জন্য সাজ-সরঞ্জাম ক্রয় কোন ধরনের ব্যয়কে নির্দেশ করে?",
+      "question": "কোনো মাধ্যমের পরম প্রতিসরণাঙ্ক $\\sqrt{2}$ হলে বায়ু সাপেক্ষে ঐ মাধ্যমের ক্রান্তি কোণ কত ডিগ্রি?",
       "options": [
-        "প্রশাসনিক ব্যয়",
-        "জনশৃঙ্খলা ও নিরাপত্তা ব্যয়",
-        "প্রতিরক্ষা ব্যয়",
-        "প্রযুক্তি ব্যয়"
+        "60",
+        "45",
+        "30",
+        "24"
       ],
-      "answer": "প্রতিরক্ষা ব্যয়",
+      "answer": "45",
       "explanation": null,
       "reference": [
-        "ব. বো. ২০"
+        "সকল বোর্ড ২০১৮; পাবনা ক্যাডেট কলেজ; বেপজা পাবলিক স্কুল ও কলেজ, চট্টগ্রাম"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1109,21 +281,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "মুক্তিযোদ্ধাদের সম্মানীভাতা প্রদান করা হয় কোন খাত থেকে?",
+      "question": "বায়ুর সাপেক্ষে কাঁচের সংকট কোণ $45^\\circ$ হলে কাঁচের প্রতিসরণাঙ্ক কত?",
       "options": [
-        "সামাজিক নিরাপত্তা ও কল্যাণ",
-        "জনশৃঙ্খলা ও নিরাপত্তা",
-        "প্রতিরক্ষা",
-        "জনপ্রশাসন"
+        "$\\sqrt{2}$",
+        "$\\frac{1}{\\sqrt{2}}$",
+        "1",
+        "0.5"
       ],
-      "answer": "সামাজিক নিরাপত্তা ও কল্যাণ",
+      "answer": "$\\sqrt{2}$",
       "explanation": null,
       "reference": [
-        "ম. বো. ২৫"
+        "বেপজা পাবলিক স্কুল ও কলেজ, চট্টগ্রাম ইপিজেড"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1132,21 +304,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "আয় ও ব্যয়ের সুবিন্যস্ত হিসাবকে কী বলে?",
+      "question": "কাচের সংকট কোণ যদি $42^\\circ$ হয়, তবে কাচের প্রতিসরণাঙ্ক কত?",
       "options": [
-        "মূলধন",
-        "মুনাফা",
-        "রাজস্ব",
-        "বাজেট"
+        "1.48",
+        "1.49",
+        "1.50",
+        "1.51"
       ],
-      "answer": "বাজেট",
+      "answer": "1.49",
       "explanation": null,
       "reference": [
-        "গভ. মডেল গার্লস হাই স্কুল, ব্রাহ্মণবাড়িয়া, নি. প. ২৫"
+        "পাবনা ক্যাডেট কলেজ"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1155,21 +327,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "সরকারি অর্থব্যবস্থার মূল চালিকাশক্তি কী?",
+      "question": "হালকা ও ঘন মাধ্যমের পরম প্রতিসরণাঙ্ক যথাক্রমে 1.44 ও 1.5 হলে হালকা মাধ্যমটির সাপেক্ষে ঘন মাধ্যমটির ক্রান্তি কোণ কত ডিগ্রি?",
       "options": [
-        "সুষম বাজেট",
-        "অসম বাজেট",
-        "বাজেট",
-        "উদ্বৃত্ত বাজেট"
+        "$60^\\circ$",
+        "$67.3^\\circ$",
+        "$90^\\circ$",
+        "$73.7^\\circ$"
       ],
-      "answer": "বাজেট",
+      "answer": "$73.7^\\circ$",
       "explanation": null,
       "reference": [
-        "দি. বো. ২৫; ম. বো. ২০"
+        "শরীয়তপুর সরকারি বালিকা উচ্চ বিদ্যালয়"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1178,21 +350,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "বাজেট সংসদে পাসের পর কার সম্মতি নিয়ে সরকারের বাজেট কার্যকর হয়?",
+      "question": "আপতন কোণ ও সংকট কোণের মান সমান হলে প্রতিসৃত রশ্মি ও বিভেদ তলের মধ্যবর্তী কোণ কত?",
       "options": [
-        "রাষ্ট্রপতির",
-        "প্রধানমন্ত্রীর",
-        "মন্ত্রীপরিষদের",
-        "স্পিকারের"
+        "$90^\\circ$",
+        "$60^\\circ$",
+        "$45^\\circ$",
+        "$0^\\circ$"
       ],
-      "answer": "রাষ্ট্রপতির",
+      "answer": "$0^\\circ$",
       "explanation": null,
       "reference": [
-        "যশোর জিলা স্কুল"
+        "চ. বো. ২০২৫"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1201,21 +373,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোনটি বাংলাদেশের আর্থিক বছর?",
+      "question": "যে কোনো ক্রান্তি কোণের জন্য প্রতিসরণ কোণের মান কত?",
       "options": [
-        "জানুয়ারি-ডিসেম্বর",
-        "জুলাই-জুন",
-        "জুন-জুলাই",
-        "নভেম্বর-অক্টোবর"
+        "$0^\\circ$",
+        "$45^\\circ$",
+        "$90^\\circ$",
+        "$180^\\circ$"
       ],
-      "answer": "জুলাই-জুন",
+      "answer": "$90^\\circ$",
       "explanation": null,
       "reference": [
-        "দি. বো., ব. বো. ২৫"
+        "কু. বো. ২০১৬"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1223,41 +395,41 @@
       "bottomContent": null
     },
     {
-      "type": "SINGLE",
-      "question": "আয়-ব্যয়ের প্রকৃতি অনুযায়ী বাজেটকে কয়ভাগে ভাগ করা যায়?",
+      "type": "COMBINED",
+      "question": "$_a\\eta_b = ?$",
       "options": [
-        "দুই",
-        "তিন",
-        "চার",
-        "পাঁচ"
+        "0.5",
+        "1.33",
+        "1.5",
+        "2"
       ],
-      "answer": "দুই",
+      "answer": "2",
       "explanation": null,
       "reference": [
-        "ম. বো. ২৬; দি. বো. ২৪; ঢা. বো., কু. বো. ২৩"
+        "ব. বো. ২০১৭"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: a ও b মাধ্যমের বিভেদতলে অভিলম্বের সাথে 30° কোণে আপতিত আলোকরশ্মি",
       "table": null,
       "bottomContent": null
     },
     {
       "type": "SINGLE",
-      "question": "অর্থনৈতিক উন্নয়ন ও প্রবৃদ্ধি অর্জন কোন বাজেটের মূল লক্ষ্য?",
+      "question": "অপটিক্যাল ফাইবারের ভিতরের অংশকে কী বলে?",
       "options": [
-        "উদ্বৃত্ত বাজেট",
-        "মূলধন বাজেট",
-        "রাজস্ব বাজেট",
-        "ঘাটতি বাজেট"
+        "ক্ল্যাড",
+        "সরু কাঁচ তন্তু",
+        "কোর",
+        "আলোক নল"
       ],
-      "answer": "মূলধন বাজেট",
+      "answer": "কোর",
       "explanation": null,
       "reference": [
-        "রা. বো. ২৫"
+        "রা. বো. ২০২৪"
       ],
       "statements": [],
       "context": null,
@@ -1270,21 +442,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন বাজেট কর রাজস্ব ও কর বহির্ভূত রাজস্ব থেকে চলতি আয় সংগ্রহ করে?",
+      "question": "$a$ ও $b$ দুটি মাধ্যম এবং $c$ আলোর বেগ হলে। $a$ মাধ্যমের সাপেক্ষে $b$ মাধ্যমের প্রতিসরণাঙ্ক কোনটি?",
       "options": [
-        "চলতি বাজেট",
-        "অসম বাজেট",
-        "সুষম বাজেট",
-        "মূলধন বাজেট"
+        "$\\frac{\\eta_b}{\\eta_a} = \\frac{c_b}{c_a}$",
+        "$\\frac{\\eta_b}{\\eta_a} = \\frac{c_a}{c_b}$",
+        "$\\frac{\\eta_a}{\\eta_b} = \\frac{c_a}{c_b}$",
+        "$\\frac{\\eta_a}{\\eta_b} = \\frac{c_b}{c_a}$"
       ],
-      "answer": "চলতি বাজেট",
+      "answer": "$\\frac{\\eta_b}{\\eta_a} = \\frac{c_a}{c_b}$",
       "explanation": null,
       "reference": [
-        "কু. বো. ২৫"
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1293,21 +465,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "নিচের কোনটি মূলধন বাজেটের অন্তর্ভুক্ত?",
+      "question": "$_a\\eta_b > 1$ হলে",
       "options": [
-        "শিক্ষা প্রতিষ্ঠানের ভবন নির্মাণ",
-        "চাকরিজীবীদের বেতন প্রদান",
-        "পুলিশ প্রশাসনের জন্য ব্যয়",
-        "প্রশাসনিক কার্যাবলির ব্যয়"
+        "$c_a > c_b$",
+        "$c_a < c_b$",
+        "$c_a = c_b$",
+        "$\\eta_a > \\eta_b$"
       ],
-      "answer": "শিক্ষা প্রতিষ্ঠানের ভবন নির্মাণ",
+      "answer": "$c_a > c_b$",
       "explanation": null,
       "reference": [
-        "ম. বো. ২৫"
+        "বিসিআইসি কলেজ, ঢাকা"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1316,17 +488,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "আয়-ব্যয়ের ভারসাম্যের দৃষ্টিকোণ থেকে বাংলাদেশ সরকারের বর্তমান বাজেট হলো—",
+      "question": "লেন্সের বক্রতার কেন্দ্রের সংযোগকারী সরলরেখাকে কী বলে?",
       "options": [
-        "ঘাটতি বাজেট",
-        "মূলধন বাজেট",
-        "উদ্বৃত্ত বাজেট",
-        "সুষম বাজেট"
+        "ফোকাস",
+        "বক্রতার কেন্দ্র",
+        "আলোক কেন্দ্র",
+        "প্রধান অক্ষ"
       ],
-      "answer": "ঘাটতি বাজেট",
+      "answer": "প্রধান অক্ষ",
       "explanation": null,
       "reference": [
-        "চ. বো. ২৬"
+        "সি. বো. ২০২৪"
       ],
       "statements": [],
       "context": null,
@@ -1339,17 +511,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "সাধারণত কোন বাজেটে উদ্বৃত্ত থাকে?",
+      "question": "সরু লেন্সের মাঝখানে যে বিন্দু দিয়ে আলোকরশ্মি যাওয়ার সময় বেঁকে যায় না তাকে বলে?",
       "options": [
-        "মূলধনী",
-        "চলতি",
-        "সুষম",
-        "উন্নয়নমূলক"
+        "বক্রতার ব্যাসার্ধ",
+        "লেন্সের আলোকীয় কেন্দ্র",
+        "ফোকাস বিন্দু",
+        "মেরু"
       ],
-      "answer": "চলতি",
+      "answer": "লেন্সের আলোকীয় কেন্দ্র",
       "explanation": null,
       "reference": [
-        "ব. বো. ২০"
+        "কু. বো. ২০২৫"
       ],
       "statements": [],
       "context": null,
@@ -1362,17 +534,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "সাধারণত কোন বাজেটে উদ্বৃত্ত থাকে না?",
+      "question": "নিচের কোনটি বাস্তব প্রতিবিম্ব তৈরি করতে পারে?",
       "options": [
-        "চলতি বাজেটে",
-        "ঘাটতি বাজেটে",
-        "সুষম বাজেটে",
-        "মূলধনী বাজেটে"
+        "উত্তল লেন্স এবং অবতল দর্পণ",
+        "উত্তল দর্পণ এবং সমতল দর্পণ",
+        "অবতল দর্পণ এবং অবতল লেন্স",
+        "অবতল দর্পণ এবং উত্তল দর্পণ"
       ],
-      "answer": "মূলধনী বাজেটে",
+      "answer": "উত্তল লেন্স এবং অবতল দর্পণ",
       "explanation": null,
       "reference": [
-        "য. বো. ২৫"
+        "কু. বো. ২০২৫"
       ],
       "statements": [],
       "context": null,
@@ -1385,17 +557,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "বৈদেশিক দান-অনুদান কোন বাজেটে অন্তর্ভুক্ত থাকে?",
+      "question": "একটি অবতল লেন্সের ফোকাস দূরত্ব 50 cm হলে এর ক্ষমতা কত হবে?",
       "options": [
-        "রাজস্ব",
-        "ঘাটতি",
-        "সুষম",
-        "মূলধন"
+        "2 D",
+        "0.02 D",
+        "-0.02 D",
+        "-2 D"
       ],
-      "answer": "মূলধন",
+      "answer": "-2 D",
       "explanation": null,
       "reference": [
-        "য. বো. ২৬"
+        "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা; জালালাবাদ ক্যান্টনমেন্ট পাবলিক স্কুল এন্ড কলেজ, সিলেট"
       ],
       "statements": [],
       "context": null,
@@ -1407,45 +579,45 @@
       "bottomContent": null
     },
     {
-      "type": "SINGLE",
-      "question": "সরকার অভ্যন্তরীণ ও বৈদেশিক উৎস হতে ঋণ গ্রহণ করে কেন?",
+      "type": "COMBINED",
+      "question": "চিত্রে বস্তুর কোন অবস্থানের জন্য বিম্বের বিবর্ধন 1 এর চেয়ে ছোট?",
       "options": [
-        "উন্নয়নমূলক কর্মকাণ্ড পরিচালনার জন্য",
-        "সরকারি কর্মচারীদের বেতন দেওয়ার জন্য",
-        "প্রতিরক্ষা ব্যয় নির্বাহের জন্য",
-        "কর্মসংস্থান সৃষ্টির জন্য"
+        "2F ও অসীমের মাঝে",
+        "2F ও F এর মাঝে",
+        "F এর উপর",
+        "F ও O এর মাঝে"
       ],
-      "answer": "উন্নয়নমূলক কর্মকাণ্ড পরিচালনার জন্য",
+      "answer": "2F ও অসীমের মাঝে",
       "explanation": null,
       "reference": [
-        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা, নি. প. ২৫"
+        "রা. বো. ২০১৯"
       ],
       "statements": [],
       "context": null,
       "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: একটি উত্তল লেন্সের প্রধান অক্ষের ওপর O, F এবং 2F বিন্দুর অবস্থান",
       "table": null,
       "bottomContent": null
     },
     {
       "type": "SINGLE",
-      "question": "অর্থনৈতিক স্থিতিশীলতার জন্য প্রয়োজন কোনটি?",
+      "question": "উত্তল লেন্সে গৌণ অক্ষ কয়টি?",
       "options": [
-        "সুষম বাজেট",
-        "অসম বাজেট",
-        "উদ্বৃত্ত বাজেট",
-        "ঘাটতি বাজেট"
+        "$2^{n+1}$টি",
+        "$2^{n-1}$টি",
+        "$2^n$ টি",
+        "অসংখ্য"
       ],
-      "answer": "সুষম বাজেট",
+      "answer": "অসংখ্য",
       "explanation": null,
       "reference": [
-        "ম. বো. ২০"
+        "সীতাকুণ্ড বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1454,17 +626,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "ব্যয় অপেক্ষা আয় বেশি হয় কোনটিতে?",
+      "question": "যদি একটি উত্তল লেন্সের ফোকাস দূরত্ব 6 cm হয় এবং বস্তুটিকে আলোক কেন্দ্র থেকে 14 cm দূরে রাখা হয় তাহলে বিম্বের অবস্থান, প্রকৃতি ও আকৃতি কোনটি?",
       "options": [
-        "উদ্বৃত্ত বাজেট",
-        "ঘাটতি বাজেট",
-        "সুষম বাজেট",
-        "রাজস্ব বাজেট"
+        "প্রধান ফোকাসে, বাস্তব ও উল্টো",
+        "প্রধান ফোকাসের ভিতরে, বাস্তব ও উল্টো",
+        "প্রধান ফোকাসের বাহিরে, অবাস্তব ও বিবর্ধিত",
+        "প্রধান ফোকাস ও বক্রতার কেন্দ্রের মাঝে, বাস্তব ও খর্বিত"
       ],
-      "answer": "উদ্বৃত্ত বাজেট",
+      "answer": "প্রধান ফোকাস ও বক্রতার কেন্দ্রের মাঝে, বাস্তব ও খর্বিত",
       "explanation": null,
       "reference": [
-        "সি. বো. ২৫"
+        "সি. বো. ২০২০"
       ],
       "statements": [],
       "context": null,
@@ -1476,45 +648,45 @@
       "bottomContent": null
     },
     {
-      "type": "SINGLE",
-      "question": "বাংলাদেশ একটি উন্নয়নশীল দেশ। বাংলাদেশের মতো একটি দেশে কোন বাজেট সহায়ক নয়?",
+      "type": "COMBINED",
+      "question": "উপরের লেন্সটির ক্ষমতা কত?",
       "options": [
-        "উদ্বৃত্ত",
-        "ঘাটতি",
-        "সুষম",
-        "চলতি"
+        "-0.01D",
+        "-0.2D",
+        "-1D",
+        "-2D"
       ],
-      "answer": "উদ্বৃত্ত",
+      "answer": "-2D",
       "explanation": null,
       "reference": [
-        "য. বো. ২৬"
+        "রা. বো. ২০২৪"
       ],
       "statements": [],
       "context": null,
       "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: 100cm বক্রতার ব্যাসার্ধবিশিষ্ট একটি অবতল লেন্স",
       "table": null,
       "bottomContent": null
     },
     {
       "type": "SINGLE",
-      "question": "ঘাটতি বাজেটের ক্ষেত্রে কোনটি সঠিক?",
+      "question": "$-4\\text{D}$ ক্ষমতাসম্পন্ন লেন্সের ফোকাস দূরত্ব কত?",
       "options": [
-        "মোট আয় = মোট ব্যয়",
-        "মোট আয় > মোট ব্যয়",
-        "মোট আয় – মোট ব্যয় = ০",
-        "মোট আয় < মোট ব্যয়"
+        "-25 cm",
+        "-4 cm",
+        "-0.25 cm",
+        "25 cm"
       ],
-      "answer": "মোট আয় < মোট ব্যয়",
+      "answer": "-25 cm",
       "explanation": null,
       "reference": [
-        "চ. বো. ২৫"
+        "রা. বো. ২০২৫"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1523,17 +695,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "বাজেটের ঘাটতি পূরণে মাত্রাতিরিক্ত মুদ্রা ছাপালে নিচের কোনটি ঘটবে?",
+      "question": "একজন ব্যক্তি চশমা হিসেবে 20 cm ফোকাস দূরত্বের লেন্স ব্যবহার করেন। লেন্সটির ক্ষমতা কত ডায়াপ্টার?",
       "options": [
-        "অর্থনৈতিক উন্নয়ন ত্বরান্বিত হবে",
-        "দ্রব্যমূল্য হ্রাস পাবে",
-        "অর্থনীতির ভিত্তি মজবুত হবে",
-        "আয় বৈষম্য দেখা দেবে"
+        "-5",
+        "-0.5",
+        "+0.5",
+        "+5"
       ],
-      "answer": "আয় বৈষম্য দেখা দেবে",
+      "answer": "+5",
       "explanation": null,
       "reference": [
-        "ব. বো. ২৪"
+        "বসন্ত কুমারী গোপাল চন্দ্র সরকারি বালিকা উচ্চ বিদ্যালয়, হবিগঞ্জ"
       ],
       "statements": [],
       "context": null,
@@ -1546,17 +718,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন বাজেট প্রণয়নের ফলে সমাজে আয় বৈষম্য দেখা দিতে পারে?",
+      "question": "লেন্সের ক্ষমতার একক কোনটি?",
       "options": [
-        "মূলধনী",
-        "রাজস্ব",
-        "সুষম",
-        "ঘাটতি"
+        "ওয়াট",
+        "অশ্বক্ষমতা",
+        "কিলোওয়াট-ঘণ্টা",
+        "ডায়াপ্টার"
       ],
-      "answer": "ঘাটতি",
+      "answer": "ডায়াপ্টার",
       "explanation": null,
       "reference": [
-        "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
+        "দি. বো. ২০২০; ঢা. বো. ২০১৬"
       ],
       "statements": [],
       "context": null,
@@ -1569,21 +741,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "যে বাজেটে আয় অপেক্ষা ব্যয় বেশি থাকে তাকে কী বলে?",
+      "question": "লেন্সের ক্ষমতার মাত্রা নিচের কোনটি?",
       "options": [
-        "সুষম বাজেট",
-        "ঘাটতি বাজেট",
-        "মূলধনী বাজেট",
-        "রাজস্ব বাজেট"
+        "$\\text{L}^{-1}$",
+        "$\\text{L}$",
+        "$\\text{T}^{-1}$",
+        "$\\text{T}$"
       ],
-      "answer": "ঘাটতি বাজেট",
+      "answer": "$\\text{L}^{-1}$",
       "explanation": null,
       "reference": [
-        "চ. বো. ২০, ১৬"
+        "ঢা. বো. ২০১৯; ফেনী সরকারি পাইলট উচ্চ বিদ্যালয়"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1592,17 +764,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন বাজেট প্রণয়ন করলে দেশের অর্থনৈতিক স্থিতিশীলতা বজায় থাকে?",
+      "question": "50 cm ফোকাস দূরত্ববিশিষ্ট উত্তল লেন্সের ক্ষমতা কত?",
       "options": [
-        "অসম বাজেট",
-        "ঘাটতি বাজেট",
-        "উদ্বৃত্ত বাজেট",
-        "সুষম বাজেট"
+        "-2 D",
+        "-0.2 D",
+        "0.2 D",
+        "2 D"
       ],
-      "answer": "সুষম বাজেট",
+      "answer": "2 D",
       "explanation": null,
       "reference": [
-        "রা. বো. ২৬"
+        "য. বো. ২০২৫; দি. বো. ২০১৭; ঢা. বো. ২০১৫; রা. বো. ২০১৫; জালালাবাদ ক্যান্টনমেন্ট পাবলিক স্কুল এন্ড কলেজ, সিলেট; বর্ডার গার্ড পাবলিক স্কুল এন্ড কলেজ, সিলেট"
       ],
       "statements": [],
       "context": null,
@@ -1615,17 +787,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "বাজেট কে উপস্থাপন করেন?",
+      "question": "একটি লেন্সের ক্ষমতা 2.5 D। লেন্সটির ফোকাস দূরত্ব কত?",
       "options": [
-        "প্রধানমন্ত্রী",
-        "রাষ্ট্রপতি",
-        "অর্থমন্ত্রী",
-        "প্রধান বিচারপতি"
+        "20 cm",
+        "40 cm",
+        "60 cm",
+        "80 cm"
       ],
-      "answer": "অর্থমন্ত্রী",
+      "answer": "40 cm",
       "explanation": null,
       "reference": [
-        "য. বো. ২৫"
+        "চ. বো. ২০১৭; ব. বো. ২০১৬; সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল; চট্টগ্রাম প্রকৌশল বিশ্ববিদ্যালয় স্কুল ও কলেজ"
       ],
       "statements": [],
       "context": null,
@@ -1638,17 +810,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "বাংলাদেশ সরকারের দৈনন্দিন আয়-ব্যয়ের হিসাব দেখানো হয় কোন বাজেটে?",
+      "question": "একটি উত্তল লেন্স থেকে 20 cm দূরত্বে বস্তু রাখলে লেন্সের বিপরীত দিকে 20 cm দূরত্বে বিম্ব তৈরি হয়, লেন্সটির ফোকাস দূরত্ব—",
       "options": [
-        "চলতি বাজেটে",
-        "মূলধনী বাজেটে",
-        "উন্নয়ন বাজেটে",
-        "অ-উন্নয়ন বাজেটে"
+        "20 cm",
+        "15 cm",
+        "10 cm",
+        "5 cm"
       ],
-      "answer": "অ-উন্নয়ন বাজেটে",
+      "answer": "10 cm",
       "explanation": null,
       "reference": [
-        "চ. বো. ১৯"
+        "এস ও এস হারম্যান মেইনার কলেজ, ঢাকা"
       ],
       "statements": [],
       "context": null,
@@ -1661,21 +833,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোনটি অনুন্নয়ন বাজেটের খাত?",
+      "question": "ক্ষমতা $P$ এবং ফোকাস দূরত্ব $f$ এর মধ্যে নিচের সম্পর্ক কোনটি সঠিক?",
       "options": [
-        "শিল্প",
-        "প্রতিরক্ষা",
-        "বিদ্যুৎ ও জ্বালানি",
-        "কৃষি"
+        "$P = \\frac{1}{f}$",
+        "$P \\propto f$",
+        "$f \\propto \\frac{1}{P}$",
+        "$P \\propto \\frac{1}{f^2}$"
       ],
-      "answer": "প্রতিরক্ষা",
+      "answer": "$P = \\frac{1}{f}$",
       "explanation": null,
       "reference": [
-        "সি. বো. ১৯"
+        "য. বো. ২০১৬"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1684,17 +856,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোনটি উন্নয়ন বাজেট ব্যয় খাতের অন্তর্ভুক্ত?",
+      "question": "নিচের কোনটিতে আলো পড়লে বর্ণালিতে পরিণত হয়?",
       "options": [
-        "কৃষি ও শিল্প উন্নয়ন",
-        "জনপ্রশাসন ও প্রতিরক্ষা",
-        "জনশৃঙ্খলা ও নিরাপত্তা",
-        "সামাজিক নিরাপত্তা"
+        "আয়না",
+        "প্রিজম",
+        "রিয়ার ভিউ মিরর",
+        "সাইড ভিউ মিরর"
       ],
-      "answer": "কৃষি ও শিল্প উন্নয়ন",
+      "answer": "প্রিজম",
       "explanation": null,
       "reference": [
-        "রা. বো. ২৫; য. বো. ১৮; ঢা. বো. ২০"
+        "দি. বো. ২০২৪; সিভিল এভিয়েশন স্কুল এন্ড কলেজ, কুর্মিটোলা, ঢাকা; ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
       ],
       "statements": [],
       "context": null,
@@ -1707,21 +879,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোনটি উন্নয়ন বাজেট?",
+      "question": "বায়ুর সাপেক্ষে পানির প্রতিসরণাঙ্ক $\\frac{4}{3}$ হলে পানির সাপেক্ষে বায়ুর প্রতিসরণাঙ্ক কত হবে?",
       "options": [
-        "বিদ্যুৎ ও জ্বালানি",
-        "প্রতিরক্ষা",
-        "জনপ্রশাসন",
-        "সামাজিক নিরাপত্তা"
+        "1.55",
+        "1.33",
+        "0.75",
+        "0.666"
       ],
-      "answer": "বিদ্যুৎ ও জ্বালানি",
+      "answer": "0.75",
       "explanation": null,
       "reference": [
-        "ব. বো. ২৫"
+        "রা. বো., য. বো. ২০১৬"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1730,17 +902,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোনটি চলতি ব্যয়?",
+      "question": "অপটিক্যাল ফাইবার এর বাইরের অংশকে কী বলে?",
       "options": [
-        "VAT",
-        "আয়কর",
-        "শিক্ষা",
-        "অর্থনৈতিক সেবা"
+        "কোর",
+        "ক্ল্যাড",
+        "ক্ল্যাড",
+        "রড"
       ],
-      "answer": "শিক্ষা",
+      "answer": "ক্ল্যাড",
       "explanation": null,
       "reference": [
-        "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
+        "ইসলামিক এডুকেশনাল ট্রাস্ট (আই.ই.টি) সরকারি উচ্চ বিদ্যালয়, নারায়ণগঞ্জ; বেপজা পাবলিক স্কুল ও কলেজ, চট্টগ্রাম ইপিজেড"
       ],
       "statements": [],
       "context": null,
@@ -1753,17 +925,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "উন্নয়ন বাজেটের লক্ষ্য কোনটি?",
+      "question": "অপটিক্যাল ফাইবারে প্রথম নিচের কোনটির রূপান্তর ঘটে?",
       "options": [
-        "দেশ রক্ষা",
-        "অর্থনৈতিক প্রবৃদ্ধি অর্জন",
-        "সংস্কৃতির উন্নয়ন",
-        "জনশৃঙ্খলা ও নিরাপত্তা"
+        "বৈদ্যুতিক সংকেতকে আলোক সংকেতে",
+        "আলোক সংকেতকে বৈদ্যুতিক সংকেতে",
+        "বৈদ্যুতিক সংকেতকে শব্দ সংকেতে",
+        "শব্দ সংকেতকে বৈদ্যুতিক সংকেতে"
       ],
-      "answer": "অর্থনৈতিক প্রবৃদ্ধি অর্জন",
+      "answer": "বৈদ্যুতিক সংকেতকে আলোক সংকেতে",
       "explanation": null,
       "reference": [
-        "ম. বো. ২৬"
+        "সি. বো. ২০১৬"
       ],
       "statements": [],
       "context": null,
@@ -1776,17 +948,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "বাংলাদেশের বাজেট কোন ধরনের?",
+      "question": "অপটিক্যাল ফাইবার এর আবরণের প্রতিসরণাঙ্ক কত?",
       "options": [
-        "উদ্বৃত্ত বাজেট",
-        "ঘাটতি বাজেট",
-        "সুষম বাজেট",
-        "মূলধন বাজেট"
+        "1.50",
+        "1.55",
+        "1.70",
+        "1.77"
       ],
-      "answer": "ঘাটতি বাজেট",
+      "answer": "1.50",
       "explanation": null,
       "reference": [
-        "কু. বো. ১৯"
+        "ঢা. বো. ২০১৭"
       ],
       "statements": [],
       "context": null,
@@ -1799,17 +971,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "উদ্বৃত্ত বাজেটে মোট আয় ও ব্যয়ের পার্থক্য কীরূপ?",
+      "question": "নিচের কোনটি পূর্ণ অভ্যন্তরীণ প্রতিফলনের উদাহরণ নয়?",
       "options": [
-        "ধনাত্মক",
-        "ঋণাত্মক",
-        "শূন্য",
-        "অসীম"
+        "মরীচিকা",
+        "অপটিক্যাল ফাইবার",
+        "রংধনু",
+        "তারার প্রজ্জ্বলন"
       ],
-      "answer": "ধনাত্মক",
+      "answer": "তারার প্রজ্জ্বলন",
       "explanation": null,
       "reference": [
-        "সামসুল হক খান স্কুল এন্ড কলেজ, ঢাকা, নি. প. ২৫"
+        "রাজশাহী ক্যাডেট কলেজ"
       ],
       "statements": [],
       "context": null,
@@ -1822,17 +994,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন বাজেটে আয়-ব্যয় সমান থাকে না?",
+      "question": "অপটিক্যাল ফাইবার পদার্থের প্রতিসরণাঙ্ক কত?",
       "options": [
-        "সুষম",
-        "অসম",
-        "চলতি",
-        "মূলধনী"
+        "1.3",
+        "1.5",
+        "1.7",
+        "2.4"
       ],
-      "answer": "অসম",
+      "answer": "1.7",
       "explanation": null,
       "reference": [
-        "সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল, নি. প. ২৫"
+        "সি. বো., দি. বো. ২০১৭; বাংলাদেশ নৌবাহিনী স্কুল ও কলেজ, চট্টগ্রাম"
       ],
       "statements": [],
       "context": null,
@@ -1845,17 +1017,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "জাতীয় সংসদে খসড়া বাজেট উপস্থাপন করেন কে?",
+      "question": "বাস্তব ধনাত্মক প্রথা অনুসারে সকল দূরত্ব লেন্সের কোন জায়গা থেকে পরিমাপ করা হয়?",
       "options": [
-        "প্রধানমন্ত্রী",
-        "রাষ্ট্রপতি",
-        "প্রধান বিচারপতি",
-        "অর্থমন্ত্রী"
+        "ফোকাস বিন্দু",
+        "আলোক কেন্দ্র",
+        "বক্রতল",
+        "বক্রতার কেন্দ্র"
       ],
-      "answer": "অর্থমন্ত্রী",
+      "answer": "আলোক কেন্দ্র",
       "explanation": null,
       "reference": [
-        "সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল, নি. প. ২৫"
+        "য. বো. ২০১৭"
       ],
       "statements": [],
       "context": null,
@@ -1867,8 +1039,8 @@
       "bottomContent": null
     },
     {
-      "type": "MULTIPLE",
-      "question": "বাংলাদেশ সরকারের আয়ের উৎসসমূহ হলো—",
+      "type": "COMBINED",
+      "question": "",
       "options": [
         "i ও ii",
         "ii ও iii",
@@ -1878,309 +1050,24 @@
       "answer": "ii ও iii",
       "explanation": null,
       "reference": [
-        "সি. বো. ২৬; য. বো. ২৫; সকল বোর্ড ১৮"
+        "সীতাকুণ্ড বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
       ],
       "statements": [
-        "জনস্বাস্থ্য",
-        "মূল্য সংযোজন কর",
-        "প্রশাসনিক ফি"
+        "$\\angle POQ$ আপতন কোণ",
+        "$\\angle PON'$ সংকট কোণ",
+        "$\\angle NOR$ প্রতিসরণ কোণ"
       ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
+      "context": "চিত্রে—",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: আলোকরশ্মির প্রতিসরণ ও সংকট কোণ প্রদর্শনকারী জ্যামিতিক চিত্র",
       "table": null,
       "bottomContent": null
     },
     {
       "type": "MULTIPLE",
-      "question": "আবগারি শুল্ক ধার্য করা হয়—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i, ii ও iii",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ২৪"
-      ],
-      "statements": [
-        "দেশের ভিতরে উৎপাদিত দ্রব্যের ওপর",
-        "দেশের ভিতরে ব্যবহৃত দ্রব্যের ওপর",
-        "ক্ষতিকর দ্রব্যের ওপর"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "সাম্প্রতিককালে বাংলাদেশের জনস্বাস্থ্য খাতে ব্যয়ের পরিমাণ বৃদ্ধি পাওয়ার কারণ হলো প্রতি ইউনিয়নে—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i, ii ও iii",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৬"
-      ],
-      "statements": [
-        "চিকিৎসা সেবা চালুকরণ",
-        "চিকিৎসক নিয়োগ",
-        "স্বাস্থ্যকর্মী নিয়োগ"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "দারিদ্র্য বিমোচনে অসচ্ছল প্রতিবন্ধীদের জন্য বরাদ্দ বৃদ্ধি করা হলে—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i, ii ও iii",
-      "explanation": null,
-      "reference": [
-        "বগুড়া সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
-      ],
-      "statements": [
-        "সামাজিক নিরাপত্তা বাড়বে",
-        "পারিবারিক কষ্ট লাঘব হবে",
-        "দেশের উন্নয়নের মূলধারায় সম্পৃক্ত হবে"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "চলতি বাজেটের মধ্যে পড়ে—",
-      "options": [
-        "i ও ii",
-        "ii ও iii",
-        "i ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i ও ii",
-      "explanation": null,
-      "reference": [
-        "নৌবাহিনী কলেজ, ঢাকা, নি. প. ২৫"
-      ],
-      "statements": [
-        "পুলিশ প্রশাসনের ব্যয়",
-        "বিচার বিভাগের জন্য ব্যয়",
-        "মহিলা ও যুব উন্নয়নের জন্য ব্যয়"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "চলতি বাজেটে দেখানো হয়—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "ii ও iii",
-      "explanation": null,
-      "reference": [
-        "জয়পুরহাট সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
-      ],
-      "statements": [
-        "বার্ষিক উন্নয়ন কর্মসূচি",
-        "সরকারি রাজস্ব আয়",
-        "প্রশাসনিক ব্যয়ের বিবরণী"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "বাংলাদেশের মতো উন্নয়নশীল দেশে ঘাটতি বাজেট মঙ্গলজনক। কারণ—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i, ii ও iii",
-      "explanation": null,
-      "reference": [
-        "নেত্রকোণা সরকারি বালিকা উচ্চ বিদ্যালয়, নি. প. ২৫"
-      ],
-      "statements": [
-        "মাথাপিছু আয় বৃদ্ধি পায়",
-        "প্রাকৃতিক সম্পদের পরিপূর্ণ ব্যবহার হয়",
-        "কর্মসংস্থান বৃদ্ধি পায়"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "সোহানের দেওয়া অতিরিক্ত টাকা হলো—",
-      "options": [
-        "আয়কর",
-        "মুনাফা কর",
-        "যানবাহন কর",
-        "মূল্য সংযোজন কর"
-      ],
-      "answer": "মূল্য সংযোজন কর",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ১৯"
-      ],
-      "statements": [],
-      "context": "সোহান একটি দোকান থেকে একটি প্যান্ট কেনার সময় লক্ষ করলেন যে, প্যান্টের গায়ে লেখা মূল্যের চেয়ে অতিরিক্ত টাকা দিতে হচ্ছে।",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "প্যান্টের ক্ষেত্রে যে যে পর্যায়ে কর সংযোজিত হয়েছে তা হলো—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i, ii ও iii",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ১৯"
-      ],
-      "statements": [
-        "কাঁচামাল",
-        "চূড়ান্ত পণ্য",
-        "মাধ্যমিক পণ্য"
-      ],
-      "context": "সোহান একটি দোকান থেকে একটি প্যান্ট কেনার সময় লক্ষ করলেন যে, প্যান্টের গায়ে লেখা মূল্যের চেয়ে অতিরিক্ত টাকা দিতে হচ্ছে।",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "ড্রাইভার কর্তৃক প্রদত্ত অর্থ কোন ধরনের কর?",
-      "options": [
-        "ভাড়া ও ইজারা",
-        "রেজিস্ট্রেশন ফি",
-        "যানবাহন কর",
-        "টোল ও লেভি"
-      ],
-      "answer": "টোল ও লেভি",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২৬"
-      ],
-      "statements": [],
-      "context": "হাফসা দিনাজপুর থেকে ঢাকা যাওয়ার সময় গাড়ির চালককে সেতু পার হওয়ার পূর্বে নির্দিষ্ট পরিমাণ অর্থ পরিশোধ করতে দেখলো।",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "উদ্দীপকে বর্ণিত কর আদায় করলে দেশের—",
-      "options": [
-        "i ও ii",
-        "ii ও iii",
-        "i ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i ও ii",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২৬"
-      ],
-      "statements": [
-        "অর্থনৈতিক উন্নয়ন হবে",
-        "জীবনযাত্রার মান বাড়বে",
-        "আয়-বৈষম্য হবে"
-      ],
-      "context": "হাফসা দিনাজপুর থেকে ঢাকা যাওয়ার সময় গাড়ির চালককে সেতু পার হওয়ার পূর্বে নির্দিষ্ট পরিমাণ অর্থ পরিশোধ করতে দেখলো।",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "উদ্দীপকটি সরকারের কোন খাতের ব্যয়ের ইঙ্গিত রয়েছে?",
-      "options": [
-        "প্রতিরক্ষা",
-        "জনপ্রশাসন",
-        "জনশৃঙ্খলা ও নিরাপত্তা",
-        "স্থানীয় সরকার ও পল্লি উন্নয়ন"
-      ],
-      "answer": "জনপ্রশাসন",
-      "explanation": null,
-      "reference": [
-        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা, নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": "মাহিদুল সাহেব সচিবালয়ের একজন উচ্চপদস্থ কর্মকর্তা। তাকে একটি মন্ত্রণালয়ের সকল কর্মচারীদের বেতন-ভাতার হিসাব রাখতে হয়।",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "উক্ত খাতে ব্যয়ের উদ্দেশ্য হলো—",
+      "question": "প্রতিসরণাঙ্ক হচ্ছে—",
       "options": [
         "i ও ii",
         "i ও iii",
@@ -2190,14 +1077,14 @@
       "answer": "i ও iii",
       "explanation": null,
       "reference": [
-        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা, নি. প. ২৫"
+        "সি. বো. ২০২০"
       ],
       "statements": [
-        "সুষ্ঠুভাবে রাষ্ট্র পরিচালনা করা",
-        "দেশকে বিদেশি আগ্রাসন হতে রক্ষা করা",
-        "সরকারি কর্মচারীদের বেতন দেওয়া"
+        "একটি সংখ্যা এর কোনো একক নাই",
+        "যে কোনো মাধ্যম সাপেক্ষে শূন্য মাধ্যমের প্রতিসরণাঙ্কের মান 1 এর বেশী হয়",
+        "একটি মাধ্যমে আলোর বেগ কতগুণ কমে যায়, সেটাই হচ্ছে ঐ মাধ্যমের প্রতিসরণাঙ্ক"
       ],
-      "context": "মাহিদুল সাহেব সচিবালয়ের একজন উচ্চপদস্থ কর্মকর্তা। তাকে একটি মন্ত্রণালয়ের সকল কর্মচারীদের বেতন-ভাতার হিসাব রাখতে হয়।",
+      "context": null,
       "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
@@ -2206,131 +1093,8 @@
       "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "'$X$' দেশে কোন ধরনের বাজেট বিদ্যমান?",
-      "options": [
-        "সুষম বাজেট",
-        "ঘাটতি বাজেট",
-        "উদ্বৃত্ত বাজেট",
-        "মূলধনী বাজেট"
-      ],
-      "answer": "ঘাটতি বাজেট",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৪"
-      ],
-      "statements": [],
-      "context": "রাসেল '$X$' দেশের নাগরিক। সে দেশে ২০২১-২২ অর্থবছরে বাজেটে মোট রাজস্ব প্রাপ্তি ২০২৪২ কোটি টাকা কিন্তু সরকারি ব্যয় ৬০৫৩০ কোটি টাকা।",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "উক্ত বাজেটের অর্থায়নে বৈদেশিক উৎস—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i ও ii",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৪"
-      ],
-      "statements": [
-        "বৈদেশিক ঋণ",
-        "বৈদেশিক সাহায্য",
-        "বন্ডের মাধ্যমে ঋণ"
-      ],
-      "context": "রাসেল '$X$' দেশের নাগরিক। সে দেশে ২০২১-২২ অর্থবছরে বাজেটে মোট রাজস্ব প্রাপ্তি ২০২৪২ কোটি টাকা কিন্তু সরকারি ব্যয় ৬০৫৩০ কোটি টাকা।",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "উদ্দীপকে আসবাবপত্রের ওপর আরোপিত বাড়তি কর কোন ধরনের?",
-      "options": [
-        "রপ্তানি শুল্ক",
-        "আমদানি শুল্ক",
-        "মূল্য সংযোজন কর",
-        "সম্পূরক শুল্ক"
-      ],
-      "answer": "সম্পূরক শুল্ক",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২৬"
-      ],
-      "statements": [],
-      "context": "'$X$' দেশের সরকার বাজেটের ঘাটতি অর্থ সংগ্রহের জন্য দেশেই উৎপাদিত আসবাবপত্রের ওপর VAT থাকা সত্ত্বেও অতিরিক্ত কর ধার্য করেন।",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "উদ্দীপকে '$X$' দেশের বাজেটে যে দিকটির ওপর আলোকপাত করা হয়েছে—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i ও ii",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২৬"
-      ],
-      "statements": [
-        "ঘাটতি অর্থসংস্থান",
-        "তহবিলের অভ্যন্তরীণ উৎস বৃদ্ধি",
-        "সুষম বাজেট প্রণয়ন"
-      ],
-      "context": "'$X$' দেশের সরকার বাজেটের ঘাটতি অর্থ সংগ্রহের জন্য দেশেই উৎপাদিত আসবাবপত্রের ওপর VAT থাকা সত্ত্বেও অতিরিক্ত কর ধার্য করেন।",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "'$B$' দেশের সরকারের বাজেট কোন ধরনের?",
-      "options": [
-        "ব্যক্তিগত",
-        "সুষম",
-        "উদ্বৃত্ত",
-        "ঘাটতি"
-      ],
-      "answer": "উদ্বৃত্ত",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ২৬"
-      ],
-      "statements": [],
-      "context": "২০২৩-২০২৪ অর্থবছরে '$B$' দেশের বাজেটে প্রত্যাশিত আয় ১০,০০০ কোটি টাকা এবং প্রত্যাশিত ব্যয় ৮,০০০ কোটি টাকা। এছাড়াও '$B$' দেশটির সরকার বিনামূল্যে পাঠ্যবই বিতরণ করে এবং নারী শিক্ষার্থীদের জন্য উপবৃত্তি চালু করে।",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "'$B$' দেশের সরকারের উল্লিখিত ব্যয়ের খাতটি যথাযথভাবে বাস্তবায়িত হলে—",
+      "type": "MULTIPLE",
+      "question": "$_a\\eta_b = 2.4$ হলে —",
       "options": [
         "i ও ii",
         "i ও iii",
@@ -2340,18 +1104,695 @@
       "answer": "i ও iii",
       "explanation": null,
       "reference": [
-        "কু. বো. ২৬"
+        "কু. বো. ২০১৬"
       ],
       "statements": [
-        "দেশের আর্থ-সামাজিক উন্নয়ন নিশ্চিত হবে",
-        "জনশৃঙ্খলা ও রাষ্ট্রীয় নিরাপত্তা বিঘ্নিত হবে",
-        "সার্বিকভাবে প্রভূত জনকল্যাণ বৃদ্ধি পাবে"
+        "$b$ মাধ্যম $a$ মাধ্যম অপেক্ষা ঘন",
+        "আপতন কোণ ও প্রতিসরণ কোণ সমান",
+        "$b$ মাধ্যমে আলোর বেগ কম"
       ],
-      "context": "২০২৩-২০২৪ অর্থবছরে '$B$' দেশের বাজেটে প্রত্যাশিত আয় ১০,০০০ কোটি টাকা এবং প্রত্যাশিত ব্যয় ৮,০০০ কোটি টাকা। এছাড়াও '$B$' দেশটির সরকার বিনামূল্যে পাঠ্যবই বিতরণ করে এবং নারী শিক্ষার্থীদের জন্য উপবৃত্তি চালু করে।",
+      "context": null,
       "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "$a$ মাধ্যম যদি $b$ মাধ্যমের সাপেক্ষে ঘন হয়, তাহলে—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২০১৭"
+      ],
+      "statements": [
+        "$_a\\eta_b < 1$",
+        "$_a\\eta_b > 1$",
+        "$_b\\eta_a > 1$"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "$A$ ও $B$ মাধ্যমে প্রতিসরণাঙ্ক যথাক্রমে 1.7 ও 2.2। $B$ মাধ্যম থেকে $A$ মাধ্যমে আলো আপতিত হলে—",
+      "options": [
+        "i",
+        "ii",
+        "i ও ii",
+        "ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২০২৫"
+      ],
+      "statements": [
+        "একই সময়ে $A$ মাধ্যমে আলো বেশি দূর যাবে",
+        "সংকট কোণ হবে $50.6^\\circ$",
+        "আপতন কোণ অপেক্ষা প্রতিসরণ কোণ ছোট হবে"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "পূর্ণ অভ্যন্তরীণ প্রতিফলনের শর্ত —",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০১৭"
+      ],
+      "statements": [
+        "আলোক রশ্মি ঘন থেকে হালকা মাধ্যমের দিকে যায়",
+        "আপতন কোণ > ক্রান্তি কোণ",
+        "আপতন কোণ = প্রতিফলন কোণ"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২০২৫"
+      ],
+      "statements": [
+        "বিবর্ধন এক এর চেয়ে কম হবে",
+        "$AB$ বস্তুর প্রতিবিম্ব উল্টা হবে",
+        "লেন্সের ক্ষমতা $-6.67\\text{D}$"
+      ],
+      "context": "উপরের চিত্রের আলোকে—",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: একটি অবতল লেন্সের সামনে 30 cm ফোকাস দূরত্বের অবস্থানে স্থাপিত AB বস্তু",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "লেন্সের ক্ষমতা ধনাত্মক হলে —",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২০২০"
+      ],
+      "statements": [
+        "লেন্সটির ফোকাস দূরত্ব ধনাত্মক হবে",
+        "লেন্সটি বাস্তব ও অবাস্তব উভয় প্রতিবিম্ব সৃষ্টি করতে পারে",
+        "লেন্সটি হ্রস্ব দৃষ্টির প্রতিকারে সহায়ক"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "লেন্সের ক্ষমতা বেশি হওয়ার অর্থ হচ্ছে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২০১৬; মৌলভীবাজার সরকারি উচ্চ বিদ্যালয়"
+      ],
+      "statements": [
+        "অপসারী বা অভিসারী করতে পারার ক্ষমতা বেশি",
+        "ফোকাস দূরত্ব কম",
+        "বক্রতার ব্যাসার্ধ কম"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "একটি চশমার লেন্সের ক্ষমতা $+4\\text{ D}$ হলে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, রংপুর"
+      ],
+      "statements": [
+        "লেন্সটির ফোকাস দূরত্ব 25 cm হবে",
+        "লেন্সটি অবতল হবে",
+        "লেন্সটি অভিসারী রশ্মিগুচ্ছে পরিণত করে"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "$r = 60^\\circ$ হলে,",
+      "options": [
+        "$i = 70^\\circ$",
+        "$i < r$",
+        "$i = \\theta_c$",
+        "$i = 60^\\circ$"
+      ],
+      "answer": "$i < r$",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: কাচ ও বায়ু মাধ্যমের বিভেদতল MN এবং অভিলম্ব PQ",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "কী শর্তে আলোকরশ্মি কাচ মাধ্যমে ফিরে আসবে?",
+      "options": [
+        "$\\theta_c < 90^\\circ$",
+        "$i > \\theta_c$",
+        "$i = 90^\\circ$",
+        "$i > 90^\\circ$"
+      ],
+      "answer": "$i > \\theta_c$",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: কাচ ও বায়ু মাধ্যমের বিভেদতল MN এবং অভিলম্ব PQ",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "$a$ মাধ্যমের সাপেক্ষে $b$ মাধ্যমের প্রতিসরণাঙ্ক কত?",
+      "options": [
+        "0.8",
+        "0.125",
+        "0.08",
+        "1.25"
+      ],
+      "answer": "1.25",
+      "explanation": null,
+      "reference": [
+        "ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: 1.2 ও 1.5 প্রতিসরণাঙ্কবিশিষ্ট a ও b মাধ্যমের বিভেদতলে অভিলম্বের সাথে 30° কোণে আপতিত আলোকরশ্মি",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "সংকট কোণের মান কোনটি?",
+      "options": [
+        "$38.6^\\circ$",
+        "$38.68^\\circ$",
+        "$23.578^\\circ$",
+        "$53.13^\\circ$"
+      ],
+      "answer": "$53.13^\\circ$",
+      "explanation": null,
+      "reference": [
+        "ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: 1.2 ও 1.5 প্রতিসরণাঙ্কবিশিষ্ট a ও b মাধ্যমের বিভেদতলে অভিলম্বের সাথে 30° কোণে আপতিত আলোকরশ্মি",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "$P$ মাধ্যমের সাপেক্ষে $Q$ মাধ্যমের প্রতিসরণাঙ্ক কত?",
+      "options": [
+        "0.83",
+        "0.75",
+        "2.75",
+        "3.5"
+      ],
+      "answer": "0.75",
+      "explanation": null,
+      "reference": [
+        "গভর্নমেন্ট ল্যাবরেটরি হাই স্কুল, ঢাকা"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: n_P = 2.4 ও n_Q = 1.8 প্রতিসরণাঙ্কবিশিষ্ট P ও Q মাধ্যমের বিভেদতলে θ কোণে আপতিত আলোকরশ্মি",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উক্ত ঘটনায়—",
+      "options": [
+        "i",
+        "ii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "গভর্নমেন্ট ল্যাবরেটরি হাই স্কুল, ঢাকা"
+      ],
+      "statements": [
+        "$c_P < c_Q$",
+        "আপতন কোণ > প্রতিসরণ কোণ",
+        "$\\theta = 48.59^\\circ$ হলে আলোকরশ্মি বিভেদতল ঘেঁষে যাবে"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: n_P = 2.4 ও n_Q = 1.8 প্রতিসরণাঙ্কবিশিষ্ট P ও Q মাধ্যমের বিভেদতলে θ কোণে আপতিত আলোকরশ্মি",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "$_b\\eta_a$ এর মান কত?",
+      "options": [
+        "1.125",
+        "1.100",
+        "0.909",
+        "0.889"
+      ],
+      "answer": "1.100",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০১৮"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: a ও b মাধ্যমের বিভেদতল PQ তে অভিলম্ব NN' এর সাথে 40° ও 45° কোণে আলোকরশ্মির প্রতিসরণ",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "",
+      "options": [
+        "i",
+        "ii",
+        "i ও iii",
+        "ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০১৮"
+      ],
+      "statements": [
+        "$n_a > n_b$",
+        "$c_a > c_b$",
+        "$\\theta_c = 65.37^\\circ$"
+      ],
+      "context": "চিত্র অনুসারে —",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: a ও b মাধ্যমের বিভেদতল PQ তে অভিলম্ব NN' এর সাথে 40° ও 45° কোণে আলোকরশ্মির প্রতিসরণ",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "$a$ মাধ্যমের সাপেক্ষে $b$ মাধ্যমের প্রতিসরণাঙ্ক কত?",
+      "options": [
+        "$\\frac{1}{2\\sqrt{2}}$",
+        "$\\frac{1}{2}$",
+        "$\\frac{1}{\\sqrt{2}}$",
+        "$\\sqrt{2}$"
+      ],
+      "answer": "$\\frac{1}{\\sqrt{2}}$",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: a ও b মাধ্যমের বিভেদতলে অভিলম্বের সাথে 30° ও 45° কোণে আলোকরশ্মির প্রতিসরণ",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২০২৫"
+      ],
+      "statements": [
+        "শূন্য মাধ্যম সাপেক্ষে $b$ মাধ্যমের তুলনায় $a$ মাধ্যমের প্রতিসরণাঙ্ক বেশি।",
+        "আলো হালকা মাধ্যম হতে ঘন মাধ্যমে প্রবেশ করে।",
+        "আলোকরশ্মি $b$ মাধ্যম থেকে $a$ মাধ্যমে প্রবেশের ক্ষেত্রে পূর্ণ অভ্যন্তরীণ প্রতিফলন ঘটবে না।"
+      ],
+      "context": "উদ্দীপকের ঘটনায়—",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: a ও b মাধ্যমের বিভেদতলে অভিলম্বের সাথে 30° ও 45° কোণে আলোকরশ্মির প্রতিসরণ",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উদ্দীপকের বিম্বের উচ্চতা কত হবে?",
+      "options": [
+        "2 m",
+        "4 m",
+        "6 m",
+        "10 m"
+      ],
+      "answer": "2 m",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২০২০"
+      ],
+      "statements": [],
+      "context": "20 cm ফোকাস দূরত্বের উত্তল লেন্সের সামনের প্রধান অক্ষের উপর 40 cm দূরে 2 m উচ্চতাবিশিষ্ট একটি লক্ষ্যবস্তু স্থাপন করা হলে বিপরীত পার্শ্বে বিম্ব দেখতে পাওয়া গেল।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২০২০"
+      ],
+      "statements": [
+        "বাস্তব ও উল্টো",
+        "অবাস্তব ও উল্টো",
+        "বাস্তব ও সমান"
+      ],
+      "context": "20 cm ফোকাস দূরত্বের উত্তল লেন্সের সামনের প্রধান অক্ষের উপর 40 cm দূরে 2 m উচ্চতাবিশিষ্ট একটি লক্ষ্যবস্তু স্থাপন করা হলে বিপরীত পার্শ্বে বিম্ব দেখতে পাওয়া গেল। উৎপন্ন বিম্বের প্রকৃতি হচ্ছে —",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "প্রতিবিম্বের দূরত্ব কত হবে?",
+      "options": [
+        "- 60 cm",
+        "- 30 cm",
+        "12 cm",
+        "60 cm"
+      ],
+      "answer": "60 cm",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: উত্তল লেন্স L' এর প্রধান অক্ষের উপর OP = 20 cm দূরত্বে অবস্থিত লক্ষ্যবস্তু এবং ফোকাস দূরত্ব OF = 15 cm",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "প্রতিবিম্বের আকৃতি কেমন হবে?",
+      "options": [
+        "বস্তুর এক-তৃতীয়াংশ",
+        "বস্তুর তিনগুণ",
+        "বস্তুর অর্ধেক",
+        "বস্তুর দ্বিগুণ"
+      ],
+      "answer": "বস্তুর তিনগুণ",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: উত্তল লেন্স L' এর প্রধান অক্ষের উপর OP = 20 cm দূরত্বে অবস্থিত লক্ষ্যবস্তু এবং ফোকাস দূরত্ব OF = 15 cm",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "",
+      "options": [
+        "i",
+        "ii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২০১৬"
+      ],
+      "statements": [
+        "আকারে ছোট",
+        "বাস্তব",
+        "উল্টো"
+      ],
+      "context": "$A$ স্থানে লক্ষ্যবস্তুর অবস্থানের জন্য বিম্ব কেমন হবে?",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: লেন্স-১ (উত্তল লেন্স যার প্রধান অক্ষে A, B, C অবস্থান চিহ্নিত) এবং লেন্স-২ (অবতল লেন্স)",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "",
+      "options": [
+        "i",
+        "ii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২০১৬"
+      ],
+      "statements": [
+        "চিত্র-১, $C$ অবস্থানের জন্য অসদ বিম্ব হবে",
+        "চিত্র-১, $B$ অবস্থানের জন্য অসদ বিম্ব হবে",
+        "চিত্র-২, সর্বদা অসদ বিম্ব হবে"
+      ],
+      "context": "উপরের চিত্রগুলির জন্য —",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: লেন্স-১ (উত্তল লেন্স যার প্রধান অক্ষে A, B, C অবস্থান চিহ্নিত) এবং লেন্স-২ (অবতল লেন্স)",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "$A$ লেন্সের ক্ষমতা কত?",
+      "options": [
+        "0.0166 D",
+        "-0.033 D",
+        "1.67 D",
+        "-3.33 D"
+      ],
+      "answer": "-3.33 D",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০২৪; উদয়ন মাধ্যমিক বিদ্যালয়, বরিশাল"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: 60 cm বক্রতার ব্যাসার্ধবিশিষ্ট অবতল লেন্স A এবং 50 cm বক্রতার ব্যাসার্ধবিশিষ্ট উত্তল লেন্স B",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "",
+      "options": [
+        "i",
+        "ii",
+        "i ও ii",
+        "ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০২৪; উদয়ন মাধ্যমিক বিদ্যালয়, বরিশাল"
+      ],
+      "statements": [
+        "ক্ষমতা $+4\\text{D}$",
+        "সমান্তরাল রশ্মিগুচ্ছকে প্রধান অক্ষে মিলিত করার যোগ্যতা রয়েছে",
+        "ফোকাস দূরত্ব 0.5 m"
+      ],
+      "context": "লেন্স $B$ এর—",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: 60 cm বক্রতার ব্যাসার্ধবিশিষ্ট অবতল লেন্স A এবং 50 cm বক্রতার ব্যাসার্ধবিশিষ্ট উত্তল লেন্স B",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "লেন্সটির ক্ষমতা কত?",
+      "options": [
+        "-0.025 D",
+        "-2.5 D",
+        "+0.025 D",
+        "+2.5 D"
+      ],
+      "answer": "+2.5 D",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০১৯"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: একটি উত্তল লেন্স L' এর প্রধান অক্ষের সমান্তরাল আলোকরশ্মিগুচ্ছ লেন্স থেকে 40 cm দূরে প্রধান ফোকাসে মিলিত হচ্ছে",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "লেন্স থেকে 15 cm দূরত্বে কোনো বস্তু স্থাপন করলে এর বিম্বের আকৃতি ও প্রকৃতি কীরূপ হবে?",
+      "options": [
+        "সদ ও খর্বিত",
+        "অসদ ও খর্বিত",
+        "সদ ও বিবর্ধিত",
+        "অসদ ও বিবর্ধিত"
+      ],
+      "answer": "অসদ ও বিবর্ধিত",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০১৯"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: একটি উত্তল লেন্স L' এর প্রধান অক্ষের সমান্তরাল আলোকরশ্মিগুচ্ছ লেন্স থেকে 40 cm দূরে প্রধান ফোকাসে মিলিত হচ্ছে",
       "table": null,
       "bottomContent": null
     }

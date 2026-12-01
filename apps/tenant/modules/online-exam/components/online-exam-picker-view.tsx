@@ -28,7 +28,6 @@ import { cn } from "@workspace/ui/lib/utils"
 import {
   AlertTriangle,
   ArrowLeft,
-  CheckCircle2,
   ChevronRight,
   Loader2,
   Lock,
@@ -65,7 +64,6 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
   const [targetCount, setTargetCount] = useState<number>(25)
   const [tempTarget, setTempTarget] = useState<number>(25)
   const [targetEditOpen, setTargetEditOpen] = useState(false)
-  const [onlySelected, setOnlySelected] = useState(false)
   const [initialized, setInitialized] = useState(false)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
 
@@ -118,7 +116,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
         const picked = targetCount > 0 ? ids.slice(0, targetCount) : ids;
         setSelectedIds(picked);
         toast.success(
-          `${toBengaliDigits(picked.length)}টি প্রশ্ন র‍্যান্ডমভাবে সিলেক্ট করা হয়েছে!`,
+          `${toBengaliDigits(picked.length)}টি প্রশ্ন দৈবচয়নে নির্বাচন করা হয়েছে!`,
         );
       },
       onError: (err) => {
@@ -130,7 +128,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
   const handleRandomSelect = () => {
     if (isLoading || randomMutation.isPending || isLiveOrCompleted) return;
     if (targetCount <= 0) {
-      toast.info("অনুগ্রহ করে প্রথমে একটি বৈধ টার্গেট নির্ধারণ করুন।");
+      toast.info("অনুগ্রহ করে প্রথমে একটি বৈধ প্রশ্ন সংখ্যা নির্ধারণ করুন।");
       return;
     }
     randomMutation.mutate({
@@ -230,7 +228,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
                 <span>•</span>
                 {isTargetMet ? (
                   <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                    টার্গেট সম্পন্ন
+                    নির্ধারিত সংখ্যা পূর্ণ
                   </span>
                 ) : isOverTarget ? (
                   <span className="text-amber-600 dark:text-amber-400 font-bold">
@@ -251,7 +249,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
           {/* Center: Visual Target Progress Meter & Badges (Desktop / Tablet) */}
           <div className="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-muted/30 dark:bg-white/[0.03] border border-border/60 text-xs shadow-2xs">
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-muted-foreground">টার্গেট পূরণ:</span>
+              <span className="text-[11px] text-muted-foreground">নির্ধারিত সংখ্যা:</span>
               <span className="font-bold text-foreground">
                 {toBengaliDigits(selectedIds.length)}/{toBengaliDigits(targetCount)}টি
               </span>
@@ -275,7 +273,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
             {/* Dynamic Status Badge */}
             {isTargetMet ? (
               <Badge className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-[11px] font-bold">
-                ✓ টার্গেট সম্পন্ন
+                ✓ নির্ধারিত সংখ্যা পূর্ণ
               </Badge>
             ) : isOverTarget ? (
               <Badge className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25 text-[11px] font-bold">
@@ -293,7 +291,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
                 <button
                   type="button"
                   className="text-[11px] text-muted-foreground hover:text-foreground font-semibold underline decoration-dotted cursor-pointer ml-0.5 transition-colors"
-                  title="টার্গেট পরিবর্তন করুন"
+                  title="নির্ধারিত সংখ্যা পরিবর্তন করুন"
                 >
                   পরিবর্তন
                 </button>
@@ -303,7 +301,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
                 className="w-64 p-3 rounded-2xl space-y-2.5 font-solaiman text-xs shadow-xl"
               >
                 <div className="font-bold text-foreground flex items-center justify-between">
-                  <span>টার্গেট প্রশ্ন সংখ্যা</span>
+                  <span>নির্ধারিত প্রশ্ন সংখ্যা</span>
                   <span className="text-primary font-bold">
                     {toBengaliDigits(targetCount)}টি
                   </span>
@@ -332,7 +330,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
                     value={tempTarget}
                     onChange={(e) => setTempTarget(Number(e.target.value) || 1)}
                     className="h-8 text-xs text-center rounded-lg"
-                    placeholder="কাস্টম সংখ্যা"
+                    placeholder="নিজস্ব সংখ্যা"
                   />
                   <Button
                     size="sm"
@@ -344,7 +342,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
                       }
                     }}
                   >
-                    সেট করুন
+                    নির্ধারণ করুন
                   </Button>
                 </div>
               </PopoverContent>
@@ -368,8 +366,8 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
               className="group/rand h-8.5 sm:h-9 w-8.5 sm:w-auto px-0 sm:px-3 rounded-xl border-border/70 bg-card hover:bg-primary/5 hover:border-primary/40 hover:text-primary text-xs font-bold text-foreground cursor-pointer flex items-center justify-center sm:justify-start gap-1.5 font-headline shrink-0 shadow-2xs transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-card disabled:hover:border-border/70 disabled:hover:text-foreground"
               title={
                 selectedIds.length > 0
-                  ? "পছন্দ না হলে পুনরায় র‍্যান্ডম (Re-shuffle) করুন"
-                  : "তালিকা থেকে র‍্যান্ডমভাবে প্রশ্ন সিলেক্ট করুন"
+                  ? "পছন্দ না হলে পুনরায় দৈবচয়ন করুন"
+                  : "তালিকা থেকে দৈবচয়নে প্রশ্ন বাছাই করুন"
               }
             >
               {randomMutation.isPending ? (
@@ -378,7 +376,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
                 <Shuffle className="w-3.5 h-3.5 text-primary shrink-0 transition-transform duration-300 group-hover/rand:rotate-45 group-active/rand:rotate-180" />
               )}
               <span className="hidden sm:inline">
-                {selectedIds.length > 0 ? "পুনরায় র‍্যান্ডম" : "র‍্যান্ডম সিলেক্ট"}
+                {selectedIds.length > 0 ? "পুনরায় দৈবচয়ন" : "দৈবচয়ন বাছাই"}
               </span>
             </Button>
 
@@ -429,7 +427,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
           <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
           <div>
             <h4 className="font-bold text-xs sm:text-sm">
-              পরীক্ষাটি লাইভ/চলমান অবস্থায় রয়েছে
+              পরীক্ষাটি বর্তমানে চলমান বা সমাপ্ত অবস্থায় রয়েছে
             </h4>
             <p className="text-[11px] sm:text-xs text-amber-800 dark:text-amber-300">
               পরীক্ষা শুরু হয়ে যাওয়ায় নতুন প্রশ্ন নির্বাচন, পরিবর্তন বা সংরক্ষণ বন্ধ রাখা হয়েছে।
@@ -451,8 +449,6 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
           onChangeSelectedIds={setSelectedIds}
           marksPerQuestion={marksPerQuestion}
           targetCount={targetCount}
-          onlySelected={onlySelected}
-          onToggleOnlySelected={() => setOnlySelected((prev) => !prev)}
         />
       )}
 
@@ -469,7 +465,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
             <span className="text-muted-foreground md:ml-1 font-normal text-[11px] md:text-xs">
               {isTargetMet ? (
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                  (টার্গেট পূরণ হয়েছে)
+                  (নির্ধারিত সংখ্যা পূর্ণ হয়েছে)
                 </span>
               ) : isOverTarget ? (
                 <span className="text-amber-600 dark:text-amber-400 font-semibold">
@@ -484,23 +480,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
             <Button
-              type="button"
-              variant="outline"
-              className={cn(
-                "flex-1 md:flex-none rounded-xl md:rounded-full h-9 border font-bold cursor-pointer text-xs px-3.5 gap-1.5 shadow-2xs transition-all active:scale-95",
-                onlySelected
-                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/40"
-                  : "border-border/70 text-foreground hover:bg-muted/70 bg-card",
-              )}
-              onClick={() => setOnlySelected((prev) => !prev)}
-            >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>
-                {onlySelected ? "সকল প্রশ্ন দেখুন" : "নির্বাচিত প্রশ্ন দেখুন"}
-              </span>
-            </Button>
-            <Button
-              className="flex-1 md:flex-none rounded-xl md:rounded-full h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold cursor-pointer gap-1.5 text-xs px-5 shrink-0 shadow-xs transition-all active:scale-95"
+              className="w-full md:w-auto rounded-xl md:rounded-full h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold cursor-pointer gap-1.5 text-xs px-5 shrink-0 shadow-xs transition-all active:scale-95"
               disabled={saveMutation.isPending || isLiveOrCompleted}
               onClick={handleInitiateSave}
             >
@@ -521,7 +501,7 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
           <AlertDialogHeader>
             <AlertDialogTitle className="text-base font-bold flex items-center gap-2 text-amber-600 dark:text-amber-400">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              টার্গেট অপূর্ণ রয়েছে
+              প্রশ্ন সংখ্যা অপূর্ণ রয়েছে
             </AlertDialogTitle>
             <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">
               আপনি নির্ধারিত <strong className="text-foreground">{toBengaliDigits(targetCount)}টি</strong> প্রশ্নের মধ্যে <strong className="text-foreground">{toBengaliDigits(selectedIds.length)}টি</strong> প্রশ্ন নির্বাচন করেছেন (আরও <strong className="text-foreground">{toBengaliDigits(remainingNeeded)}টি</strong> বাকি রয়েছে)।

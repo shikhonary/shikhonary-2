@@ -3,7 +3,10 @@ import { TRPCError } from "@trpc/server"
 import { db } from "@workspace/db/main"
 import { getTenantDb, type TenantPrismaClient } from "@workspace/db/tenant"
 import type { z } from "zod"
-import { finalizeAttemptInDb } from "../online-exam/grading.helper"
+import {
+  finalizeAttemptInDb,
+  resolveCorrectOptionText,
+} from "../online-exam/grading.helper"
 import type {
   getExamLobbySchema,
   heartbeatSchema,
@@ -47,7 +50,7 @@ export async function resolveTenantBySlug(slug: string) {
   if (!tenant) {
     throw new TRPCError({
       code: "NOT_FOUND",
-      message: "Institution not found or inactive.",
+      message: "প্রতিষ্ঠানটি খুঁজে পাওয়া যায়নি অথবা বর্তমানে নিষ্ক্রিয় রয়েছে।",
     })
   }
 
@@ -55,6 +58,42 @@ export async function resolveTenantBySlug(slug: string) {
   const tenantDb = getTenantDb(tenant.id, connectionString) as TenantPrismaClient
 
   return { tenant: publicTenant, tenantDb }
+}
+
+async function fetchMcqMetaMap(
+  questions: Array<{ sourceMcqId: string | null }>,
+) {
+  const sourceIds = questions
+    .map((q) => q.sourceMcqId)
+    .filter((id): id is string => Boolean(id))
+
+  if (sourceIds.length === 0) {
+    return new Map()
+  }
+
+  const mcqs = await db.mcq.findMany({
+    where: { id: { in: sourceIds } },
+    select: {
+      id: true,
+      type: true,
+      questionUrl: true,
+      attachments: {
+        select: {
+          id: true,
+          type: true,
+          caption: true,
+          content: true,
+          url: true,
+          table: true,
+          bottomContent: true,
+          tableBorder: true,
+          position: true,
+        },
+      },
+    },
+  })
+
+  return new Map(mcqs.map((m) => [m.id, m]))
 }
 
 async function verifyAttemptSession(
@@ -70,13 +109,13 @@ async function verifyAttemptSession(
   })
 
   if (!attempt) {
-    throw new TRPCError({ code: "NOT_FOUND", message: "Exam attempt not found." })
+    throw new TRPCError({ code: "NOT_FOUND", message: "পরীক্ষার তথ্য খুঁজে পাওয়া যায়নি।" })
   }
 
   if (attempt.attemptTokenHash !== hashToken(attemptToken)) {
     throw new TRPCError({
       code: "UNAUTHORIZED",
-      message: "This exam session was opened on another tab or device.",
+      message: "এই পরীক্ষাটি অন্য ট্যাব বা ডিভাইস থেকে চালু করা হয়েছে।",
     })
   }
 
@@ -100,7 +139,7 @@ export async function getExamLobby(input: z.infer<typeof getExamLobbySchema>) {
   if (!exam || exam.status === "DRAFT") {
     throw new TRPCError({
       code: "NOT_FOUND",
-      message: "Online exam not found or not published yet.",
+      message: "অনলাইন পরীক্ষাটি পাওয়া যায়নি অথবা এখনও প্রকাশ করা হয়নি।",
     })
   }
 
@@ -132,6 +171,9 @@ export async function getExamLobby(input: z.infer<typeof getExamLobbySchema>) {
       enableWatermark: exam.enableWatermark,
       enableDeviceLock: exam.enableDeviceLock,
       showLeaderboard: exam.showLeaderboard,
+      showResultImmediately: exam.showResultImmediately,
+      showCorrectAnswers: exam.showCorrectAnswers,
+      restrictToRoster: exam.restrictToRoster,
       requiredStudentFields: {
         batchName: Boolean(reqFields.batchName),
         institution: Boolean(reqFields.institution),
@@ -168,7 +210,7 @@ export async function startExamAttempt(
   if (!exam || exam.status === "DRAFT" || exam.status === "ARCHIVED") {
     throw new TRPCError({
       code: "NOT_FOUND",
-      message: "Online exam is not available.",
+      message: "অনলাইন পরীক্ষাটি বর্তমানে উপলব্ধ নয়।",
     })
   }
 
@@ -177,21 +219,21 @@ export async function startExamAttempt(
   if (exam.status === "ENDED" || (exam.endTime && exam.endTime <= now)) {
     throw new TRPCError({
       code: "FORBIDDEN",
-      message: "This exam has already ended.",
+      message: "এই পরীক্ষার সময়সীমা ইতিমধ্যেই সমাপ্ত হয়েছে।",
     })
   }
 
   if (exam.startTime && exam.startTime > now) {
     throw new TRPCError({
       code: "FORBIDDEN",
-      message: "This exam has not started yet.",
+      message: "এই পরীক্ষাটি এখনও শুরু হয়নি।",
     })
   }
 
   if (exam.passcode && exam.passcode !== (input.passcode ?? "")) {
     throw new TRPCError({
       code: "UNAUTHORIZED",
-      message: "Invalid exam passcode.",
+      message: "প্রবেশ কোডটি সঠিক নয়।",
     })
   }
 
@@ -199,10 +241,13 @@ export async function startExamAttempt(
 
   // Roster check
   if (exam.restrictToRoster && exam.allowedIdentifiers.length > 0) {
-    if (!exam.allowedIdentifiers.includes(normalizedIdentifier)) {
+    const isAllowed = exam.allowedIdentifiers.some(
+      (id) => id.trim().toLowerCase() === normalizedIdentifier,
+    )
+    if (!isAllowed) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: "You are not on the allowed student list for this exam.",
+        message: "আপনার রোল বা পরিচিতি নম্বরটি অনুমোদিত তালিকায় নেই।",
       })
     }
   }
@@ -210,13 +255,13 @@ export async function startExamAttempt(
   // Required extra student fields validation
   const reqFields = (exam.requiredStudentFields as Record<string, boolean> | null) ?? {}
   if (reqFields.batchName && !input.batchName?.trim()) {
-    throw new TRPCError({ code: "BAD_REQUEST", message: "Batch Name is required." })
+    throw new TRPCError({ code: "BAD_REQUEST", message: "ব্যাচের নাম প্রদান করা বাধ্যতামূলক।" })
   }
   if (reqFields.institution && !input.institution?.trim()) {
-    throw new TRPCError({ code: "BAD_REQUEST", message: "Institution Name is required." })
+    throw new TRPCError({ code: "BAD_REQUEST", message: "প্রতিষ্ঠানের নাম প্রদান করা বাধ্যতামূলক।" })
   }
   if (reqFields.guardianPhone && !input.guardianPhone?.trim()) {
-    throw new TRPCError({ code: "BAD_REQUEST", message: "Guardian Phone is required." })
+    throw new TRPCError({ code: "BAD_REQUEST", message: "অভিভাবকের মোবাইল নম্বর প্রদান করা বাধ্যতামূলক।" })
   }
 
   const deviceIdHash = input.deviceId ? hashToken(input.deviceId) : null
@@ -235,7 +280,7 @@ export async function startExamAttempt(
     if (existingFromDevice) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: "This device has already submitted an attempt for this exam.",
+        message: "এই ডিভাইস থেকে ইতিমধ্যেই একটি পরীক্ষা জমা দেওয়া হয়েছে।",
       })
     }
   }
@@ -299,7 +344,7 @@ export async function startExamAttempt(
     if (completedCount >= exam.maxAttempts) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: `Maximum attempts (${exam.maxAttempts}) reached for this identifier.`,
+        message: `আপনি ইতিমধ্যেই সর্বোচ্চ ${exam.maxAttempts} বার এই পরীক্ষায় অংশগ্রহণ করেছেন।`,
       })
     }
 
@@ -352,6 +397,7 @@ export async function startExamAttempt(
   const questionOrder = (attempt.questionOrder as string[]) ?? []
   const optionOrderMap = (attempt.optionOrderMap as Record<string, number[]>) ?? {}
   const questionById = new Map(exam.questions.map((q) => [q.id, q]))
+  const mcqMetaMap = await fetchMcqMetaMap(exam.questions)
 
   // Sanitize questions: NEVER send correctAnswer or explanation during an active attempt
   const sanitizedQuestions = questionOrder
@@ -362,6 +408,7 @@ export async function startExamAttempt(
       const orderedOptions = order
         .map((idx) => q.options[idx])
         .filter((opt): opt is string => opt !== undefined)
+      const meta = q.sourceMcqId ? mcqMetaMap.get(q.sourceMcqId) : undefined
 
       return {
         id: q.id,
@@ -370,7 +417,10 @@ export async function startExamAttempt(
         options: orderedOptions,
         statements: q.statements,
         isMath: q.isMath,
-        questionUrl: q.questionUrl,
+        mcqType:
+          meta?.type ?? (q.statements.length > 0 ? "MULTIPLE" : "SINGLE"),
+        questionUrl: q.questionUrl ?? meta?.questionUrl ?? null,
+        attachments: meta?.attachments ?? [],
         marks: q.marks,
       }
     })
@@ -385,9 +435,12 @@ export async function startExamAttempt(
     violationCount: attempt.violationCount,
     exam: {
       id: exam.id,
+      examCode: exam.examCode,
       title: exam.title,
+      className: exam.className,
       durationMinutes: exam.durationMinutes,
       totalMarks: exam.totalMarks,
+      passMarks: exam.passMarks,
       negativeMarking: exam.negativeMarking,
       negativeMarkPerWrong: exam.negativeMarkPerWrong,
       questionDisplayMode: exam.questionDisplayMode as "ONE_BY_ONE" | "ALL_AT_ONCE",
@@ -620,6 +673,46 @@ export async function submitExamAttempt(
     }))
   }
 
+  let answerKey = null
+  if (showResult && showAnswers) {
+    const mcqMetaMap = await fetchMcqMetaMap(finalized.exam.questions)
+    const questionById = new Map(finalized.exam.questions.map((q) => [q.id, q]))
+    const qOrder = (finalized.questionOrder as string[]) ?? []
+    const orderedQuestions =
+      qOrder.length > 0
+        ? qOrder
+            .map((id) => questionById.get(id))
+            .filter((q): q is NonNullable<typeof q> => Boolean(q))
+        : finalized.exam.questions
+    const optionOrderMap =
+      (finalized.optionOrderMap as Record<string, number[]>) ?? {}
+
+    answerKey = orderedQuestions.map((q, idx) => {
+      const order = optionOrderMap[q.id] ?? q.options.map((_, i) => i)
+      const orderedOptions = order
+        .map((oIdx) => q.options[oIdx])
+        .filter((opt): opt is string => opt !== undefined)
+      const meta = q.sourceMcqId ? mcqMetaMap.get(q.sourceMcqId) : undefined
+
+      return {
+        id: q.id,
+        number: idx + 1,
+        question: q.question,
+        options: orderedOptions,
+        statements: q.statements,
+        isMath: q.isMath,
+        mcqType:
+          meta?.type ?? (q.statements.length > 0 ? "MULTIPLE" : "SINGLE"),
+        questionUrl: q.questionUrl ?? meta?.questionUrl ?? null,
+        attachments: meta?.attachments ?? [],
+        marks: q.marks,
+        correctAnswer: resolveCorrectOptionText(q.correctAnswer, q.options),
+        selectedOption: answerMap.get(q.id) ?? null,
+        explanation: q.explanation,
+      }
+    })
+  }
+
   return {
     status: finalized.status,
     submittedAt: finalized.submittedAt,
@@ -644,16 +737,6 @@ export async function submitExamAttempt(
         }
       : null,
     leaderboard,
-    answerKey:
-      showResult && showAnswers
-        ? finalized.exam.questions.map((q, idx) => ({
-            number: idx + 1,
-            question: q.question,
-            isMath: q.isMath,
-            correctAnswer: q.correctAnswer,
-            selectedOption: answerMap.get(q.id) ?? null,
-            explanation: q.explanation,
-          }))
-        : null,
+    answerKey,
   }
 }

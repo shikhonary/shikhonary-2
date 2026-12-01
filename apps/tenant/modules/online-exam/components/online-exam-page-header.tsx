@@ -19,11 +19,11 @@ export function OnlineExamPageHeader() {
             </h1>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 shrink-0 font-headline">
               <ShieldCheck className="w-3 h-3 text-emerald-500" />
-              <span>এমসিকিউ ও অ্যান্টি-চিটিং</span>
+              <span>বহুনির্বাচনি ও নকল প্রতিরোধ</span>
             </span>
           </div>
           <p className="mt-1.5 text-xs sm:text-[13px] text-muted-foreground font-body line-clamp-1 max-w-2xl">
-            শিক্ষার্থীদের জন্য ডিজিটাল এমসিকিউ পরীক্ষা তৈরি, লাইভ প্রোক্টরিং ও স্বয়ংক্রিয় ফলাফল ব্যবস্থাপনা
+            শিক্ষার্থীদের জন্য ডিজিটাল বহুনির্বাচনি পরীক্ষা তৈরি, সরাসরি পর্যবেক্ষণ ও স্বয়ংক্রিয় ফলাফল ব্যবস্থাপনা
           </p>
         </div>
       </div>

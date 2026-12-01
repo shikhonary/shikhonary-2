@@ -19,11 +19,11 @@ export const getExamLobbySchema = z.object({
 export const startExamAttemptSchema = z.object({
   tenantSlug: z.string().min(1),
   examCode: z.string().min(1),
-  studentName: z.string().trim().min(2, "Please enter your full name").max(120),
+  studentName: z.string().trim().min(2, "অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন").max(120),
   studentIdentifier: z
     .string()
     .trim()
-    .min(2, "Please enter your Roll No., Phone, or Email")
+    .min(2, "অনুগ্রহ করে রোল নম্বর, মোবাইল বা ইমেইল লিখুন")
     .max(120),
   passcode: z.string().trim().optional(),
   deviceId: z.string().trim().max(128).optional(),

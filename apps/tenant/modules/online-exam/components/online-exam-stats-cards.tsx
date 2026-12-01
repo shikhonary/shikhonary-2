@@ -31,14 +31,14 @@ export function OnlineExamStatsCards({
     {
       title: "মোট অনলাইন পরীক্ষা",
       value: `${toBengaliDigits(total)}টি`,
-      subtitle: "তৈরিকৃত সকল এমসিকিউ পরীক্ষা",
+      subtitle: "তৈরিকৃত সকল বহুনির্বাচনি পরীক্ষা",
       icon: Globe,
       iconColor: "text-indigo-600 dark:text-indigo-400",
       iconBg:
         "bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800/40",
     },
     {
-      title: "চলমান (লাইভ) পরীক্ষা",
+      title: "চলমান পরীক্ষা",
       value: `${toBengaliDigits(live)}টি`,
       subtitle: "বর্তমানে শিক্ষার্থীরা অংশ নিচ্ছে",
       icon: PlayCircle,
@@ -47,7 +47,7 @@ export function OnlineExamStatsCards({
         "bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/40",
     },
     {
-      title: "ড্রাফট ও শিডিউলড",
+      title: "খসড়া ও সময় নির্ধারিত",
       value: `${toBengaliDigits(draftAndScheduled)}টি`,
       subtitle: "প্রকাশের অপেক্ষায় থাকা পরীক্ষা",
       icon: Clock,
@@ -57,8 +57,8 @@ export function OnlineExamStatsCards({
     },
     {
       title: "মোট অংশগ্রহণ",
-      value: `${toBengaliDigits(totalAttempts)} বার`,
-      subtitle: "সকল পরীক্ষায় মোট অ্যাটেম্পট",
+      value: `${toBengaliDigits(totalAttempts)} জন`,
+      subtitle: "সকল পরীক্ষায় মোট অংশগ্রহণকারী",
       icon: Users,
       iconColor: "text-teal-600 dark:text-teal-400",
       iconBg:
