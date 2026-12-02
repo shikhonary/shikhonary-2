@@ -174,6 +174,77 @@ function exportFilter(node: HTMLElement): boolean {
   return true;
 }
 
+function patchCrossOriginCssRules(): () => void {
+  if (typeof CSSStyleSheet === "undefined") return () => {};
+  const originalDescriptor = Object.getOwnPropertyDescriptor(
+    CSSStyleSheet.prototype,
+    "cssRules",
+  );
+  const originalGet = originalDescriptor?.get;
+  if (!originalGet) return () => {};
+
+  try {
+    Object.defineProperty(CSSStyleSheet.prototype, "cssRules", {
+      get() {
+        try {
+          return originalGet.call(this);
+        } catch {
+          return [];
+        }
+      },
+      configurable: true,
+    });
+  } catch (err) {
+    console.warn("Failed to patch CSSStyleSheet.prototype.cssRules:", err);
+    return () => {};
+  }
+
+  return () => {
+    try {
+      Object.defineProperty(CSSStyleSheet.prototype, "cssRules", originalDescriptor);
+    } catch (err) {
+      console.warn("Failed to restore CSSStyleSheet.prototype.cssRules:", err);
+    }
+  };
+}
+
+function getExportRatios(): number[] {
+  const isMobile =
+    typeof window !== "undefined" &&
+    (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+      window.innerWidth < 1024 ||
+      (typeof navigator.maxTouchPoints === "number" &&
+        navigator.maxTouchPoints > 1 &&
+        window.innerWidth < 1280));
+  return isMobile ? [3, 2.5, 2] : [4, 3, 2];
+}
+
+async function captureElementToPng(
+  node: HTMLElement,
+  ratios: number[],
+): Promise<string> {
+  const cloneStyle: Record<string, string> = { transform: "none" };
+  for (let r = 0; r < ratios.length; r++) {
+    try {
+      const captured = await toPng(node, {
+        pixelRatio: ratios[r],
+        filter: exportFilter,
+        cacheBust: true,
+        backgroundColor: "#ffffff",
+        style: cloneStyle,
+      });
+      if (captured && captured.startsWith("data:image/png;base64,") && captured.length > 100) {
+        return captured;
+      }
+      throw new Error(`Incomplete canvas data at pixelRatio ${ratios[r]}`);
+    } catch (err) {
+      console.warn(`Capture attempt failed at ratio ${ratios[r]}:`, err);
+      if (r === ratios.length - 1) throw err;
+    }
+  }
+  throw new Error("Failed to capture page image.");
+}
+
 interface UseDownloadPaperOptions {
   paperTitle?: string;
 }
@@ -194,64 +265,43 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
 
     setIsExporting(true);
     setExportProgress(null);
-    // Let the overlay mount and paint before any heavy work starts
     await nextPaint();
-    // Allow state updates to settle so WYSIWYG sheet layout can mount on mobile
     await new Promise((resolve) => setTimeout(resolve, 80));
 
-    let originalDescriptor: PropertyDescriptor | undefined;
+    let restoreCssRules: () => void = () => {};
     let exportStyleEl: HTMLStyleElement | null = null;
 
     try {
-      // 0. Intercept CSSStyleSheet.prototype.cssRules to prevent SecurityError from cross-origin stylesheets
-      if (typeof CSSStyleSheet !== "undefined") {
-        originalDescriptor = Object.getOwnPropertyDescriptor(
-          CSSStyleSheet.prototype,
-          "cssRules"
-        );
-        const originalGet = originalDescriptor?.get;
-
-        if (originalGet) {
-          try {
-            Object.defineProperty(CSSStyleSheet.prototype, "cssRules", {
-              get() {
-                try {
-                  return originalGet.call(this);
-                } catch (e) {
-                  // Return an empty array so html-to-image doesn't fail on CORS-restricted stylesheets
-                  return [];
-                }
-              },
-              configurable: true,
-            });
-          } catch (err) {
-            console.warn("Failed to patch CSSStyleSheet.prototype.cssRules:", err);
-          }
-        }
-      }
-
-      // 1. Wait for fonts
+      restoreCssRules = patchCrossOriginCssRules();
       await waitForFonts();
 
-      // 2. Find the page nodes. Capture overrides the zoom transform on the clone,
-      //    so the live canvas is not re-rendered (that re-render caused the stall).
+      // Find ONLY question paper pages (strictly exclude OMR pages)
       let pageNodes: HTMLElement[] = [];
+
+      const isQuestionPageNode = (el: HTMLElement) =>
+        el.offsetWidth > 0 &&
+        el.offsetHeight > 0 &&
+        el.getAttribute("data-omr-page") !== "true" &&
+        !el.querySelector('[data-omr-sheet="true"]');
 
       for (let attempt = 0; attempt < 20; attempt++) {
         if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 150));
 
-        // Strategy 1: Find by [data-page-content] attribute
         let found = Array.from(document.querySelectorAll<HTMLElement>("[data-page-content]"));
-        
-        // Strategy 2: Find by [data-page-index] wrappers
+
         if (found.length === 0) {
           const wrappers = Array.from(document.querySelectorAll<HTMLElement>("[data-page-index]"));
           found = wrappers
-            .map((w) => w.querySelector<HTMLElement>("[data-page-content]") || (w.querySelector(".shadow-xl") as HTMLElement) || (w.firstElementChild as HTMLElement) || w)
+            .map(
+              (w) =>
+                w.querySelector<HTMLElement>("[data-page-content]") ||
+                (w.querySelector(".shadow-xl") as HTMLElement) ||
+                (w.firstElementChild as HTMLElement) ||
+                w,
+            )
             .filter(Boolean);
         }
 
-        // Strategy 3: Find by .shadow-xl class inside print-container
         if (found.length === 0) {
           const printContainer = document.getElementById("print-container");
           if (printContainer) {
@@ -259,33 +309,40 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
           }
         }
 
-        // Filter for nodes that are actually rendered and visible (not display:none with 0 dimensions)
-        const visibleNodes = found.filter(
-          (el) => el.offsetWidth > 0 && el.offsetHeight > 0
-        );
-
+        const visibleNodes = found.filter(isQuestionPageNode);
         if (visibleNodes.length > 0) {
           pageNodes = visibleNodes;
           break;
         }
       }
 
-      // Ultimate Fallback: If no page elements were matched, capture the print-container element directly
       if (pageNodes.length === 0) {
         const printContainer = document.getElementById("print-container");
         if (printContainer) {
-          const canvasWrap = printContainer.querySelector<HTMLElement>(".print\\:hidden") || printContainer;
+          const canvasWrap =
+            printContainer.querySelector<HTMLElement>(".print\\:hidden") || printContainer;
           pageNodes = [canvasWrap];
         }
       }
 
       pageNodes.sort((a, b) => {
-        const idxA = parseInt(a.getAttribute("data-page-seq-index") || a.getAttribute("data-page-index") || a.parentElement?.getAttribute("data-page-index") || "0", 10);
-        const idxB = parseInt(b.getAttribute("data-page-seq-index") || b.getAttribute("data-page-index") || b.parentElement?.getAttribute("data-page-index") || "0", 10);
+        const idxA = parseInt(
+          a.getAttribute("data-page-seq-index") ||
+            a.getAttribute("data-page-index") ||
+            a.parentElement?.getAttribute("data-page-index") ||
+            "0",
+          10,
+        );
+        const idxB = parseInt(
+          b.getAttribute("data-page-seq-index") ||
+            b.getAttribute("data-page-index") ||
+            b.parentElement?.getAttribute("data-page-index") ||
+            "0",
+          10,
+        );
         return idxA - idxB;
       });
 
-      // 5. Determine PDF dimensions and sheet settings
       const isBookFold = Boolean(settings.bookFoldLayout);
       const isSideBySide = isBookFold;
       const dims = PAPER_DIMENSIONS[settings.paperSize] ?? PAPER_DIMENSIONS.A4!;
@@ -294,91 +351,44 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
       const logicalWidth = isLandscape ? dims!.h : dims!.w;
       const logicalHeight = isLandscape ? dims!.w : dims!.h;
 
-      // For book fold or 2 pages per sheet, the sheet width is double the logical page width, and orientation is landscape
       const pdfWidth = isSideBySide ? logicalWidth * 2 : logicalWidth;
       const pdfHeight = logicalHeight;
 
-      // 6. Create jsPDF instance
       const pdf = new jsPDF({
-        orientation: isSideBySide ? "landscape" : (isLandscape ? "landscape" : "portrait"),
+        orientation: isSideBySide ? "landscape" : isLandscape ? "landscape" : "portrait",
         unit: "mm",
         format: [pdfWidth, pdfHeight],
       });
 
       setExportProgress({ current: 0, total: pageNodes.length });
 
-      // 7. Capture each page as a PNG data URL preserving exact canvas margins & aspect ratio.
-      // On modern mobile devices, we target 3x (~288 DPI, matching standard print density)
-      // while safely staying below the 4096px hardware canvas limit, with automatic fallback to 2.5x and 2x.
-      const isMobile =
-        typeof window !== "undefined" &&
-        (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-          window.innerWidth < 1024 ||
-          (typeof navigator.maxTouchPoints === "number" && navigator.maxTouchPoints > 1 && window.innerWidth < 1280));
-
-      const ratios = isMobile ? [3, 2.5, 2] : [4, 3, 2];
-
+      const ratios = getExportRatios();
       const pageImages: Array<CapturedPageImage | null> = [];
       exportStyleEl = injectExportStyle();
       for (let i = 0; i < pageNodes.length; i++) {
         const pageNode = pageNodes[i];
         if (!pageNode) continue;
 
-        // `current` = pages already completed; yield so the overlay repaints before heavy work
         setExportProgress({ current: i, total: pageNodes.length });
         await nextPaint();
 
-        let dataUrl: string | null = null;
-        // Reset only the on-screen zoom transform on the clone so margins & line wrapping match WYSIWYG 1:1
-        const cloneStyle: Record<string, string> = {
-          transform: "none",
-        };
-        for (let r = 0; r < ratios.length; r++) {
-          try {
-            const captured = await toPng(pageNode, {
-              pixelRatio: ratios[r],
-              filter: exportFilter,
-              cacheBust: true,
-              backgroundColor: "#ffffff",
-              style: cloneStyle,
-            });
-
-            // Validate that we received a real, non-empty base64 PNG data URL
-            if (captured && captured.startsWith("data:image/png;base64,") && captured.length > 100) {
-              dataUrl = captured;
-              break;
-            }
-            throw new Error(`Incomplete canvas data at pixelRatio ${ratios[r]}`);
-          } catch (err) {
-            console.warn(`Capture attempt failed at ratio ${ratios[r]}:`, err);
-            if (r === ratios.length - 1) throw err;
-          }
-        }
-
-        if (!dataUrl) {
-          throw new Error(`Failed to generate a valid image for page ${i + 1}`);
-        }
-
+        const dataUrl = await captureElementToPng(pageNode, ratios);
         pageImages.push(await processExportImage(dataUrl));
         setExportProgress({ current: i + 1, total: pageNodes.length });
         await nextPaint();
-
       }
       exportStyleEl.remove();
       exportStyleEl = null;
 
-      // 8. Compile captured pages into the PDF document
       if (isBookFold) {
-        // Pad to multiple of 4 pages (should already be padded in canvas rendering, but safeguard)
         while (pageImages.length % 4 !== 0) {
-          pageImages.push(null); // null represents a blank page
+          pageImages.push(null);
         }
 
         const S = pageImages.length / 4;
         let addedFirst = false;
 
         for (let i = 0; i < S; i++) {
-          // Front Side: Left = Last page, Right = First page
           const frontLeftIdx = pageImages.length - 1 - 2 * i;
           const frontRightIdx = 2 * i;
           const frontLeftImg = pageImages[frontLeftIdx];
@@ -389,7 +399,7 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
           } else {
             addedFirst = true;
           }
-          
+
           if (frontLeftImg) {
             placePage(pdf, frontLeftImg, 0, 0, logicalWidth, logicalHeight);
           }
@@ -397,14 +407,13 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
             placePage(pdf, frontRightImg, logicalWidth, 0, logicalWidth, logicalHeight);
           }
 
-          // Back Side: Left = Second page, Right = Second to last page
           const backLeftIdx = 2 * i + 1;
           const backRightIdx = pageImages.length - 2 - 2 * i;
           const backLeftImg = pageImages[backLeftIdx];
           const backRightImg = pageImages[backRightIdx];
 
           pdf.addPage([pdfWidth, pdfHeight], "landscape");
-          
+
           if (backLeftImg) {
             placePage(pdf, backLeftImg, 0, 0, logicalWidth, logicalHeight);
           }
@@ -413,7 +422,6 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
           }
         }
       } else {
-        // Standard Sequential Layout
         for (let i = 0; i < pageImages.length; i++) {
           const img = pageImages[i];
           if (!img) continue;
@@ -425,29 +433,118 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
         }
       }
 
-      // 9. Save the PDF
       const filename = paperTitle
         ? `${paperTitle.replace(/[<>:"/\\|?*]/g, "_")}.pdf`
         : "question-paper.pdf";
       pdf.save(filename);
 
-      toast.success("পিডিএফ ডাউনলোড সম্পন্ন হয়েছে");
+      toast.success("প্রশ্নপত্রের পিডিএফ ডাউনলোড সম্পন্ন হয়েছে");
     } catch (error: any) {
       console.error("PDF download failed:", error);
       toast.error(error?.message || "পিডিএফ তৈরি করতে ব্যর্থ হয়েছে");
     } finally {
       (exportStyleEl as HTMLStyleElement | null)?.remove();
-      // Restore original CSSStyleSheet.prototype.cssRules
-      if (typeof CSSStyleSheet !== "undefined" && originalDescriptor) {
-        try {
-          Object.defineProperty(CSSStyleSheet.prototype, "cssRules", originalDescriptor);
-        } catch (err) {
-          console.warn("Failed to restore CSSStyleSheet.prototype.cssRules:", err);
+      restoreCssRules();
+
+      const {
+        setZoom: restoreZoom,
+        setIsExporting: restoreExporting,
+        setExportProgress: restoreProgress,
+      } = useBuilderStore.getState();
+      restoreZoom(originalZoom);
+      restoreExporting(false);
+      restoreProgress(null);
+      isDownloadingRef.current = false;
+    }
+  }, [paperTitle]);
+
+  const downloadOmrAsPdf = useCallback(async (options?: { bypassPublishCheck?: boolean }) => {
+    if (isDownloadingRef.current) return;
+
+    const {
+      settings,
+      isPublished,
+      zoom: originalZoom,
+      setIsExporting,
+      setExportProgress,
+    } = useBuilderStore.getState();
+
+    if (!options?.bypassPublishCheck && !isPublished) {
+      toast.warning("সঠিক উত্তরপত্র কী সংরক্ষণের জন্য OMR ডাউনলোডের আগে প্রশ্নপত্রটি পাবলিশ করুন।");
+      return;
+    }
+
+    if (!settings.showOMRSheet) {
+      toast.error("প্রথমে সেটিংস থেকে OMR শিট যুক্ত করুন।");
+      return;
+    }
+
+    isDownloadingRef.current = true;
+    setIsExporting(true);
+    setExportProgress({ current: 0, total: 1 });
+    await nextPaint();
+    await new Promise((resolve) => setTimeout(resolve, 80));
+
+    let restoreCssRules: () => void = () => {};
+    let exportStyleEl: HTMLStyleElement | null = null;
+
+    try {
+      restoreCssRules = patchCrossOriginCssRules();
+      await waitForFonts();
+
+      let omrNode: HTMLElement | null = null;
+      for (let attempt = 0; attempt < 20; attempt++) {
+        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 150));
+        const candidate =
+          Array.from(document.querySelectorAll<HTMLElement>('[data-omr-page="true"]')).find(
+            (el) => el.offsetWidth > 0 && el.offsetHeight > 0,
+          ) ||
+          Array.from(document.querySelectorAll<HTMLElement>('[data-omr-sheet="true"]')).find(
+            (el) => el.offsetWidth > 0 && el.offsetHeight > 0,
+          );
+        if (candidate) {
+          omrNode = candidate;
+          break;
         }
       }
 
-      // 9. Restore original zoom and clean up
-      const { setZoom: restoreZoom, setIsExporting: restoreExporting, setExportProgress: restoreProgress } = useBuilderStore.getState();
+      if (!omrNode) {
+        throw new Error("OMR শিটটি রেন্ডার করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
+      }
+
+      exportStyleEl = injectExportStyle();
+      await nextPaint();
+      const dataUrl = await captureElementToPng(omrNode, getExportRatios());
+      const img = await processExportImage(dataUrl);
+      exportStyleEl.remove();
+      exportStyleEl = null;
+
+      // Always export OMR as an exact A4 Portrait (210mm x 297mm) master sheet
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+      placePage(pdf, img, 0, 0, 210, 297);
+
+      const baseTitle = paperTitle || settings.examName || "omr-sheet";
+      const filename = `${baseTitle.replace(/[<>:"/\\|?*]/g, "_")}_OMR.pdf`;
+      pdf.save(filename);
+
+      setExportProgress({ current: 1, total: 1 });
+      toast.success("OMR শিট পিডিএফ ডাউনলোড সম্পন্ন হয়েছে");
+    } catch (error: any) {
+      console.error("OMR PDF download failed:", error);
+      toast.error(error?.message || "OMR পিডিএফ তৈরি করতে ব্যর্থ হয়েছে");
+    } finally {
+      (exportStyleEl as HTMLStyleElement | null)?.remove();
+      restoreCssRules();
+
+      const {
+        setZoom: restoreZoom,
+        setIsExporting: restoreExporting,
+        setExportProgress: restoreProgress,
+      } = useBuilderStore.getState();
       restoreZoom(originalZoom);
       restoreExporting(false);
       restoreProgress(null);
@@ -457,5 +554,5 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
 
   const isDownloading = useBuilderStore((state) => state.isExporting);
 
-  return { downloadAsPdf, isDownloading };
+  return { downloadAsPdf, downloadOmrAsPdf, isDownloading };
 }

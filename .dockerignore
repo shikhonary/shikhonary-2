@@ -12,6 +12,7 @@ README.md
 walkthrough.md
 scratch
 docs
+services
 /*.json
 !/package.json
 !/tsconfig.json

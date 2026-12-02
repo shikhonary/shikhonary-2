@@ -3,7 +3,9 @@ import type { TenantPrismaClient } from "@workspace/db/tenant"
 import { notFound } from "../../../utils/errors"
 import type { GeneratePaperSetsInput } from "../question-paper.schema"
 import { logHistory } from "./helpers/history-logger"
+import { freezeQuestionSnapshots } from "./helpers/snapshot-freezer"
 import { getQuestionPaperById } from "./paper-core.service"
+import { syncQuestionPaperAnswerKey } from "../../omr/omr-paper-key.helper"
 
 export async function generatePaperSets(
   db: PrismaClient,
@@ -35,6 +37,34 @@ export async function generatePaperSets(
       status: "Published",
       settings: updatedOriginalSettings,
     },
+  })
+
+  await freezeQuestionSnapshots(db, tenantDb, source.id)
+
+  await tenantDb.questionPaperSet.upsert({
+    where: {
+      rootPaperId_setCode: {
+        rootPaperId: source.id,
+        setCode: firstSetCode,
+      },
+    },
+    create: {
+      rootPaperId: source.id,
+      setPaperId: source.id,
+      setCode: firstSetCode,
+      shuffleQuestions: false,
+      shuffleOptions: false,
+      createdBy: actorId,
+    },
+    update: {
+      setPaperId: source.id,
+    },
+  })
+
+  await syncQuestionPaperAnswerKey(db, tenantDb, {
+    questionPaperId: source.id,
+    rootPaperId: source.id,
+    setCode: firstSetCode,
   })
 
   await logHistory(tenantDb, {
@@ -280,6 +310,36 @@ export async function generatePaperSets(
         }
       }
     }
+
+    await freezeQuestionSnapshots(db, tenantDb, createdPaper.id)
+
+    await tenantDb.questionPaperSet.upsert({
+      where: {
+        rootPaperId_setCode: {
+          rootPaperId: source.id,
+          setCode,
+        },
+      },
+      create: {
+        rootPaperId: source.id,
+        setPaperId: createdPaper.id,
+        setCode,
+        shuffleQuestions: Boolean(input.shuffleQuestions),
+        shuffleOptions: Boolean(input.shuffleOptions),
+        createdBy: actorId,
+      },
+      update: {
+        setPaperId: createdPaper.id,
+        shuffleQuestions: Boolean(input.shuffleQuestions),
+        shuffleOptions: Boolean(input.shuffleOptions),
+      },
+    })
+
+    await syncQuestionPaperAnswerKey(db, tenantDb, {
+      questionPaperId: createdPaper.id,
+      rootPaperId: source.id,
+      setCode,
+    })
 
     await logHistory(tenantDb, {
       questionPaperId: createdPaper.id,

@@ -1,0 +1,50 @@
+# Production Compose stack for Hostinger VPS / Coolify
+# Runs the Next.js tenant app and the private Python OMR Engine on an internal bridge network.
+
+services:
+  omr-engine:
+    build:
+      context: ./services/omr-engine
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      OMR_ENGINE_API_KEY: ${OMR_ENGINE_API_KEY}
+      OMR_WORKERS: ${OMR_WORKERS:-2}
+      PDF_RENDER_DPI: ${PDF_RENDER_DPI:-250}
+      MAX_PDF_PAGES: ${MAX_PDF_PAGES:-120}
+    mem_limit: 1024m
+    cpus: 1.5
+    networks:
+      - shikhonary-internal
+
+  tenant:
+    build:
+      context: .
+      dockerfile: Dockerfile.tenant
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+    restart: unless-stopped
+    depends_on:
+      omr-engine:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      MAIN_DATABASE_URL: ${MAIN_DATABASE_URL}
+      TENANT_DATABASE_URL: ${TENANT_DATABASE_URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+      NEXT_PUBLIC_TENANT_URL: ${NEXT_PUBLIC_TENANT_URL}
+      OMR_ENGINE_URL: http://omr-engine:8000
+      OMR_ENGINE_API_KEY: ${OMR_ENGINE_API_KEY}
+      OMR_PRUNE_SECRET: ${OMR_PRUNE_SECRET:-}
+    networks:
+      - shikhonary-internal
+
+networks:
+  shikhonary-internal:
+    driver: bridge

@@ -320,12 +320,14 @@ export async function getTenantSubscriptionDetails(
     ? (qbFeatures.creditsYearly ?? 6000)
     : (qbFeatures.creditsMonthly ?? 500)
 
-  // Query actual QuestionPaper usage if tenantDb is available
+  // Query actual QuestionPaper & OMR usage if tenantDb is available
   let papersUsed = 0
+  let omrSheetsUsed = 0
   let aiChatbotPapersUsed = 0
+  const periodStart = subscription?.currentPeriodStart ?? now
+
   if (tenantDb?.questionPaper) {
     try {
-      const periodStart = subscription?.currentPeriodStart ?? now
       papersUsed = await tenantDb.questionPaper.count({
         where: {
           createdAt: { gte: periodStart },
@@ -334,6 +336,18 @@ export async function getTenantSubscriptionDetails(
       })
     } catch {
       papersUsed = 0
+    }
+  }
+
+  if (tenantDb?.omrScanRecord) {
+    try {
+      omrSheetsUsed = await tenantDb.omrScanRecord.count({
+        where: {
+          createdAt: { gte: periodStart },
+        },
+      })
+    } catch {
+      omrSheetsUsed = 0
     }
   }
 
@@ -365,8 +379,7 @@ export async function getTenantSubscriptionDetails(
     tenantRecord?.creditBalance ?? lastCreditTransaction?.balance ?? subscription?.plan.defaultCreditLimit ?? 500
   const totalCreditsUsed = tenantRecord?.totalCreditsUsed ?? 0
 
-  // Estimated / Mocked counts for upcoming features (OMR & Online Exams)
-  const omrSheetsUsed = 0
+  // Estimated / Mocked count for upcoming Online Exams quota
   const onlineExamsUsed = 0
 
   const buildQuota = (used: number, limit: number, unit: string) => ({

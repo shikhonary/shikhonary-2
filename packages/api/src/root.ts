@@ -81,8 +81,10 @@ import { tenantApplicationRouter } from "./routers/tenant-application/tenant-app
 import { teamRouter } from "./routers/team/team.router"
 import { onlineExamRouter } from "./routers/online-exam/online-exam.router"
 import { examRunnerRouter } from "./routers/exam-runner/exam-runner.router"
+import { omrRouter } from "./routers/omr/omr.router"
 
 export const appRouter = createTRPCRouter({
+  omr: omrRouter,
   onlineExam: onlineExamRouter,
   examRunner: examRunnerRouter,
   team: teamRouter,

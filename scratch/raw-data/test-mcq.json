@@ -1,21 +1,21 @@
 {
-  "subjectId": "cmx4etb71000084tocq2jjdfe",
+  "subjectId": "cmx5zaibk0000cstolbxog3sf",
   "className": "Nine",
-  "chapterTitle": "আলোর প্রতিসরণ",
+  "chapterTitle": "পর্যায় সারণি",
   "questions": [
     {
       "type": "SINGLE",
-      "question": "কোন মাধ্যমে আলোর বেগ সবচেয়ে বেশি?",
+      "question": "কে সর্বপ্রথম মৌলসমূহকে বিভিন্ন গ্রুপে ভাগ করেন?",
       "options": [
-        "পানি",
-        "বায়ু",
-        "কাচ",
-        "বরফ"
+        "ল্যাভয়সিয়ে",
+        "লুথার মেয়ার",
+        "ম্যান্ডেলিফ",
+        "জন নিউল্যান্ড"
       ],
-      "answer": "বায়ু",
+      "answer": "ল্যাভয়সিয়ে",
       "explanation": null,
       "reference": [
-        "বি. বো. ২০২০"
+        "শহিদ বীর উত্তম লে. আনোয়ার গার্লস স্কুল ও কলেজ, ঢাকা; নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -28,63 +28,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "হীরকের পরম প্রতিসরণাঙ্ক 2.41 হলে, হীরকে আলোকের বেগ কত?",
+      "question": "মেন্ডেলিফের পর্যায় সারণির মূলভিত্তি কী?",
       "options": [
-        "$2.41 \\times 10^8\\text{ ms}^{-1}$",
-        "$1.24 \\times 10^8\\text{ ms}^{-1}$",
-        "$4.1 \\times 10^8\\text{ ms}^{-1}$",
-        "$4.82 \\times 10^8\\text{ ms}^{-1}$"
+        "পারমাণবিক সংখ্যা",
+        "পারমাণবিক আকার",
+        "ইলেকট্রন বিন্যাস",
+        "পারমাণবিক ভর"
       ],
-      "answer": "$1.24 \\times 10^8\\text{ ms}^{-1}$",
+      "answer": "পারমাণবিক ভর",
       "explanation": null,
       "reference": [
-        "নেত্রকোণা সরকারি বালিকা উচ্চ বিদ্যালয়; উদয়ন মাধ্যমিক বিদ্যালয়, বরিশাল"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কাঁচের প্রতিসরণাঙ্ক 1.5, কাঁচে আলোর বেগ $2 \\times 10^8\\text{ ms}^{-1}$ হলে বায়ুতে আলোর বেগ কত?",
-      "options": [
-        "$1.5 \\times 10^8\\text{ ms}^{-1}$",
-        "$2 \\times 10^8\\text{ ms}^{-1}$",
-        "$2.5 \\times 10^8\\text{ ms}^{-1}$",
-        "$3 \\times 10^8\\text{ ms}^{-1}$"
-      ],
-      "answer": "$3 \\times 10^8\\text{ ms}^{-1}$",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২০২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোনটি পানির প্রতিসরণাঙ্ক?",
-      "options": [
-        "1.00",
-        "1.33",
-        "1.52",
-        "2.42"
-      ],
-      "answer": "1.33",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২০২৫"
+        "চি. বো. ২৫; ম. বো. ২২; রা. বো. ২১; মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল; নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -97,63 +51,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "পানিতে আলোর বেগ হলো—",
+      "question": "মেন্ডেলিফ কত সাল পর্যায় সূত্র প্রদান করেন?",
       "options": [
-        "$1.24 \\times 10^8\\text{ ms}^{-1}$",
-        "$2 \\times 10^8\\text{ ms}^{-1}$",
-        "$2.26 \\times 10^8\\text{ ms}^{-1}$",
-        "$3 \\times 10^8\\text{ ms}^{-1}$"
+        "1789",
+        "1869",
+        "1894",
+        "1896"
       ],
-      "answer": "$2.26 \\times 10^8\\text{ ms}^{-1}$",
+      "answer": "1869",
       "explanation": null,
       "reference": [
-        "চ. বো. ২০২০"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পানির সাপেক্ষে বায়ুর প্রতিসরণাঙ্ক 0.75 এবং বায়ুতে আলোর বেগ $3 \\times 10^8\\text{ ms}^{-1}$ হলে পানিতে আলোর বেগ কত?",
-      "options": [
-        "$4.43 \\times 10^9\\text{ ms}^{-1}$",
-        "$2.50 \\times 10^9\\text{ ms}^{-1}$",
-        "$3.99 \\times 10^8\\text{ ms}^{-1}$",
-        "$2.25 \\times 10^8\\text{ ms}^{-1}$"
-      ],
-      "answer": "$2.25 \\times 10^8\\text{ ms}^{-1}$",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ২০১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটিতে আলোর প্রতিসরণাঙ্কের মান সবচেয়ে বেশি?",
-      "options": [
-        "শূন্য মাধ্যম",
-        "পানি",
-        "বায়ু",
-        "কাঁচ"
-      ],
-      "answer": "কাঁচ",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২০২৫; ব. বো. ২০২০"
+        "কু.বো. ১৫"
       ],
       "statements": [],
       "context": null,
@@ -166,40 +74,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "যদি $_a\\eta_b = 1.52$ এবং $\\angle i = 60^\\circ$ হলে $\\angle r = ?$",
+      "question": "কোন বিজ্ঞানী পারমাণবিক সংখ্যার ধারণা দেন?",
       "options": [
-        "30.73",
-        "31.73",
-        "32.73",
-        "34.73"
+        "ডিমিট্রি মেন্ডেলিফ",
+        "নীলস্ বোর",
+        "হেনরি মোসলে",
+        "রাদারফোর্ড"
       ],
-      "answer": "34.73",
+      "answer": "হেনরি মোসলে",
       "explanation": null,
       "reference": [
-        "য. বো. ২০১৯; ময়মনসিংহ জিলা স্কুল; চিটাগাং আইডিয়াল হাই স্কুল"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পূর্ণ অভ্যন্তরীণ প্রতিফলন হয় যখন—",
-      "options": [
-        "প্রতিসরণ কোণ < আপতন কোণ",
-        "আপতন কোণ > প্রতিফলন কোণ",
-        "ক্রান্তি কোণ < প্রতিসরণ কোণ",
-        "আপতন কোণ > ক্রান্তি কোণ"
-      ],
-      "answer": "আপতন কোণ > ক্রান্তি কোণ",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২০২৪; ঢাকা ক্যান্টনমেন্ট গার্লস পাবলিক স্কুল এন্ড কলেজ"
+        "য.বো. ১৫; উত্তরা হাই স্কুল এন্ড কলেজ, ঢাকা; নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -212,21 +97,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "ঘন থেকে হালকা মাধ্যমে প্রতিসরণের ক্ষেত্রে প্রতিসরণ কোণের সর্বোচ্চ মান কত?",
+      "question": "আধুনিক পর্যায় সূত্র আবিষ্কৃত হয় কত সালে?",
       "options": [
-        "$45^\\circ$",
-        "$60^\\circ$",
-        "$90^\\circ$",
-        "$120^\\circ$"
+        "1789",
+        "1813",
+        "1889",
+        "1913"
       ],
-      "answer": "$90^\\circ$",
+      "answer": "1913",
       "explanation": null,
       "reference": [
-        "ম. বো. ২০২০"
+        "ব. বো. ১৬"
       ],
       "statements": [],
       "context": null,
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -235,21 +120,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "যদি $\\eta_a = 1, \\eta_b = 1.538$ এবং প্রতিসরণ কোণ $19^\\circ$ হয় তবে আপতন কোণ এর মান কত?",
+      "question": "মেন্ডেলিফ কতটি আবিষ্কৃত মৌল নিয়ে পর্যায় সারণি করেন?",
       "options": [
-        "$60^\\circ$",
-        "$45^\\circ$",
-        "$30^\\circ$",
-        "$0^\\circ$"
+        "33",
+        "63",
+        "64",
+        "67"
       ],
-      "answer": "$30^\\circ$",
+      "answer": "63",
       "explanation": null,
       "reference": [
-        "কুমিল্লা কালেক্টরেট স্কুল ও কলেজ"
+        "সি. বো. ২১; রাজশাহী ক্যাডেট কলেজ; নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -258,21 +143,297 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোনো মাধ্যমের পরম প্রতিসরণাঙ্ক $\\sqrt{2}$ হলে বায়ু সাপেক্ষে ঐ মাধ্যমের ক্রান্তি কোণ কত ডিগ্রি?",
+      "question": "মেন্ডেলিফ কতটি মৌল নিয়ে আধুনিক পর্যায় সারণি প্রবর্তন করেন?",
       "options": [
-        "60",
-        "45",
+        "63",
+        "67",
+        "84",
+        "98"
+      ],
+      "answer": "67",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ল্যাভয়সিয়ে মোট কতটি মৌল নিয়ে পর্যায় সারণি ছক তৈরির কাজ শুরু করেন?",
+      "options": [
+        "67",
+        "63",
+        "36",
+        "33"
+      ],
+      "answer": "33",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "জে. ডব্লিউ ডোবেরাইনারের ত্রয়ী কোনটি?",
+      "options": [
+        "Li, Na, K",
+        "N, P, V",
+        "Li, Mg, Ca",
+        "F, Br, I"
+      ],
+      "answer": "Li, Na, K",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পর্যায় সারণির ‘অষ্টক সূত্র’ কে প্রদান করেন?",
+      "options": [
+        "ল্যাভয়সিয়ে",
+        "ডোবেরাইনার",
+        "মেন্ডেলিফ",
+        "নিউল্যান্ড"
+      ],
+      "answer": "নিউল্যান্ড",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২২; হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা; বিসিআইসি কলেজ, ঢাকা; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "বিজ্ঞানী মেন্ডেলিফের প্রথম পর্যায় সারণিতে কলাম সংখ্যা কতটি ছিল?",
+      "options": [
+        "18",
+        "12",
+        "8",
+        "7"
+      ],
+      "answer": "8",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২৫; দি. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "মেন্ডেলিফের পর্যায় সারণিতে কতটি আনুভূমিক সারি ছিল?",
+      "options": [
+        "7",
+        "8",
+        "12",
+        "18"
+      ],
+      "answer": "12",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "IUPAC কর্তৃক স্বীকৃত মৌলের সংখ্যা কতটি?",
+      "options": [
+        "98",
+        "112",
+        "114",
+        "118"
+      ],
+      "answer": "118",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ১৭"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "২য় পর্যায়ের সর্বশেষ মৌল কোনটি?",
+      "options": [
+        "He",
+        "Ne",
+        "Ar",
+        "Kr"
+      ],
+      "answer": "Ne",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সালফারের সাথে নিচের কোন মৌলের ধর্মের মিল বিদ্যমান?",
+      "options": [
+        "N",
+        "C",
+        "Si",
+        "O"
+      ],
+      "answer": "O",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অ্যাকটিনাইড সারির মৌলগুলো কোন পর্যায়ে অবস্থিত?",
+      "options": [
+        "৪র্থ",
+        "৫ম",
+        "৬ষ্ঠ",
+        "৭ম"
+      ],
+      "answer": "৭ম",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ল্যান্থানাইড সারিতে কতটি মৌল বিদ্যমান?",
+      "options": [
+        "12 টি",
+        "14 টি",
+        "15 টি",
+        "18 টি"
+      ],
+      "answer": "15 টি",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২৬; দি. বো. ২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অ্যাকটিনাইড সারির মৌলসমূহের পারমাণবিক সংখ্যা হলো—",
+      "options": [
+        "104–118",
+        "89–103",
+        "74–88",
+        "57–71"
+      ],
+      "answer": "89–103",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২৪; বিসিআইসি কলেজ, ঢাকা; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অ্যাকটিনাইড সারির মৌলের সংখ্যা কত?",
+      "options": [
+        "32",
         "30",
-        "24"
+        "18",
+        "15"
       ],
-      "answer": "45",
+      "answer": "15",
       "explanation": null,
       "reference": [
-        "সকল বোর্ড ২০১৮; পাবনা ক্যাডেট কলেজ; বেপজা পাবলিক স্কুল ও কলেজ, চট্টগ্রাম"
+        "য. বো. ২২"
       ],
       "statements": [],
       "context": null,
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -281,21 +442,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "বায়ুর সাপেক্ষে কাঁচের সংকট কোণ $45^\\circ$ হলে কাঁচের প্রতিসরণাঙ্ক কত?",
+      "question": "কোন গ্রুপে মৌলের সংখ্যা কম?",
       "options": [
-        "$\\sqrt{2}$",
-        "$\\frac{1}{\\sqrt{2}}$",
-        "1",
-        "0.5"
+        "12",
+        "13",
+        "14",
+        "15"
       ],
-      "answer": "$\\sqrt{2}$",
+      "answer": "12",
       "explanation": null,
       "reference": [
-        "বেপজা পাবলিক স্কুল ও কলেজ, চট্টগ্রাম ইপিজেড"
+        "ম. বো. ২২"
       ],
       "statements": [],
       "context": null,
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -304,21 +465,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "কাচের সংকট কোণ যদি $42^\\circ$ হয়, তবে কাচের প্রতিসরণাঙ্ক কত?",
+      "question": "পর্যায় সারণিতে কতটি গ্রুপ আছে?",
       "options": [
-        "1.48",
-        "1.49",
-        "1.50",
-        "1.51"
+        "7",
+        "9",
+        "18",
+        "20"
       ],
-      "answer": "1.49",
+      "answer": "18",
       "explanation": null,
       "reference": [
-        "পাবনা ক্যাডেট কলেজ"
+        "ঢা. বো. ২৩; সি. বো. ১৫"
       ],
       "statements": [],
       "context": null,
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -327,21 +488,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "হালকা ও ঘন মাধ্যমের পরম প্রতিসরণাঙ্ক যথাক্রমে 1.44 ও 1.5 হলে হালকা মাধ্যমটির সাপেক্ষে ঘন মাধ্যমটির ক্রান্তি কোণ কত ডিগ্রি?",
+      "question": "পর্যায় সারণিতে কতটি পর্যায় আছে?",
       "options": [
-        "$60^\\circ$",
-        "$67.3^\\circ$",
-        "$90^\\circ$",
-        "$73.7^\\circ$"
+        "6",
+        "7",
+        "8",
+        "9"
       ],
-      "answer": "$73.7^\\circ$",
+      "answer": "7",
       "explanation": null,
       "reference": [
-        "শরীয়তপুর সরকারি বালিকা উচ্চ বিদ্যালয়"
+        "চ. বো. ২১"
       ],
       "statements": [],
       "context": null,
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -350,21 +511,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "আপতন কোণ ও সংকট কোণের মান সমান হলে প্রতিসৃত রশ্মি ও বিভেদ তলের মধ্যবর্তী কোণ কত?",
+      "question": "পর্যায় সারণির কোন গ্রুপে মৌল সংখ্যা সর্বাধিক?",
       "options": [
-        "$90^\\circ$",
-        "$60^\\circ$",
-        "$45^\\circ$",
-        "$0^\\circ$"
+        "3",
+        "13",
+        "15",
+        "18"
       ],
-      "answer": "$0^\\circ$",
+      "answer": "3",
       "explanation": null,
       "reference": [
-        "চ. বো. ২০২৫"
+        "রা. বো. ২৬; কু. বো. ২৩; ঢাকা রেসিডেনসিয়াল মডেল কলেজ; বিসিআইসি কলেজ, ঢাকা; নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -373,21 +534,182 @@
     },
     {
       "type": "SINGLE",
-      "question": "যে কোনো ক্রান্তি কোণের জন্য প্রতিসরণ কোণের মান কত?",
+      "question": "পর্যায় সারণির গ্রুপ-3 এ মৌলের সংখ্যা কত?",
       "options": [
-        "$0^\\circ$",
-        "$45^\\circ$",
-        "$90^\\circ$",
-        "$180^\\circ$"
+        "4",
+        "6",
+        "7",
+        "32"
       ],
-      "answer": "$90^\\circ$",
+      "answer": "32",
       "explanation": null,
       "reference": [
-        "কু. বো. ২০১৬"
+        "সি. বো. ২৫; চ. বো. ২৩; কু. বো. ২০; রাজউক উত্তরা মডেল কলেজ, ঢাকা; নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
-      "isMath": true,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "গ্রুপ-17 এ কতটি মৌল বিদ্যমান?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "answer": "6",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পর্যায় সারণিতে ৬ষ্ঠ পর্যায়ে কতটি মৌল আছে?",
+      "options": [
+        "2",
+        "8",
+        "18",
+        "32"
+      ],
+      "answer": "32",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পর্যায় সারণির ৫ম পর্যায়ে মৌলের সংখ্যা কতটি?",
+      "options": [
+        "8",
+        "16",
+        "18",
+        "32"
+      ],
+      "answer": "18",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ১৯"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "লিথিয়াম পর্যায় সারণির কোন পর্যায়ে অবস্থিত?",
+      "options": [
+        "২য়",
+        "৩য়",
+        "৪র্থ",
+        "৫ম"
+      ],
+      "answer": "২য়",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২৩; সিলেট ক্যাডেট কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "আয়রন পর্যায় সারণির কোন পর্যায়ে অবস্থিত?",
+      "options": [
+        "২য়",
+        "৩য়",
+        "৪র্থ",
+        "৫ম"
+      ],
+      "answer": "৪র্থ",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২৪; কু. বো. ২১; ঢা. বো. ১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "চতুর্থ পর্যায়ের মৌল কোনটি?",
+      "options": [
+        "Mg",
+        "Cl",
+        "Cr",
+        "Sr"
+      ],
+      "answer": "Cr",
+      "explanation": null,
+      "reference": [
+        "য. বো. ১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পটাশিয়াম পর্যায় সারণির কোন পর্যায়ে অবস্থিত?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": "4",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -396,63 +718,624 @@
     },
     {
       "type": "COMBINED",
-      "question": "$_a\\eta_b = ?$",
+      "question": "A মৌলটি সারণির কোন পর্যায়ে অবস্থান করছে?",
       "options": [
-        "0.5",
-        "1.33",
-        "1.5",
+        "6",
+        "4",
+        "3",
         "2"
+      ],
+      "answer": "4",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ১৭"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির একটি পর্যায়ের খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "K",
+          "$A$",
+          "Sc",
+          "Ti",
+          "V"
+        ],
+        "rows": []
+      },
+      "bottomContent": "এটি পর্যায় সারণির একটি পর্যায়ের খণ্ডিত অংশ।"
+    },
+    {
+      "type": "SINGLE",
+      "question": "$_{14}Z$ [Z প্রতীকী অর্থে ব্যবহৃত হয়] মৌলটির পর্যায়—",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": "3",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অক্সিজেন পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
+      "options": [
+        "2",
+        "6",
+        "8",
+        "16"
+      ],
+      "answer": "16",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নাইট্রোজেন পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
+      "options": [
+        "15",
+        "9",
+        "7",
+        "5"
+      ],
+      "answer": "15",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২৩; রা. বো. ২২; এ. কে. স্কুল এন্ড কলেজ, ঢাকা; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পর্যায় সারণিতে ফসফরাসের অবস্থান কোন গ্রুপে?",
+      "options": [
+        "গ্রুপ–17",
+        "গ্রুপ–15",
+        "গ্রুপ–14",
+        "গ্রুপ–13"
+      ],
+      "answer": "গ্রুপ–15",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ১৭"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পর্যায় সারণিতে Al এর অবস্থান কোন গ্রুপে?",
+      "options": [
+        "11",
+        "13",
+        "15",
+        "17"
+      ],
+      "answer": "13",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন মৌলদ্বয় পর্যায় সারণির একই গ্রুপে অবস্থিত?",
+      "options": [
+        "Be, Mg",
+        "B, C",
+        "Na, Ca",
+        "O, F"
+      ],
+      "answer": "Be, Mg",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২৩"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "স্ক্যান্ডিয়ামের সর্বশেষ শক্তিস্তরের সঠিক ইলেকট্রন বিন্যাস কোনটি?",
+      "options": [
+        "$3s^23p^63d^4s^1$",
+        "$3s^23p^63d^34s^2$",
+        "$3s^23p^63d^24s^2$",
+        "$3s^23p^63d^14s^2$"
+      ],
+      "answer": "$3s^23p^63d^14s^2$",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "$X \\rightarrow 1s^2 2s^2 2p^6 3s^2 3p^6 3d^5 4s^1$ মৌলটি পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
+      "options": [
+        "গ্রুপ-14",
+        "গ্রুপ-6",
+        "গ্রুপ-5",
+        "গ্রুপ-1"
+      ],
+      "answer": "গ্রুপ-6",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২২; সি. বো. ১৭; দি. বো. ১৬; সামসুল হক খান স্কুল অ্যান্ড কলেজ, ঢাকা; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "X মৌলটি ক্লোরিনের সাথে মিলে $XCl_2$ সংকেতবিশিষ্ট যৌগ তৈরি করে, যা উচ্চ গলনাঙ্কবিশিষ্ট কঠিন পদার্থ। X যৌগটি পর্যায় সারণির কোন মৌলের সাথে একই গ্রুপে থাকবে?",
+      "options": [
+        "Na",
+        "Mg",
+        "Al",
+        "Si"
+      ],
+      "answer": "Mg",
+      "explanation": null,
+      "reference": [
+        "কুমিল্লা ক্যাডেট কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "$Z = .....ns^2(n-1)d^1$ হলে, পর্যায় সারণিতে Z এর অবস্থান কোন গ্রুপে? [Z প্রতীকী অর্থে ব্যবহৃত]",
+      "options": [
+        "15",
+        "5",
+        "3",
+        "2"
+      ],
+      "answer": "3",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২৩; গভ. মুসলিম হাই স্কুল, চট্টগ্রাম; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "একটি মৌলের ইলেকট্রন বিন্যাস— $1s^2 2s^2 2p^6 3s^2 3p^6 3d^{10} 4s^2 4p^6 4d^{10} 5s^2$ মৌলটি কোন গ্রুপের?",
+      "options": [
+        "02",
+        "04",
+        "12",
+        "14"
+      ],
+      "answer": "12",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২৩"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি 14 নং গ্রুপের মৌল?",
+      "options": [
+        "Ca",
+        "Cl",
+        "Si",
+        "K"
+      ],
+      "answer": "Si",
+      "explanation": null,
+      "reference": [
+        "রাজউক উত্তরা মডেল কলেজ, ঢাকা; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "‘X’$\\rightarrow 1s^22s^22p^63s^23p^63d^24s^2$ মৌলটি পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
+      "options": [
+        "Group-2",
+        "Group-4",
+        "Group-10",
+        "Group-12"
+      ],
+      "answer": "Group-4",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "Ni পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
+      "options": [
+        "2",
+        "4",
+        "10",
+        "12"
+      ],
+      "answer": "10",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২৫; কু. বো. ২৩"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "Ti মৌলটি পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
+      "options": [
+        "2",
+        "4",
+        "10",
+        "14"
+      ],
+      "answer": "4",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২২; পাবনা জিলা স্কুল; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ম্যাঙ্গানিজ পর্যায় সারণির কত নম্বর গ্রুপে অবস্থিত?",
+      "options": [
+        "2",
+        "5",
+        "7",
+        "17"
+      ],
+      "answer": "7",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "24 পারমাণবিক সংখ্যা বিশিষ্ট মৌলটির অবস্থান পর্যায় সারণির কোন গ্রুপে?",
+      "options": [
+        "6",
+        "8",
+        "10",
+        "12"
+      ],
+      "answer": "6",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "একটি মৌলের ইলেকট্রন বিন্যাস হচ্ছে 2, 8, 8, 1; পর্যায় সারণিতে মৌলটির অবস্থান হলো—",
+      "options": [
+        "৪র্থ পর্যায় এবং প্রথম গ্রুপ",
+        "৩য় পর্যায় এবং প্রথম গ্রুপ",
+        "৬ষ্ঠ পর্যায় এবং দ্বিতীয় গ্রুপ",
+        "৪র্থ পর্যায় এবং তৃতীয় গ্রুপ"
+      ],
+      "answer": "৪র্থ পর্যায় এবং প্রথম গ্রুপ",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ১৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পর্যায় সারণিতে $_{23}\\text{V}$ মৌলটির অবস্থান কোথায়?",
+      "options": [
+        "পর্যায় 3, গ্রুপ 12",
+        "পর্যায় 4, গ্রুপ 5",
+        "পর্যায় 4, গ্রুপ 15",
+        "পর্যায় 4, গ্রুপ 2"
+      ],
+      "answer": "পর্যায় 4, গ্রুপ 5",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ১৬; লালমনিরহাট সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "‘A’ মৌলটির পারমাণবিক সংখ্যা 26, পর্যায় সারণিতে মৌলটির অবস্থান কোথায়?",
+      "options": [
+        "চতুর্থ পর্যায়, গ্রুপ-8",
+        "চতুর্থ পর্যায়, গ্রুপ-9",
+        "পঞ্চম পর্যায়, গ্রুপ-7",
+        "পঞ্চম পর্যায়, গ্রুপ-10"
+      ],
+      "answer": "চতুর্থ পর্যায়, গ্রুপ-8",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পর্যায় সারণিতে সালফারের অবস্থান—",
+      "options": [
+        "৩য় পর্যায় ও গ্রুপ 16",
+        "৪র্থ পর্যায় ও গ্রুপ 16",
+        "৫ম পর্যায় ও গ্রুপ 15",
+        "৭ম পর্যায় ও গ্রুপ 15"
+      ],
+      "answer": "৩য় পর্যায় ও গ্রুপ 16",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ১৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "তৃতীয় পর্যায়ের 16 নং শ্রেণির মৌলটির উত্তেজিত অবস্থায় যোজ্যতা শক্তি স্তরে সর্বোচ্চ কতটি বিজোড় ইলেকট্রন থাকতে পারে?",
+      "options": [
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "answer": "6",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পর্যায় সারণির মূল ভিত্তি কী?",
+      "options": [
+        "ইলেকট্রন সংখ্যা",
+        "ইলেকট্রন বিন্যাস",
+        "পারমাণবিক সংখ্যা",
+        "পারমাণবিক ভরসংখ্যা"
+      ],
+      "answer": "ইলেকট্রন বিন্যাস",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "$Cr^{3+}$ আয়নে কতটি ইলেকট্রন আছে?",
+      "options": [
+        "21",
+        "24",
+        "27",
+        "28"
+      ],
+      "answer": "21",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "$Fe^{2+}$ এর ইলেকট্রন বিন্যাস কোনটি সঠিক?",
+      "options": [
+        "$1s^22s^22p^63s^23p^63d^64s^2$",
+        "$1s^22s^22p^63s^23p^64s^23d^4$",
+        "$1s^22s^22p^63s^23p^63d^84s^2$",
+        "$1s^22s^22p^63s^23p^63d^6$"
+      ],
+      "answer": "$1s^22s^22p^63s^23p^63d^6$",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "মনে কর একটি মৌলের সুস্থিত আয়ন $A^{2+}$ এর ইলেকট্রন বিন্যাস— $1s^2 2s^2 2p^6 3s^2 3p^6$ মৌলের গ্রুপ কোনটি?",
+      "options": [
+        "2",
+        "6",
+        "8",
+        "10"
       ],
       "answer": "2",
       "explanation": null,
       "reference": [
-        "ব. বো. ২০১৭"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: a ও b মাধ্যমের বিভেদতলে অভিলম্বের সাথে 30° কোণে আপতিত আলোকরশ্মি",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অপটিক্যাল ফাইবারের ভিতরের অংশকে কী বলে?",
-      "options": [
-        "ক্ল্যাড",
-        "সরু কাঁচ তন্তু",
-        "কোর",
-        "আলোক নল"
-      ],
-      "answer": "কোর",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২০২৪"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "$a$ ও $b$ দুটি মাধ্যম এবং $c$ আলোর বেগ হলে। $a$ মাধ্যমের সাপেক্ষে $b$ মাধ্যমের প্রতিসরণাঙ্ক কোনটি?",
-      "options": [
-        "$\\frac{\\eta_b}{\\eta_a} = \\frac{c_b}{c_a}$",
-        "$\\frac{\\eta_b}{\\eta_a} = \\frac{c_a}{c_b}$",
-        "$\\frac{\\eta_a}{\\eta_b} = \\frac{c_a}{c_b}$",
-        "$\\frac{\\eta_a}{\\eta_b} = \\frac{c_b}{c_a}$"
-      ],
-      "answer": "$\\frac{\\eta_b}{\\eta_a} = \\frac{c_a}{c_b}$",
-      "explanation": null,
-      "reference": [
-        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
+        "সি.বো. ১৫"
       ],
       "statements": [],
       "context": null,
@@ -465,17 +1348,63 @@
     },
     {
       "type": "SINGLE",
-      "question": "$_a\\eta_b > 1$ হলে",
+      "question": "কোনটি অধাতু?",
       "options": [
-        "$c_a > c_b$",
-        "$c_a < c_b$",
-        "$c_a = c_b$",
-        "$\\eta_a > \\eta_b$"
+        "হাইড্রোজেন",
+        "লিথিয়াম",
+        "জিঙ্ক",
+        "সিলভার"
       ],
-      "answer": "$c_a > c_b$",
+      "answer": "হাইড্রোজেন",
       "explanation": null,
       "reference": [
-        "বিসিআইসি কলেজ, ঢাকা"
+        "ব. বো. ২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ইলেকট্রন বিন্যাসের নিয়ম অনুসারে গ্রুপ নির্ণয়ে কোন মৌলটি ব্যতিক্রম?",
+      "options": [
+        "He",
+        "Al",
+        "K",
+        "Cu"
+      ],
+      "answer": "He",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "একটি মৌলের ইলেকট্রন বিন্যাস: $1s^2 2s^2 2p^6 3s^2 3p^5$। এই মৌলটির প্রকৃতি হবে—",
+      "options": [
+        "ধাতব",
+        "অধাতব",
+        "মেটালয়েড",
+        "নিষ্ক্রিয় গ্যাস"
+      ],
+      "answer": "অধাতব",
+      "explanation": null,
+      "reference": [
+        "সেন্ট যোসেফ উচ্চ মাধ্যমিক বিদ্যালয়, ঢাকা; নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
@@ -488,17 +1417,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "লেন্সের বক্রতার কেন্দ্রের সংযোগকারী সরলরেখাকে কী বলে?",
+      "question": "কোনটি ধাতু ও অধাতুর বৈশিষ্ট্য বহন করে?",
       "options": [
-        "ফোকাস",
-        "বক্রতার কেন্দ্র",
-        "আলোক কেন্দ্র",
-        "প্রধান অক্ষ"
+        "ফসফরাস",
+        "সিলিকন",
+        "সালফার",
+        "ফ্লোরিন"
       ],
-      "answer": "প্রধান অক্ষ",
+      "answer": "সিলিকন",
       "explanation": null,
       "reference": [
-        "সি. বো. ২০২৪"
+        "দি. বো. ১৬"
       ],
       "statements": [],
       "context": null,
@@ -511,17 +1440,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "সরু লেন্সের মাঝখানে যে বিন্দু দিয়ে আলোকরশ্মি যাওয়ার সময় বেঁকে যায় না তাকে বলে?",
+      "question": "কোনটি অপধাতু?",
       "options": [
-        "বক্রতার ব্যাসার্ধ",
-        "লেন্সের আলোকীয় কেন্দ্র",
-        "ফোকাস বিন্দু",
-        "মেরু"
+        "C",
+        "Si",
+        "P",
+        "As"
       ],
-      "answer": "লেন্সের আলোকীয় কেন্দ্র",
+      "answer": "Si",
       "explanation": null,
       "reference": [
-        "কু. বো. ২০২৫"
+        "ঢা. বো. ২১"
       ],
       "statements": [],
       "context": null,
@@ -534,17 +1463,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "নিচের কোনটি বাস্তব প্রতিবিম্ব তৈরি করতে পারে?",
+      "question": "কোন মৌলটির ধাতব বৈশিষ্ট্য সর্বাধিক?",
       "options": [
-        "উত্তল লেন্স এবং অবতল দর্পণ",
-        "উত্তল দর্পণ এবং সমতল দর্পণ",
-        "অবতল দর্পণ এবং অবতল লেন্স",
-        "অবতল দর্পণ এবং উত্তল দর্পণ"
+        "Al",
+        "Si",
+        "P",
+        "Mg"
       ],
-      "answer": "উত্তল লেন্স এবং অবতল দর্পণ",
+      "answer": "Mg",
       "explanation": null,
       "reference": [
-        "কু. বো. ২০২৫"
+        "ঢা. বো. ২৬; রা. বো. ১৯"
       ],
       "statements": [],
       "context": null,
@@ -557,19 +1486,905 @@
     },
     {
       "type": "SINGLE",
-      "question": "একটি অবতল লেন্সের ফোকাস দূরত্ব 50 cm হলে এর ক্ষমতা কত হবে?",
+      "question": "কোন মৌলটির ধাতব ধর্ম বেশি?",
       "options": [
-        "2 D",
-        "0.02 D",
-        "-0.02 D",
-        "-2 D"
+        "Na",
+        "Mg",
+        "Ca",
+        "K"
       ],
-      "answer": "-2 D",
+      "answer": "K",
       "explanation": null,
       "reference": [
-        "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা; জালালাবাদ ক্যান্টনমেন্ট পাবলিক স্কুল এন্ড কলেজ, সিলেট"
+        "সি. বো. ২২; সকল বোর্ড ১৮"
       ],
       "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি বেশি সক্রিয়?",
+      "options": [
+        "O",
+        "N",
+        "P",
+        "F"
+      ],
+      "answer": "F",
+      "explanation": null,
+      "reference": [
+        "জয়পুরহাট গার্লস ক্যাডেট কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোন মৌলটির আকার সবচেয়ে ছোট?",
+      "options": [
+        "Mg",
+        "Al",
+        "Ca",
+        "K"
+      ],
+      "answer": "Al",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২৫; ম. বো., কু. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটির আকার সবচেয়ে বড়?",
+      "options": [
+        "Na",
+        "$Na^+$",
+        "$Mg^{2+}$",
+        "$Al^{3+}$"
+      ],
+      "answer": "Na",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন ক্যাটায়নটির আকার সবচেয়ে ছোট?",
+      "options": [
+        "$Na^+$",
+        "$K^+$",
+        "$Mg^{2+}$",
+        "$Al^{3+}$"
+      ],
+      "answer": "$Al^{3+}$",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৪; ঢা. বো. ২৩; দি. বো. ২২; ঢাকা রেসিডেনসিয়াল মডেল কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটির আয়নিক ব্যাসার্ধ সবচেয়ে ছোট?",
+      "options": [
+        "$S^{2-}$",
+        "$F^-$",
+        "$Na^+$",
+        "$Mg^{2+}$"
+      ],
+      "answer": "$Mg^{2+}$",
+      "explanation": null,
+      "reference": [
+        "ময়মনসিংহ গার্লস ক্যাডেট কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন মৌলের আকার ছোট?",
+      "options": [
+        "Si",
+        "Al",
+        "O",
+        "C"
+      ],
+      "answer": "O",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "$Na^+, Mg^{2+}$ এবং $Al^{3+}$ আয়নগুলোর আকারের সঠিক ক্রম কোনটি?",
+      "options": [
+        "$Al^{3+} > Mg^{2+} > Na^+$",
+        "$Al^{3+} < Mg^{2+} > Na^+$",
+        "$Na^+ < Mg^{2+} > Al^{3+}$",
+        "$Na^+ > Mg^{2+} > Al^{3+}$"
+      ],
+      "answer": "$Na^+ > Mg^{2+} > Al^{3+}$",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটির পারমাণবিক আকারের ক্রম সঠিক?",
+      "options": [
+        "Li > Na > Rb > Cs",
+        "I > Br > Cl > F",
+        "Si > Al > Mg > Na",
+        "N > C > B > Li"
+      ],
+      "answer": "I > Br > Cl > F",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোন মৌলটির আয়নীকরণ শক্তি সবচেয়ে কম?",
+      "options": [
+        "Na",
+        "Mg",
+        "F",
+        "Ar"
+      ],
+      "answer": "Na",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২৬; ঢা. বো. ২৫; ঝিনাইদহ ক্যাডেট কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটির আয়নীকরণ শক্তি কম?",
+      "options": [
+        "Li",
+        "K",
+        "Na",
+        "Rb"
+      ],
+      "answer": "Rb",
+      "explanation": null,
+      "reference": [
+        "য. বো. ১৯"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটির আয়নীকরণ শক্তি বেশি?",
+      "options": [
+        "Mg",
+        "P",
+        "Si",
+        "Cl"
+      ],
+      "answer": "Cl",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২৫; ব. বো. ২২; রাজশাহী ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন মৌলটির আয়নীকরণ শক্তি বেশি?",
+      "options": [
+        "Na",
+        "K",
+        "Ca",
+        "Mg"
+      ],
+      "answer": "Mg",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২৩"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটির আয়নীকরণ শক্তি বেশি?",
+      "options": [
+        "Na",
+        "Mg",
+        "Al",
+        "Si"
+      ],
+      "answer": "Si",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২১; দি. বো. ১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ইলেকট্রন আসক্তির মানের ক্ষেত্রে নিচের কোন ক্রমটি সঠিক?",
+      "options": [
+        "B > C > Si > P",
+        "P > Si > C > B",
+        "Si > P > B > C",
+        "C > B > P > Si"
+      ],
+      "answer": "C > B > P > Si",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২৫; ঢাকা রেসিডেনসিয়াল মডেল কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন মৌলটির ইলেকট্রন আসক্তি বেশি?",
+      "options": [
+        "বেরিলিয়াম",
+        "অক্সিজেন",
+        "বোরন",
+        "নাইট্রোজেন"
+      ],
+      "answer": "অক্সিজেন",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২৫; চ. বো. ২৩; ফৌজদারহাট ক্যাডেট কলেজ, চট্টগ্রাম; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটির ইলেকট্রন আসক্তি কম?",
+      "options": [
+        "B",
+        "C",
+        "Al",
+        "Si"
+      ],
+      "answer": "Al",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোন মৌলের ইলেকট্রন আসক্তি সবচেয়ে কম?",
+      "options": [
+        "Be",
+        "Ra",
+        "Sr",
+        "Mg"
+      ],
+      "answer": "Ra",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২২; রাজউক উত্তরা মডেল কলেজ, ঢাকা; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন মৌলটি অধিকতর তড়িৎ ঋণাত্মক?",
+      "options": [
+        "N",
+        "O",
+        "F",
+        "Cl"
+      ],
+      "answer": "F",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২৪; ফৌজদারহাট ক্যাডেট কলেজ, চট্টগ্রাম; সিভিল এভিয়েশন স্কুল এন্ড কলেজ, তেজগাঁও, ঢাকা; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোন মৌলটির তড়িৎ ঋণাত্মকতা সবচেয়ে বেশি?",
+      "options": [
+        "Mg",
+        "Ca",
+        "Cl",
+        "Al"
+      ],
+      "answer": "Cl",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি একটি মৌলের ভৌত ধর্ম?",
+      "options": [
+        "আয়নীকরণ শক্তি",
+        "ইলেকট্রন আসক্তি",
+        "গলনাঙ্ক",
+        "তড়িৎ ঋণাত্মকতা"
+      ],
+      "answer": "গলনাঙ্ক",
+      "explanation": null,
+      "reference": [
+        "রাজশাহী ক্যাডেট কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন মৌলদ্বয় হ্যালোজেন গ্রুপের ধর্ম প্রদর্শন করে?",
+      "options": [
+        "Na, Mg",
+        "F, Cl",
+        "N, O",
+        "P, S"
+      ],
+      "answer": "F, Cl",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৩"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ক্ষার ধাতুসমূহের সক্রিয়তার ক্রম কোনটি?",
+      "options": [
+        "Cs>Rb>K>Na",
+        "Rb>K>Na>Cs",
+        "Cs>K>Na>Rb",
+        "Na>K>Cs>Rb"
+      ],
+      "answer": "Cs>Rb>K>Na",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ১৭; চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটি মৃৎক্ষার ধাতু?",
+      "options": [
+        "Ar",
+        "Kr",
+        "Sr",
+        "Fr"
+      ],
+      "answer": "Sr",
+      "explanation": null,
+      "reference": [
+        "সি. বো., য. বো. ২৫; য. বো., রা. বো. ২৪; য. বো. ২০; ঝিনাইদহ ক্যাডেট কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি ৫ম পর্যায়ের মৃৎক্ষার ধাতু?",
+      "options": [
+        "Sr",
+        "Rb",
+        "Ba",
+        "Fr"
+      ],
+      "answer": "Sr",
+      "explanation": null,
+      "reference": [
+        "রাজউক উত্তরা মডেল কলেজ, ঢাকা; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অবস্থান্তর মৌল কোনটি?",
+      "options": [
+        "Al",
+        "K",
+        "Fe",
+        "Rb"
+      ],
+      "answer": "Fe",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২৫; রা. বো., ব. বো. ২৫; য. বো. ১৭; জয়পুরহাট গার্লস ক্যাডেট কলেজ; মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল; ঢাকা রেসিডেনসিয়াল মডেল কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোন গ্রুপে অবস্থান্তর মৌল বিদ্যমান?",
+      "options": [
+        "গ্রুপ-1",
+        "গ্রুপ-2",
+        "গ্রুপ-3",
+        "গ্রুপ-16"
+      ],
+      "answer": "গ্রুপ-3",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ১৫; ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি অবস্থান্তর মৌল নয়?",
+      "options": [
+        "Ni",
+        "Cu",
+        "As",
+        "Mo"
+      ],
+      "answer": "As",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "আন্তঃঅবস্থান্তর মৌলগুলো কোন ব্লকের মৌল?",
+      "options": [
+        "s",
+        "p",
+        "d",
+        "f"
+      ],
+      "answer": "f",
+      "explanation": null,
+      "reference": [
+        "বাংলাদেশ বিমান বাহিনী শাহীন কলেজ, শমশেরনগর, মৌলভীবাজার; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন মৌল রঙিন যৌগ তৈরিতে ব্যবহৃত হয়?",
+      "options": [
+        "F",
+        "Si",
+        "Fe",
+        "Al"
+      ],
+      "answer": "Fe",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২৫; রাজউক উত্তরা মডেল কলেজ, ঢাকা; সিভিল এভিয়েশন স্কুল এন্ড কলেজ, তেজগাঁও, ঢাকা; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "মুদ্রা ধাতু কয়টি?",
+      "options": [
+        "2টি",
+        "3টি",
+        "4টি",
+        "5টি"
+      ],
+      "answer": "3টি",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি মুদ্রা ধাতু?",
+      "options": [
+        "Ag",
+        "Cs",
+        "Rb",
+        "Sr"
+      ],
+      "answer": "Ag",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২৬; চ. বো., য. বো., ব. বো. ২৫; সি. বো. ২১; ব. বো. ১৭; ফেনী গার্লস ক্যাডেট কলেজ; ফৌজদারহাট ক্যাডেট কলেজ, চট্টগ্রাম; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অভিজাত ধাতু কোনটি?",
+      "options": [
+        "Fe",
+        "Zn",
+        "Al",
+        "Au"
+      ],
+      "answer": "Au",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ১৭"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পর্যায় সারণিতে মুদ্রা ধাতুর অবস্থান কোন গ্রুপে?",
+      "options": [
+        "2",
+        "8",
+        "10",
+        "11"
+      ],
+      "answer": "11",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২৬; কু. বো. ১৯; রাজশাহী ক্যাডেট কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "চুনের পানিতে $CO_2$ গ্যাস চালনা করলে কোনটির সাদা অধঃক্ষেপ পড়ে?",
+      "options": [
+        "$Ca(OH)_2$",
+        "CaO",
+        "$CaCO_3$",
+        "$Ca(HCO_3)_2$"
+      ],
+      "answer": "$CaCO_3$",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "চুনের পানিতে অতিরিক্ত $CO_2$ যোগ করায় কোন যৌগ উৎপন্ন হওয়ায় স্বচ্ছ দ্রবণ তৈরি হয়?",
+      "options": [
+        "$CaCO_3$",
+        "CaO",
+        "$Ca(OH)_2$",
+        "$Ca(HCO_3)_2$"
+      ],
+      "answer": "$Ca(HCO_3)_2$",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "ত্রয়ী সূত্রকে সমর্থন করে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২৩; নৌবাহিনী কলেজ, ঢাকা; বগুড়া ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ; নি. প. ২৫"
+      ],
+      "statements": [
+        "Li, Na, K",
+        "Be, Mg, Ca",
+        "C, N, O"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "পর্যায় সারণির বৈশিষ্ট্য হলো—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল; নি. প. ২৫"
+      ],
+      "statements": [
+        "এর 18 টি গ্রুপ আছে",
+        "এর 7 টি পর্যায় আছে",
+        "মূল পর্যায় সারণির নিচে দুটি অনুভূমিক পর্যায় রয়েছে।"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "Ca ও Zn এর ক্ষেত্রে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২২"
+      ],
+      "statements": [
+        "যোজনী একই",
+        "গ্রুপ একই",
+        "পর্যায় একই"
+      ],
       "context": null,
       "isMath": false,
       "hasAttachment": false,
@@ -580,65 +2395,61 @@
     },
     {
       "type": "COMBINED",
-      "question": "চিত্রে বস্তুর কোন অবস্থানের জন্য বিম্বের বিবর্ধন 1 এর চেয়ে ছোট?",
+      "question": "পর্যায়টিতে—",
       "options": [
-        "2F ও অসীমের মাঝে",
-        "2F ও F এর মাঝে",
-        "F এর উপর",
-        "F ও O এর মাঝে"
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
       ],
-      "answer": "2F ও অসীমের মাঝে",
+      "answer": "ii ও iii",
       "explanation": null,
       "reference": [
-        "রা. বো. ২০১৯"
+        "সি. বো. ১৭"
       ],
-      "statements": [],
+      "statements": [
+        "বাম থেকে ডানে পারমাণবিক আকার বৃদ্ধি পায়",
+        "X ও Y মৌল দ্বারা গঠিত যৌগ সমযোজী",
+        "Y মৌলটির আয়নীকরণ শক্তি বেশি"
+      ],
       "context": null,
       "isMath": false,
       "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: একটি উত্তল লেন্সের প্রধান অক্ষের ওপর O, F এবং 2F বিন্দুর অবস্থান",
-      "table": null,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির একটি পর্যায়ের মৌলসমূহ",
+      "table": {
+        "headers": [
+          "Mg",
+          "Al",
+          "X",
+          "P",
+          "S",
+          "Y",
+          "Ar"
+        ],
+        "rows": []
+      },
       "bottomContent": null
     },
     {
-      "type": "SINGLE",
-      "question": "উত্তল লেন্সে গৌণ অক্ষ কয়টি?",
+      "type": "MULTIPLE",
+      "question": "পর্যায় সারণির বাম থেকে ডানে—",
       "options": [
-        "$2^{n+1}$টি",
-        "$2^{n-1}$টি",
-        "$2^n$ টি",
-        "অসংখ্য"
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
       ],
-      "answer": "অসংখ্য",
+      "answer": "i, ii ও iii",
       "explanation": null,
       "reference": [
-        "সীতাকুণ্ড বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
+        "চ. বো. ২২; সেন্ট যোসেফ উচ্চ মাধ্যমিক বিদ্যালয়, ঢাকা; শহীদ পুলিশ স্মৃতি কলেজ, ঢাকা; নি. প. ২৫"
       ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "যদি একটি উত্তল লেন্সের ফোকাস দূরত্ব 6 cm হয় এবং বস্তুটিকে আলোক কেন্দ্র থেকে 14 cm দূরে রাখা হয় তাহলে বিম্বের অবস্থান, প্রকৃতি ও আকৃতি কোনটি?",
-      "options": [
-        "প্রধান ফোকাসে, বাস্তব ও উল্টো",
-        "প্রধান ফোকাসের ভিতরে, বাস্তব ও উল্টো",
-        "প্রধান ফোকাসের বাহিরে, অবাস্তব ও বিবর্ধিত",
-        "প্রধান ফোকাস ও বক্রতার কেন্দ্রের মাঝে, বাস্তব ও খর্বিত"
+      "statements": [
+        "তড়িৎ ঋণাত্মকতা বাড়ে",
+        "অধাতব ধর্ম বাড়ে",
+        "মৌলের আকার কমে"
       ],
-      "answer": "প্রধান ফোকাস ও বক্রতার কেন্দ্রের মাঝে, বাস্তব ও খর্বিত",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২০২০"
-      ],
-      "statements": [],
       "context": null,
       "isMath": false,
       "hasAttachment": false,
@@ -649,398 +2460,7 @@
     },
     {
       "type": "COMBINED",
-      "question": "উপরের লেন্সটির ক্ষমতা কত?",
-      "options": [
-        "-0.01D",
-        "-0.2D",
-        "-1D",
-        "-2D"
-      ],
-      "answer": "-2D",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২০২৪"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: 100cm বক্রতার ব্যাসার্ধবিশিষ্ট একটি অবতল লেন্স",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "$-4\\text{D}$ ক্ষমতাসম্পন্ন লেন্সের ফোকাস দূরত্ব কত?",
-      "options": [
-        "-25 cm",
-        "-4 cm",
-        "-0.25 cm",
-        "25 cm"
-      ],
-      "answer": "-25 cm",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২০২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "একজন ব্যক্তি চশমা হিসেবে 20 cm ফোকাস দূরত্বের লেন্স ব্যবহার করেন। লেন্সটির ক্ষমতা কত ডায়াপ্টার?",
-      "options": [
-        "-5",
-        "-0.5",
-        "+0.5",
-        "+5"
-      ],
-      "answer": "+5",
-      "explanation": null,
-      "reference": [
-        "বসন্ত কুমারী গোপাল চন্দ্র সরকারি বালিকা উচ্চ বিদ্যালয়, হবিগঞ্জ"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "লেন্সের ক্ষমতার একক কোনটি?",
-      "options": [
-        "ওয়াট",
-        "অশ্বক্ষমতা",
-        "কিলোওয়াট-ঘণ্টা",
-        "ডায়াপ্টার"
-      ],
-      "answer": "ডায়াপ্টার",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২০২০; ঢা. বো. ২০১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "লেন্সের ক্ষমতার মাত্রা নিচের কোনটি?",
-      "options": [
-        "$\\text{L}^{-1}$",
-        "$\\text{L}$",
-        "$\\text{T}^{-1}$",
-        "$\\text{T}$"
-      ],
-      "answer": "$\\text{L}^{-1}$",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২০১৯; ফেনী সরকারি পাইলট উচ্চ বিদ্যালয়"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "50 cm ফোকাস দূরত্ববিশিষ্ট উত্তল লেন্সের ক্ষমতা কত?",
-      "options": [
-        "-2 D",
-        "-0.2 D",
-        "0.2 D",
-        "2 D"
-      ],
-      "answer": "2 D",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২০২৫; দি. বো. ২০১৭; ঢা. বো. ২০১৫; রা. বো. ২০১৫; জালালাবাদ ক্যান্টনমেন্ট পাবলিক স্কুল এন্ড কলেজ, সিলেট; বর্ডার গার্ড পাবলিক স্কুল এন্ড কলেজ, সিলেট"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "একটি লেন্সের ক্ষমতা 2.5 D। লেন্সটির ফোকাস দূরত্ব কত?",
-      "options": [
-        "20 cm",
-        "40 cm",
-        "60 cm",
-        "80 cm"
-      ],
-      "answer": "40 cm",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২০১৭; ব. বো. ২০১৬; সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল; চট্টগ্রাম প্রকৌশল বিশ্ববিদ্যালয় স্কুল ও কলেজ"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "একটি উত্তল লেন্স থেকে 20 cm দূরত্বে বস্তু রাখলে লেন্সের বিপরীত দিকে 20 cm দূরত্বে বিম্ব তৈরি হয়, লেন্সটির ফোকাস দূরত্ব—",
-      "options": [
-        "20 cm",
-        "15 cm",
-        "10 cm",
-        "5 cm"
-      ],
-      "answer": "10 cm",
-      "explanation": null,
-      "reference": [
-        "এস ও এস হারম্যান মেইনার কলেজ, ঢাকা"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "ক্ষমতা $P$ এবং ফোকাস দূরত্ব $f$ এর মধ্যে নিচের সম্পর্ক কোনটি সঠিক?",
-      "options": [
-        "$P = \\frac{1}{f}$",
-        "$P \\propto f$",
-        "$f \\propto \\frac{1}{P}$",
-        "$P \\propto \\frac{1}{f^2}$"
-      ],
-      "answer": "$P = \\frac{1}{f}$",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২০১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটিতে আলো পড়লে বর্ণালিতে পরিণত হয়?",
-      "options": [
-        "আয়না",
-        "প্রিজম",
-        "রিয়ার ভিউ মিরর",
-        "সাইড ভিউ মিরর"
-      ],
-      "answer": "প্রিজম",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২০২৪; সিভিল এভিয়েশন স্কুল এন্ড কলেজ, কুর্মিটোলা, ঢাকা; ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "বায়ুর সাপেক্ষে পানির প্রতিসরণাঙ্ক $\\frac{4}{3}$ হলে পানির সাপেক্ষে বায়ুর প্রতিসরণাঙ্ক কত হবে?",
-      "options": [
-        "1.55",
-        "1.33",
-        "0.75",
-        "0.666"
-      ],
-      "answer": "0.75",
-      "explanation": null,
-      "reference": [
-        "রা. বো., য. বো. ২০১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অপটিক্যাল ফাইবার এর বাইরের অংশকে কী বলে?",
-      "options": [
-        "কোর",
-        "ক্ল্যাড",
-        "ক্ল্যাড",
-        "রড"
-      ],
-      "answer": "ক্ল্যাড",
-      "explanation": null,
-      "reference": [
-        "ইসলামিক এডুকেশনাল ট্রাস্ট (আই.ই.টি) সরকারি উচ্চ বিদ্যালয়, নারায়ণগঞ্জ; বেপজা পাবলিক স্কুল ও কলেজ, চট্টগ্রাম ইপিজেড"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অপটিক্যাল ফাইবারে প্রথম নিচের কোনটির রূপান্তর ঘটে?",
-      "options": [
-        "বৈদ্যুতিক সংকেতকে আলোক সংকেতে",
-        "আলোক সংকেতকে বৈদ্যুতিক সংকেতে",
-        "বৈদ্যুতিক সংকেতকে শব্দ সংকেতে",
-        "শব্দ সংকেতকে বৈদ্যুতিক সংকেতে"
-      ],
-      "answer": "বৈদ্যুতিক সংকেতকে আলোক সংকেতে",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২০১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অপটিক্যাল ফাইবার এর আবরণের প্রতিসরণাঙ্ক কত?",
-      "options": [
-        "1.50",
-        "1.55",
-        "1.70",
-        "1.77"
-      ],
-      "answer": "1.50",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২০১৭"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি পূর্ণ অভ্যন্তরীণ প্রতিফলনের উদাহরণ নয়?",
-      "options": [
-        "মরীচিকা",
-        "অপটিক্যাল ফাইবার",
-        "রংধনু",
-        "তারার প্রজ্জ্বলন"
-      ],
-      "answer": "তারার প্রজ্জ্বলন",
-      "explanation": null,
-      "reference": [
-        "রাজশাহী ক্যাডেট কলেজ"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অপটিক্যাল ফাইবার পদার্থের প্রতিসরণাঙ্ক কত?",
-      "options": [
-        "1.3",
-        "1.5",
-        "1.7",
-        "2.4"
-      ],
-      "answer": "1.7",
-      "explanation": null,
-      "reference": [
-        "সি. বো., দি. বো. ২০১৭; বাংলাদেশ নৌবাহিনী স্কুল ও কলেজ, চট্টগ্রাম"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "বাস্তব ধনাত্মক প্রথা অনুসারে সকল দূরত্ব লেন্সের কোন জায়গা থেকে পরিমাপ করা হয়?",
-      "options": [
-        "ফোকাস বিন্দু",
-        "আলোক কেন্দ্র",
-        "বক্রতল",
-        "বক্রতার কেন্দ্র"
-      ],
-      "answer": "আলোক কেন্দ্র",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২০১৭"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "",
+      "question": "উদ্দীপকের মৌলগুলোর মধ্যে—",
       "options": [
         "i ও ii",
         "ii ও iii",
@@ -1050,132 +2470,47 @@
       "answer": "ii ও iii",
       "explanation": null,
       "reference": [
-        "সীতাকুণ্ড বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
+        "কু. বো. ২৪"
       ],
       "statements": [
-        "$\\angle POQ$ আপতন কোণ",
-        "$\\angle PON'$ সংকট কোণ",
-        "$\\angle NOR$ প্রতিসরণ কোণ"
-      ],
-      "context": "চিত্রে—",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: আলোকরশ্মির প্রতিসরণ ও সংকট কোণ প্রদর্শনকারী জ্যামিতিক চিত্র",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "প্রতিসরণাঙ্ক হচ্ছে—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i ও iii",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২০২০"
-      ],
-      "statements": [
-        "একটি সংখ্যা এর কোনো একক নাই",
-        "যে কোনো মাধ্যম সাপেক্ষে শূন্য মাধ্যমের প্রতিসরণাঙ্কের মান 1 এর বেশী হয়",
-        "একটি মাধ্যমে আলোর বেগ কতগুণ কমে যায়, সেটাই হচ্ছে ঐ মাধ্যমের প্রতিসরণাঙ্ক"
+        "A-এর আয়নীকরণ শক্তি D অপেক্ষা কম",
+        "D-এর পারমাণবিক আকার Q অপেক্ষা ছোট",
+        "E, D অপেক্ষা অধিকতর সক্রিয়"
       ],
       "context": null,
       "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
+      "hasAttachment": true,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশে বিভিন্ন মৌলের অবস্থান",
+      "table": {
+        "headers": [
+          "Gr-1",
+          "Gr-16",
+          "Gr-17"
+        ],
+        "rows": [
+          [
+            "A",
+            "",
+            ""
+          ],
+          [
+            "D",
+            "",
+            "F"
+          ],
+          [
+            "E",
+            "S",
+            "Q"
+          ]
+        ]
+      },
+      "bottomContent": "[A, D, E এবং Q প্রতীকী অর্থে ব্যবহৃত]"
     },
     {
       "type": "MULTIPLE",
-      "question": "$_a\\eta_b = 2.4$ হলে —",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i ও iii",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ২০১৬"
-      ],
-      "statements": [
-        "$b$ মাধ্যম $a$ মাধ্যম অপেক্ষা ঘন",
-        "আপতন কোণ ও প্রতিসরণ কোণ সমান",
-        "$b$ মাধ্যমে আলোর বেগ কম"
-      ],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "$a$ মাধ্যম যদি $b$ মাধ্যমের সাপেক্ষে ঘন হয়, তাহলে—",
-      "options": [
-        "i ও ii",
-        "ii ও iii",
-        "i ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i ও iii",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ২০১৭"
-      ],
-      "statements": [
-        "$_a\\eta_b < 1$",
-        "$_a\\eta_b > 1$",
-        "$_b\\eta_a > 1$"
-      ],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "$A$ ও $B$ মাধ্যমে প্রতিসরণাঙ্ক যথাক্রমে 1.7 ও 2.2। $B$ মাধ্যম থেকে $A$ মাধ্যমে আলো আপতিত হলে—",
-      "options": [
-        "i",
-        "ii",
-        "i ও ii",
-        "ii ও iii"
-      ],
-      "answer": "i ও ii",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২০২৫"
-      ],
-      "statements": [
-        "একই সময়ে $A$ মাধ্যমে আলো বেশি দূর যাবে",
-        "সংকট কোণ হবে $50.6^\\circ$",
-        "আপতন কোণ অপেক্ষা প্রতিসরণ কোণ ছোট হবে"
-      ],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "পূর্ণ অভ্যন্তরীণ প্রতিফলনের শর্ত —",
+      "question": "অবস্থান্তর মৌলের ক্ষেত্রে প্রযোজ্য—",
       "options": [
         "i ও ii",
         "i ও iii",
@@ -1185,12 +2520,12 @@
       "answer": "i, ii ও iii",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ২০১৭"
+        "সি. বো. ১৭"
       ],
       "statements": [
-        "আলোক রশ্মি ঘন থেকে হালকা মাধ্যমের দিকে যায়",
-        "আপতন কোণ > ক্রান্তি কোণ",
-        "আপতন কোণ = প্রতিফলন কোণ"
+        "মৌলসমূহের নিজস্ব বর্ণ আছে",
+        "মৌলগুলো দ্বারা গঠিত যৌগ আয়নিক",
+        "পরিবর্তনশীল যোজ্যতা প্রদর্শন করে"
       ],
       "context": null,
       "isMath": false,
@@ -1201,35 +2536,8 @@
       "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "",
-      "options": [
-        "i ও ii",
-        "ii ও iii",
-        "i ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i ও iii",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ২০২৫"
-      ],
-      "statements": [
-        "বিবর্ধন এক এর চেয়ে কম হবে",
-        "$AB$ বস্তুর প্রতিবিম্ব উল্টা হবে",
-        "লেন্সের ক্ষমতা $-6.67\\text{D}$"
-      ],
-      "context": "উপরের চিত্রের আলোকে—",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: একটি অবতল লেন্সের সামনে 30 cm ফোকাস দূরত্বের অবস্থানে স্থাপিত AB বস্তু",
-      "table": null,
-      "bottomContent": null
-    },
-    {
       "type": "MULTIPLE",
-      "question": "লেন্সের ক্ষমতা ধনাত্মক হলে —",
+      "question": "অবস্থান্তর মৌলগুলো—",
       "options": [
         "i ও ii",
         "i ও iii",
@@ -1239,12 +2547,12 @@
       "answer": "i ও ii",
       "explanation": null,
       "reference": [
-        "কু. বো. ২০২০"
+        "দি. বো. ২৬"
       ],
       "statements": [
-        "লেন্সটির ফোকাস দূরত্ব ধনাত্মক হবে",
-        "লেন্সটি বাস্তব ও অবাস্তব উভয় প্রতিবিম্ব সৃষ্টি করতে পারে",
-        "লেন্সটি হ্রস্ব দৃষ্টির প্রতিকারে সহায়ক"
+        "3 নং গ্রুপ থেকে 12 নং গ্রুপে অবস্থিত",
+        "প্রভাবক হিসেবে কাজ করে",
+        "রঙিন যৌগ গঠন করে না"
       ],
       "context": null,
       "isMath": false,
@@ -1256,7 +2564,7 @@
     },
     {
       "type": "MULTIPLE",
-      "question": "লেন্সের ক্ষমতা বেশি হওয়ার অর্থ হচ্ছে—",
+      "question": "$_{26}^{57}\\text{Y}$ [এখানে Y একটি প্রতীক মাত্র কোন প্রচলিত মৌলের প্রতীক নয়]",
       "options": [
         "i ও ii",
         "i ও iii",
@@ -1266,15 +2574,15 @@
       "answer": "i, ii ও iii",
       "explanation": null,
       "reference": [
-        "সি. বো. ২০১৬; মৌলভীবাজার সরকারি উচ্চ বিদ্যালয়"
+        "চ. বো. ১৫"
       ],
       "statements": [
-        "অপসারী বা অভিসারী করতে পারার ক্ষমতা বেশি",
-        "ফোকাস দূরত্ব কম",
-        "বক্রতার ব্যাসার্ধ কম"
+        "অবস্থান্তর মৌল",
+        "নিজস্ব বর্ণ আছে",
+        "ইলেকট্রন বিন্যাস স্বাভাবিক নিয়মে হয়"
       ],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1282,25 +2590,94 @@
       "bottomContent": null
     },
     {
-      "type": "MULTIPLE",
-      "question": "একটি চশমার লেন্সের ক্ষমতা $+4\\text{ D}$ হলে—",
+      "type": "COMBINED",
+      "question": "উদ্দীপকের মৌলটি পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
+      "options": [
+        "1",
+        "2",
+        "11",
+        "12"
+      ],
+      "answer": "11",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২২"
+      ],
+      "statements": [],
+      "context": "$_{29}\\text{X}$ মৌলটির 1টি পরমাণুর ভর $1.054 \\times 10^{-22}\\text{g}$ [X প্রচলিত কোনো মৌলের প্রতীক নয়]",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "X মৌলটির ইলেকট্রন বিন্যাস সর্বশেষ উপশক্তিস্তরে কতটি ইলেকট্রন থাকে?",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": "1",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২২"
+      ],
+      "statements": [],
+      "context": "$_{29}\\text{X}$ মৌলটির 1টি পরমাণুর ভর $1.054 \\times 10^{-22}\\text{g}$ [X প্রচলিত কোনো মৌলের প্রতীক নয়]",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "P মৌলটি কত নং গ্রুপে অবস্থিত?",
+      "options": [
+        "গ্রুপ-2",
+        "গ্রুপ-8",
+        "গ্রুপ-10",
+        "গ্রুপ-18"
+      ],
+      "answer": "গ্রুপ-2",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৫"
+      ],
+      "statements": [],
+      "context": "$P = ........... (n-1)s^2 (n-1)p^6 ns^2$\n$Q = ........... (n-1)s^2 (n-1)p^6 ns^2 np^5$\n[এখানে, n = 3; P, Q মৌলের প্রকৃত প্রতীক নয়।]",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "P ও Q মৌলদ্বয়ের ক্ষেত্রে প্রযোজ্য—",
       "options": [
         "i ও ii",
         "i ও iii",
         "ii ও iii",
         "i, ii ও iii"
       ],
-      "answer": "i ও iii",
+      "answer": "ii ও iii",
       "explanation": null,
       "reference": [
-        "ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, রংপুর"
+        "ম. বো. ২৫"
       ],
       "statements": [
-        "লেন্সটির ফোকাস দূরত্ব 25 cm হবে",
-        "লেন্সটি অবতল হবে",
-        "লেন্সটি অভিসারী রশ্মিগুচ্ছে পরিণত করে"
+        "পারমাণবিক ব্যাসার্ধ – $P < Q$",
+        "আয়নীকরণ শক্তি – $P < Q$",
+        "ইলেকট্রন আসক্তি – $P < Q$"
       ],
-      "context": null,
+      "context": "$P = ........... (n-1)s^2 (n-1)p^6 ns^2$\n$Q = ........... (n-1)s^2 (n-1)p^6 ns^2 np^5$\n[এখানে, n = 3; P, Q মৌলের প্রকৃত প্রতীক নয়।]",
       "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
@@ -1310,222 +2687,43 @@
     },
     {
       "type": "COMBINED",
-      "question": "$r = 60^\\circ$ হলে,",
+      "question": "উদ্দীপকের Y মৌলটি পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
       "options": [
-        "$i = 70^\\circ$",
-        "$i < r$",
-        "$i = \\theta_c$",
-        "$i = 60^\\circ$"
+        "14",
+        "15",
+        "16",
+        "17"
       ],
-      "answer": "$i < r$",
+      "answer": "16",
       "explanation": null,
       "reference": [
-        "ব. বো. ২০১৬"
+        "ঢা. বো., সি. বো. ২৪; নওগাঁ জিলা স্কুল; নি. প. ২৫"
       ],
       "statements": [],
       "context": null,
       "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: কাচ ও বায়ু মাধ্যমের বিভেদতল MN এবং অভিলম্ব PQ",
-      "table": null,
-      "bottomContent": null
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "C",
+          "$X$",
+          "$Y$"
+        ],
+        "rows": [
+          [
+            "",
+            "$Z$",
+            "S"
+          ]
+        ]
+      },
+      "bottomContent": "[এখানে X, Y ও Z প্রতীকী অর্থে ব্যবহৃত]"
     },
     {
       "type": "COMBINED",
-      "question": "কী শর্তে আলোকরশ্মি কাচ মাধ্যমে ফিরে আসবে?",
-      "options": [
-        "$\\theta_c < 90^\\circ$",
-        "$i > \\theta_c$",
-        "$i = 90^\\circ$",
-        "$i > 90^\\circ$"
-      ],
-      "answer": "$i > \\theta_c$",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২০১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: কাচ ও বায়ু মাধ্যমের বিভেদতল MN এবং অভিলম্ব PQ",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "$a$ মাধ্যমের সাপেক্ষে $b$ মাধ্যমের প্রতিসরণাঙ্ক কত?",
-      "options": [
-        "0.8",
-        "0.125",
-        "0.08",
-        "1.25"
-      ],
-      "answer": "1.25",
-      "explanation": null,
-      "reference": [
-        "ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: 1.2 ও 1.5 প্রতিসরণাঙ্কবিশিষ্ট a ও b মাধ্যমের বিভেদতলে অভিলম্বের সাথে 30° কোণে আপতিত আলোকরশ্মি",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "সংকট কোণের মান কোনটি?",
-      "options": [
-        "$38.6^\\circ$",
-        "$38.68^\\circ$",
-        "$23.578^\\circ$",
-        "$53.13^\\circ$"
-      ],
-      "answer": "$53.13^\\circ$",
-      "explanation": null,
-      "reference": [
-        "ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: 1.2 ও 1.5 প্রতিসরণাঙ্কবিশিষ্ট a ও b মাধ্যমের বিভেদতলে অভিলম্বের সাথে 30° কোণে আপতিত আলোকরশ্মি",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "$P$ মাধ্যমের সাপেক্ষে $Q$ মাধ্যমের প্রতিসরণাঙ্ক কত?",
-      "options": [
-        "0.83",
-        "0.75",
-        "2.75",
-        "3.5"
-      ],
-      "answer": "0.75",
-      "explanation": null,
-      "reference": [
-        "গভর্নমেন্ট ল্যাবরেটরি হাই স্কুল, ঢাকা"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: n_P = 2.4 ও n_Q = 1.8 প্রতিসরণাঙ্কবিশিষ্ট P ও Q মাধ্যমের বিভেদতলে θ কোণে আপতিত আলোকরশ্মি",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "উক্ত ঘটনায়—",
-      "options": [
-        "i",
-        "ii",
-        "i ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i ও iii",
-      "explanation": null,
-      "reference": [
-        "গভর্নমেন্ট ল্যাবরেটরি হাই স্কুল, ঢাকা"
-      ],
-      "statements": [
-        "$c_P < c_Q$",
-        "আপতন কোণ > প্রতিসরণ কোণ",
-        "$\\theta = 48.59^\\circ$ হলে আলোকরশ্মি বিভেদতল ঘেঁষে যাবে"
-      ],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: n_P = 2.4 ও n_Q = 1.8 প্রতিসরণাঙ্কবিশিষ্ট P ও Q মাধ্যমের বিভেদতলে θ কোণে আপতিত আলোকরশ্মি",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "$_b\\eta_a$ এর মান কত?",
-      "options": [
-        "1.125",
-        "1.100",
-        "0.909",
-        "0.889"
-      ],
-      "answer": "1.100",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২০১৮"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: a ও b মাধ্যমের বিভেদতল PQ তে অভিলম্ব NN' এর সাথে 40° ও 45° কোণে আলোকরশ্মির প্রতিসরণ",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "",
-      "options": [
-        "i",
-        "ii",
-        "i ও iii",
-        "ii ও iii"
-      ],
-      "answer": "i ও iii",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২০১৮"
-      ],
-      "statements": [
-        "$n_a > n_b$",
-        "$c_a > c_b$",
-        "$\\theta_c = 65.37^\\circ$"
-      ],
-      "context": "চিত্র অনুসারে —",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: a ও b মাধ্যমের বিভেদতল PQ তে অভিলম্ব NN' এর সাথে 40° ও 45° কোণে আলোকরশ্মির প্রতিসরণ",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "$a$ মাধ্যমের সাপেক্ষে $b$ মাধ্যমের প্রতিসরণাঙ্ক কত?",
-      "options": [
-        "$\\frac{1}{2\\sqrt{2}}$",
-        "$\\frac{1}{2}$",
-        "$\\frac{1}{\\sqrt{2}}$",
-        "$\\sqrt{2}$"
-      ],
-      "answer": "$\\frac{1}{\\sqrt{2}}$",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২০২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: a ও b মাধ্যমের বিভেদতলে অভিলম্বের সাথে 30° ও 45° কোণে আলোকরশ্মির প্রতিসরণ",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "",
+      "question": "X, Y ও Z মৌলগুলোর ক্ষেত্রে—",
       "options": [
         "i ও ii",
         "i ও iii",
@@ -1535,47 +2733,221 @@
       "answer": "i, ii ও iii",
       "explanation": null,
       "reference": [
-        "ম. বো. ২০২৫"
+        "ঢা. বো., সি. বো. ২৪; নওগাঁ জিলা স্কুল; নি. প. ২৫"
       ],
       "statements": [
-        "শূন্য মাধ্যম সাপেক্ষে $b$ মাধ্যমের তুলনায় $a$ মাধ্যমের প্রতিসরণাঙ্ক বেশি।",
-        "আলো হালকা মাধ্যম হতে ঘন মাধ্যমে প্রবেশ করে।",
-        "আলোকরশ্মি $b$ মাধ্যম থেকে $a$ মাধ্যমে প্রবেশের ক্ষেত্রে পূর্ণ অভ্যন্তরীণ প্রতিফলন ঘটবে না।"
+        "Z পরমাণুর আকার সবচেয়ে বড়",
+        "X এর আয়নীকরণ শক্তি Z থেকে বেশি",
+        "Y এর অধাতব ধর্ম সবচেয়ে বেশি"
       ],
-      "context": "উদ্দীপকের ঘটনায়—",
+      "context": null,
       "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: a ও b মাধ্যমের বিভেদতলে অভিলম্বের সাথে 30° ও 45° কোণে আলোকরশ্মির প্রতিসরণ",
-      "table": null,
-      "bottomContent": null
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "C",
+          "$X$",
+          "$Y$"
+        ],
+        "rows": [
+          [
+            "",
+            "$Z$",
+            "S"
+          ]
+        ]
+      },
+      "bottomContent": "[এখানে X, Y ও Z প্রতীকী অর্থে ব্যবহৃত]"
     },
     {
       "type": "COMBINED",
-      "question": "উদ্দীপকের বিম্বের উচ্চতা কত হবে?",
+      "question": "X পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
       "options": [
-        "2 m",
-        "4 m",
-        "6 m",
-        "10 m"
+        "12",
+        "13",
+        "14",
+        "15"
       ],
-      "answer": "2 m",
+      "answer": "15",
       "explanation": null,
       "reference": [
-        "ম. বো. ২০২০"
+        "ম. বো. ২৬"
       ],
       "statements": [],
-      "context": "20 cm ফোকাস দূরত্বের উত্তল লেন্সের সামনের প্রধান অক্ষের উপর 40 cm দূরে 2 m উচ্চতাবিশিষ্ট একটি লক্ষ্যবস্তু স্থাপন করা হলে বিপরীত পার্শ্বে বিম্ব দেখতে পাওয়া গেল।",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "$X$",
+          "$Y$",
+          "F"
+        ],
+        "rows": [
+          [
+            "",
+            "",
+            ""
+          ],
+          [
+            "$Z$",
+            "S",
+            ""
+          ]
+        ]
+      },
+      "bottomContent": "[X, Y, Z প্রতীকী অর্থে ব্যবহৃত]"
     },
     {
       "type": "COMBINED",
-      "question": "",
+      "question": "X, Y, Z মৌলগুলোর ক্ষেত্রে—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "ii ও iii",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২৬"
+      ],
+      "statements": [
+        "শুধুমাত্র X একটি অধাতু",
+        "Y এর আকার ছোট",
+        "Z এর তড়িৎ ঋণাত্মকতার মান সবচেয়ে কম"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "$X$",
+          "$Y$",
+          "F"
+        ],
+        "rows": [
+          [
+            "",
+            "",
+            ""
+          ],
+          [
+            "$Z$",
+            "S",
+            ""
+          ]
+        ]
+      },
+      "bottomContent": "[X, Y, Z প্রতীকী অর্থে ব্যবহৃত]"
+    },
+    {
+      "type": "COMBINED",
+      "question": "M মৌলের সর্বশেষ কক্ষপথে ইলেকট্রন সংখ্যা কত?",
+      "options": [
+        "4",
+        "5",
+        "8",
+        "15"
+      ],
+      "answer": "5",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: তিনটি মৌলের পারমাণবিক সংখ্যা ও প্রতীক",
+      "table": {
+        "headers": [
+          "$_{15}M$",
+          "$_{16}Q$",
+          "$_{17}R$"
+        ],
+        "rows": []
+      },
+      "bottomContent": "[এখানে M, Q, R প্রতীকী অর্থে ব্যবহৃত]"
+    },
+    {
+      "type": "COMBINED",
+      "question": "উদ্দীপকের মৌলগুলোর মধ্যে—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২১"
+      ],
+      "statements": [
+        "R এর পারমাণবিক আকার ছোট",
+        "M এর ইলেকট্রন আসক্তি Q অপেক্ষা কম",
+        "R এর আয়নীকরণ শক্তি Q অপেক্ষা বেশি"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: তিনটি মৌলের পারমাণবিক সংখ্যা ও প্রতীক",
+      "table": {
+        "headers": [
+          "$_{15}M$",
+          "$_{16}Q$",
+          "$_{17}R$"
+        ],
+        "rows": []
+      },
+      "bottomContent": "[এখানে M, Q, R প্রতীকী অর্থে ব্যবহৃত]"
+    },
+    {
+      "type": "COMBINED",
+      "question": "কোনটি অধিক তড়িৎ ঋণাত্মক মৌল?",
+      "options": [
+        "O",
+        "G",
+        "Cl",
+        "A"
+      ],
+      "answer": "G",
+      "explanation": null,
+      "reference": [
+        "উ. বো. ২৪; হলিক্রস সরকারি মডেল স্কুল এন্ড কলেজ, ঢাকা; সিলেট ক্যাডেট কলেজ; চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ; নি. প. ২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "O",
+          "$G$"
+        ],
+        "rows": [
+          [
+            "$A$",
+            "Cl"
+          ]
+        ]
+      },
+      "bottomContent": "[এখানে A ও G প্রতীকী অর্থে ব্যবহৃত প্রচলিত কোনো মৌলের প্রতীক নয়]"
+    },
+    {
+      "type": "COMBINED",
+      "question": "A, G ও Cl মৌলগুলোর ক্ষেত্রে—",
       "options": [
         "i ও ii",
         "ii ও iii",
@@ -1585,216 +2957,341 @@
       "answer": "i ও iii",
       "explanation": null,
       "reference": [
-        "ম. বো. ২০২০"
+        "উ. বো. ২৪; হলিক্রস সরকারি মডেল স্কুল এন্ড কলেজ, ঢাকা; সিলেট ক্যাডেট কলেজ; চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ; নি. প. ২৫"
       ],
       "statements": [
-        "বাস্তব ও উল্টো",
-        "অবাস্তব ও উল্টো",
-        "বাস্তব ও সমান"
+        "G-এর আকার ছোট",
+        "A-এর অধাতব ধর্ম বেশি",
+        "A-অপেক্ষা Cl এর আয়নীকরণ শক্তি বেশি"
       ],
-      "context": "20 cm ফোকাস দূরত্বের উত্তল লেন্সের সামনের প্রধান অক্ষের উপর 40 cm দূরে 2 m উচ্চতাবিশিষ্ট একটি লক্ষ্যবস্তু স্থাপন করা হলে বিপরীত পার্শ্বে বিম্ব দেখতে পাওয়া গেল। উৎপন্ন বিম্বের প্রকৃতি হচ্ছে —",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "O",
+          "$G$"
+        ],
+        "rows": [
+          [
+            "$A$",
+            "Cl"
+          ]
+        ]
+      },
+      "bottomContent": "[এখানে A ও G প্রতীকী অর্থে ব্যবহৃত প্রচলিত কোনো মৌলের প্রতীক নয়]"
     },
     {
       "type": "COMBINED",
-      "question": "প্রতিবিম্বের দূরত্ব কত হবে?",
+      "question": "Z মৌলটি পর্যায় সারণির কোন পর্যায়ের মৌল?",
       "options": [
-        "- 60 cm",
-        "- 30 cm",
-        "12 cm",
-        "60 cm"
+        "২য়",
+        "৩য়",
+        "৪র্থ",
+        "৫ম"
       ],
-      "answer": "60 cm",
+      "answer": "৪র্থ",
       "explanation": null,
       "reference": [
-        "চ. বো. ২০২৫"
+        "সি. বো. ২৬"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: উত্তল লেন্স L' এর প্রধান অক্ষের উপর OP = 20 cm দূরত্বে অবস্থিত লক্ষ্যবস্তু এবং ফোকাস দূরত্ব OF = 15 cm",
-      "table": null,
-      "bottomContent": null
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: তিনটি মৌলের পারমাণবিক সংখ্যা ও প্রতীক",
+      "table": {
+        "headers": [
+          "$_{11}X$",
+          "$_8Y$",
+          "$_{19}Z$"
+        ],
+        "rows": []
+      },
+      "bottomContent": "[এখানে X, Y এবং Z প্রতীকী অর্থে। প্রকৃত কোনো মৌলকে নির্দেশ করে না]"
     },
     {
       "type": "COMBINED",
-      "question": "প্রতিবিম্বের আকৃতি কেমন হবে?",
+      "question": "X মৌলটি—",
       "options": [
-        "বস্তুর এক-তৃতীয়াংশ",
-        "বস্তুর তিনগুণ",
-        "বস্তুর অর্ধেক",
-        "বস্তুর দ্বিগুণ"
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
       ],
-      "answer": "বস্তুর তিনগুণ",
+      "answer": "i ও iii",
       "explanation": null,
       "reference": [
-        "চ. বো. ২০২৫"
+        "সি. বো. ২৬"
+      ],
+      "statements": [
+        "Z মৌল অপেক্ষা অধিক তড়িৎ ঋণাত্মক",
+        "সমযোজী অণু গঠন করে",
+        "পানির সাথে বিক্রিয়ায় হাইড্রোজেন গ্যাস তৈরি করে"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: তিনটি মৌলের পারমাণবিক সংখ্যা ও প্রতীক",
+      "table": {
+        "headers": [
+          "$_{11}X$",
+          "$_8Y$",
+          "$_{19}Z$"
+        ],
+        "rows": []
+      },
+      "bottomContent": "[এখানে X, Y এবং Z প্রতীকী অর্থে। প্রকৃত কোনো মৌলকে নির্দেশ করে না]"
+    },
+    {
+      "type": "COMBINED",
+      "question": "L এর পারমাণবিক সংখ্যা কত?",
+      "options": [
+        "14",
+        "15",
+        "16",
+        "17"
+      ],
+      "answer": "15",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ১৬"
       ],
       "statements": [],
       "context": null,
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: উত্তল লেন্স L' এর প্রধান অক্ষের উপর OP = 20 cm দূরত্বে অবস্থিত লক্ষ্যবস্তু এবং ফোকাস দূরত্ব OF = 15 cm",
-      "table": null,
-      "bottomContent": null
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির একটি খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "",
+          "$A$",
+          "$B$",
+          "$D$",
+          "$E$",
+          "F",
+          "$G$"
+        ],
+        "rows": [
+          [
+            "",
+            "$M$",
+            "",
+            "",
+            "$L$",
+            "",
+            ""
+          ]
+        ]
+      },
+      "bottomContent": "[A, B, D, E, G, M, L প্রতীকী অর্থে মৌলের প্রতীক]"
     },
     {
       "type": "COMBINED",
-      "question": "",
+      "question": "উদ্দীপকের—",
       "options": [
-        "i",
-        "ii",
+        "i ও ii",
+        "i ও iii",
         "ii ও iii",
         "i, ii ও iii"
       ],
       "answer": "i, ii ও iii",
       "explanation": null,
       "reference": [
-        "য. বো. ২০১৬"
+        "কু. বো. ১৬"
       ],
       "statements": [
-        "আকারে ছোট",
-        "বাস্তব",
-        "উল্টো"
+        "D এর আয়নীকরণ শক্তি E অপেক্ষা বেশি",
+        "F এর তড়িৎ ঋণাত্মকতা সবচেয়ে বেশি",
+        "L এর আয়নীকরণ শক্তি E অপেক্ষা কম"
       ],
-      "context": "$A$ স্থানে লক্ষ্যবস্তুর অবস্থানের জন্য বিম্ব কেমন হবে?",
+      "context": null,
       "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: লেন্স-১ (উত্তল লেন্স যার প্রধান অক্ষে A, B, C অবস্থান চিহ্নিত) এবং লেন্স-২ (অবতল লেন্স)",
-      "table": null,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির একটি খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "",
+          "$A$",
+          "$B$",
+          "$D$",
+          "$E$",
+          "F",
+          "$G$"
+        ],
+        "rows": [
+          [
+            "",
+            "$M$",
+            "",
+            "",
+            "$L$",
+            "",
+            ""
+          ]
+        ]
+      },
+      "bottomContent": "[A, B, D, E, G, M, L প্রতীকী অর্থে মৌলের প্রতীক]"
+    },
+    {
+      "type": "COMBINED",
+      "question": "X মৌলটি পর্যায় সারণির কোন পর্যায়ে—",
+      "options": [
+        "৬ষ্ঠ",
+        "৫ম",
+        "৪র্থ",
+        "৩য়"
+      ],
+      "answer": "৩য়",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২২"
+      ],
+      "statements": [],
+      "context": "(এখানে X ও Y প্রতীকী অর্থে প্রচলিত কোনো মৌলের প্রতীক নয়)",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির একটি গ্রুপের খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "Be"
+        ],
+        "rows": [
+          [
+            "$X$"
+          ],
+          [
+            "$Y$"
+          ]
+        ]
+      },
       "bottomContent": null
     },
     {
       "type": "COMBINED",
-      "question": "",
+      "question": "উল্লিখিত মৌলগুলোর—",
       "options": [
-        "i",
-        "ii",
+        "i ও ii",
+        "ii ও iii",
         "i ও iii",
         "i, ii ও iii"
       ],
       "answer": "i ও iii",
       "explanation": null,
       "reference": [
-        "য. বো. ২০১৬"
+        "চ. বো. ২২"
       ],
       "statements": [
-        "চিত্র-১, $C$ অবস্থানের জন্য অসদ বিম্ব হবে",
-        "চিত্র-১, $B$ অবস্থানের জন্য অসদ বিম্ব হবে",
-        "চিত্র-২, সর্বদা অসদ বিম্ব হবে"
+        "সর্বশেষ স্তরে দুইটি ইলেকট্রন আছে",
+        "পারমাণবিক আকার উপর থেকে নিচে হ্রাস পায়",
+        "একই রকম বিক্রিয়া প্রদর্শন করে"
       ],
-      "context": "উপরের চিত্রগুলির জন্য —",
+      "context": "(এখানে X ও Y প্রতীকী অর্থে প্রচলিত কোনো মৌলের প্রতীক নয়)",
       "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: লেন্স-১ (উত্তল লেন্স যার প্রধান অক্ষে A, B, C অবস্থান চিহ্নিত) এবং লেন্স-২ (অবতল লেন্স)",
-      "table": null,
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির একটি গ্রুপের খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "Be"
+        ],
+        "rows": [
+          [
+            "$X$"
+          ],
+          [
+            "$Y$"
+          ]
+        ]
+      },
       "bottomContent": null
     },
     {
       "type": "COMBINED",
-      "question": "$A$ লেন্সের ক্ষমতা কত?",
+      "question": "X মৌলটি পর্যায় সারণির কোন পর্যায়ে?",
       "options": [
-        "0.0166 D",
-        "-0.033 D",
-        "1.67 D",
-        "-3.33 D"
+        "৩য়",
+        "৪র্থ",
+        "৫ম",
+        "৬ষ্ঠ"
       ],
-      "answer": "-3.33 D",
+      "answer": "৫ম",
       "explanation": null,
       "reference": [
-        "চ. বো. ২০২৪; উদয়ন মাধ্যমিক বিদ্যালয়, বরিশাল"
+        "ঢা. বো. ২৪; ব.বো. ১৬"
       ],
       "statements": [],
       "context": null,
       "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: 60 cm বক্রতার ব্যাসার্ধবিশিষ্ট অবতল লেন্স A এবং 50 cm বক্রতার ব্যাসার্ধবিশিষ্ট উত্তল লেন্স B",
-      "table": null,
-      "bottomContent": null
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির একটি গ্রুপের খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "$_{19}K$"
+        ],
+        "rows": [
+          [
+            "$X$"
+          ],
+          [
+            "$Y$"
+          ],
+          [
+            "$Z$"
+          ]
+        ]
+      },
+      "bottomContent": "[এখানে প্রতীকী অর্থে, প্রচলিত কোনো মৌলের প্রতীক নয়]"
     },
     {
       "type": "COMBINED",
-      "question": "",
+      "question": "উল্লিখিত মৌলগুলির—",
       "options": [
-        "i",
-        "ii",
         "i ও ii",
-        "ii ও iii"
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
       ],
-      "answer": "i ও ii",
+      "answer": "i ও iii",
       "explanation": null,
       "reference": [
-        "চ. বো. ২০২৪; উদয়ন মাধ্যমিক বিদ্যালয়, বরিশাল"
+        "ঢা. বো. ২৪; ব.বো. ১৬"
       ],
       "statements": [
-        "ক্ষমতা $+4\\text{D}$",
-        "সমান্তরাল রশ্মিগুচ্ছকে প্রধান অক্ষে মিলিত করার যোগ্যতা রয়েছে",
-        "ফোকাস দূরত্ব 0.5 m"
+        "সর্বশেষ স্তরে 1টি ইলেকট্রন আছে",
+        "পারমাণবিক আকার ক্রমান্বয়ে হ্রাস পায়",
+        "সক্রিয়তা ক্রমান্বয়ে বৃদ্ধি পায়"
       ],
-      "context": "লেন্স $B$ এর—",
+      "context": null,
       "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: 60 cm বক্রতার ব্যাসার্ধবিশিষ্ট অবতল লেন্স A এবং 50 cm বক্রতার ব্যাসার্ধবিশিষ্ট উত্তল লেন্স B",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "লেন্সটির ক্ষমতা কত?",
-      "options": [
-        "-0.025 D",
-        "-2.5 D",
-        "+0.025 D",
-        "+2.5 D"
-      ],
-      "answer": "+2.5 D",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২০১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: একটি উত্তল লেন্স L' এর প্রধান অক্ষের সমান্তরাল আলোকরশ্মিগুচ্ছ লেন্স থেকে 40 cm দূরে প্রধান ফোকাসে মিলিত হচ্ছে",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "লেন্স থেকে 15 cm দূরত্বে কোনো বস্তু স্থাপন করলে এর বিম্বের আকৃতি ও প্রকৃতি কীরূপ হবে?",
-      "options": [
-        "সদ ও খর্বিত",
-        "অসদ ও খর্বিত",
-        "সদ ও বিবর্ধিত",
-        "অসদ ও বিবর্ধিত"
-      ],
-      "answer": "অসদ ও বিবর্ধিত",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২০১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: একটি উত্তল লেন্স L' এর প্রধান অক্ষের সমান্তরাল আলোকরশ্মিগুচ্ছ লেন্স থেকে 40 cm দূরে প্রধান ফোকাসে মিলিত হচ্ছে",
-      "table": null,
-      "bottomContent": null
+      "attachmentType": "TABLE",
+      "attachmentDescription": "ছক: পর্যায় সারণির একটি গ্রুপের খণ্ডিত অংশ",
+      "table": {
+        "headers": [
+          "$_{19}K$"
+        ],
+        "rows": [
+          [
+            "$X$"
+          ],
+          [
+            "$Y$"
+          ],
+          [
+            "$Z$"
+          ]
+        ]
+      },
+      "bottomContent": "[এখানে প্রতীকী অর্থে, প্রচলিত কোনো মৌলের প্রতীক নয়]"
     }
   ]
 }

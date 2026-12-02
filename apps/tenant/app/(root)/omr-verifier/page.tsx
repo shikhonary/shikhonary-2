@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { UnderDevelopmentView } from "@/components/under-development-view"
+import { OmrVerifierView } from "@/modules/omr-verifier/components/omr-verifier-view"
 
 export const metadata: Metadata = {
   title: "ওএমআর ভেরিফায়ার | শিখনারী পোর্টাল",
@@ -8,11 +8,8 @@ export const metadata: Metadata = {
 
 export default function OmrVerifierPage() {
   return (
-    <UnderDevelopmentView
-      title="ওএমআর শিট ভেরিফায়ার"
-      description="স্মার্টফোন ক্যামেরা বা সাধারণ স্ক্যানার দিয়ে শিক্ষার্থীদের নৈর্ব্যক্তিক ওএমআর উত্তরপত্র স্বয়ংক্রিয়ভাবে যাচাই করুন।"
-      iconName="scan"
-      badgeText="উন্নয়ন চলছে"
-    />
+    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-200">
+      <OmrVerifierView />
+    </div>
   )
 }

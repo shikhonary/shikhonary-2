@@ -1,10 +1,303 @@
 {
-  "chapterTitle": "আলোর প্রতিসরণ",
+  "subjectId": "cmx5zaibk0000cstolbxog3sf",
+  "className": "Nine",
+  "chapterTitle": "পর্যায় সারণি",
   "questions": [
     {
-      "question": "আলোর প্রতিসরণ বলতে কী বোঝায়?",
+      "question": "পর্যায় সারণিতে Cu এর অবস্থান নির্ণয় করো।",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "লালবাগ সরকারি মডেল স্কুল এন্ড কলেজ, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "পর্যায় সারণিতে $N^{3-}$ আয়নের অবস্থান নির্ণয় করো।",
+      "answer": null,
+      "reference": [
+        "সিলেট ক্যাডেট কলেজ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "পর্যায় সারণির মূল ভিত্তি– ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "গভর্নমেন্ট ল্যাবরেটরি হাই স্কুল, ঢাকা",
+        "মজিদ জরিনা ফাউন্ডেশন স্কুল এন্ড কলেজ, শরীয়তপুর",
+        "শেরপুর সরকারি ভিক্টোরিয়া একাডেমী",
+        "সিলেট ক্যান্টনমেন্ট পাবলিক স্কুল এন্ড কলেজ",
+        "ফেনী সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "ভরসংখ্যা পর্যায় সারণির মূল ভিত্তি নয়– ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "ম. বো. ২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "হিলিয়ামকে গ্রুপ-2 এ রাখা হয়নি কেন? ব্যাখ্যা করো। বা, গ্রুপ নির্ণয়ে He মৌলটি ব্যতিক্রম কেন? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "রংপুর ক্যাডেট কলেজ",
+        "বিন্দুবাসিনী সরকারি বালক উচ্চ বিদ্যালয়, টাঙ্গাইল",
+        "লায়ন্স স্কুল এন্ড কলেজ, রংপুর"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "He কে Gr-18 তে রাখা হয় কেন?",
+      "answer": null,
+      "reference": [
+        "চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "H কে পর্যায় সারণির 1 নং গ্রুপে স্থান দেওয়ার যৌক্তিক কারণ ব্যাখ্যা করো। অথবা, হাইড্রোজেনকে পর্যায় সারণিতে ক্ষার ধাতুর সাথে স্থান দেওয়া হয় কেন? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "ক্যান্টনমেন্ট পাবলিক স্কুল এন্ড কলেজ মোমেনশাহী, ময়মনসিংহ",
+        "চ. বো. ২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "পর্যায় সারণিতে হাইড্রোজেনের অবস্থান ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "কু. বো. ২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "“পারমাণবিক ব্যাসার্ধ” একটি পর্যায়বৃত্ত ধর্ম– ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "ঝিনাইদহ ক্যাডেট কলেজ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "ক্যালসিয়াম ও ম্যাগনেশিয়ামের মধ্যে কোনটি আকারে বড়? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "চ. বো. ২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "$Li^+$ এর আকার Li থেকে ছোট কেন? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "য. বো. ২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "K, $K^+$-এর মধ্যে কোনটির আকার বড় এবং কেন?",
+      "answer": null,
+      "reference": [
+        "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "$Na^+$ অপেক্ষা $O^{2-}$ এর আকার বড় কেন– ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "জালালাবাদ ক্যান্টনমেন্ট পাবলিক স্কুল এন্ড কলেজ, সিলেট"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "Fe অপেক্ষা Br এর তড়িৎ ঋণাত্মকতা বেশি কেন?",
+      "answer": null,
+      "reference": [
+        "সরকারি অগ্রগামী বালিকা উচ্চ বিদ্যালয়, সিলেট"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "সোডিয়ামের তড়িৎ ঋণাত্মকতা ক্লোরিনের চেয়ে কম কেন?",
+      "answer": null,
+      "reference": [
+        "রংপুর ক্যাডেট কলেজ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "F এবং Cl এর মধ্যে ইলেকট্রন আসক্তি কোনটির বেশি ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "রাজেন্দ্রপুর ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, গাজীপুর",
+        "গাজীপুর ক্যান্টনমেন্ট বোর্ড আন্তঃ উচ্চ বিদ্যালয়"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "আয়নিকরণ শক্তি একটি পর্যায়বৃত্ত ধর্ম–ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "গভ. মুসলিম হাই স্কুল, চট্টগ্রাম"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "নাইট্রোজেনের চেয়ে অক্সিজেনের আয়নিকরণ শক্তির মান কম কেন? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "কুমিল্লা জিলা স্কুল",
+        "ময়মনসিংহ জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "সাধারণ অবস্থায় $Na^+$ গঠিত হলেও $Na^{2+}$ গঠিত হয় না কেন? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "গভর্নমেন্ট ল্যাবরেটরী হাই স্কুল, ময়মনসিংহ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "সোডিয়ামকে ক্ষারধাতু বলা হয় কেন? অথবা, Na ধাতুকে ক্ষার ধাতু বলা হয় কেন?",
+      "answer": null,
+      "reference": [
+        "ঢাকা রেসিডেনসিয়াল মডেল কলেজ",
+        "সফিউদ্দিন সরকার একাডেমী এন্ড কলেজ, টঙ্গী, গাজীপুর",
+        "ঢা. বো. ২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "Rb-কে ক্ষার ধাতু বলা হয় কেন?",
+      "answer": null,
+      "reference": [
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "মৃৎক্ষার ধাতু কী ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "উত্তরা মডেল কলেজ, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "Ca কে মৃৎক্ষার ধাতু বলা হয় কেন?",
+      "answer": null,
+      "reference": [
+        "রাজশাহী ক্যাডেট কলেজ",
+        "রাজেন্দ্রপুর ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, গাজীপুর",
+        "ভোলা সরকারি উচ্চ বিদ্যালয়"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "মুদ্রা ধাতু বলতে কী বোঝ?",
+      "answer": null,
+      "reference": [
+        "পিরোজপুর সরকারি উচ্চ বিদ্যালয়"
+      ],
       "difficulty": "EASY",
       "isMath": false,
       "hasAttachment": false,
@@ -12,259 +305,11 @@
       "attachmentDescription": null
     },
     {
-      "question": "গ্লাসের পানিতে পেন্সিল ডোবালে বেঁকে গিয়েছে বলে মনে হয় কিন্তু তেলে ডোবালে ভেঙে গিয়েছে বলে মনে হয়। এমনটি মনে হওয়ার কারণ ব্যাখ্যা করো।",
+      "question": "অবস্থান্তর মৌল বলতে কী বোঝায়?",
       "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "একটি কাচের গ্লাসে কয়েন রেখে পানি ঢালতে থাকলে ধীরে ধীরে তা উপরে উঠে যাচ্ছে বলে মনে হয় কেন? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "একটি কাচদণ্ডকে গ্লিসারিনে নিমজ্জিত করলে দেখা যায় না কেন? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "প্রতিসরণাঙ্ক আপতন কোণের উপর নির্ভর করে না- ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "স্নেলের সূত্রটি ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "নির্দিষ্ট বর্ণের আলোর জন্য নির্দিষ্ট দুটি মাধ্যমের আপেক্ষিক প্রতিসরণাঙ্ক সর্বদা ধ্রুব সংখ্যা হয় কেন? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "বিভিন্ন মাধ্যমে আলোর বেগ পরিবর্তনের সাথে আলোর প্রতিসরণের ঘটনা ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "ঘন মাধ্যমে আলোর বেগ কম হয় কেন? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "ঘন মাধ্যমে আলোর বেগ কম, এ রকম অবস্থায় কোনো কিছু কি আলো থেকে দ্রুত যেতে পারবে?",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "মরীচিকা কীভাবে সৃষ্টি হয় ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "চিত্রের সাহায্যে পূর্ণ অভ্যন্তরীণ প্রতিফলন ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: ঘন মাধ্যম থেকে হালকা মাধ্যমে আলোক রশ্মির পূর্ণ অভ্যন্তরীণ প্রতিফলন"
-    },
-    {
-      "question": "বিকেল বেলায় রংধনু স্পষ্ট দেখা যায় কেন?",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "রংধনু সৃষ্টির জন্য বাতাসে পানির কণা থাকতে হয় কেন?",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "এক টুকরা কাচের চেয়ে এক টুকরা হীরার সংকট কোণের মান কম কেন?",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সংকট কোণ ও প্রতিসরণাঙ্কের মধ্যে সম্পর্ক দেখাও।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "হীরকের ক্রান্তি কোণ ২৪° বলতে কী বোঝ?",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "অপটিক্যাল ফাইবারে কীভাবে তথ্য স্থানান্তরিত হয়? অথবা, টেলিকমিউনিকেশনে আলোর প্রতিসরণ কীভাবে ব্যবহৃত হয়? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "প্রিজম ও লেন্সের মধ্যে দুটি পার্থক্য লেখো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "উত্তল লেন্সকে অভিসারী লেন্স বলা হয় কেন ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "অবতল লেন্সের ফোকাস দূরত্ব ঋণাত্মক কেন ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "উত্তল ও অবতল লেন্সের মধ্যে দুটি পার্থক্য লিখো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "কোনো উত্তল লেন্সে বস্তুর নির্দিষ্ট অবস্থানের জন্য ফোকাস দূরত্ব ও বিবর্ধনের মধ্যে সম্পর্ক নির্ণয় করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "অবতল লেন্সের ফোকাস দূরত্ব অবাস্তব কেন?",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "দর্পণ ও লেন্সের মধ্যে পার্থক্য লেখো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "একটি কাঠির অগ্রভাগে আগুন জ্বালিয়ে কাঠিটিকে দ্রুত ঘুরালে আগুনের বৃত্তাকার বলয় দেখা যায় কেন- ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "অভিসারী ও অপসারী লেন্স বলতে কী বোঝায়?",
-      "answer": null,
-      "reference": [],
+      "reference": [
+        "রাজেন্দ্রপুর ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, গাজীপুর"
+      ],
       "difficulty": "EASY",
       "isMath": false,
       "hasAttachment": false,
@@ -272,9 +317,11 @@
       "attachmentDescription": null
     },
     {
-      "question": "লেন্সের ক্ষমতা ধনাত্মক বা ঋণাত্মক হয় কেন? লেখো।",
+      "question": "সকল d-ব্লক মৌল অবস্থান্তর মৌল নয়– ব্যাখ্যা করো।",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "বরিশাল ক্যাডেট কলেজ"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -282,19 +329,11 @@
       "attachmentDescription": null
     },
     {
-      "question": "প্রধান ফোকাস বলতে কী বোঝ?",
+      "question": "Mn কে অবস্থান্তর মৌল বলা হয়– ব্যাখ্যা করো।",
       "answer": null,
-      "reference": [],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "কোনো লেন্সের ফোকাস দূরত্ব কমালে, ঐ লেন্সের সামনে রাখা বস্তুকে আরও বড় দেখায় কেন? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [],
+      "reference": [
+        "দি. বো. ২০২৬"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
@@ -302,11 +341,103 @@
       "attachmentDescription": null
     },
     {
-      "question": "লেন্সের ক্ষমতা ফোকাস দূরত্বের উপর কীভাবে নির্ভর করে।",
+      "question": "নিকেল একটি অবস্থান্তর মৌল কেন? ব্যাখ্যা করো।",
       "answer": null,
-      "reference": [],
+      "reference": [
+        "দিনাজপুর জিলা স্কুল"
+      ],
       "difficulty": "MEDIUM",
       "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "Sc ও Zn অবস্থান্তর মৌল নয় কেন?",
+      "answer": null,
+      "reference": [
+        "সেন্ট প্লাসিডস স্কুল এন্ড কলেজ, চট্টগ্রাম",
+        "অন্নদা সরকারি উচ্চ বিদ্যালয়, ব্রাহ্মণবাড়িয়া",
+        "ফেনী সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "Sc মৌলটি d-ব্লক হলেও অবস্থান্তর মৌল নয়–ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "রাজশাহী কলেজিয়েট স্কুল, রাশা."
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "Fe একটি অবস্থান্তর ধাতু কেন?",
+      "answer": null,
+      "reference": [
+        "ময়মনসিংহ গার্লস ক্যাডেট কলেজ",
+        "ফেনী গার্লস ক্যাডেট কলেজ",
+        "ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, রংপুর"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "He নিষ্ক্রিয় গ্যাস কেন? ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল",
+        "গভ. মুসলিম হাই স্কুল, চট্টগ্রাম"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "ক্লোরিনকে হ্যালোজেন বলার কারণ ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "সি. বো. ২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "Mg ও Ca যে একই গ্রুপের মৌল তা বিক্রিয়ার সাহায্যে ব্যাখ্যা করো। বা, Mg ও Ca একই ধর্ম প্রদর্শন করে– ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "কুমিল্লা মডার্ন হাই স্কুল",
+        "আদমজী ক্যান্টনমেন্ট পাবলিক স্কুল, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "$Al_2O_3$ একটি উভধর্মী অক্সাইড– ব্যাখ্যা করো।",
+      "answer": null,
+      "reference": [
+        "চিটাগাং আইডিয়াল হাই স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null

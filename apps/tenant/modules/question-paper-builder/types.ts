@@ -175,6 +175,7 @@ export interface PaperSettings {
   omrSettings: {
     columns: 2 | 3 | 4;
     includeRollNumber: boolean;
+    includeSetCode?: boolean;
   };
 }
 

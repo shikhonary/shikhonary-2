@@ -577,6 +577,7 @@ export const patchQuestionPaperSettingsSchema = z.object({
         .object({
           columns: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
           includeRollNumber: z.boolean().optional(),
+          includeSetCode: z.boolean().optional(),
         })
         .optional(),
       dismissedSectionIds: z.array(z.string()).optional(),

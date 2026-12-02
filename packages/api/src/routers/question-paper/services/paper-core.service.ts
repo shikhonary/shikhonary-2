@@ -22,6 +22,7 @@ import type {
 import { logHistory } from "./helpers/history-logger"
 import { syncMarkDistribution } from "./helpers/totals-calculator"
 import { freezeQuestionSnapshots } from "./helpers/snapshot-freezer"
+import { syncQuestionPaperAnswerKey } from "../../omr/omr-paper-key.helper"
 
 export async function listQuestionPapers(
   tenantDb: TenantPrismaClient,
@@ -1560,6 +1561,9 @@ export async function updateQuestionPaper(
   if (data.status === "Published" && existing.status !== "Published") {
     action = "PUBLISHED"
     await freezeQuestionSnapshots(db, tenantDb, id)
+    await syncQuestionPaperAnswerKey(db, tenantDb, { questionPaperId: id })
+  } else if (updated.status === "Published") {
+    await syncQuestionPaperAnswerKey(db, tenantDb, { questionPaperId: id })
   } else if (data.status === "Draft" && existing.status === "Published") {
     action = "UNPUBLISHED"
   } else if (data.isTemplate && !existing.isTemplate) {
@@ -2118,7 +2122,7 @@ export async function patchQuestionPaperSettings(
 
   if (patchData.omrSettings) {
     mergedSettings.omrSettings = {
-      ...(currentSettings.omrSettings || { columns: 3, includeRollNumber: true }),
+      ...(currentSettings.omrSettings || { columns: 3, includeRollNumber: true, includeSetCode: false }),
       ...patchData.omrSettings,
     }
   }

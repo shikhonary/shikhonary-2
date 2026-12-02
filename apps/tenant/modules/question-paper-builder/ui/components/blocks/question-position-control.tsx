@@ -42,12 +42,11 @@ export const QuestionPositionControl: React.FC<QuestionPositionControlProps> = (
 }) => {
   const storePaperId = useBuilderStore((state) => state.paperId);
   const isPublished = useBuilderStore((state) => state.isPublished);
+  const { mutateAsync: reorderQuestions, isPending: isReordering } = useReorderQuestions();
+  const { mutateAsync: swapAlternative, isPending: isSwapping } = useSwapAlternativeQuestion();
   const effectivePaperId = paperId || storePaperId || "";
 
   if (isPublished) return null;
-
-  const { mutateAsync: reorderQuestions, isPending: isReordering } = useReorderQuestions();
-  const { mutateAsync: swapAlternative, isPending: isSwapping } = useSwapAlternativeQuestion();
 
   const isLoading = isReordering || isSwapping;
   const hasAlternatives = Array.isArray(alternatives) && alternatives.length > 0;

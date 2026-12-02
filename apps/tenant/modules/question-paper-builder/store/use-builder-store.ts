@@ -127,6 +127,7 @@ const defaultSettings: PaperSettings = {
   omrSettings: {
     columns: 3,
     includeRollNumber: true,
+    includeSetCode: false,
   },
 
   mcqStatementColumns: 1,

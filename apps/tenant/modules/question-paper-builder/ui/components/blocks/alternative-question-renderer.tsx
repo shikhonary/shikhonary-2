@@ -83,10 +83,11 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
     return paper?.subjects?.flatMap((s: any) => s.distributions || []) || [];
   }, [paper]);
 
-  if (!alternatives || alternatives.length === 0) return null;
-
   const storeSettings = useBuilderStore((state) => state.settings);
   const isPublished = useBuilderStore((state) => state.isPublished);
+
+  if (!alternatives || alternatives.length === 0) return null;
+
   const activeSettings = settings || storeSettings;
 
   const questionStyle = {

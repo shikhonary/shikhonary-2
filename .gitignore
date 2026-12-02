@@ -53,3 +53,9 @@ service-account*.json
 
 # local agent configs
 .agents/
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/

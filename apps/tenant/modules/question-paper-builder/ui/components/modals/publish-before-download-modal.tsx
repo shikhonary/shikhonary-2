@@ -16,7 +16,7 @@ interface PublishBeforeDownloadModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   paperTitle?: string;
-  actionType?: "download" | "generate-sets";
+  actionType?: "download" | "download-omr" | "generate-sets";
   onConfirm: () => void;
   isLoading?: boolean;
 }
@@ -30,6 +30,7 @@ export const PublishBeforeDownloadModal: React.FC<PublishBeforeDownloadModalProp
   isLoading = false,
 }) => {
   const isGenerateSets = actionType === "generate-sets";
+  const isDownloadOmr = actionType === "download-omr";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -42,12 +43,18 @@ export const PublishBeforeDownloadModal: React.FC<PublishBeforeDownloadModalProp
             </div>
             <div>
               <DialogTitle className="text-base sm:text-lg font-bold font-headline text-foreground leading-snug">
-                {isGenerateSets ? "পাবলিশ ও সেট তৈরি" : "পাবলিশ ও ডাউনলোড"}
+                {isGenerateSets
+                  ? "পাবলিশ ও সেট তৈরি"
+                  : isDownloadOmr
+                    ? "পাবলিশ ও OMR ডাউনলোড"
+                    : "পাবলিশ ও ডাউনলোড"}
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground font-body mt-0.5">
                 {isGenerateSets
                   ? "সেট তৈরি করার আগে প্রশ্নপত্রটি ফাইনাল ও পাবলিশ হবে"
-                  : "ডাউনলোড করার আগে প্রশ্নপত্রটি ফাইনাল ও পাবলিশ হবে"}
+                  : isDownloadOmr
+                    ? "OMR শিট ডাউনলোডের আগে প্রশ্নপত্রটি পাবলিশ ও উত্তর কী লক হবে"
+                    : "ডাউনলোড করার আগে প্রশ্নপত্রটি ফাইনাল ও পাবলিশ হবে"}
               </DialogDescription>
             </div>
           </div>
@@ -73,7 +80,9 @@ export const PublishBeforeDownloadModal: React.FC<PublishBeforeDownloadModalProp
             <p className="text-xs leading-relaxed opacity-90">
               {isGenerateSets
                 ? "মাল্টিপল সেট তৈরি করার পর প্রশ্নপত্রটি স্বয়ংক্রিয়ভাবে ফাইনাল ও 'পাবলিশড (Published)' হিসেবে সেভ হবে।"
-                : "প্রশ্নপত্রটি ডাউনলোড করলে এটি স্বয়ংক্রিয়ভাবে ফাইনাল ও 'পাবলিশড (Published)' হিসেবে সেভ হবে।"}
+                : isDownloadOmr
+                  ? "OMR শিট ডাউনলোড করলে প্রশ্নপত্রটি 'পাবলিশড (Published)' হবে এবং এর স্থায়ী উত্তরপত্র কী (Answer Key) সংরক্ষিত হবে।"
+                  : "প্রশ্নপত্রটি ডাউনলোড করলে এটি স্বয়ংক্রিয়ভাবে ফাইনাল ও 'পাবলিশড (Published)' হিসেবে সেভ হবে।"}
             </p>
             <div className="flex items-start gap-1.5 pt-1 text-[11px] text-amber-700 dark:text-amber-300/90 font-medium">
               <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" />

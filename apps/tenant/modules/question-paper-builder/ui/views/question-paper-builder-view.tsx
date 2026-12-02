@@ -7,7 +7,7 @@ import { BuilderAiPanel } from "../components/sidebar/builder-ai-panel";
 import { BuilderCanvas } from "../components/canvas/builder-canvas";
 import { FloatingFormatToolbar } from "../components/toolbar/floating-format-toolbar";
 import { Button } from "@workspace/ui/components/button";
-import { ArrowLeft, Loader2, Save, Copy, Download, SlidersHorizontal, Sparkles, Lock, AlertTriangle, Pen, Coins } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Copy, Download, SlidersHorizontal, Sparkles, Lock, AlertTriangle, FileCheck2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@workspace/ui/components/sonner";
 import {
@@ -98,7 +98,7 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
   const [showIncompleteModal, setShowIncompleteModal] = useState(false);
   const [incompleteActionType, setIncompleteActionType] = useState<"download" | "generate-sets">("download");
   const [showPublishModal, setShowPublishModal] = useState(false);
-  const [publishActionType, setPublishActionType] = useState<"download" | "generate-sets">("download");
+  const [publishActionType, setPublishActionType] = useState<"download" | "download-omr" | "generate-sets">("download");
   const [isSettingsSheetOpen, setIsSettingsSheetOpen] = useState(false);
   const [isAiSheetOpen, setIsAiSheetOpen] = useState(false);
   const lastRehydratedCounter = useRef(-1);
@@ -115,7 +115,7 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
       subjects: paperQuery.subjects,
     }) || paperQuery.title;
   }, [paperQuery]);
-  const { downloadAsPdf, isDownloading } = useDownloadPaper({ paperTitle: effectivePaperTitle });
+  const { downloadAsPdf, downloadOmrAsPdf, isDownloading } = useDownloadPaper({ paperTitle: effectivePaperTitle });
 
   const incompleteDistributions = React.useMemo(() => {
     if (!distributionStatuses || distributionStatuses.length === 0) return [];
@@ -168,6 +168,54 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
     downloadAsPdf();
   };
 
+  const handleOmrDownloadClick = React.useCallback(async () => {
+    if (isDownloading) return;
+
+    const currentSettings = useBuilderStore.getState().settings;
+    if (!currentSettings.showOMRSheet) {
+      toast.error("প্রথমে সেটিংস থেকে OMR শিট যুক্ত করুন।");
+      return;
+    }
+
+    if (!isPaperComplete) {
+      setIncompleteActionType("download");
+      setShowIncompleteModal(true);
+      return;
+    }
+
+    if (paperQuery?.status !== "Published") {
+      setPublishActionType("download-omr");
+      setShowPublishModal(true);
+      return;
+    }
+
+    try {
+      await updateSettingsMutation({ id: paperId, settings: currentSettings });
+      markSaved();
+    } catch (e) {
+      console.error(e);
+    }
+
+    downloadOmrAsPdf();
+  }, [
+    isDownloading,
+    isPaperComplete,
+    paperQuery?.status,
+    paperId,
+    updateSettingsMutation,
+    markSaved,
+    downloadOmrAsPdf,
+  ]);
+
+  useEffect(() => {
+    const onRequestOmr = () => {
+      setIsSettingsSheetOpen(false);
+      void handleOmrDownloadClick();
+    };
+    window.addEventListener("shikhonary:request-omr-download", onRequestOmr);
+    return () => window.removeEventListener("shikhonary:request-omr-download", onRequestOmr);
+  }, [handleOmrDownloadClick]);
+
   const handleGenerateSetsClick = async () => {
     if (!isPaperComplete) {
       setIncompleteActionType("generate-sets");
@@ -206,12 +254,16 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
         id: paperId,
         status: "Published",
       });
+      useBuilderStore.getState().setPaperStatus("Published");
 
       setShowPublishModal(false);
 
       if (publishActionType === "generate-sets") {
         toast.success("প্রশ্নপত্র সফলভাবে সেভ ও পাবলিশ হয়েছে");
         setShowGenerateModal(true);
+      } else if (publishActionType === "download-omr") {
+        toast.success("প্রশ্নপত্র পাবলিশ হয়েছে — OMR PDF তৈরি হচ্ছে");
+        downloadOmrAsPdf({ bypassPublishCheck: true });
       } else {
         toast.success("প্রশ্নপত্র সফলভাবে সেভ ও পাবলিশ হয়েছে");
         downloadAsPdf();
@@ -355,30 +407,6 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
             </Link>
           </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            asChild
-            className="h-8.5 sm:h-9 px-2 sm:px-2.5 rounded-xl border-border bg-card hover:bg-muted text-xs font-bold font-headline text-foreground cursor-pointer gap-1 sm:gap-1.5 shrink-0 shadow-2xs transition-all active:scale-95"
-          >
-            <Link href={`/question-papers/${paperId}/edit`} title="প্রশ্নপত্রের বিবরণ ও মানবণ্টন সম্পাদনা করুন">
-              <Pen className="w-3.5 h-3.5 text-muted-foreground" />
-              <span className="hidden md:inline">কাঠামো এডিট</span>
-            </Link>
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            asChild
-            className="h-8.5 sm:h-9 px-2 sm:px-2.5 rounded-xl border-border bg-card hover:bg-muted text-xs font-bold font-headline text-foreground cursor-pointer gap-1 sm:gap-1.5 shrink-0 shadow-2xs transition-all active:scale-95"
-          >
-            <Link href={`/question-papers/${paperId}/cost`} title="প্রশ্নপত্রের ক্রেডিট খরচ ও কস্টিং দেখুন">
-              <Coins className="w-3.5 h-3.5 text-amber-500" />
-              <span className="hidden md:inline">ক্রেডিট খরচ</span>
-            </Link>
-          </Button>
-
           <div className="flex flex-col justify-center min-w-0">
             <div className="hidden sm:flex items-center gap-2">
               <h1
@@ -462,6 +490,34 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
                 )}
               </TooltipContent>
             </Tooltip>
+
+            {/* Desktop-only Separate OMR Sheet PDF Download */}
+            {settings.showOMRSheet && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleOmrDownloadClick}
+                    disabled={isDownloading}
+                    className={cn(
+                      "hidden xl:inline-flex h-9 px-3 rounded-xl border-indigo-200/80 dark:border-indigo-800/50 bg-indigo-50/50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold cursor-pointer gap-1.5 font-headline shrink-0 transition-all hover:bg-indigo-100/70 dark:hover:bg-indigo-950/60",
+                      isDownloading && "opacity-70 cursor-not-allowed"
+                    )}
+                  >
+                    {isDownloading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <FileCheck2 className="w-3.5 h-3.5" />
+                    )}
+                    <span>OMR ডাউনলোড</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" align="center" className="rounded-xl shadow-lg border border-border/20 px-3 py-2 text-xs font-body max-w-xs z-50">
+                  <span>শুধুমাত্র OMR উত্তরপত্র (A4 PDF) আলাদা ডাউনলোড করুন</span>
+                </TooltipContent>
+              </Tooltip>
+            )}
 
             {/* Download PDF Button */}
             <Tooltip>

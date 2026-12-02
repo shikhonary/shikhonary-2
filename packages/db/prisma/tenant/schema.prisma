@@ -55,10 +55,12 @@ model QuestionPaper {
   deletedAt DateTime?
 
   // ── Relations (within tenant schema) ────────────────────────
-  questions QuestionPaperQuestion[]
-  subjects  QuestionPaperSubject[]
-  sections  QuestionPaperSection[]
-  history   QuestionPaperHistory[]
+  questions  QuestionPaperQuestion[]
+  subjects   QuestionPaperSubject[]
+  sections   QuestionPaperSection[]
+  history    QuestionPaperHistory[]
+  sets       QuestionPaperSet[]       @relation("RootPaperSets")
+  answerKeys QuestionPaperAnswerKey[] @relation("PaperAnswerKeys")
 
   @@index([status])
   @@index([isActive])
@@ -665,4 +667,163 @@ model ExamViolationLog {
   @@index([attemptId])
   @@index([attemptId, occurredAt])
   @@map("exam_violation_log")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ██  OMR Verification Models
+// ═══════════════════════════════════════════════════════════════
+
+enum OmrSourceType {
+  QUESTION_PAPER
+  ONLINE_EXAM
+  CUSTOM
+}
+
+enum OmrScanStatus {
+  VERIFIED
+  NEEDS_REVIEW
+  FAILED
+}
+
+model OmrVerificationSession {
+  id       String  @id @default(cuid())
+  tenantId String? // Populated automatically by withTenant in shared-DB mode
+  title    String
+
+  sourceType      OmrSourceType @default(CUSTOM)
+  questionPaperId String?
+  onlineExamId    String?
+  isQuickAuto     Boolean       @default(false)
+
+  // Sheet geometry configuration
+  columns        Int     @default(4) // 2 | 3 | 4
+  totalQuestions Int     @default(40)
+  hasRollNumber  Boolean @default(true)
+  hasSetCode     Boolean @default(false)
+
+  // Answer key JSON: { "default": { "1": "খ", ... }, "sets": { "ক": { ... } } }
+  answerKey Json @default("{}")
+
+  // Scoring rules
+  marksPerCorrect      Float   @default(1)
+  negativeMarking      Boolean @default(false)
+  negativeMarkPerWrong Float   @default(0.25)
+  passMarks            Float   @default(0)
+
+  createdBy String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  scans OmrScanRecord[]
+
+  @@index([tenantId])
+  @@index([questionPaperId])
+  @@index([questionPaperId, isQuickAuto, deletedAt])
+  @@index([onlineExamId])
+  @@index([deletedAt])
+  @@map("omr_verification_session")
+}
+
+model OmrScanRecord {
+  id        String                 @id @default(cuid())
+  tenantId  String?
+  sessionId String
+  session   OmrVerificationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  sourceFilename String
+  pageNumber     Int           @default(1)
+  status         OmrScanStatus @default(VERIFIED)
+
+  studentRoll String?
+  studentName String?
+  setCode     String?
+
+  // Full engine detections, per-question graded results, and flagged crops
+  detectedData Json @default("{}")
+
+  // Grading summary
+  score             Float @default(0)
+  correctCount      Int   @default(0)
+  wrongCount        Int   @default(0)
+  unansweredCount   Int   @default(0)
+  multiMarkedCount  Int   @default(0)
+  ambiguousCount    Int   @default(0)
+  averageConfidence Float @default(0)
+
+  reviewReasons String[] @default([])
+  previewImage  String?
+
+  verifiedBy String?
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([tenantId])
+  @@index([sessionId])
+  @@index([sessionId, status])
+  @@index([sessionId, studentRoll])
+  @@index([createdAt])
+  @@map("omr_scan_record")
+}
+
+// ─── Published Question Paper Sets & Answer Keys (for Instant QR OMR Verification) ───
+
+model QuestionPaperSet {
+  id          String        @id @default(cuid())
+  tenantId    String?
+  rootPaperId String
+  rootPaper   QuestionPaper @relation("RootPaperSets", fields: [rootPaperId], references: [id], onDelete: Cascade)
+
+  // QuestionPaper row ID rendered & QR-encoded for this specific set
+  setPaperId String @unique
+  setCode    String // "ক" | "খ" | "গ" | "ঘ"
+
+  shuffleQuestions Boolean @default(false)
+  shuffleOptions   Boolean @default(false)
+
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([rootPaperId, setCode])
+  @@index([tenantId])
+  @@index([rootPaperId])
+  @@index([setPaperId])
+  @@map("question_paper_set")
+}
+
+model QuestionPaperAnswerKey {
+  id              String        @id @default(cuid())
+  tenantId        String?
+  questionPaperId String
+  questionPaper   QuestionPaper @relation("PaperAnswerKeys", fields: [questionPaperId], references: [id], onDelete: Cascade)
+
+  // Present when generated as part of a multi-set group
+  rootPaperId String?
+  setCode     String  @default("default") // "default" | "ক" | "খ" | "গ" | "ঘ"
+
+  // Canonical OMR layout & scoring metadata frozen at publish/set creation
+  totalQuestions       Int     @default(0)
+  columns              Int     @default(4)
+  hasRollNumber        Boolean @default(true)
+  hasSetCode           Boolean @default(false)
+  marksPerCorrect      Float   @default(1)
+  negativeMarking      Boolean @default(false)
+  negativeMarkPerWrong Float   @default(0.25)
+  passMarks            Float   @default(0)
+
+  // Normalized map: { "1": "খ", "2": "গ", ... } respecting shuffledOptions
+  answers Json @default("{}")
+
+  version     Int      @default(1)
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([questionPaperId, setCode])
+  @@index([tenantId])
+  @@index([questionPaperId])
+  @@index([rootPaperId])
+  @@map("question_paper_answer_key")
 }

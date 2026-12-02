@@ -2844,6 +2844,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         className="bg-white text-black relative shrink-0"
         data-page-content="true"
         data-page-seq-index={seqIndex}
+        data-omr-page={page.isOMRPage ? "true" : undefined}
         style={{
           color: "#000000",
           width: `${canvasWidth}mm`,
