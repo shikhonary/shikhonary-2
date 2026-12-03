@@ -116,6 +116,10 @@ class OmrTemplateSpec:
     set_code_bubbles: list[BubbleSpec]
     columns: Literal[2, 3, 4]
     mcq_count: int
+    start_question: int
+    sheet_page: int
+    total_sheet_pages: int
+    total_exam_questions: int
     rows_per_column: int
     row_pitch_mm: float
     bubble_radius_mm: float
@@ -131,6 +135,10 @@ class QrPayload:
     c: Literal[2, 3, 4]
     r: Literal[0, 6]
     s: Literal[0, 1]
+    q: int = 1
+    pg: int = 1
+    tp: int = 1
+    tot: int = 40
 
 
 def decode_qr_payload(raw: str) -> Optional[QrPayload]:
@@ -154,7 +162,19 @@ def decode_qr_payload(raw: str) -> Optional[QrPayload]:
             p = parts[1].strip() or "unknown"
             r: Literal[0, 6] = 0 if parts[4].strip() == "0" else 6
             s: Literal[0, 1] = 1 if parts[5].strip() == "1" else 0
-            return QrPayload(v=OMR_SHEET_VERSION, p=p, n=n, c=c, r=r, s=s)
+            q = 1
+            pg = 1
+            tp = 1
+            tot = n
+            if len(parts) >= 10:
+                try:
+                    q = max(1, int(parts[6]))
+                    tp = max(1, int(parts[8]))
+                    pg = max(1, min(tp, int(parts[7])))
+                    tot = max(n, min(100, int(parts[9])))
+                except ValueError:
+                    q, pg, tp, tot = 1, 1, 1, n
+            return QrPayload(v=OMR_SHEET_VERSION, p=p, n=n, c=c, r=r, s=s, q=q, pg=pg, tp=tp, tot=tot)
 
     try:
         parsed = json.loads(trimmed)
@@ -167,7 +187,15 @@ def decode_qr_payload(raw: str) -> Optional[QrPayload]:
         p = str(parsed.get("p") or "unknown").strip() or "unknown"
         r = 0 if parsed.get("r") == 0 else 6
         s = 1 if parsed.get("s") == 1 else 0
-        return QrPayload(v=OMR_SHEET_VERSION, p=p, n=n, c=c, r=r, s=s)
+        raw_q = parsed.get("q", 1)
+        raw_pg = parsed.get("pg", 1)
+        raw_tp = parsed.get("tp", 1)
+        raw_tot = parsed.get("tot", n)
+        q = max(1, int(raw_q)) if isinstance(raw_q, (int, float)) else 1
+        tp = max(1, int(raw_tp)) if isinstance(raw_tp, (int, float)) else 1
+        pg = max(1, min(tp, int(raw_pg))) if isinstance(raw_pg, (int, float)) else 1
+        tot = max(n, min(100, int(raw_tot))) if isinstance(raw_tot, (int, float)) else n
+        return QrPayload(v=OMR_SHEET_VERSION, p=p, n=n, c=c, r=r, s=s, q=q, pg=pg, tp=tp, tot=tot)
     except Exception:
         return None
 
@@ -177,9 +205,17 @@ def build_omr_template_spec(
     columns: Literal[2, 3, 4] = 4,
     include_roll_number: bool = True,
     include_set_code: bool = False,
+    start_question: int = 1,
+    sheet_page: int = 1,
+    total_sheet_pages: int = 1,
+    total_exam_questions: Optional[int] = None,
 ) -> OmrTemplateSpec:
     cols: Literal[2, 3, 4] = columns if columns in (2, 3, 4) else 4
     count = clamp_mcq_count(mcq_count, cols)
+    start_q_offset = max(1, int(start_question))
+    tp = max(1, min(4, int(total_sheet_pages)))
+    pg = max(1, min(tp, int(sheet_page)))
+    tot = max(count, min(100, int(total_exam_questions or count)))
 
     fiducials = [
         FiducialSpec(id=0, role="TL", x_mm=11.0, y_mm=11.0, size_mm=11.0),
@@ -272,7 +308,7 @@ def build_omr_template_spec(
 
         for q_idx in range(start_q, end_q):
             row_in_col = q_idx - start_q
-            q_num = q_idx + 1
+            q_num = start_q_offset + q_idx
             cy = _round_mm(grid_start_y + row_in_col * row_pitch_mm)
 
             if row_in_col == 0 or (row_in_col + 1) % 5 == 0:
@@ -322,6 +358,10 @@ def build_omr_template_spec(
         set_code_bubbles=set_bubbles,
         columns=cols,
         mcq_count=count,
+        start_question=start_q_offset,
+        sheet_page=pg,
+        total_sheet_pages=tp,
+        total_exam_questions=tot,
         rows_per_column=rows_per_col,
         row_pitch_mm=row_pitch_mm,
         bubble_radius_mm=bubble_radius_mm,

@@ -672,19 +672,52 @@ export function resolvePaperSlots(
   const dismissedSubSet = new Set(options?.dismissedSubSectionIds ?? [])
   const allPaperQuestions: any[] = paperQuery.questions ?? []
   const allSections: any[] = paperQuery.sections ?? []
-  const allSubSectionIds = new Set(
-    allSections.flatMap((s: any) => (s.subSections ?? []).map((sub: any) => sub.id))
-  )
-  const allSectionIds = new Set(allSections.map((s: any) => s.id))
+  const allSubjects: any[] = paperQuery.subjects ?? []
 
-  const subjects: ResolvedSubjectTopology[] = (paperQuery.subjects ?? []).map((subject: any) => {
+  // Map each section ID to the set of subjects whose distributions explicitly reference it
+  const sectionClaimingSubjectIndices = new Map<string, Set<number>>()
+  allSubjects.forEach((subj: any, subjIdx: number) => {
+    const subjDists: any[] = subj.distributions ?? []
+    for (const sec of allSections) {
+      const secSubIds = new Set((sec.subSections ?? []).map((sub: any) => sub.id))
+      const claimsSec = subjDists.some(
+        (d: any) =>
+          d.sectionId === sec.id ||
+          d.subSections?.some((rel: any) => secSubIds.has(rel.subSectionId)) ||
+          sec.subSections?.some((sub: any) =>
+            sub.distributions?.some((rel: any) => rel.distributionId === d.id)
+          )
+      )
+      if (claimsSec) {
+        const set = sectionClaimingSubjectIndices.get(sec.id) ?? new Set<number>()
+        set.add(subjIdx)
+        sectionClaimingSubjectIndices.set(sec.id, set)
+      }
+    }
+  })
+
+  const subjects: ResolvedSubjectTopology[] = allSubjects.map((subject: any, subjIdx: number) => {
     const subjectDists: any[] = subject.distributions ?? []
     const subjectDistIds = new Set(subjectDists.map((d: any) => d.id))
+    const subjectOwnedSectionIds = new Set<string>()
+    const subjectOwnedSubSectionIds = new Set<string>()
+    for (const sec of allSections) {
+      const claimers = sectionClaimingSubjectIndices.get(sec.id)
+      const isOwnedByThisSubject = claimers?.has(subjIdx) ?? false
+      const isClaimedByOtherOnly = Boolean(claimers && claimers.size > 0 && !isOwnedByThisSubject)
+      if (isOwnedByThisSubject || (!isClaimedByOtherOnly && allSubjects.length <= 1)) {
+        subjectOwnedSectionIds.add(sec.id)
+        for (const sub of sec.subSections ?? []) {
+          subjectOwnedSubSectionIds.add(sub.id)
+        }
+      }
+    }
 
     const subjectQuestions = allPaperQuestions.filter((q: any) => {
-      if (q.distributionId && subjectDistIds.has(q.distributionId)) return true
-      if (q.subSectionId && allSubSectionIds.has(q.subSectionId)) return true
-      if (q.sectionId && allSectionIds.has(q.sectionId)) return true
+      // Explicit distributionId is authoritative and prevents cross-subject leakage
+      if (q.distributionId) return subjectDistIds.has(q.distributionId)
+      if (q.subSectionId && subjectOwnedSubSectionIds.has(q.subSectionId)) return true
+      if (q.sectionId && subjectOwnedSectionIds.has(q.sectionId)) return true
       return false
     })
 
@@ -703,10 +736,16 @@ export function resolvePaperSlots(
             sub.distributions?.some((rel: any) => rel.distributionId === d.id)
           )
       )
+      if (belongsByDist) return true
+
+      const claimers = sectionClaimingSubjectIndices.get(sec.id)
+      const claimedByOtherSubject = Boolean(claimers && claimers.size > 0 && !claimers.has(subjIdx))
+      if (claimedByOtherSubject) return false
+
       const belongsByQ = subjectQuestions.some(
         (q: any) => q.sectionId === sec.id || secSubIds.has(q.subSectionId)
       )
-      return belongsByDist || belongsByQ
+      return belongsByQ
     })
 
     for (const sec of subjectSections) {

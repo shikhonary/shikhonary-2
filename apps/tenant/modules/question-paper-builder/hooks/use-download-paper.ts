@@ -3,6 +3,7 @@
 import { useCallback, useRef } from "react";
 import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
+import { toBengaliDigits } from "@workspace/utils";
 import { useBuilderStore } from "../store/use-builder-store";
 import { toast } from "@workspace/ui/components/sonner";
 
@@ -492,47 +493,67 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
       restoreCssRules = patchCrossOriginCssRules();
       await waitForFonts();
 
-      let omrNode: HTMLElement | null = null;
+      let omrNodes: HTMLElement[] = [];
       for (let attempt = 0; attempt < 20; attempt++) {
         if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 150));
-        const candidate =
-          Array.from(document.querySelectorAll<HTMLElement>('[data-omr-page="true"]')).find(
-            (el) => el.offsetWidth > 0 && el.offsetHeight > 0,
-          ) ||
-          Array.from(document.querySelectorAll<HTMLElement>('[data-omr-sheet="true"]')).find(
-            (el) => el.offsetWidth > 0 && el.offsetHeight > 0,
-          );
-        if (candidate) {
-          omrNode = candidate;
+        const visibleSheets = Array.from(
+          document.querySelectorAll<HTMLElement>('[data-omr-sheet="true"]'),
+        ).filter((el) => el.offsetWidth > 0 && el.offsetHeight > 0);
+        if (visibleSheets.length > 0) {
+          const seenPages = new Set<string>();
+          omrNodes = visibleSheets
+            .filter((el) => {
+              const key = el.getAttribute("data-omr-sheet-page") || "1";
+              if (seenPages.has(key)) return false;
+              seenPages.add(key);
+              return true;
+            })
+            .sort(
+              (a, b) =>
+                Number(a.getAttribute("data-omr-sheet-page") || 1) -
+                Number(b.getAttribute("data-omr-sheet-page") || 1),
+            );
           break;
         }
       }
 
-      if (!omrNode) {
+      if (omrNodes.length === 0) {
         throw new Error("OMR শিটটি রেন্ডার করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
       }
 
       exportStyleEl = injectExportStyle();
       await nextPaint();
-      const dataUrl = await captureElementToPng(omrNode, getExportRatios());
-      const img = await processExportImage(dataUrl);
+      const ratios = getExportRatios();
+      const capturedImgs: CapturedPageImage[] = [];
+      for (let idx = 0; idx < omrNodes.length; idx++) {
+        setExportProgress({ current: idx, total: omrNodes.length });
+        const dataUrl = await captureElementToPng(omrNodes[idx]!, ratios);
+        capturedImgs.push(await processExportImage(dataUrl));
+      }
       exportStyleEl.remove();
       exportStyleEl = null;
 
-      // Always export OMR as an exact A4 Portrait (210mm x 297mm) master sheet
+      // Always export OMR pages as exact A4 Portrait (210mm x 297mm) master sheets
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
         format: "a4",
       });
-      placePage(pdf, img, 0, 0, 210, 297);
+      capturedImgs.forEach((img, idx) => {
+        if (idx > 0) pdf.addPage("a4", "portrait");
+        placePage(pdf, img, 0, 0, 210, 297);
+      });
 
       const baseTitle = paperTitle || settings.examName || "omr-sheet";
       const filename = `${baseTitle.replace(/[<>:"/\\|?*]/g, "_")}_OMR.pdf`;
       pdf.save(filename);
 
-      setExportProgress({ current: 1, total: 1 });
-      toast.success("OMR শিট পিডিএফ ডাউনলোড সম্পন্ন হয়েছে");
+      setExportProgress({ current: omrNodes.length, total: omrNodes.length });
+      toast.success(
+        omrNodes.length > 1
+          ? `${toBengaliDigits(omrNodes.length)} পাতার OMR শিট পিডিএফ ডাউনলোড সম্পন্ন হয়েছে`
+          : "OMR শিট পিডিএফ ডাউনলোড সম্পন্ন হয়েছে",
+      );
     } catch (error: any) {
       console.error("OMR PDF download failed:", error);
       toast.error(error?.message || "OMR পিডিএফ তৈরি করতে ব্যর্থ হয়েছে");

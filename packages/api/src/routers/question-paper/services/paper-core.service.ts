@@ -2122,7 +2122,7 @@ export async function patchQuestionPaperSettings(
 
   if (patchData.omrSettings) {
     mergedSettings.omrSettings = {
-      ...(currentSettings.omrSettings || { columns: 3, includeRollNumber: true, includeSetCode: false }),
+      ...(currentSettings.omrSettings || { columns: 4, includeRollNumber: true, includeSetCode: false }),
       ...patchData.omrSettings,
     }
   }

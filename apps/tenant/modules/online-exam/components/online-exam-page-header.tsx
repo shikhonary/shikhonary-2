@@ -1,10 +1,19 @@
 "use client"
 
 import Link from "next/link"
+import { useQuery } from "@tanstack/react-query"
+import { toBengaliDigits } from "@workspace/utils"
+import { trpc } from "@/trpc/client"
 import { Button } from "@workspace/ui/components/button"
-import { Globe, Plus, ShieldCheck } from "lucide-react"
+import { Globe, Plus, ShieldCheck, Sparkles } from "lucide-react"
 
 export function OnlineExamPageHeader() {
+  const { data: subData } = useQuery({
+    ...trpc.subscription.getMySubscription.queryOptions(),
+    retry: false,
+  })
+  const creditQuota = subData?.quotas?.credits
+
   return (
     <header className="w-full min-w-0 flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2 border-b border-border/50">
       {/* Brand Icon, Title & Active Badge */}
@@ -20,6 +29,16 @@ export function OnlineExamPageHeader() {
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 shrink-0 font-headline">
               <ShieldCheck className="w-3 h-3 text-emerald-500" />
               <span>বহুনির্বাচনি ও নকল প্রতিরোধ</span>
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40 shrink-0 font-headline">
+              <Sparkles className="w-3 h-3 text-amber-500" />
+              {creditQuota !== undefined ? (
+                <span>
+                  ব্যালেন্স: {toBengaliDigits(creditQuota.balance)} ক্রেডিট • প্রতি নতুন MCQ: ১ ক্রেডিট
+                </span>
+              ) : (
+                <span>প্রতি নতুন MCQ: ১ ক্রেডিট</span>
+              )}
             </span>
           </div>
           <p className="mt-1.5 text-xs sm:text-[13px] text-muted-foreground font-body line-clamp-1 max-w-2xl">

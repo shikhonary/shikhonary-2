@@ -576,6 +576,7 @@ export const patchQuestionPaperSettingsSchema = z.object({
       omrSettings: z
         .object({
           columns: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
+          autoColumns: z.boolean().optional(),
           includeRollNumber: z.boolean().optional(),
           includeSetCode: z.boolean().optional(),
         })

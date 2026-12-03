@@ -5,9 +5,21 @@ export type OmrOptionLetter = z.infer<typeof omrOptionSchema>
 
 export const omrAnswerKeyMapSchema = z.record(z.string(), omrOptionSchema)
 
+export const omrSubjectRangeSchema = z.object({
+  subjectName: z.string(),
+  startQuestion: z.number().int().min(1),
+  endQuestion: z.number().int().min(1),
+  questionCount: z.number().int().min(1),
+  marksPerQuestion: z.number().min(0.25).max(20),
+  questionsToAttempt: z.number().int().min(1).nullable().optional(),
+})
+export type OmrSubjectRangeMeta = z.infer<typeof omrSubjectRangeSchema>
+
 export const omrAnswerKeyBundleSchema = z.object({
   default: omrAnswerKeyMapSchema.default({}),
   sets: z.record(z.string(), omrAnswerKeyMapSchema).optional(),
+  questionMarks: z.record(z.string(), z.number().min(0.25).max(20)).optional(),
+  subjectRanges: z.array(omrSubjectRangeSchema).optional(),
 })
 export type OmrAnswerKeyBundle = z.infer<typeof omrAnswerKeyBundleSchema>
 
@@ -94,6 +106,10 @@ export const enginePageResultSchema = z.object({
       columns: z.number(),
       rollDigits: z.number(),
       hasSetCode: z.boolean(),
+      startQuestion: z.number().int().min(1).optional(),
+      sheetPage: z.number().int().min(1).optional(),
+      totalSheetPages: z.number().int().min(1).optional(),
+      totalExamQuestions: z.number().int().min(1).nullable().optional(),
     })
     .nullable()
     .optional(),
@@ -113,10 +129,12 @@ export const enginePageResultSchema = z.object({
 export const prepareScanBatchSchema = z.object({
   sessionId: z.string().min(1),
   requestedPages: z.number().int().min(1).max(200).default(1),
+  isReplace: z.boolean().optional(),
 })
 
 export const checkQuickScanQuotaSchema = z.object({
   requestedPages: z.number().int().min(1).max(200).default(1),
+  overridePaperId: z.string().min(1).optional(),
 })
 
 export const recordScanBatchSchema = z.object({

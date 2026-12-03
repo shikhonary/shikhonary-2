@@ -149,8 +149,8 @@ export async function finalizeAttemptInDb(
             negativeMarkPerWrong: attempt.exam.negativeMarkPerWrong,
           })
 
-    return tx.examAttempt.update({
-      where: { id: attempt.id },
+    const claimed = await tx.examAttempt.updateMany({
+      where: { id: attempt.id, status: "IN_PROGRESS" },
       data: {
         status: targetStatus,
         submittedAt: new Date(),
@@ -159,6 +159,14 @@ export async function finalizeAttemptInDb(
         wrongCount: grade.wrongCount,
         unansweredCount: grade.unansweredCount,
       },
+    })
+
+    if (claimed.count === 0) {
+      return null
+    }
+
+    return tx.examAttempt.findUnique({
+      where: { id: attempt.id },
     })
   })
 }

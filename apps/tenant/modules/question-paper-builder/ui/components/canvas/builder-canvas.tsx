@@ -13,7 +13,7 @@ import {
 import { LayoutList, FileText, ZoomIn, Eye, Sparkles, ArrowLeftRight, Trash2, Scissors, Lock, Unlock } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 import { normalizeTableData } from "@workspace/ui/components/question-attachments";
-import { toBengaliDigits, resolvePaperSlots, type ResolvedSlot } from "@workspace/utils";
+import { buildOmrSheetPages, getPaperMcqSummary, resolveEffectiveOmrColumns, toBengaliDigits, resolvePaperSlots, type ResolvedSlot } from "@workspace/utils";
 import { 
   getQuestionCategoryFromBlockType, 
   getQuestionTypeBengaliName 
@@ -472,9 +472,23 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
   }, [autoZoom]);
 
   const blocks = useMemo(() => {
-    // 1. If this paper has pre-generated blocks (e.g. Generated Sets), render them immediately!
+    // 1. If this paper has pre-generated blocks (e.g. Generated Sets), keep MCQ OMR numbering continuous
     if (settings.blocks && settings.blocks.length > 0) {
-      return settings.blocks;
+      let seqMcq = 0;
+      return settings.blocks.map((b) => {
+        if (b?.type !== "question-mcq" || !b?.data?.item) return b;
+        const seqNum = ++seqMcq;
+        return {
+          ...b,
+          data: {
+            ...b.data,
+            item: {
+              ...b.data.item,
+              omrNumber: seqNum,
+            },
+          },
+        };
+      });
     }
 
     // 2. Otherwise, dynamically generate blocks from relations
@@ -483,6 +497,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
     const renderedQuestionIds = new Set<string>();
     const renderedPassageIds = new Map<string, number>();
     let globalWrittenNumber = 0;
+    let globalMcqNumber = 0;
     let globalSectionIndex = 0;
 
     const isColumnHeader = settings.paperOrientation === "landscape" && settings.columns === 2;
@@ -517,13 +532,15 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       }
 
       const subjectDistIds = new Set(subject.distributions?.map((d: any) => d.id) || []);
-      const subjectSectionIds = new Set((paperQuery.sections || []).map((s: any) => s.id));
+      const subjectSectionIds = new Set(
+        resolvedSubject.sections.map((s) => s.section.id)
+      );
       const subjectSubSectionIds = new Set(
-        (paperQuery.sections || []).flatMap((s: any) => (s.subSections || []).map((sub: any) => sub.id))
+        resolvedSubject.sections.flatMap((s) => s.subSections.map((sub) => sub.subSection.id))
       );
 
       const subjectQuestions = (paperQuery.questions || []).filter((q: any) => {
-        if (q.distributionId && subjectDistIds.has(q.distributionId)) return true;
+        if (q.distributionId) return subjectDistIds.has(q.distributionId);
         if (q.subSectionId && subjectSubSectionIds.has(q.subSectionId)) return true;
         if (q.sectionId && subjectSectionIds.has(q.sectionId)) return true;
         return false;
@@ -681,6 +698,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
           const canMoveDown = idx < questions.length - 1;
 
           if (q.mcq) {
+            const seqNumber = ++globalMcqNumber;
             let hideContext = false;
             let contextInstruction = "";
 
@@ -708,14 +726,14 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
 
               const isCombined = (currMcq?.type || "").toUpperCase() === "COMBINED";
               if (sharedCount > 1 || isCombined) {
-                const startNumBn = toBengaliDigits(idx + 1);
+                const startNumBn = toBengaliDigits(seqNumber);
                 if (sharedCount === 1) {
                   contextInstruction = `নিচের উদ্দীপকের আলোকে ${startNumBn} নং প্রশ্নের উত্তর দাও:`;
                 } else if (sharedCount === 2) {
-                  const endNumBn = toBengaliDigits(idx + 2);
+                  const endNumBn = toBengaliDigits(seqNumber + 1);
                   contextInstruction = `নিচের উদ্দীপকের আলোকে ${startNumBn} ও ${endNumBn} নং প্রশ্নগুলোর উত্তর দাও:`;
                 } else {
-                  const endNumBn = toBengaliDigits(idx + sharedCount);
+                  const endNumBn = toBengaliDigits(seqNumber + sharedCount - 1);
                   contextInstruction = `নিচের উদ্দীপকের আলোকে ${startNumBn} - ${endNumBn} নং প্রশ্নগুলোর উত্তর দাও:`;
                 }
               }
@@ -730,6 +748,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   type: "MCQ",
                   data: q.mcq,
                   orderIndex: idx,
+                  omrNumber: seqNumber,
                   canMoveUp,
                   canMoveDown,
                   siblingQuestions,
@@ -2362,6 +2381,13 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
 
       // ── Render resolved sections (DIRECT, SUBSECTION_DEDICATED, SUBSECTION_SHARED) ──
       resolvedSubject.sections.forEach((resolvedSec) => {
+        const secHasSlots =
+          resolvedSec.directSlots.length > 0 ||
+          resolvedSec.subSections.some((rs) => rs.slots.length > 0);
+        if (!secHasSlots && !resolvedSec.hasQuestions) {
+          return;
+        }
+
         const sec = resolvedSec.section;
         const isFirstSection = globalSectionIndex === 0;
         globalSectionIndex++;
@@ -2384,6 +2410,9 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
 
         if (resolvedSec.subSections.length > 0) {
           resolvedSec.subSections.forEach((resolvedSub, subIndex) => {
+            if (resolvedSub.slots.length === 0 && !resolvedSub.hasQuestions) {
+              return;
+            }
             const sub = resolvedSub.subSection;
             const prevSub = subIndex > 0 ? resolvedSec.subSections[subIndex - 1]?.subSection : null;
             const nextSub = subIndex < resolvedSec.subSections.length - 1 ? resolvedSec.subSections[subIndex + 1]?.subSection : null;
@@ -2451,7 +2480,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
     });
 
     return newBlocks;
-  }, [paperQuery, statuses, settings.paperOrientation, settings.columns, paperId, settings.blocks, dismissedSectionIds, dismissedSubSectionIds, activeSectionId, activeSubSectionId, settings.hiddenSectionTitleIds, settings.hiddenSectionInstructionIds]);
+  }, [paperQuery, statuses, settings.paperOrientation, settings.columns, settings.showOMRSheet, paperId, settings.blocks, dismissedSectionIds, dismissedSubSectionIds, activeSectionId, activeSubSectionId, settings.hiddenSectionTitleIds, settings.hiddenSectionInstructionIds]);
 
   // Expose the calculated blocks to the store for GenerateSetsModal
   useEffect(() => {
@@ -2493,9 +2522,9 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       : (canvasMinHeight * 3.7795 - (settings.margins.top + settings.margins.bottom) * 3.7795);
 
     const colCount = Math.max(1, Number(settings.columns) || 1);
-    const result: { fullHeader?: PaperBlock, columns: PaperBlock[][], isOMRPage?: boolean }[] = [];
+    const result: { fullHeader?: PaperBlock, columns: PaperBlock[][], isOMRPage?: boolean, omrPageIndex?: number }[] = [];
     
-    let currentPage: { fullHeader?: PaperBlock, columns: PaperBlock[][], isOMRPage?: boolean } = { 
+    let currentPage: { fullHeader?: PaperBlock, columns: PaperBlock[][], isOMRPage?: boolean, omrPageIndex?: number } = { 
       columns: Array.from({ length: colCount }, () => []) 
     };
     let currentColumnIdx = 0;
@@ -2766,7 +2795,16 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
     }
     
     if (settings.showOMRSheet) {
-      result.push({ isOMRPage: true, columns: [] });
+      const mcqCount = getPaperMcqSummary(fetchedPaper).effectiveMcqs;
+      const omrPages = buildOmrSheetPages({
+        mcqCount,
+        columns: resolveEffectiveOmrColumns(mcqCount, settings.omrSettings),
+        includeRollNumber: Boolean(settings.omrSettings?.includeRollNumber ?? true),
+        includeSetCode: false,
+      });
+      omrPages.forEach((_, omrIdx) => {
+        result.push({ isOMRPage: true, omrPageIndex: omrIdx, columns: [] });
+      });
     }
 
     // ── Handle Duplicate Single Page (1 Sheet -> 2 Copies) ──
@@ -2811,6 +2849,10 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
     settings.paperOrientation,
     settings.duplicateSinglePage,
     settings.showOMRSheet,
+    settings.omrSettings?.columns,
+    settings.omrSettings?.autoColumns,
+    settings.omrSettings?.includeRollNumber,
+    fetchedPaper,
     settings.hiddenSectionTitleIds,
     settings.hiddenSectionInstructionIds,
     settings.blockBreaks,
@@ -2883,7 +2925,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
               খালি পৃষ্ঠা (Blank Page)
             </div>
           ) : page.isOMRPage ? (
-            <OMRBlock />
+            <OMRBlock sheetPageIndex={page.omrPageIndex} />
           ) : (
             <>
               {page.fullHeader && (
@@ -2956,8 +2998,8 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
           )}
         </div>
 
-        {/* WYSIWYG Marketing Footer */}
-        {(settings.showAppBranding ?? true) && (
+        {/* WYSIWYG Marketing Footer (OMRBlock renders its own centered footer branding cleanly) */}
+        {!page.isOMRPage && (settings.showAppBranding ?? true) && (
           <div 
             className="absolute left-0 right-0 text-center text-[10px] text-black/40 italic pointer-events-none select-none"
             style={{ bottom: '8px' }}
@@ -3056,7 +3098,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             const item = b.data?.item || b.data || {};
             const data = item.data || {};
             const category = getQuestionCategoryFromBlockType(b.type, data);
-            const mNum = item.masterNumber || (item.orderIndex !== undefined ? item.orderIndex + 1 : idx + 1);
+            const mNum = item.omrNumber || item.masterNumber || (item.orderIndex !== undefined ? item.orderIndex + 1 : idx + 1);
 
             const handleDirectExchange = (e: React.MouseEvent) => {
               e.stopPropagation();

@@ -71,6 +71,7 @@ const REASON_LABELS: Record<string, string> = {
   MULTI_MARKED_ANSWERS: "একাধিক বৃত্ত ভরাট",
   SET_CODE_NEEDS_REVIEW: "সেট কোড যাচাই প্রয়োজন",
   CORNER_MARKERS_NOT_FOUND: "৪ কোণার মার্কার পাওয়া যায়নি",
+  INCOMPLETE_MULTI_PAGE: "অপর পাতা (১/২ বা ২/২) স্ক্যান বাকি",
 };
 
 const CORNER_LABELS = ["উপর-বাম", "উপর-ডান", "নিচ-ডান", "নিচ-বাম"];
@@ -524,25 +525,40 @@ export const OmrReviewQueue: React.FC<OmrReviewQueueProps> = ({
               )}
 
               {activeScan.previewImage ? (
-                <div className="relative border rounded-xl overflow-hidden bg-muted/30">
-                  <img
-                    src={activeScan.previewImage}
-                    alt="OMR Scan Preview"
-                    onClick={handleImageCornerClick}
-                    className={`w-full h-auto block ${
-                      activeScan.status === "FAILED" ? "cursor-crosshair" : ""
-                    }`}
-                  />
-                  {activeScan.status === "FAILED" &&
-                    manualCorners.map(([nx, ny], idx) => (
-                      <div
-                        key={idx}
-                        style={{ left: `${nx * 100}%`, top: `${ny * 100}%` }}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center border-2 border-white shadow font-solaiman"
-                      >
-                        {toBengaliDigits(idx + 1)}
+                <div className="space-y-2.5">
+                  <div className="relative border rounded-xl overflow-hidden bg-muted/30">
+                    <img
+                      src={activeScan.previewImage}
+                      alt="OMR Scan Preview"
+                      onClick={handleImageCornerClick}
+                      className={`w-full h-auto block ${
+                        activeScan.status === "FAILED" ? "cursor-crosshair" : ""
+                      }`}
+                    />
+                    {activeScan.status === "FAILED" &&
+                      manualCorners.map(([nx, ny], idx) => (
+                        <div
+                          key={idx}
+                          style={{ left: `${nx * 100}%`, top: `${ny * 100}%` }}
+                          className="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center border-2 border-white shadow font-solaiman"
+                        >
+                          {toBengaliDigits(idx + 1)}
+                        </div>
+                      ))}
+                  </div>
+                  {activeScan.detectedData?.multiPage?.pagePreviews?.["2"] &&
+                    activeScan.detectedData.multiPage.pagePreviews["2"] !== activeScan.previewImage && (
+                      <div className="border rounded-xl overflow-hidden bg-muted/30">
+                        <div className="px-2.5 py-1 text-[10px] font-headline font-semibold bg-muted/60 border-b">
+                          পৃষ্ঠা ২/২ প্রিভিউ (প্রশ্ন ৫১+)
+                        </div>
+                        <img
+                          src={activeScan.detectedData.multiPage.pagePreviews["2"]}
+                          alt="OMR Scan Page 2 Preview"
+                          className="w-full h-auto block"
+                        />
                       </div>
-                    ))}
+                    )}
                 </div>
               ) : (
                 <div className="h-52 sm:h-64 flex items-center justify-center text-xs text-muted-foreground border rounded-xl">

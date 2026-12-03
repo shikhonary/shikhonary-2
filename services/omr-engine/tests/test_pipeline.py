@@ -124,3 +124,160 @@ def test_manual_corners_override():
     assert page_res["success"] is True
     assert page_res["usedManualCorners"] is True
     assert page_res["rollNumber"] == truth["roll"]
+
+
+def test_two_page_100_question_sheet():
+    raw1, truth1 = render_synthetic_sheet(
+        mcq_count=50,
+        columns=4,
+        include_roll=True,
+        include_set_code=True,
+        seed=201,
+        start_question=1,
+        sheet_page=1,
+        total_sheet_pages=2,
+        total_exam_questions=100,
+    )
+    raw2, truth2 = render_synthetic_sheet(
+        mcq_count=50,
+        columns=4,
+        include_roll=True,
+        include_set_code=True,
+        seed=201,
+        start_question=51,
+        sheet_page=2,
+        total_sheet_pages=2,
+        total_exam_questions=100,
+    )
+
+    png1 = _encode_png(apply_degradation(raw1, "clean"))
+    png2 = _encode_png(apply_degradation(raw2, "skew_shadow"))
+
+    # Even if session override asks for 30 questions (base-OMR reuse), QR physical layout wins
+    res = client.post(
+        "/v1/scan-batch",
+        files=[
+            ("files", ("p1.png", png1, "image/png")),
+            ("files", ("p2.png", png2, "image/png")),
+        ],
+        data={"override_mcq_count": "30", "include_preview": "false"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["succeededPages"] == 2
+    r1, r2 = body["results"]
+    assert r1["qrMetadata"]["startQuestion"] == 1
+    assert r1["qrMetadata"]["sheetPage"] == 1
+    assert r1["qrMetadata"]["totalSheetPages"] == 2
+    assert r1["qrMetadata"]["totalExamQuestions"] == 100
+    assert [a["questionNumber"] for a in r1["answers"]] == list(range(1, 51))
+
+    assert r2["qrMetadata"]["startQuestion"] == 51
+    assert r2["qrMetadata"]["sheetPage"] == 2
+    assert r2["qrMetadata"]["totalSheetPages"] == 2
+    assert r2["qrMetadata"]["totalExamQuestions"] == 100
+    assert [a["questionNumber"] for a in r2["answers"]] == list(range(51, 101))
+
+    for ans in r2["answers"]:
+        exp = truth2["answers"][ans["questionNumber"]]
+        if exp["status"] == "MULTI_MARK":
+            assert ans["status"] in ("MULTI_MARK", "AMBIGUOUS")
+        else:
+            assert ans["status"] == exp["status"]
+            assert ans["selectedOption"] == exp["selected"]
+
+
+def test_real_world_hard_degradations():
+    cases = [
+        ("book_curl_bow", "solid_pen", 0),
+        ("camscanner_magic", "blue_ballpoint", 0),
+        ("clean", "fine_pencil", 0),
+        ("sharp_hand_shadow", "solid_pen", 0),
+        ("clean", "solid_pen", 3),
+    ]
+    files = []
+    truths = []
+    for idx, (deg, style, smudges) in enumerate(cases):
+        raw, truth = render_synthetic_sheet(
+            mcq_count=40,
+            columns=4,
+            include_roll=True,
+            include_set_code=idx % 2 == 0,
+            seed=700 + idx,
+            fill_style=style,  # type: ignore[arg-type]
+            inject_double_marks=1,
+            inject_blanks=2,
+            inject_erased_smudges=smudges,
+        )
+        truths.append(truth)
+        png = _encode_png(apply_degradation(raw, deg, seed=700 + idx))  # type: ignore[arg-type]
+        files.append(("files", (f"hard_{idx}_{deg}.png", png, "image/png")))
+
+    res = client.post("/v1/scan-batch", files=files, data={"include_preview": "false"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["totalPages"] == len(cases)
+    assert body["succeededPages"] == len(cases)
+
+    for idx, page_res in enumerate(body["results"]):
+        truth = truths[idx]
+        assert page_res["qrDecoded"] is True
+        assert page_res["rollNumber"] == truth["roll"]
+        for ans in page_res["answers"]:
+            exp = truth["answers"][ans["questionNumber"]]
+            if exp["status"] == "MULTI_MARK":
+                assert ans["status"] in ("MULTI_MARK", "AMBIGUOUS")
+            else:
+                assert ans["status"] == exp["status"]
+                assert ans["selectedOption"] == exp["selected"]
+
+
+def test_blurry_sheet_on_sharp_desk_flagged():
+    raw, truth = render_synthetic_sheet(mcq_count=40, columns=4, include_roll=True, seed=850)
+    png = _encode_png(apply_degradation(raw, "blurry_sheet_sharp_desk", seed=850))
+    res = client.post(
+        "/v1/scan-batch",
+        files=[("files", ("blurry_desk.png", png, "image/png"))],
+        data={"include_preview": "false"},
+    )
+    assert res.status_code == 200
+    page_res = res.json()["results"][0]
+    assert page_res["success"] is True
+    assert page_res["quality"]["isBlurry"] is True
+    assert "BLURRY_IMAGE" in page_res["reviewReasons"]
+    assert page_res["rollNumber"] == truth["roll"]
+
+
+def test_multipage_pdf_concurrent_batch_ordering():
+    doc = fitz.open()
+    truths = []
+    for i in range(6):
+        raw, truth = render_synthetic_sheet(
+            mcq_count=40,
+            columns=4,
+            include_roll=True,
+            include_set_code=True,
+            seed=920 + i,
+            fill_style="blue_ballpoint" if i % 2 else "solid_pen",
+        )
+        truths.append(truth)
+        png = _encode_png(apply_degradation(raw, "book_curl_bow" if i == 3 else "clean", seed=920 + i))
+        page = doc.new_page(width=595, height=842)
+        page.insert_image(page.rect, stream=png)
+
+    pdf_bytes = doc.tobytes()
+    doc.close()
+
+    res = client.post(
+        "/v1/scan-batch",
+        files=[("files", ("concurrent_6p.pdf", pdf_bytes, "application/pdf"))],
+        data={"include_preview": "false"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["totalPages"] == 6
+    assert body["succeededPages"] == 6
+    for idx, page_res in enumerate(body["results"]):
+        assert page_res["pageNumber"] == idx + 1
+        assert page_res["rollNumber"] == truths[idx]["roll"]
+        assert page_res["setCode"]["selectedSet"] == truths[idx]["set_code"]

@@ -18,7 +18,11 @@ import {
   VideoOff,
   XCircle,
 } from "lucide-react";
-import { toBengaliDigits } from "@workspace/utils";
+import {
+  analyzeOmrCameraFrame,
+  toBengaliDigits,
+  type OmrFrameAnalysis,
+} from "@workspace/utils";
 import { trpc } from "@/trpc/client";
 import { toast } from "@workspace/ui/components/sonner";
 import { Button } from "@workspace/ui/components/button";
@@ -69,6 +73,13 @@ export interface QuickVerifyCard {
   passMarks: number;
   totalQuestions: number;
   reviewReasons: string[];
+  subjectBreakdown?: Array<{
+    subjectName: string;
+    score: number;
+    maxMarks: number;
+    correctCount: number;
+    totalQuestions: number;
+  }> | null;
 }
 
 interface OmrScanUploaderProps {
@@ -141,7 +152,7 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
   onOpenQuickResult,
 }) => {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<"upload" | "camera">("upload");
+  const [activeTab, setActiveTab] = useState<"upload" | "camera">("camera");
   const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -160,6 +171,7 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
   const [selectedFallbackPaperId, setSelectedFallbackPaperId] = useState("");
   const [unpublishedPapers, setUnpublishedPapers] = useState<UnpublishedPaperPromptItem[]>([]);
   const [pendingEngineResults, setPendingEngineResults] = useState<any[] | null>(null);
+  const pendingSourceFilesRef = useRef<File[]>([]);
   const [pendingCounts, setPendingCounts] = useState<{
     totalPages: number;
     succeededPages: number;
@@ -181,22 +193,75 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
 
   // Camera state
   const videoRef = useRef<HTMLVideoElement>(null);
+  const videoStageRef = useRef<HTMLDivElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const scanCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [lastCaptureWarning, setLastCaptureWarning] = useState<string | null>(null);
   const [autoVerifyOnSnap, setAutoVerifyOnSnap] = useState<boolean>(quickVerify);
+  const [autoCaptureOnAlign, setAutoCaptureOnAlign] = useState<boolean>(true);
+  const [liveAnalysis, setLiveAnalysis] = useState<OmrFrameAnalysis | null>(null);
+  const [stableLockProgress, setStableLockProgress] = useState<number>(0);
+  const [awaitingNextSheet, setAwaitingNextSheet] = useState<boolean>(false);
+  const [cameraFlash, setCameraFlash] = useState<boolean>(false);
+  const [videoDisplayRect, setVideoDisplayRect] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  const isSubmittingRef = useRef(isSubmitting);
+  isSubmittingRef.current = isSubmitting;
+  const autoVerifyRef = useRef(autoVerifyOnSnap);
+  autoVerifyRef.current = autoVerifyOnSnap;
+  const sameSheetLockRef = useRef(false);
+  const cooldownUntilRef = useRef(0);
+  const stableStreakRef = useRef(0);
+  const prevMarkerCentersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
 
   useEffect(() => {
     setAutoVerifyOnSnap(quickVerify);
   }, [quickVerify]);
+
+  const recomputeVideoDisplayRect = useCallback(() => {
+    const video = videoRef.current;
+    const stage = videoStageRef.current;
+    if (!video || !stage || !video.videoWidth || !video.videoHeight) {
+      setVideoDisplayRect(null);
+      return;
+    }
+    const cw = stage.clientWidth;
+    const ch = stage.clientHeight;
+    if (!cw || !ch) return;
+    const scale = Math.min(cw / video.videoWidth, ch / video.videoHeight);
+    const width = video.videoWidth * scale;
+    const height = video.videoHeight * scale;
+    setVideoDisplayRect({
+      left: (cw - width) / 2,
+      top: (ch - height) / 2,
+      width,
+      height,
+    });
+  }, []);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
     setCameraActive(false);
+    setLiveAnalysis(null);
+    setStableLockProgress(0);
+    setAwaitingNextSheet(false);
+    setVideoDisplayRect(null);
+    sameSheetLockRef.current = false;
+    stableStreakRef.current = 0;
+    prevMarkerCentersRef.current.clear();
   }, []);
 
   useEffect(() => {
@@ -209,8 +274,22 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
     }
   }, [activeTab, stopCamera]);
 
+  useEffect(() => {
+    if (!cameraActive || !videoStageRef.current) return;
+    const observer = new ResizeObserver(() => recomputeVideoDisplayRect());
+    observer.observe(videoStageRef.current);
+    return () => observer.disconnect();
+  }, [cameraActive, recomputeVideoDisplayRect]);
+
   const startCamera = async () => {
     setCameraError(null);
+    setLiveAnalysis(null);
+    setStableLockProgress(0);
+    setAwaitingNextSheet(false);
+    sameSheetLockRef.current = false;
+    stableStreakRef.current = 0;
+    prevMarkerCentersRef.current.clear();
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -221,11 +300,23 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
         audio: false,
       });
       streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+      const video = videoRef.current;
+      if (video) {
+        video.srcObject = stream;
+        await video.play();
+        if (video.readyState < 2 || !video.videoWidth) {
+          await new Promise<void>((resolve) => {
+            const onReady = () => {
+              video.removeEventListener("loadeddata", onReady);
+              resolve();
+            };
+            video.addEventListener("loadeddata", onReady);
+            window.setTimeout(onReady, 1200);
+          });
+        }
       }
       setCameraActive(true);
+      window.requestAnimationFrame(() => recomputeVideoDisplayRect());
     } catch (err: any) {
       setCameraError(
         err?.name === "NotAllowedError"
@@ -243,6 +334,7 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
     primarySessionId?: string | null;
     primarySessionTitle?: string | null;
     quickCards?: QuickVerifyCard[];
+    creditsCharged?: number;
   }) => {
     if (payload.quickVerify && Array.isArray(payload.quickCards)) {
       setLatestQuickCards(payload.quickCards);
@@ -255,9 +347,15 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
           : null,
       );
     }
+    const creditNote =
+      typeof payload.creditsCharged === "number" && payload.creditsCharged > 0
+        ? ` • ${toBengaliDigits(payload.creditsCharged)} ক্রেডিট চার্জ`
+        : "";
     toast.success(
-      `${toBengaliDigits(payload.totalPages)}টি খাতা প্রক্রিয়াকরণ সম্পন্ন (${toBengaliDigits(payload.succeededPages)}টি সফল)!`,
+      `${toBengaliDigits(payload.totalPages)}টি খাতা প্রক্রিয়াকরণ সম্পন্ন (${toBengaliDigits(payload.succeededPages)}টি সফল${creditNote})!`,
     );
+    queryClient.invalidateQueries({ queryKey: [["credit"]] });
+    queryClient.invalidateQueries({ queryKey: [["subscription"]] });
     onScanComplete({
       totalPages: payload.totalPages,
       succeededPages: payload.succeededPages,
@@ -269,16 +367,24 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
     });
   };
 
-  const submitFiles = async (filesToSubmit: File[], clearQueue: boolean) => {
+  const submitFiles = async (
+    filesToSubmit: File[],
+    clearQueue: boolean,
+    opts?: { overridePaperId?: string },
+  ) => {
     if (filesToSubmit.length === 0) {
       toast.error("অনুগ্রহ করে অন্তত একটি OMR ছবি বা PDF যোগ করুন।");
       return;
     }
     setIsSubmitting(true);
     try {
+      pendingSourceFilesRef.current = filesToSubmit;
       const formData = new FormData();
       if (quickVerify || !sessionId) {
         formData.append("quickVerify", "true");
+        if (opts?.overridePaperId) {
+          formData.append("overridePaperId", opts.overridePaperId);
+        }
       } else {
         formData.append("sessionId", sessionId);
       }
@@ -335,6 +441,7 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
         primarySessionId: body.primarySessionId,
         primarySessionTitle: body.primarySessionTitle,
         quickCards: body.quickCards,
+        creditsCharged: body.creditsCharged,
       });
     } catch (err: any) {
       toast.error(err?.message || "স্ক্যানিংয়ে সমস্যা হয়েছে।");
@@ -346,6 +453,7 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
   const finalizePendingQuickVerify = async (opts: {
     papersToPublish: Array<{ id: string; mcqCount: number }>;
     overridePaperId?: string;
+    rescanWithPaperLayout?: boolean;
   }) => {
     if (!pendingEngineResults) return;
     if (opts.papersToPublish.some((p) => p.mcqCount === 0)) {
@@ -360,6 +468,23 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
           id: paper.id,
           status: "Published",
         });
+      }
+
+      if (
+        opts.rescanWithPaperLayout &&
+        opts.overridePaperId &&
+        pendingSourceFilesRef.current.length > 0
+      ) {
+        setPaperSelectModalOpen(false);
+        setSelectedFallbackPaperId("");
+        setPendingEngineResults(null);
+        await submitFiles(pendingSourceFilesRef.current, false, {
+          overridePaperId: opts.overridePaperId,
+        });
+        queryClient.invalidateQueries({ queryKey: [["questionPaper"]] });
+        queryClient.invalidateQueries({ queryKey: [["omr"]] });
+        queryClient.invalidateQueries({ queryKey: [["subscription"]] });
+        return;
       }
 
       const quickRes = await recordQuickMutation.mutateAsync({
@@ -389,6 +514,7 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
         primarySessionId: quickRes.primarySessionId,
         primarySessionTitle: quickRes.primarySessionTitle,
         quickCards: quickRes.quickCards,
+        creditsCharged: quickRes.creditsCharged,
       });
     } catch (err: any) {
       toast.error(err?.message || "প্রশ্নপত্র পাবলিশ ও মূল্যায়ন করতে সমস্যা হয়েছে।");
@@ -417,13 +543,31 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
           ? [{ id: selectedFallbackPaper.id, mcqCount: selectedFallbackPaper.mcqCount }]
           : [],
       overridePaperId: selectedFallbackPaper.id,
+      rescanWithPaperLayout: selectionReason === "QR_UNREADABLE",
     });
   };
 
-  const captureFromCamera = () => {
+  const captureFromCamera = (options?: { autoTriggered?: boolean }) => {
+    const autoTriggered = Boolean(options?.autoTriggered);
     const video = videoRef.current;
-    if (!video || !video.videoWidth || !video.videoHeight) return;
-    if (autoVerifyOnSnap && isSubmitting) return;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      if (!autoTriggered) {
+        toast.error("ক্যামেরা এখনো প্রস্তুত নয় — অনুগ্রহ করে ১ সেকেন্ড অপেক্ষা করুন।");
+      }
+      return;
+    }
+    if (autoVerifyRef.current && isSubmittingRef.current) return;
+
+    if (autoTriggered) {
+      sameSheetLockRef.current = true;
+      setAwaitingNextSheet(true);
+      cooldownUntilRef.current = Date.now() + 2200;
+      stableStreakRef.current = 0;
+      setStableLockProgress(0);
+    }
+
+    setCameraFlash(true);
+    window.setTimeout(() => setCameraFlash(false), 180);
 
     const canvas = document.createElement("canvas");
     canvas.width = video.videoWidth;
@@ -444,8 +588,8 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
           { type: "image/jpeg" },
         );
 
-        if (autoVerifyOnSnap) {
-          if (warning) toast.info(warning);
+        if (autoVerifyRef.current) {
+          if (warning && !autoTriggered) toast.info(warning);
           void submitFiles([file], false);
           return;
         }
@@ -461,6 +605,105 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
       0.92,
     );
   };
+
+  const captureFromCameraRef = useRef(captureFromCamera);
+  captureFromCameraRef.current = captureFromCamera;
+
+  useEffect(() => {
+    if (!cameraActive || publishModalOpen || paperSelectModalOpen) {
+      return;
+    }
+
+    let cancelled = false;
+    let timerId: number | null = null;
+
+    const tick = () => {
+      if (cancelled) return;
+
+      const video = videoRef.current;
+      if (
+        video &&
+        video.videoWidth > 0 &&
+        video.videoHeight > 0 &&
+        !video.paused &&
+        !isSubmittingRef.current
+      ) {
+        let canvas = scanCanvasRef.current;
+        if (!canvas) {
+          canvas = document.createElement("canvas");
+          scanCanvasRef.current = canvas;
+        }
+
+        const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+        const sw = Math.max(64, Math.round(video.videoWidth * scale));
+        const sh = Math.max(64, Math.round(video.videoHeight * scale));
+        if (canvas.width !== sw || canvas.height !== sh) {
+          canvas.width = sw;
+          canvas.height = sh;
+        }
+
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, sw, sh);
+          const { data } = ctx.getImageData(0, 0, sw, sh);
+          const analysis = analyzeOmrCameraFrame(data, sw, sh);
+          setLiveAnalysis(analysis);
+
+          if (analysis.markers.length <= 1) {
+            sameSheetLockRef.current = false;
+            setAwaitingNextSheet(false);
+          }
+
+          let maxDrift = 0;
+          let sharedCount = 0;
+          const nextMap = new Map<number, { x: number; y: number }>();
+          for (const m of analysis.markers) {
+            nextMap.set(m.id, m.center);
+            const prev = prevMarkerCentersRef.current.get(m.id);
+            if (prev) {
+              sharedCount++;
+              const d = Math.hypot(m.center.x - prev.x, m.center.y - prev.y);
+              if (d > maxDrift) maxDrift = d;
+            }
+          }
+          prevMarkerCentersRef.current = nextMap;
+
+          const qualityOk = analysis.brightness >= 50 && analysis.sharpness >= 2.8;
+          const spanOk = analysis.allFourFound || (analysis.markers.length >= 3 && analysis.hasValidSpan);
+          const steadyOk = sharedCount >= 3 && maxDrift < 0.018;
+
+          if (
+            autoCaptureOnAlign &&
+            !sameSheetLockRef.current &&
+            Date.now() >= cooldownUntilRef.current &&
+            spanOk &&
+            qualityOk &&
+            steadyOk
+          ) {
+            stableStreakRef.current += 1;
+            const needed = analysis.allFourFound ? 2 : 4;
+            setStableLockProgress(Math.min(1, stableStreakRef.current / needed));
+            if (stableStreakRef.current >= needed) {
+              captureFromCameraRef.current({ autoTriggered: true });
+            }
+          } else {
+            stableStreakRef.current = 0;
+            setStableLockProgress(0);
+          }
+        }
+      }
+
+      if (!cancelled) {
+        timerId = window.setTimeout(tick, 200);
+      }
+    };
+
+    timerId = window.setTimeout(tick, 220);
+    return () => {
+      cancelled = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [cameraActive, autoCaptureOnAlign, publishModalOpen, paperSelectModalOpen]);
 
   const appendFiles = (incoming: FileList | File[]) => {
     const list = Array.from(incoming).filter((f) => f.size > 0);
@@ -502,18 +745,18 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
         className="w-full"
       >
         <TabsList className="grid grid-cols-2 w-full sm:w-[420px] h-auto p-1 rounded-xl">
-          <TabsTrigger value="upload" className="gap-1.5 py-2 px-2 sm:px-3 text-[11px] sm:text-sm font-headline rounded-lg min-w-0">
-            <FileUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-            <span className="truncate">
-              <span className="sm:hidden">ফাইল / PDF</span>
-              <span className="hidden sm:inline">স্ক্যানার / পিডিএফ / ছবি</span>
-            </span>
-          </TabsTrigger>
           <TabsTrigger value="camera" className="gap-1.5 py-2 px-2 sm:px-3 text-[11px] sm:text-sm font-headline rounded-lg min-w-0">
             <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             <span className="truncate">
               <span className="sm:hidden">ক্যামেরা</span>
               <span className="hidden sm:inline">স্মার্ট ক্যামেরা</span>
+            </span>
+          </TabsTrigger>
+          <TabsTrigger value="upload" className="gap-1.5 py-2 px-2 sm:px-3 text-[11px] sm:text-sm font-headline rounded-lg min-w-0">
+            <FileUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="truncate">
+              <span className="sm:hidden">ফাইল / PDF</span>
+              <span className="hidden sm:inline">স্ক্যানার / পিডিএফ / ছবি</span>
             </span>
           </TabsTrigger>
         </TabsList>
@@ -574,33 +817,171 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
         </TabsContent>
 
         <TabsContent value="camera" className="pt-3 space-y-3">
-          <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-black/95 overflow-hidden relative aspect-[3/4] sm:aspect-video min-h-[280px] max-h-[65dvh] sm:max-h-[480px] w-full flex items-center justify-center">
+          <div
+            ref={videoStageRef}
+            className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-black/95 overflow-hidden relative aspect-[3/4] sm:aspect-video min-h-[280px] max-h-[65dvh] sm:max-h-[480px] w-full flex items-center justify-center"
+          >
             <video
               ref={videoRef}
+              autoPlay
               playsInline
               muted
-              className={`w-full h-full object-cover ${cameraActive ? "block" : "hidden"}`}
+              onLoadedMetadata={recomputeVideoDisplayRect}
+              onLoadedData={recomputeVideoDisplayRect}
+              className={`w-full h-full object-contain transition-opacity duration-150 ${
+                cameraActive ? "opacity-100" : "opacity-0 pointer-events-none"
+              }`}
             />
 
-            {/* Live A4 Corner Alignment Overlay */}
+            {/* Shutter flash feedback */}
+            {cameraFlash && (
+              <div className="absolute inset-0 bg-white/75 pointer-events-none z-20 transition-opacity duration-150" />
+            )}
+
+            {/* Live Detected ArUco Polygons & Corner Alignment Overlay */}
             {cameraActive && (
-              <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-3 sm:p-4">
-                <div className="relative h-full max-h-full aspect-[210/297] max-w-full border border-white/40 rounded-lg">
-                  <span className="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl" />
-                  <span className="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr" />
-                  <span className="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl" />
-                  <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br" />
-                  <div className="absolute bottom-2 inset-x-1 text-center">
-                    <span className="inline-block bg-black/70 text-white text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full">
-                      ৪ কোণার মার্কার ফ্রেমের ভেতরে রাখুন
-                    </span>
+              <>
+                {videoDisplayRect && liveAnalysis && liveAnalysis.markers.length > 0 && (
+                  <svg
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    style={{
+                      left: videoDisplayRect.left,
+                      top: videoDisplayRect.top,
+                      width: videoDisplayRect.width,
+                      height: videoDisplayRect.height,
+                    }}
+                    className="absolute pointer-events-none z-10"
+                  >
+                    {liveAnalysis.markers.length >= 3 && (
+                      <polygon
+                        points={[0, 1, 2, 3]
+                          .map((id) => liveAnalysis.markers.find((m) => m.id === id))
+                          .filter((m): m is NonNullable<typeof m> => Boolean(m))
+                          .map((m) => `${m.center.x * 100},${m.center.y * 100}`)
+                          .join(" ")}
+                        fill={
+                          liveAnalysis.allFourFound
+                            ? "rgba(16, 185, 129, 0.08)"
+                            : "rgba(245, 158, 11, 0.06)"
+                        }
+                        stroke={liveAnalysis.allFourFound ? "#34d399" : "#fbbf24"}
+                        strokeWidth={0.45}
+                        strokeDasharray={liveAnalysis.allFourFound ? undefined : "1.5 1"}
+                      />
+                    )}
+                    {liveAnalysis.markers.map((marker) => (
+                      <g key={marker.id}>
+                        <polygon
+                          points={marker.corners
+                            .map((pt) => `${pt.x * 100},${pt.y * 100}`)
+                            .join(" ")}
+                          fill="rgba(16, 185, 129, 0.25)"
+                          stroke="#10b981"
+                          strokeWidth={0.55}
+                        />
+                      </g>
+                    ))}
+                  </svg>
+                )}
+
+                <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-3 sm:p-4 z-10">
+                  <div
+                    className={`relative h-full max-h-full aspect-[210/297] max-w-full border rounded-lg transition-colors ${
+                      liveAnalysis?.allFourFound
+                        ? "border-emerald-400/70"
+                        : "border-white/35"
+                    }`}
+                  >
+                    <span
+                      className={`absolute -top-0.5 -left-0.5 w-6 h-6 border-t-4 border-l-4 rounded-tl transition-colors ${
+                        liveAnalysis?.detectedIds.includes(0)
+                          ? "border-emerald-400"
+                          : "border-white/75"
+                      }`}
+                    />
+                    <span
+                      className={`absolute -top-0.5 -right-0.5 w-6 h-6 border-t-4 border-r-4 rounded-tr transition-colors ${
+                        liveAnalysis?.detectedIds.includes(1)
+                          ? "border-emerald-400"
+                          : "border-white/75"
+                      }`}
+                    />
+                    <span
+                      className={`absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-4 border-l-4 rounded-bl transition-colors ${
+                        liveAnalysis?.detectedIds.includes(3)
+                          ? "border-emerald-400"
+                          : "border-white/75"
+                      }`}
+                    />
+                    <span
+                      className={`absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-4 border-r-4 rounded-br transition-colors ${
+                        liveAnalysis?.detectedIds.includes(2)
+                          ? "border-emerald-400"
+                          : "border-white/75"
+                      }`}
+                    />
+
+                    {/* Marker counter badge */}
+                    <div className="absolute top-2 left-2">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-headline font-bold px-2 py-0.5 rounded-full backdrop-blur-sm ${
+                          liveAnalysis?.allFourFound
+                            ? "bg-emerald-500/90 text-white"
+                            : liveAnalysis && liveAnalysis.markers.length > 0
+                              ? "bg-amber-500/90 text-white"
+                              : "bg-black/70 text-white/85"
+                        }`}
+                      >
+                        কোণা: {toBengaliDigits(liveAnalysis?.markers.length ?? 0)}/৪
+                      </span>
+                    </div>
+
+                    {/* Live capture status pill */}
+                    <div className="absolute bottom-2 inset-x-1 text-center space-y-1">
+                      {stableLockProgress > 0 && (
+                        <div className="mx-auto w-32 h-1.5 rounded-full bg-black/50 overflow-hidden">
+                          <div
+                            className="h-full bg-emerald-400 transition-all duration-150"
+                            style={{ width: `${Math.round(stableLockProgress * 100)}%` }}
+                          />
+                        </div>
+                      )}
+                      <span
+                        className={`inline-block text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full backdrop-blur-sm ${
+                          awaitingNextSheet
+                            ? "bg-emerald-600/90 text-white"
+                            : liveAnalysis?.hasValidSpan &&
+                                liveAnalysis.brightness >= 50 &&
+                                liveAnalysis.sharpness >= 2.8
+                              ? "bg-emerald-600/90 text-white"
+                              : "bg-black/75 text-white"
+                        }`}
+                      >
+                        {isSubmitting
+                          ? "খাতা যাচাই হচ্ছে..."
+                          : awaitingNextSheet
+                            ? "ছবি তোলা হয়েছে — নতুন খাতা ধরুন (বা ম্যানুয়ালি তুলুন)"
+                            : !liveAnalysis || liveAnalysis.markers.length === 0
+                              ? "৪ কোণার মার্কার খুঁজছে... খাতাটি ফ্রেমে ধরুন"
+                              : !liveAnalysis.hasValidSpan
+                                ? `মার্কার পাওয়া গেছে (${toBengaliDigits(liveAnalysis.markers.length)}/৪) — সব কোণা ফ্রেমে আনুন`
+                                : liveAnalysis.brightness < 50
+                                  ? "আলো কম — আলো বাড়ান"
+                                  : liveAnalysis.sharpness < 2.8
+                                    ? "ক্যামেরা স্থির রাখুন..."
+                                    : autoCaptureOnAlign
+                                      ? "৪ কোণা মিলেছে — স্থির রাখুন, অটো ছবি উঠছে..."
+                                      : "৪ কোণা প্রস্তুত — ছবি তুলুন বাটনে চাপ দিন"}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </>
             )}
 
             {!cameraActive && (
-              <div className="text-center p-5 sm:p-6 space-y-3">
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-5 sm:p-6 space-y-3 z-10">
                 {cameraError ? (
                   <>
                     <VideoOff className="w-10 h-10 text-rose-400 mx-auto" />
@@ -630,23 +1011,34 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
 
           {cameraActive && (
             <div className="space-y-2.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="text-xs text-muted-foreground">
                   {lastCaptureWarning ? (
                     <span className="text-amber-600 font-medium">{lastCaptureWarning}</span>
                   ) : (
-                    <span>পর্যাপ্ত আলোতে খাতাটি সমতল টেবিলে রেখে ছবি তুলুন।</span>
+                    <span>পর্যাপ্ত আলোতে খাতাটি সমতল টেবিলে রেখে ৪ কোণা ফ্রেমে ধরুন।</span>
                   )}
                 </div>
-                <label className="flex items-center justify-between sm:justify-start gap-2 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-card px-3 py-1.5 text-xs font-body cursor-pointer shrink-0">
-                  <span className="text-foreground font-medium">
-                    ছবি তোলার সাথে সাথে যাচাই (Auto)
-                  </span>
-                  <Switch
-                    checked={autoVerifyOnSnap}
-                    onCheckedChange={setAutoVerifyOnSnap}
-                  />
-                </label>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                  <label className="flex items-center justify-between sm:justify-start gap-2 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-card px-3 py-1.5 text-xs font-body cursor-pointer">
+                    <span className="text-foreground font-medium">
+                      ৪ কোণা মিললে অটো ছবি
+                    </span>
+                    <Switch
+                      checked={autoCaptureOnAlign}
+                      onCheckedChange={setAutoCaptureOnAlign}
+                    />
+                  </label>
+                  <label className="flex items-center justify-between sm:justify-start gap-2 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-card px-3 py-1.5 text-xs font-body cursor-pointer">
+                    <span className="text-foreground font-medium">
+                      সাথে সাথে যাচাই
+                    </span>
+                    <Switch
+                      checked={autoVerifyOnSnap}
+                      onCheckedChange={setAutoVerifyOnSnap}
+                    />
+                  </label>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 sm:flex sm:justify-end items-center gap-2 w-full">
@@ -663,7 +1055,7 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
                   type="button"
                   size="sm"
                   disabled={autoVerifyOnSnap && isSubmitting}
-                  onClick={captureFromCamera}
+                  onClick={() => captureFromCamera({ autoTriggered: false })}
                   className="h-10 sm:h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 font-headline font-bold"
                 >
                   {autoVerifyOnSnap && isSubmitting ? (
@@ -687,9 +1079,14 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
       {queuedFiles.length > 0 && (
         <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card shadow-xs p-3.5 sm:p-4 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold font-headline">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>স্ক্যানের জন্য প্রস্তুত: {toBengaliDigits(queuedFiles.length)}টি ফাইল</span>
+            <div>
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold font-headline">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>স্ক্যানের জন্য প্রস্তুত: {toBengaliDigits(queuedFiles.length)}টি ফাইল</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground font-body mt-0.5 pl-6">
+                প্রতি সফল নতুন খাতায় ০.২৫ ক্রেডিট চার্জ হবে (রিস্ক্যান, ২য় পাতা মার্জ ও ব্যর্থ স্ক্যান ফ্রি)
+              </p>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <Button
@@ -851,6 +1248,19 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
                   <p className="text-[11px] text-rose-600 dark:text-rose-400 font-body">
                     ৪ কোণার মার্কার স্পষ্ট না হওয়ায় রিভিউ কিউ থেকে রিকভার করুন।
                   </p>
+                )}
+
+                {card.subjectBreakdown && card.subjectBreakdown.length > 1 && (
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {card.subjectBreakdown.map((sb) => (
+                      <span
+                        key={sb.subjectName}
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[10px] font-body"
+                      >
+                        {sb.subjectName}: {toBengaliDigits(sb.score)}/{toBengaliDigits(sb.maxMarks)}
+                      </span>
+                    ))}
+                  </div>
                 )}
 
                 {onOpenQuickResult && (

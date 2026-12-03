@@ -61,6 +61,8 @@ export function ExamMonitorResultsView({ examId }: ExamMonitorResultsViewProps) 
         toast.success("প্রশ্নটি সফলভাবে পরীক্ষা থেকে মুছে ফেলা হয়েছে!")
         setQuestionToDelete(null)
         queryClient.invalidateQueries({ queryKey: [["onlineExam"]] })
+        queryClient.invalidateQueries({ queryKey: [["credit"]] })
+        queryClient.invalidateQueries({ queryKey: [["subscription"]] })
       },
       onError: (err) => {
         toast.error(err.message || "প্রশ্ন মুছে ফেলতে ব্যর্থ হয়েছে।")

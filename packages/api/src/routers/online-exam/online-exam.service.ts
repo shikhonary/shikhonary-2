@@ -3,6 +3,11 @@ import { TRPCError } from "@trpc/server"
 import type { PrismaClient } from "@workspace/db/main"
 import type { TenantPrismaClient } from "@workspace/db/tenant"
 import { finalizeAttemptInDb } from "./grading.helper"
+import {
+  chargeOnlineExamMcqsAndPersist,
+  ONLINE_EXAM_MCQ_CREDIT_COST,
+  refundOnlineExamMcqs,
+} from "./online-exam-credits.helper"
 import type { z } from "zod"
 import type {
   createOnlineExamSchema,
@@ -214,6 +219,7 @@ export async function listEligibleMcqPapers(tenantDb: TenantPrismaClient) {
 export async function createOnlineExam(
   tenantDb: TenantPrismaClient,
   mainDb: PrismaClient,
+  tenantId: string,
   userId: string,
   input: z.infer<typeof createOnlineExamSchema>,
 ) {
@@ -378,58 +384,78 @@ export async function createOnlineExam(
     ),
   )
 
-  return tenantDb.onlineExam.create({
-    data: {
-      title: input.title,
-      description: input.description ?? null,
-      examCode,
-      passcode: input.passcode || null,
-      questionPaperId: input.questionPaperId ?? null,
-      classId,
-      className,
-      subjectId: input.subjectId ?? null,
-      startTime: input.startTime ?? null,
-      endTime: input.endTime ?? null,
-      durationMinutes: input.durationMinutes,
-      status: initialStatus,
-      totalMarks,
-      passMarks: input.passMarks,
-      negativeMarking: input.negativeMarking,
-      negativeMarkPerWrong: input.negativeMarkPerWrong,
-      questionDisplayMode: input.questionDisplayMode,
-      noBacktracking:
-        input.questionDisplayMode === "ONE_BY_ONE" ? input.noBacktracking : false,
-      enableWatermark: input.enableWatermark,
-      enableDeviceLock: input.enableDeviceLock,
-      showLeaderboard: input.showLeaderboard,
-      restrictToRoster: input.restrictToRoster,
-      allowedIdentifiers: normalizedAllowed,
-      requiredStudentFields: input.requiredStudentFields as any,
-      shuffleQuestions: input.shuffleQuestions,
-      shuffleOptions: input.shuffleOptions,
-      maxAttempts: input.maxAttempts,
-      requireFullscreen: input.requireFullscreen,
-      maxTabSwitches: input.maxTabSwitches,
-      autoSubmitOnViolation: input.autoSubmitOnViolation,
-      disableCopyPaste: input.disableCopyPaste,
-      showResultImmediately: input.showResultImmediately,
-      showCorrectAnswers: input.showCorrectAnswers,
-      createdBy: userId,
-      updatedBy: userId,
-      publishedAt:
-        input.publishImmediately && frozenQuestions.length > 0 ? new Date() : null,
-      ...(frozenQuestions.length > 0
-        ? {
-            questions: {
-              create: frozenQuestions,
-            },
-          }
-        : {}),
-    },
-    include: {
-      _count: { select: { questions: true } },
-    },
-  })
+  const persistExam = () =>
+    tenantDb.onlineExam.create({
+      data: {
+        title: input.title,
+        description: input.description ?? null,
+        examCode,
+        passcode: input.passcode || null,
+        questionPaperId: input.questionPaperId ?? null,
+        classId,
+        className,
+        subjectId: input.subjectId ?? null,
+        startTime: input.startTime ?? null,
+        endTime: input.endTime ?? null,
+        durationMinutes: input.durationMinutes,
+        status: initialStatus,
+        totalMarks,
+        passMarks: input.passMarks,
+        negativeMarking: input.negativeMarking,
+        negativeMarkPerWrong: input.negativeMarkPerWrong,
+        questionDisplayMode: input.questionDisplayMode,
+        noBacktracking:
+          input.questionDisplayMode === "ONE_BY_ONE" ? input.noBacktracking : false,
+        enableWatermark: input.enableWatermark,
+        enableDeviceLock: input.enableDeviceLock,
+        showLeaderboard: input.showLeaderboard,
+        restrictToRoster: input.restrictToRoster,
+        allowedIdentifiers: normalizedAllowed,
+        requiredStudentFields: input.requiredStudentFields as any,
+        shuffleQuestions: input.shuffleQuestions,
+        shuffleOptions: input.shuffleOptions,
+        maxAttempts: input.maxAttempts,
+        requireFullscreen: input.requireFullscreen,
+        maxTabSwitches: input.maxTabSwitches,
+        autoSubmitOnViolation: input.autoSubmitOnViolation,
+        disableCopyPaste: input.disableCopyPaste,
+        showResultImmediately: input.showResultImmediately,
+        showCorrectAnswers: input.showCorrectAnswers,
+        createdBy: userId,
+        updatedBy: userId,
+        publishedAt:
+          input.publishImmediately && frozenQuestions.length > 0 ? new Date() : null,
+        ...(frozenQuestions.length > 0
+          ? {
+              questions: {
+                create: frozenQuestions,
+              },
+            }
+          : {}),
+      },
+      include: {
+        _count: { select: { questions: true } },
+      },
+    })
+
+  // QuestionPaper imports already billed in Builder; only charge explicit MCQ lists
+  if (!input.questionPaperId && frozenQuestions.length > 0) {
+    return chargeOnlineExamMcqsAndPersist({
+      mainDb,
+      tenantId,
+      mcqCount: frozenQuestions.length,
+      description: `Online exam creation (${frozenQuestions.length} MCQs)`,
+      metadata: {
+        feature: "online_exam_mcq",
+        examCode,
+        mcqCount: frozenQuestions.length,
+        unitCost: ONLINE_EXAM_MCQ_CREDIT_COST,
+      },
+      persist: persistExam,
+    })
+  }
+
+  return persistExam()
 }
 
 export async function updateOnlineExam(
@@ -815,6 +841,7 @@ export async function getMcqFilterOptions(
 export async function replaceExamMcqs(
   tenantDb: TenantPrismaClient,
   mainDb: PrismaClient,
+  tenantId: string,
   userId: string,
   input: {
     examId: string
@@ -824,7 +851,12 @@ export async function replaceExamMcqs(
 ) {
   const exam = await tenantDb.onlineExam.findFirst({
     where: { id: input.examId, deletedAt: null },
-    select: { id: true, status: true },
+    select: {
+      id: true,
+      status: true,
+      questionPaperId: true,
+      _count: { select: { questions: true } },
+    },
   })
 
   if (!exam) {
@@ -875,22 +907,62 @@ export async function replaceExamMcqs(
 
   const totalMarks =
     Math.round(orderedQuestions.length * input.marksPerQuestion * 100) / 100
+  const previousCount = exam._count.questions
+  const nextCount = orderedQuestions.length
+  const delta = nextCount - previousCount
 
-  await tenantDb.$transaction(async (tx) => {
-    await tx.onlineExamQuestion.deleteMany({
-      where: { examId: exam.id },
+  const persistQuestions = () =>
+    tenantDb.$transaction(async (tx) => {
+      await tx.onlineExamQuestion.deleteMany({
+        where: { examId: exam.id },
+      })
+      await tx.onlineExamQuestion.createMany({
+        data: orderedQuestions,
+      })
+      await tx.onlineExam.update({
+        where: { id: exam.id },
+        data: {
+          totalMarks,
+          updatedBy: userId,
+        },
+      })
     })
-    await tx.onlineExamQuestion.createMany({
-      data: orderedQuestions,
-    })
-    await tx.onlineExam.update({
-      where: { id: exam.id },
-      data: {
-        totalMarks,
-        updatedBy: userId,
+
+  if (delta > 0) {
+    await chargeOnlineExamMcqsAndPersist({
+      mainDb,
+      tenantId,
+      mcqCount: delta,
+      description: `Online exam MCQ addition (+${delta} MCQs)`,
+      metadata: {
+        feature: "online_exam_mcq",
+        examId: exam.id,
+        previousCount,
+        nextCount,
+        delta,
+        unitCost: ONLINE_EXAM_MCQ_CREDIT_COST,
       },
+      persist: persistQuestions,
     })
-  })
+  } else {
+    await persistQuestions()
+    if (delta < 0 && !exam.questionPaperId) {
+      await refundOnlineExamMcqs({
+        mainDb,
+        tenantId,
+        mcqCount: Math.abs(delta),
+        description: `Refund: ${Math.abs(delta)} MCQ(s) removed from online exam`,
+        metadata: {
+          feature: "online_exam_mcq_refund",
+          examId: exam.id,
+          previousCount,
+          nextCount,
+          delta,
+          unitCost: ONLINE_EXAM_MCQ_CREDIT_COST,
+        },
+      })
+    }
+  }
 
   return {
     examId: exam.id,
@@ -926,6 +998,8 @@ export async function pickRandomMcqIds(
 
 export async function removeExamQuestion(
   tenantDb: TenantPrismaClient,
+  mainDb: PrismaClient,
+  tenantId: string,
   userId: string,
   input: {
     examId: string
@@ -999,6 +1073,21 @@ export async function removeExamQuestion(
       },
     })
   })
+
+  if (!exam.questionPaperId) {
+    await refundOnlineExamMcqs({
+      mainDb,
+      tenantId,
+      mcqCount: 1,
+      description: "Refund: 1 MCQ removed from online exam",
+      metadata: {
+        feature: "online_exam_mcq_refund",
+        examId: exam.id,
+        questionId: input.questionId,
+        unitCost: ONLINE_EXAM_MCQ_CREDIT_COST,
+      },
+    })
+  }
 
   return { success: true, remainingCount: remainingQuestions.length }
 }

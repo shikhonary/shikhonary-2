@@ -57,8 +57,6 @@ const MORE_SPEED_DIAL_ITEMS = [
     icon: ScanLine,
     title: "ওএমআর ভেরিফায়ার",
     subtitle: "ক্যামেরা বা স্ক্যানার দিয়ে খাতা মূল্যায়ন ও রেজাল্ট",
-    badge: "নতুন",
-    badgeColor: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
     iconBg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
   },
   {
@@ -108,8 +106,6 @@ const MORE_SPEED_DIAL_ITEMS = [
     icon: Globe,
     title: "অনলাইন পরীক্ষা",
     subtitle: "লাইভ বা শিডিউল করা অনলাইন পরীক্ষা পরিচালনা",
-    badge: "শিগগিরই",
-    badgeColor: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
     iconBg: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
   },
 ];
@@ -225,26 +221,14 @@ export const MobileBottomNav: React.FC = () => {
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 text-left">
-                        <div className="flex items-center gap-2">
-                          <p
-                            className={cn(
-                              "text-xs font-bold font-headline truncate leading-tight",
-                              active ? "text-primary font-black" : "text-foreground"
-                            )}
-                          >
-                            {item.title}
-                          </p>
-                          {item.badge && (
-                            <span
-                              className={cn(
-                                "text-[9px] px-1.5 py-0.2 rounded-md font-bold border leading-none",
-                                item.badgeColor
-                              )}
-                            >
-                              {item.badge}
-                            </span>
+                        <p
+                          className={cn(
+                            "text-xs font-bold font-headline truncate leading-tight",
+                            active ? "text-primary font-black" : "text-foreground"
                           )}
-                        </div>
+                        >
+                          {item.title}
+                        </p>
                         <p className="text-[10px] text-muted-foreground font-body truncate mt-0.5">
                           {item.subtitle}
                         </p>

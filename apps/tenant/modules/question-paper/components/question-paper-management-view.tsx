@@ -18,6 +18,7 @@ import { useQuestionPaperSearchParams } from "../hooks/use-question-paper-search
 import { DeleteQuestionPaperModal } from "./delete-question-paper-modal"
 import { RenameQuestionPaperModal } from "./rename-question-paper-modal"
 import { PublishQuestionPaperModal } from "./publish-question-paper-modal"
+import { QuestionPaperListDownloader } from "./question-paper-list-downloader"
 import { trpc } from "@/trpc/client"
 import { useQuery } from "@tanstack/react-query"
 import { FileText, Bookmark } from "lucide-react"
@@ -37,6 +38,10 @@ export function QuestionPaperManagementView() {
   const [activeMainTab, setActiveMainTab] = useState<"papers" | "templates">("papers")
   const generateAnswerMutation = useGenerateAnswerPaper()
   const [generatingAnswerId, setGeneratingAnswerId] = useState<string | null>(null)
+  const [downloadingPaper, setDownloadingPaper] = useState<{
+    id: string
+    title: string
+  } | null>(null)
 
   const handleGenerateAnswer = async (id: string, title: string) => {
     setGeneratingAnswerId(id)
@@ -173,6 +178,8 @@ export function QuestionPaperManagementView() {
             }
             onGenerateAnswer={handleGenerateAnswer}
             generatingAnswerId={generatingAnswerId}
+            onDownload={(id, title) => setDownloadingPaper({ id, title })}
+            downloadingId={downloadingPaper?.id ?? null}
             onDelete={(id, title) => openDeleteModal(id, title)}
           />
 
@@ -196,6 +203,11 @@ export function QuestionPaperManagementView() {
       <DeleteQuestionPaperModal />
       <RenameQuestionPaperModal />
       <PublishQuestionPaperModal />
+      <QuestionPaperListDownloader
+        paperId={downloadingPaper?.id ?? null}
+        paperTitle={downloadingPaper?.title}
+        onClose={() => setDownloadingPaper(null)}
+      />
     </div>
   )
 }

@@ -72,13 +72,19 @@ export const omrRouter = createTRPCRouter({
   recordScanBatch: tenantTeacherProcedure
     .input(recordScanBatchSchema)
     .mutation(({ ctx, input }) =>
-      recordScanBatch(ctx.tenantDb, ctx.session.user.id, input),
+      recordScanBatch(ctx.db, ctx.tenantDb, ctx.tenant.id, ctx.session.user.id, input),
     ),
 
   recordQuickVerifyBatch: tenantTeacherProcedure
     .input(recordQuickVerifyBatchSchema)
     .mutation(({ ctx, input }) =>
-      recordQuickVerifyBatch(ctx.db, ctx.tenantDb, ctx.session.user.id, input),
+      recordQuickVerifyBatch(
+        ctx.db,
+        ctx.tenantDb,
+        ctx.tenant.id,
+        ctx.session.user.id,
+        input,
+      ),
     ),
 
   overrideScanResult: tenantTeacherProcedure

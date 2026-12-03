@@ -125,7 +125,8 @@ const defaultSettings: PaperSettings = {
   // OMR defaults
   showOMRSheet: false,
   omrSettings: {
-    columns: 3,
+    columns: 4,
+    autoColumns: true,
     includeRollNumber: true,
     includeSetCode: false,
   },

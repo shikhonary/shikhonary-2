@@ -368,7 +368,7 @@ export const MCQBlock = ({ item, hideContext = false, contextInstruction = "" }:
                 fontFamily: qFontFamily,
               }}
             >
-              {toBengaliDigits(item.orderIndex + 1)}।
+              {toBengaliDigits(item.omrNumber ?? item.orderIndex + 1)}।
             </span>
           );
         })()}

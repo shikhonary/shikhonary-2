@@ -9,22 +9,19 @@ import { useTenant, useTenantRole } from "@/modules/layout/ui/components/tenant-
 import { useNotifications } from "@/modules/notification/hooks/use-notifications";
 import {
   Menu,
-  LayoutDashboard,
-  CalendarDays,
-  Hash,
   LogOut,
   GraduationCap,
   Settings,
   Coins,
   Plus,
-  BookOpen,
-  FileText,
-  ScanLine,
-  Globe,
+  Search,
   Share2,
   Sparkles,
-  Search,
 } from "lucide-react";
+import {
+  getDashboardNavGroups,
+  isNavRouteActive,
+} from "./sidebar-nav-config";
 import {
   Sheet,
   SheetTrigger,
@@ -50,7 +47,7 @@ import { GlobalCommandPalette } from "@/modules/layout/ui/components/global-comm
 
 export function DashboardHeader() {
   const { user, membership, tenant } = useTenant();
-  const { canManageBilling, canManageBranding } = useTenantRole();
+  const { isAdmin, canManageBilling, canManageBranding, canManageMembers } = useTenantRole();
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -90,43 +87,14 @@ export function DashboardHeader() {
     return "U";
   };
 
-  const isActive = (url: string) => {
-    if (url === "/") {
-      return pathname === "/" || pathname === "/admin";
-    }
-    return pathname === url || pathname.startsWith(url + "/");
-  };
+  const isActive = (url: string) => isNavRouteActive(pathname, url);
 
-  const navGroups = [
-    {
-      groupLabel: "প্রধান",
-      items: [
-        { href: "/", label: "ড্যাশবোর্ড", icon: LayoutDashboard },
-      ],
-    },
-    {
-      groupLabel: "অ্যাকাডেমিক ও মূল্যায়ন",
-      items: [
-        { href: "/question-bank", label: "প্রশ্ন ব্যাংক", icon: BookOpen },
-        { href: "/question-papers", label: "প্রশ্নপত্র", icon: FileText },
-        { href: "/omr-verifier", label: "ওএমআর ভেরিফায়ার", icon: ScanLine, badge: "নতুন" },
-        { href: "/online-exam", label: "অনলাইন পরীক্ষা", icon: Globe, badge: "শিগগিরই" },
-      ],
-    },
-    {
-      groupLabel: "বিলিং ও রিওয়ার্ডস",
-      items: [
-        { href: "/subscription", label: "সাবস্ক্রিপশন ও প্ল্যান", icon: Sparkles },
-        { href: "/refer", label: "রেফার ও রিওয়ার্ডস", icon: Share2 },
-      ],
-    },
-    {
-      groupLabel: "সেটিংস",
-      items: [
-        { href: "/profile", label: "প্রতিষ্ঠান প্রোফাইল", icon: Settings },
-      ],
-    },
-  ];
+  const navGroups = getDashboardNavGroups({
+    isAdmin,
+    canManageBilling,
+    canManageBranding,
+    canManageMembers,
+  });
 
   const unionDisplayName = tenant.nameBn || tenant.name;
 
@@ -172,8 +140,21 @@ export function DashboardHeader() {
                 </div>
               </SheetHeader>
 
+              {/* Primary Quick Action */}
+              <div className="px-3 pt-3 pb-1 shrink-0">
+                <SheetClose asChild>
+                  <Link
+                    href="/question-papers/create"
+                    className="w-full h-10 rounded-xl bg-primary hover:bg-primary/95 text-white font-bold font-solaiman text-xs gap-2 shadow-xs shadow-primary/20 cursor-pointer active:scale-[0.98] transition-all flex items-center justify-center"
+                  >
+                    <Plus className="w-4 h-4 stroke-[2.5]" />
+                    <span>নতুন প্রশ্নপত্র তৈরি</span>
+                  </Link>
+                </SheetClose>
+              </div>
+
               {/* Navigation Lists */}
-              <div className="flex-grow overflow-y-auto px-2.5 py-3 select-none flex flex-col gap-3.5 no-scrollbar">
+              <div className="flex-grow overflow-y-auto px-2.5 py-2 select-none flex flex-col gap-3.5 no-scrollbar">
                 {navGroups.map((group, groupIdx) => (
                   <div key={groupIdx} className="flex flex-col gap-1">
                     <span className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70 block font-solaiman">
@@ -183,34 +164,46 @@ export function DashboardHeader() {
                       const active = isActive(item.href);
                       const Icon = item.icon;
                       return (
-                        <SheetClose asChild key={item.href}>
-                          <Link
-                            href={item.href}
-                            className={`group flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 ease-in-out cursor-pointer ${
-                              active
-                                ? "bg-indigo-600 text-white font-bold shadow-xs shadow-indigo-600/30"
-                                : "text-slate-600 dark:text-slate-300 hover:text-foreground hover:bg-muted/70 font-semibold"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
+                        <div key={item.href} className="flex flex-col">
+                          <SheetClose asChild>
+                            <Link
+                              href={item.href}
+                              className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 ease-in-out cursor-pointer ${
+                                active
+                                  ? "bg-indigo-600 text-white font-bold shadow-xs shadow-indigo-600/30"
+                                  : "text-slate-600 dark:text-slate-300 hover:text-foreground hover:bg-muted/70 font-semibold"
+                              }`}
+                            >
                               <Icon className={`h-4.5 w-4.5 shrink-0 transition-transform group-hover:scale-105 ${
                                 active ? "text-white" : "text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
                               }`} />
                               <span className="text-sm tracking-tight truncate font-solaiman">
                                 {item.label}
                               </span>
+                            </Link>
+                          </SheetClose>
+                          {item.subItems && item.subItems.length > 0 && (
+                            <div className="ml-5 pl-3 border-l border-border/70 my-1 space-y-0.5">
+                              {item.subItems.map((sub) => {
+                                const subActive = pathname === sub.href;
+                                return (
+                                  <SheetClose asChild key={sub.href}>
+                                    <Link
+                                      href={sub.href}
+                                      className={`flex items-center px-2.5 py-1.5 rounded-lg text-xs font-solaiman transition-colors cursor-pointer ${
+                                        subActive
+                                          ? "text-primary font-bold bg-primary/10"
+                                          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                                      }`}
+                                    >
+                                      <span className="truncate">{sub.label}</span>
+                                    </Link>
+                                  </SheetClose>
+                                );
+                              })}
                             </div>
-                            {item.badge && (
-                              <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold leading-none ${
-                                active
-                                  ? "bg-white/20 text-white"
-                                  : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60"
-                              }`}>
-                                {item.badge}
-                              </span>
-                            )}
-                          </Link>
-                        </SheetClose>
+                          )}
+                        </div>
                       );
                     })}
                   </div>

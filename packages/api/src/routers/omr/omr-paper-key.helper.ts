@@ -1,6 +1,11 @@
 import { TRPCError } from "@trpc/server"
 import type { PrismaClient } from "@workspace/db/main"
 import type { TenantPrismaClient } from "@workspace/db/tenant"
+import {
+  resolveEffectiveOmrColumns,
+  resolvePaperOrderedMcqs,
+  type OmrSubjectRange,
+} from "@workspace/utils"
 import { resolveCorrectOptionText } from "../online-exam/grading.helper"
 import { normalizeAnswerToOmrLetter } from "./omr-grading.helper"
 import type { OmrAnswerKeyBundle, OmrOptionLetter } from "./omr.schema"
@@ -21,6 +26,8 @@ export interface ExtractedPaperOmrKey {
   passMarks: number
   setCode: string
   answers: Record<string, OmrOptionLetter>
+  questionMarks: Record<string, number>
+  subjectRanges: OmrSubjectRange[]
 }
 
 export interface ResolvedPaperBundle {
@@ -53,11 +60,64 @@ export async function extractPaperMcqAnswerKey(
       title: true,
       status: true,
       settings: true,
+      subjects: {
+        orderBy: { orderIndex: "asc" },
+        select: {
+          id: true,
+          subjectId: true,
+          subjectName: true,
+          orderIndex: true,
+          distributions: {
+            orderBy: { orderIndex: "asc" },
+            select: {
+              id: true,
+              questionTypeId: true,
+              questionTypeName: true,
+              questionTypeNameBn: true,
+              questionTypeLabel: true,
+              questionCount: true,
+              questionsToAttempt: true,
+              marksPerQuestion: true,
+              orderIndex: true,
+              sectionId: true,
+              subSections: { select: { subSectionId: true } },
+            },
+          },
+        },
+      },
+      sections: {
+        orderBy: { orderIndex: "asc" },
+        select: {
+          id: true,
+          title: true,
+          titleBn: true,
+          instructions: true,
+          questionsToAttempt: true,
+          orderIndex: true,
+          subSections: {
+            orderBy: { orderIndex: "asc" },
+            select: {
+              id: true,
+              title: true,
+              titleBn: true,
+              instructions: true,
+              questionsToAttempt: true,
+              orderIndex: true,
+              distributions: { select: { distributionId: true } },
+            },
+          },
+        },
+      },
       questions: {
         where: { mcqId: { not: null }, parentQuestionId: null },
         orderBy: { orderIndex: "asc" },
         select: {
+          id: true,
           mcqId: true,
+          orderIndex: true,
+          distributionId: true,
+          sectionId: true,
+          subSectionId: true,
           overrides: true,
           contentSnapshot: true,
           assignedMarks: true,
@@ -71,7 +131,34 @@ export async function extractPaperMcqAnswerKey(
     throw new TRPCError({ code: "NOT_FOUND", message: "Question Paper not found." })
   }
 
-  const mcqIds = paper.questions.map((q) => q.mcqId!).filter(Boolean)
+  const settings = (paper.settings as any) || {}
+  const { orderedMcqs, subjectRanges } = resolvePaperOrderedMcqs(paper, {
+    dismissedSectionIds: Array.isArray(settings.dismissedSectionIds)
+      ? settings.dismissedSectionIds
+      : [],
+    dismissedSubSectionIds: Array.isArray(settings.dismissedSubSectionIds)
+      ? settings.dismissedSubSectionIds
+      : [],
+  })
+
+  // Fallback to flat questions if paper has orphan questions not attached to any subject slot
+  const orderedList =
+    orderedMcqs.length > 0
+      ? orderedMcqs
+      : paper.questions.map((pq, idx) => ({
+          question: pq,
+          globalNumber: idx + 1,
+          subjectId: "default",
+          subjectName: paper.subjects[0]?.subjectName || "বিষয়",
+          distributionId: pq.distributionId,
+          marksPerQuestion:
+            typeof pq.assignedMarks === "number" && pq.assignedMarks > 0
+              ? pq.assignedMarks
+              : pq.distribution?.marksPerQuestion || 1,
+          questionsToAttempt: null as number | null,
+        }))
+
+  const mcqIds = orderedList.map((item) => item.question.mcqId!).filter(Boolean)
   const mcqs =
     mcqIds.length > 0
       ? await mainDb.mcq.findMany({
@@ -81,26 +168,32 @@ export async function extractPaperMcqAnswerKey(
       : []
   const mcqMap = new Map(mcqs.map((m) => [m.id, m]))
 
-  const settings = (paper.settings as any) || {}
   const omrSettings = settings.omrSettings || {}
-  const columns: 2 | 3 | 4 =
-    omrSettings.columns === 2 || omrSettings.columns === 3 || omrSettings.columns === 4
-      ? omrSettings.columns
-      : 4
+  const effectiveTotalQuestions = Math.min(orderedList.length, 100)
+  const columns = resolveEffectiveOmrColumns(effectiveTotalQuestions, omrSettings)
   const hasRollNumber = omrSettings.includeRollNumber !== false
-  const hasSetCode = Boolean(omrSettings.includeSetCode || settings.showSetCode)
+  // Set papers encode their own paperId directly in the OMR QR code, so Set bubbles are not required on paper-linked OMRs
+  const hasSetCode = false
   const setCode =
     typeof settings.setCode === "string" && settings.setCode.trim()
       ? settings.setCode.trim()
       : "default"
 
   const answers: Record<string, OmrOptionLetter> = {}
+  const questionMarks: Record<string, number> = {}
   let detectedMarksPerCorrect: number | null = null
 
-  paper.questions.forEach((pq, idx) => {
-    const qMarks = pq.assignedMarks ?? pq.distribution?.marksPerQuestion
-    if (detectedMarksPerCorrect === null && typeof qMarks === "number" && qMarks > 0) {
-      detectedMarksPerCorrect = qMarks
+  orderedList.slice(0, 100).forEach((item, idx) => {
+    const pq = item.question
+    const qMarks =
+      typeof pq.assignedMarks === "number" && pq.assignedMarks > 0
+        ? pq.assignedMarks
+        : item.marksPerQuestion || pq.distribution?.marksPerQuestion
+    if (typeof qMarks === "number" && qMarks > 0) {
+      if (detectedMarksPerCorrect === null) {
+        detectedMarksPerCorrect = qMarks
+      }
+      questionMarks[String(idx + 1)] = qMarks
     }
 
     const snap = pq.contentSnapshot as any
@@ -143,7 +236,7 @@ export async function extractPaperMcqAnswerKey(
     title: paper.title,
     status: paper.status,
     columns,
-    totalQuestions: Math.min(paper.questions.length, columns * 25),
+    totalQuestions: effectiveTotalQuestions,
     hasRollNumber,
     hasSetCode,
     marksPerCorrect: detectedMarksPerCorrect ?? 1,
@@ -155,6 +248,12 @@ export async function extractPaperMcqAnswerKey(
     passMarks: typeof omrSettings.passMarks === "number" ? omrSettings.passMarks : 0,
     setCode,
     answers,
+    questionMarks,
+    subjectRanges: subjectRanges.filter((r) => r.startQuestion <= 100).map((r) => ({
+      ...r,
+      endQuestion: Math.min(r.endQuestion, 100),
+      questionCount: Math.min(r.endQuestion, 100) - r.startQuestion + 1,
+    })),
   }
 }
 
@@ -260,8 +359,9 @@ export async function resolveAnswerBundleForPaper(
   })
 
   // Backfill transparently if paper had no frozen QuestionPaperAnswerKey yet
+  let extractedMeta: ExtractedPaperOmrKey | null = null
   if (storedKeys.length === 0) {
-    const extracted = await extractPaperMcqAnswerKey(mainDb, tenantDb, paper.id)
+    extractedMeta = await extractPaperMcqAnswerKey(mainDb, tenantDb, paper.id)
     if (paper.status === "Published") {
       const created = await syncQuestionPaperAnswerKey(mainDb, tenantDb, {
         questionPaperId: paper.id,
@@ -271,17 +371,31 @@ export async function resolveAnswerBundleForPaper(
       return {
         paperId: paper.id,
         title: paper.title,
-        columns: extracted.columns,
-        totalQuestions: extracted.totalQuestions,
-        hasRollNumber: extracted.hasRollNumber,
-        hasSetCode: extracted.hasSetCode,
-        marksPerCorrect: extracted.marksPerCorrect,
-        negativeMarking: extracted.negativeMarking,
-        negativeMarkPerWrong: extracted.negativeMarkPerWrong,
-        passMarks: extracted.passMarks,
-        answerKey: { default: extracted.answers },
+        columns: extractedMeta.columns,
+        totalQuestions: extractedMeta.totalQuestions,
+        hasRollNumber: extractedMeta.hasRollNumber,
+        hasSetCode: extractedMeta.hasSetCode,
+        marksPerCorrect: extractedMeta.marksPerCorrect,
+        negativeMarking: extractedMeta.negativeMarking,
+        negativeMarkPerWrong: extractedMeta.negativeMarkPerWrong,
+        passMarks: extractedMeta.passMarks,
+        answerKey: {
+          default: extractedMeta.answers,
+          ...(Object.keys(extractedMeta.questionMarks).length > 0
+            ? { questionMarks: extractedMeta.questionMarks }
+            : {}),
+          ...(extractedMeta.subjectRanges.length > 0
+            ? { subjectRanges: extractedMeta.subjectRanges }
+            : {}),
+        },
       }
     }
+  }
+
+  if (!extractedMeta) {
+    extractedMeta = await extractPaperMcqAnswerKey(mainDb, tenantDb, paper.id).catch(
+      () => null,
+    )
   }
 
   const primary =
@@ -313,6 +427,12 @@ export async function resolveAnswerBundleForPaper(
     answerKey: {
       default: (primary.answers || {}) as Record<string, OmrOptionLetter>,
       ...(Object.keys(setsMap).length > 0 ? { sets: setsMap } : {}),
+      ...(extractedMeta && Object.keys(extractedMeta.questionMarks).length > 0
+        ? { questionMarks: extractedMeta.questionMarks }
+        : {}),
+      ...(extractedMeta && extractedMeta.subjectRanges.length > 0
+        ? { subjectRanges: extractedMeta.subjectRanges }
+        : {}),
     },
   }
 }

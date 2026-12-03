@@ -16,6 +16,10 @@ class QrMetadata(BaseModel):
     columns: Literal[2, 3, 4]
     rollDigits: Literal[0, 6]
     hasSetCode: bool
+    startQuestion: int = 1
+    sheetPage: int = 1
+    totalSheetPages: int = 1
+    totalExamQuestions: Optional[int] = None
 
 
 class AnswerDetection(BaseModel):

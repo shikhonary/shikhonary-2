@@ -58,7 +58,28 @@ export interface StoredQuestionDetection {
   scores: number[]
   cropBase64?: string | null
   expectedOption?: string | null
-  outcome?: "CORRECT" | "WRONG" | "UNANSWERED" | "MULTI_MARK" | "AMBIGUOUS" | "NO_KEY"
+  outcome?:
+    | "CORRECT"
+    | "WRONG"
+    | "UNANSWERED"
+    | "MULTI_MARK"
+    | "AMBIGUOUS"
+    | "NO_KEY"
+    | "SKIPPED_CAP"
+}
+
+export interface OmrSubjectScoreBreakdown {
+  subjectName: string
+  startQuestion: number
+  endQuestion: number
+  totalQuestions: number
+  maxMarks: number
+  score: number
+  correctCount: number
+  wrongCount: number
+  unansweredCount: number
+  multiMarkedCount: number
+  ambiguousCount: number
 }
 
 export interface OmrGradeSummary {
@@ -71,6 +92,7 @@ export interface OmrGradeSummary {
   status: "VERIFIED" | "NEEDS_REVIEW"
   reviewReasons: string[]
   gradedQuestions: StoredQuestionDetection[]
+  subjectBreakdown?: OmrSubjectScoreBreakdown[]
 }
 
 export function gradeOmrDetections(params: {
@@ -108,6 +130,25 @@ export function gradeOmrDetections(params: {
 
   const gradedQuestions: StoredQuestionDetection[] = []
 
+  const ranges = Array.isArray(params.answerKey.subjectRanges)
+    ? params.answerKey.subjectRanges
+    : []
+  const rangeStates = ranges.map((r) => ({
+    range: r,
+    attemptedCount: 0,
+    score: 0,
+    correctCount: 0,
+    wrongCount: 0,
+    unansweredCount: 0,
+    multiMarkedCount: 0,
+    ambiguousCount: 0,
+  }))
+
+  const findRangeState = (qNum: number) =>
+    rangeStates.find(
+      (st) => qNum >= st.range.startQuestion && qNum <= st.range.endQuestion,
+    )
+
   for (let qNum = 1; qNum <= params.totalQuestions; qNum++) {
     const det = detByQ.get(qNum) ?? {
       questionNumber: qNum,
@@ -119,6 +160,10 @@ export function gradeOmrDetections(params: {
 
     const expected = activeKeyMap[String(qNum)] ?? null
     const override = det.overrideOption ?? null
+    const qMarks =
+      params.answerKey.questionMarks?.[String(qNum)] ?? params.marksPerCorrect
+    const rangeState = findRangeState(qNum)
+    const rangeCap = rangeState?.range.questionsToAttempt ?? null
 
     let effectiveSelected: string | null = null
     let effectiveStatus = det.status
@@ -134,12 +179,24 @@ export function gradeOmrDetections(params: {
     }
 
     let outcome: StoredQuestionDetection["outcome"] = "UNANSWERED"
+    let deltaScore = 0
+    const isCountedAttempt =
+      effectiveStatus === "MULTI_MARK" || Boolean(effectiveSelected)
+    const capExceeded =
+      rangeCap !== null &&
+      rangeState !== undefined &&
+      isCountedAttempt &&
+      rangeState.attemptedCount >= rangeCap
 
     if (effectiveStatus === "AMBIGUOUS") {
       ambiguousCount += 1
+      if (rangeState) rangeState.ambiguousCount += 1
       outcome = "AMBIGUOUS"
       // Do not guess unverified ambiguous answers as wrong unless verified
+    } else if (capExceeded) {
+      outcome = "SKIPPED_CAP"
     } else if (effectiveStatus === "MULTI_MARK") {
+      if (rangeState) rangeState.attemptedCount += 1
       multiMarkedCount += 1
       wrongCount += 1
       outcome = "MULTI_MARK"
@@ -148,23 +205,43 @@ export function gradeOmrDetections(params: {
         borderlineMultiMarkCount += 1
       }
       if (params.negativeMarking) {
-        score -= params.negativeMarkPerWrong
+        deltaScore = -params.negativeMarkPerWrong
+        score += deltaScore
+      }
+      if (rangeState) {
+        rangeState.multiMarkedCount += 1
+        rangeState.wrongCount += 1
+        rangeState.score += deltaScore
       }
     } else if (!effectiveSelected) {
       unansweredCount += 1
+      if (rangeState) rangeState.unansweredCount += 1
       outcome = "UNANSWERED"
     } else if (!expected) {
+      if (rangeState) rangeState.attemptedCount += 1
       outcome = "NO_KEY"
     } else if (effectiveSelected === expected) {
+      if (rangeState) rangeState.attemptedCount += 1
       correctCount += 1
-      score += params.marksPerCorrect
+      deltaScore = qMarks
+      score += deltaScore
       outcome = "CORRECT"
+      if (rangeState) {
+        rangeState.correctCount += 1
+        rangeState.score += deltaScore
+      }
     } else {
+      if (rangeState) rangeState.attemptedCount += 1
       wrongCount += 1
       if (params.negativeMarking) {
-        score -= params.negativeMarkPerWrong
+        deltaScore = -params.negativeMarkPerWrong
+        score += deltaScore
       }
       outcome = "WRONG"
+      if (rangeState) {
+        rangeState.wrongCount += 1
+        rangeState.score += deltaScore
+      }
     }
 
     gradedQuestions.push({
@@ -200,11 +277,38 @@ export function gradeOmrDetections(params: {
     reasons.add("SET_CODE_NEEDS_REVIEW")
   }
 
+  const incompleteMultiPage = reasons.has("INCOMPLETE_MULTI_PAGE")
+
   const needsReview =
+    incompleteMultiPage ||
     ambiguousCount > 0 ||
     borderlineMultiMarkCount > 0 ||
     rollUnresolved ||
     (params.hasSetCode && !normalizedSet)
+
+  const subjectBreakdown: OmrSubjectScoreBreakdown[] | undefined =
+    rangeStates.length > 1
+      ? rangeStates.map((st) => {
+          const effectiveQCount =
+            st.range.questionsToAttempt &&
+            st.range.questionsToAttempt < st.range.questionCount
+              ? st.range.questionsToAttempt
+              : st.range.questionCount
+          return {
+            subjectName: st.range.subjectName,
+            startQuestion: st.range.startQuestion,
+            endQuestion: st.range.endQuestion,
+            totalQuestions: effectiveQCount,
+            maxMarks: Math.round(effectiveQCount * st.range.marksPerQuestion * 100) / 100,
+            score: Math.round(st.score * 100) / 100,
+            correctCount: st.correctCount,
+            wrongCount: st.wrongCount,
+            unansweredCount: st.unansweredCount,
+            multiMarkedCount: st.multiMarkedCount,
+            ambiguousCount: st.ambiguousCount,
+          }
+        })
+      : undefined
 
   return {
     score: roundedScore,
@@ -216,5 +320,6 @@ export function gradeOmrDetections(params: {
     status: needsReview ? "NEEDS_REVIEW" : "VERIFIED",
     reviewReasons: Array.from(reasons),
     gradedQuestions,
+    ...(subjectBreakdown ? { subjectBreakdown } : {}),
   }
 }

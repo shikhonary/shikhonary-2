@@ -174,6 +174,7 @@ export interface PaperSettings {
   showOMRSheet: boolean;
   omrSettings: {
     columns: 2 | 3 | 4;
+    autoColumns?: boolean;
     includeRollNumber: boolean;
     includeSetCode?: boolean;
   };

@@ -19,6 +19,7 @@ import {
   Loader2,
   BookmarkPlus,
   Coins,
+  Download,
 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
@@ -63,6 +64,8 @@ interface QuestionPaperCardGridProps {
   onSaveAsTemplate?: (id: string, title: string) => void
   onGenerateAnswer?: (id: string, title: string) => void
   generatingAnswerId?: string | null
+  onDownload?: (id: string, title: string) => void
+  downloadingId?: string | null
   onDelete: (id: string, title: string) => void
 }
 
@@ -74,6 +77,8 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
   onSaveAsTemplate,
   onGenerateAnswer,
   generatingAnswerId,
+  onDownload,
+  downloadingId,
   onDelete,
 }) => {
   if (isLoading) {
@@ -201,6 +206,20 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
                         <span>বিল্ডার ওপেন করুন</span>
                       </Link>
                     </DropdownMenuItem>
+                    {onDownload && (
+                      <DropdownMenuItem
+                        disabled={downloadingId !== null && downloadingId !== undefined}
+                        onClick={() => onDownload(item.id, item.title)}
+                        className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
+                      >
+                        {downloadingId === item.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Download className="h-3.5 w-3.5" />
+                        )}
+                        <span>PDF ডাউনলোড করুন</span>
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem
                       asChild
                       className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground hover:bg-slate-100 dark:hover:bg-white/[0.06]"
@@ -367,6 +386,23 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
                     <Coins className="w-3.5 h-3.5 text-amber-500" />
                   </Link>
                 </Button>
+                {onDownload && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={downloadingId !== null && downloadingId !== undefined}
+                    onClick={() => onDownload(item.id, item.title)}
+                    className="h-8 w-8 rounded-lg text-muted-foreground hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-200/60 dark:hover:bg-white/10 cursor-pointer"
+                    title="PDF ডাউনলোড করুন"
+                  >
+                    {downloadingId === item.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5" />
+                    )}
+                  </Button>
+                )}
 
                 {!isPublished && onPublish && (
                   <Button

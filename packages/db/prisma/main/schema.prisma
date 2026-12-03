@@ -285,8 +285,8 @@ model Tenant {
   customStorageLimit Int?
 
   // ── Credit System ──────────────────────────────────────────
-  creditBalance    Int @default(0)
-  totalCreditsUsed Int @default(0)
+  creditBalance    Float @default(0)
+  totalCreditsUsed Float @default(0)
 
   // ── Relations ────────────────────────────────────────────
   subscription       Subscription?
@@ -601,8 +601,8 @@ model CreditTransaction {
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
   type    String // SUBSCRIPTION_REFRESH | PURCHASE | USAGE | REFUND | ADMIN_ADJUSTMENT
-  amount  Int // positive for credits in, negative for credits out
-  balance Int // Running balance after this transaction
+  amount  Float // positive for credits in, negative for credits out
+  balance Float // Running balance after this transaction
 
   description String
   metadata    Json   @default("{}")

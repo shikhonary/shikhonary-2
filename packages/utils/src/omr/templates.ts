@@ -1,5 +1,6 @@
 import { QUESTION_TYPE_CODES } from "../constants/question-type"
 import { resolveDistCategory, type DistCategoryInput } from "../helpers/resolve-dist-category"
+import { resolvePaperSlots } from "../helpers/resolve-paper-slots"
 import type { ArucoMarkerId } from "./aruco"
 
 export const OMR_SHEET_VERSION = 2 as const
@@ -92,6 +93,10 @@ export interface OmrTemplateSpec {
   mcqSection: {
     columns: 2 | 3 | 4
     mcqCount: number
+    startQuestion: number
+    sheetPage: number
+    totalSheetPages: number
+    totalExamQuestions: number
     rowsPerColumn: number
     rowPitchMm: number
     bubbleRadiusMm: number
@@ -106,6 +111,10 @@ export interface OmrBuildOptions {
   columns?: 2 | 3 | 4
   includeRollNumber?: boolean
   includeSetCode?: boolean
+  startQuestion?: number
+  sheetPage?: number
+  totalSheetPages?: number
+  totalExamQuestions?: number
 }
 
 export interface OmrQrPayload {
@@ -113,7 +122,7 @@ export interface OmrQrPayload {
   v: typeof OMR_SHEET_VERSION
   /** Question paper ID (or "standalone" / "preview-mode") */
   p: string
-  /** Active MCQ question count */
+  /** Active MCQ question count on THIS physical page */
   n: number
   /** Column count (2, 3, or 4) */
   c: 2 | 3 | 4
@@ -121,9 +130,15 @@ export interface OmrQrPayload {
   r: 0 | 6
   /** Whether Set Code bubbles are enabled (0 or 1) */
   s: 0 | 1
+  /** 1-based starting question number on this page (default 1) */
+  q?: number
+  /** 1-based page number of multi-page sheet (default 1) */
+  pg?: number
+  /** Total pages in the sheet set (default 1) */
+  tp?: number
+  /** Total MCQ count across the entire exam */
+  tot?: number
 }
-
-const BENGALI_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"] as const
 
 /**
  * Clamps requested MCQ count to a valid printable range [1, columns * 25]
@@ -137,25 +152,105 @@ export function clampOmrMcqCount(mcqCount: number | undefined, columns: 2 | 3 | 
   return Math.max(1, Math.min(Math.floor(mcqCount), maxForCols))
 }
 
+/**
+ * Clamps full-exam MCQ count (1..100, default 40) across 1 or 2 A4 pages.
+ */
+export function clampTotalExamMcqCount(mcqCount: number | undefined): number {
+  if (!mcqCount || !Number.isFinite(mcqCount) || mcqCount < 1) {
+    return 40
+  }
+  return Math.max(1, Math.min(Math.floor(mcqCount), 100))
+}
+
+/**
+ * Ensures a column count can physically hold `pageMcqCount` questions (25/column).
+ */
+export function resolveOmrColumnsForCount(
+  pageMcqCount: number,
+  preferredColumns: 2 | 3 | 4 = 4,
+): 2 | 3 | 4 {
+  if (pageMcqCount <= preferredColumns * 25) {
+    return preferredColumns
+  }
+  if (pageMcqCount <= 75) return 3
+  return 4
+}
+
+/**
+ * Picks a visually balanced column count for any exam's MCQ count:
+ * - 1..20   -> 2 columns (up to 10 rows/col)
+ * - 21..30  -> 3 columns (e.g. 25 => 9+9+7, 30 => 10+10+10)
+ * - 31..100 -> 4 columns (e.g. 40 => 10x4, 100 => 2 pages of 50)
+ */
+export function getRecommendedOmrColumns(totalExamMcqs: number): 2 | 3 | 4 {
+  const count = clampTotalExamMcqCount(totalExamMcqs)
+  const perPage = count > 50 ? Math.ceil(count / 2) : count
+  if (perPage <= 20) return 2
+  if (perPage <= 30) return 3
+  return 4
+}
+
+export function resolveEffectiveOmrColumns(
+  totalExamMcqs: number,
+  omrSettings?: { columns?: number | null; autoColumns?: boolean | null } | null,
+): 2 | 3 | 4 {
+  const auto = omrSettings?.autoColumns !== false
+  const preferred: 2 | 3 | 4 =
+    omrSettings?.columns === 2 || omrSettings?.columns === 3 || omrSettings?.columns === 4
+      ? omrSettings.columns
+      : 4
+  const count = clampTotalExamMcqCount(totalExamMcqs)
+  const perPage = count > 50 ? Math.ceil(count / 2) : count
+  return auto
+    ? getRecommendedOmrColumns(count)
+    : resolveOmrColumnsForCount(perPage, preferred)
+}
+
 export function buildOmrQrPayload(params: {
   paperId?: string | null
   mcqCount: number
   columns: 2 | 3 | 4
   includeRollNumber: boolean
   includeSetCode: boolean
+  startQuestion?: number
+  sheetPage?: number
+  totalSheetPages?: number
+  totalExamQuestions?: number
 }): OmrQrPayload {
-  return {
+  const n = clampOmrMcqCount(params.mcqCount, params.columns)
+  const q = Math.max(1, Math.floor(params.startQuestion ?? 1))
+  const tp = Math.max(1, Math.floor(params.totalSheetPages ?? 1))
+  const pg = Math.max(1, Math.min(tp, Math.floor(params.sheetPage ?? 1)))
+  const tot = Math.max(n, Math.min(100, Math.floor(params.totalExamQuestions ?? n)))
+
+  const base: OmrQrPayload = {
     v: OMR_SHEET_VERSION,
     p: params.paperId?.trim() || "preview-mode",
-    n: clampOmrMcqCount(params.mcqCount, params.columns),
+    n,
     c: params.columns,
     r: params.includeRollNumber ? 6 : 0,
     s: params.includeSetCode ? 1 : 0,
   }
+
+  if (tp > 1 || q > 1) {
+    base.q = q
+    base.pg = pg
+    base.tp = tp
+    base.tot = tot
+  }
+
+  return base
 }
 
 export function encodeOmrQrPayload(payload: OmrQrPayload): string {
-  // Compact pipe format (~39 chars -> QR v2/v3 with 74% larger modules than JSON)
+  // Keep single-page QR ultra compact (6 tokens); include 4 trailing tokens only for multi-page/offset sheets
+  const tp = payload.tp ?? 1
+  const q = payload.q ?? 1
+  if (tp > 1 || q > 1) {
+    const pg = payload.pg ?? 1
+    const tot = payload.tot ?? payload.n
+    return `${payload.v}|${payload.p}|${payload.n}|${payload.c}|${payload.r}|${payload.s}|${q}|${pg}|${tp}|${tot}`
+  }
   return `${payload.v}|${payload.p}|${payload.n}|${payload.c}|${payload.r}|${payload.s}`
 }
 
@@ -170,7 +265,7 @@ export function decodeOmrQrPayload(raw: string): OmrQrPayload | null {
       const c: 2 | 3 | 4 = cNum === 2 || cNum === 3 || cNum === 4 ? cNum : 4
       const nNum = Number(parts[2])
       const n = clampOmrMcqCount(Number.isFinite(nNum) ? nNum : 40, c)
-      return {
+      const parsed: OmrQrPayload = {
         v: OMR_SHEET_VERSION,
         p: parts[1]?.trim() || "unknown",
         n,
@@ -178,6 +273,19 @@ export function decodeOmrQrPayload(raw: string): OmrQrPayload | null {
         r: Number(parts[4]) === 0 ? 0 : 6,
         s: Number(parts[5]) === 1 ? 1 : 0,
       }
+      if (parts.length >= 10) {
+        const qNum = Number(parts[6])
+        const pgNum = Number(parts[7])
+        const tpNum = Number(parts[8])
+        const totNum = Number(parts[9])
+        parsed.q = Number.isFinite(qNum) && qNum >= 1 ? Math.floor(qNum) : 1
+        parsed.tp = Number.isFinite(tpNum) && tpNum >= 1 ? Math.floor(tpNum) : 1
+        parsed.pg =
+          Number.isFinite(pgNum) && pgNum >= 1 ? Math.min(parsed.tp, Math.floor(pgNum)) : 1
+        parsed.tot =
+          Number.isFinite(totNum) && totNum >= n ? Math.min(100, Math.floor(totNum)) : n
+      }
+      return parsed
     }
   }
 
@@ -207,6 +315,13 @@ export function decodeOmrQrPayload(raw: string): OmrQrPayload | null {
 export function buildOmrTemplateSpec(options: OmrBuildOptions = {}): OmrTemplateSpec {
   const columns: 2 | 3 | 4 = options.columns === 2 || options.columns === 3 || options.columns === 4 ? options.columns : 4
   const mcqCount = clampOmrMcqCount(options.mcqCount, columns)
+  const startQuestion = Math.max(1, Math.floor(options.startQuestion ?? 1))
+  const totalSheetPages = Math.max(1, Math.min(4, Math.floor(options.totalSheetPages ?? 1)))
+  const sheetPage = Math.max(1, Math.min(totalSheetPages, Math.floor(options.sheetPage ?? 1)))
+  const totalExamQuestions = Math.max(
+    mcqCount,
+    Math.min(100, Math.floor(options.totalExamQuestions ?? mcqCount)),
+  )
   const includeRollNumber = options.includeRollNumber ?? true
   const includeSetCode = options.includeSetCode ?? false
 
@@ -266,7 +381,7 @@ export function buildOmrTemplateSpec(options: OmrBuildOptions = {}): OmrTemplate
           cxMm: cx,
           cyMm: roundMm(firstBubbleY + num * rowPitch),
           radiusMm: rollRadius,
-          label: BENGALI_DIGITS[num]!,
+          label: String(num),
           valueIndex: num,
         })
       }
@@ -362,7 +477,7 @@ export function buildOmrTemplateSpec(options: OmrBuildOptions = {}): OmrTemplate
 
     for (let qIdx = startQ; qIdx < endQ; qIdx++) {
       const rowInCol = qIdx - startQ
-      const qNum = qIdx + 1
+      const qNum = startQuestion + qIdx
       const cy = roundMm(gridStartYMm + rowInCol * rowPitchMm)
 
       // Timing tick on row 0 and every 5th row (5, 10, 15, ...)
@@ -429,6 +544,10 @@ export function buildOmrTemplateSpec(options: OmrBuildOptions = {}): OmrTemplate
     mcqSection: {
       columns,
       mcqCount,
+      startQuestion,
+      sheetPage,
+      totalSheetPages,
+      totalExamQuestions,
       rowsPerColumn,
       rowPitchMm,
       bubbleRadiusMm,
@@ -444,8 +563,80 @@ export function buildOmrTemplateSpec(options: OmrBuildOptions = {}): OmrTemplate
   }
 }
 
+/**
+ * Automatically lays out 1–50 MCQ sheets on 1 A4 page and 51–100 MCQ sheets
+ * cleanly across 2 A4 pages (Page 1: 1..ceil(N/2), Page 2: ceil(N/2)+1..N)
+ * so every bubble maintains comfortable shading & camera-scanning geometry.
+ */
+export function buildOmrSheetPages(options: {
+  mcqCount?: number
+  columns?: 2 | 3 | 4
+  includeRollNumber?: boolean
+  includeSetCode?: boolean
+} = {}): OmrTemplateSpec[] {
+  const totalExamMcqs = clampTotalExamMcqCount(options.mcqCount)
+  const preferredCols: 2 | 3 | 4 =
+    options.columns === 2 || options.columns === 3 || options.columns === 4
+      ? options.columns
+      : 4
+  const includeRollNumber = options.includeRollNumber ?? true
+  const includeSetCode = options.includeSetCode ?? false
+
+  if (totalExamMcqs <= 50) {
+    const cols = resolveOmrColumnsForCount(totalExamMcqs, preferredCols)
+    return [
+      buildOmrTemplateSpec({
+        mcqCount: totalExamMcqs,
+        columns: cols,
+        includeRollNumber,
+        includeSetCode,
+        startQuestion: 1,
+        sheetPage: 1,
+        totalSheetPages: 1,
+        totalExamQuestions: totalExamMcqs,
+      }),
+    ]
+  }
+
+  const page1Count = Math.ceil(totalExamMcqs / 2)
+  const page2Count = totalExamMcqs - page1Count
+  const cols = resolveOmrColumnsForCount(page1Count, preferredCols)
+
+  return [
+    buildOmrTemplateSpec({
+      mcqCount: page1Count,
+      columns: cols,
+      includeRollNumber,
+      includeSetCode,
+      startQuestion: 1,
+      sheetPage: 1,
+      totalSheetPages: 2,
+      totalExamQuestions: totalExamMcqs,
+    }),
+    buildOmrTemplateSpec({
+      mcqCount: page2Count,
+      columns: cols,
+      includeRollNumber,
+      includeSetCode,
+      startQuestion: page1Count + 1,
+      sheetPage: 2,
+      totalSheetPages: 2,
+      totalExamQuestions: totalExamMcqs,
+    }),
+  ]
+}
+
 function roundMm(val: number): number {
   return Math.round(val * 100) / 100
+}
+
+export interface OmrSubjectRange {
+  subjectName: string
+  startQuestion: number
+  endQuestion: number
+  questionCount: number
+  marksPerQuestion: number
+  questionsToAttempt?: number | null
 }
 
 export interface PaperMcqSummary {
@@ -453,34 +644,73 @@ export interface PaperMcqSummary {
   plannedMcqs: number
   effectiveMcqs: number
   hasAnyMcqSetup: boolean
+  exceedsOmrLimit: boolean
+  subjectMcqCounts: Array<{ subjectName: string; count: number }>
 }
 
 /**
  * Counts placed primary MCQs and planned MCQ distribution targets on a QuestionPaper
- * so both OMRBlock and OMRSettingsCard stay in sync.
+ * (across single or multiple subjects) so both OMRBlock and OMRSettingsCard stay in sync.
  */
 export function getPaperMcqSummary(
   paper:
     | {
-        questions?: Array<{ mcqId?: string | null; parentQuestionId?: string | null }> | null
+        questions?: Array<{
+          mcqId?: string | null
+          parentQuestionId?: string | null
+          distributionId?: string | null
+        }> | null
         subjects?: Array<{
-          distributions?: Array<DistCategoryInput & { questionCount?: number | null }> | null
+          subjectName?: string | null
+          subject?: { nameBn?: string | null; nameEn?: string | null } | null
+          distributions?: Array<
+            DistCategoryInput & { id?: string; questionCount?: number | null }
+          > | null
         }> | null
       }
     | null
     | undefined,
 ): PaperMcqSummary {
-  const placedMcqs = (paper?.questions || []).filter(
+  const placedList = (paper?.questions || []).filter(
     (q) => Boolean(q?.mcqId) && !q?.parentQuestionId,
-  ).length
+  )
+  const placedMcqs = placedList.length
 
-  const plannedMcqs = (paper?.subjects || []).reduce((sum, sub) => {
-    const distSum = (sub?.distributions || []).reduce((dAcc, dist) => {
+  const subjectMcqCounts: Array<{ subjectName: string; count: number }> = []
+  const placedCountByDist = new Map<string, number>()
+  for (const q of placedList) {
+    if (q?.distributionId) {
+      placedCountByDist.set(
+        q.distributionId,
+        (placedCountByDist.get(q.distributionId) ?? 0) + 1,
+      )
+    }
+  }
+
+  let plannedMcqs = 0
+  for (const sub of paper?.subjects || []) {
+    const label =
+      sub?.subject?.nameBn?.trim() ||
+      sub?.subject?.nameEn?.trim() ||
+      sub?.subjectName?.trim() ||
+      "বিষয়"
+    let subPlanned = 0
+    let subPlaced = 0
+    for (const dist of sub?.distributions || []) {
       const cat = resolveDistCategory(dist)
-      return cat === QUESTION_TYPE_CODES.MCQ ? dAcc + (Number(dist?.questionCount) || 0) : dAcc
-    }, 0)
-    return sum + distSum
-  }, 0)
+      if (cat === QUESTION_TYPE_CODES.MCQ) {
+        subPlanned += Number(dist?.questionCount) || 0
+      }
+      if (dist?.id) {
+        subPlaced += placedCountByDist.get(dist.id) ?? 0
+      }
+    }
+    plannedMcqs += subPlanned
+    const subEff = subPlaced > 0 ? subPlaced : subPlanned
+    if (subEff > 0) {
+      subjectMcqCounts.push({ subjectName: label, count: subEff })
+    }
+  }
 
   const effectiveMcqs = placedMcqs > 0 ? placedMcqs : plannedMcqs > 0 ? plannedMcqs : 40
 
@@ -489,5 +719,184 @@ export function getPaperMcqSummary(
     plannedMcqs,
     effectiveMcqs,
     hasAnyMcqSetup: placedMcqs > 0 || plannedMcqs > 0,
+    exceedsOmrLimit: effectiveMcqs > 100,
+    subjectMcqCounts,
   }
+}
+
+export interface OrderedPaperMcqItem {
+  question: any
+  globalNumber: number
+  subjectId: string
+  subjectName: string
+  distributionId: string
+  marksPerQuestion: number
+  questionsToAttempt: number | null
+}
+
+/**
+ * Traverses a QuestionPaper's subjects, sections, sub-sections, and distributions
+ * using the exact canvas topology order (`resolvePaperSlots`) so multi-subject MCQ
+ * numbering on the paper matches OMR answer-key extraction 1:1.
+ */
+export function resolvePaperOrderedMcqs(
+  paper: any,
+  options?: {
+    dismissedSectionIds?: string[]
+    dismissedSubSectionIds?: string[]
+  },
+): {
+  orderedMcqs: OrderedPaperMcqItem[]
+  subjectRanges: OmrSubjectRange[]
+} {
+  if (!paper) {
+    return { orderedMcqs: [], subjectRanges: [] }
+  }
+
+  const topology = resolvePaperSlots(paper, [], options)
+  const orderedMcqs: OrderedPaperMcqItem[] = []
+  const subjectRanges: OmrSubjectRange[] = []
+  const seenQuestionIds = new Set<string>()
+
+  for (const resolvedSubject of topology.subjects) {
+    const subject = resolvedSubject.subject
+    const subjectName =
+      subject?.subject?.nameBn?.trim() ||
+      subject?.subject?.nameEn?.trim() ||
+      subject?.subjectName?.trim() ||
+      "বিষয়"
+    const subjectId = String(subject?.subjectId || subject?.id || subjectName)
+    const subjectDistIds = new Set<string>(
+      (subject?.distributions || []).map((d: any) => String(d.id)),
+    )
+    const subjectSectionIds = new Set<string>(
+      resolvedSubject.sections.map((s) => String(s.section.id)),
+    )
+    const subjectSubSectionIds = new Set<string>(
+      resolvedSubject.sections.flatMap((s) =>
+        s.subSections.map((sub) => String(sub.subSection.id)),
+      ),
+    )
+    const subjectQuestions = (paper.questions || []).filter((q: any) => {
+      if (!q?.mcqId || q?.parentQuestionId) return false
+      if (q.distributionId) return subjectDistIds.has(String(q.distributionId))
+      if (q.subSectionId && subjectSubSectionIds.has(String(q.subSectionId))) return true
+      if (q.sectionId && subjectSectionIds.has(String(q.sectionId))) return true
+      return false
+    })
+
+    const startQ = orderedMcqs.length + 1
+    let distMarksFallback = 1
+    let attemptCap: number | null = null
+    const countedAttemptDists = new Set<string>()
+
+    const consumeSlot = (slot: {
+      mode: string
+      dist: any
+      sectionId: string | null
+      subSectionId: string | null
+      marksPerQuestion: number
+      distTotalAttempt: number
+      distTotalQuestions: number
+    }) => {
+      const dist = slot.dist
+      if (!dist) return
+      const questions = subjectQuestions
+        .filter((q: any) => {
+          if (seenQuestionIds.has(String(q.id))) return false
+          if (String(q.distributionId) !== String(dist.id)) return false
+          if (slot.mode === "SUBSECTION_SHARED" && slot.subSectionId) {
+            return String(q.subSectionId) === String(slot.subSectionId)
+          }
+          if (slot.mode === "SUBSECTION_DEDICATED" && slot.subSectionId) {
+            return (
+              String(q.subSectionId) === String(slot.subSectionId) ||
+              (!q.subSectionId &&
+                (!slot.sectionId || String(q.sectionId) === String(slot.sectionId) || !q.sectionId))
+            )
+          }
+          if (slot.sectionId) {
+            return (
+              (String(q.sectionId) === String(slot.sectionId) && !q.subSectionId) ||
+              (!q.sectionId && !q.subSectionId)
+            )
+          }
+          return true
+        })
+        .sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+
+      const rawQMarks =
+        typeof dist.marksPerQuestion === "number" && dist.marksPerQuestion > 0
+          ? dist.marksPerQuestion
+          : slot.marksPerQuestion || 1
+      const rawAttempt =
+        typeof dist.questionsToAttempt === "number" &&
+        dist.questionsToAttempt > 0 &&
+        dist.questionsToAttempt < Number(dist.questionCount || questions.length)
+          ? dist.questionsToAttempt
+          : null
+
+      if (rawAttempt !== null && questions.length > 0 && !countedAttemptDists.has(String(dist.id))) {
+        countedAttemptDists.add(String(dist.id))
+        attemptCap = (attemptCap ?? 0) + rawAttempt
+      }
+
+      for (const q of questions) {
+        seenQuestionIds.add(String(q.id))
+        const qMarks =
+          typeof q.assignedMarks === "number" && q.assignedMarks > 0
+            ? q.assignedMarks
+            : rawQMarks
+        distMarksFallback = qMarks
+        orderedMcqs.push({
+          question: q,
+          globalNumber: orderedMcqs.length + 1,
+          subjectId,
+          subjectName,
+          distributionId: String(dist.id),
+          marksPerQuestion: qMarks,
+          questionsToAttempt: rawAttempt,
+        })
+      }
+    }
+
+    for (const sec of resolvedSubject.sections) {
+      for (const sub of sec.subSections) {
+        for (const slot of sub.slots) {
+          consumeSlot(slot)
+        }
+      }
+      for (const slot of sec.directSlots) {
+        consumeSlot(slot)
+      }
+    }
+    for (const slot of resolvedSubject.unassignedSlots) {
+      consumeSlot(slot)
+    }
+    for (const d of subject?.distributions || []) {
+      const hasOrphan = subjectQuestions.some(
+        (q: any) => String(q.distributionId) === String(d.id) && !seenQuestionIds.has(String(q.id)),
+      )
+      if (hasOrphan) {
+        const fallback = topology.findSlot({ distributionId: d.id })
+        if (fallback) {
+          consumeSlot({ ...fallback, mode: "DIRECT", sectionId: null, subSectionId: null })
+        }
+      }
+    }
+
+    const endQ = orderedMcqs.length
+    if (endQ >= startQ) {
+      subjectRanges.push({
+        subjectName,
+        startQuestion: startQ,
+        endQuestion: endQ,
+        questionCount: endQ - startQ + 1,
+        marksPerQuestion: distMarksFallback,
+        questionsToAttempt: attemptCap,
+      })
+    }
+  }
+
+  return { orderedMcqs, subjectRanges }
 }

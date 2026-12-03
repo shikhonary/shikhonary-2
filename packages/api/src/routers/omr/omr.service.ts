@@ -1,11 +1,17 @@
 import { TRPCError } from "@trpc/server"
 import type { PrismaClient } from "@workspace/db/main"
 import type { TenantPrismaClient } from "@workspace/db/tenant"
+import { resolveEffectiveOmrColumns } from "@workspace/utils"
 import type { z } from "zod"
+import {
+  chargeTenantCredits,
+  roundCredits,
+} from "../question-paper/services/helpers/credit-charge"
 import { getTenantSubscriptionDetails } from "../subscription/subscription.service"
 import {
   gradeOmrDetections,
   normalizeAnswerToOmrLetter,
+  type OmrSubjectScoreBreakdown,
   type StoredQuestionDetection,
 } from "./omr-grading.helper"
 import {
@@ -61,9 +67,7 @@ export async function listOmrSourcePapers(tenantDb: TenantPrismaClient) {
       className: p.className,
       status: p.status,
       mcqCount: p.questions.length,
-      columns: (omrSettings.columns === 2 || omrSettings.columns === 3 || omrSettings.columns === 4
-        ? omrSettings.columns
-        : 4) as 2 | 3 | 4,
+      columns: resolveEffectiveOmrColumns(p.questions.length, omrSettings),
       includeRollNumber: omrSettings.includeRollNumber !== false,
       includeSetCode: Boolean(omrSettings.includeSetCode),
     }
@@ -228,7 +232,10 @@ export async function createOmrSession(
       }
     })
 
-    totalQuestions = Math.min(exam.questions.length, columns * 25)
+    totalQuestions = Math.min(exam.questions.length, 100)
+    if (totalQuestions > columns * 25 && totalQuestions <= 50) {
+      columns = totalQuestions <= 50 ? columns : 4
+    }
     answerKey = { default: defaultMap }
     negativeMarking = exam.negativeMarking
     negativeMarkPerWrong = exam.negativeMarkPerWrong
@@ -304,21 +311,29 @@ export async function getOmrSessionById(
   }
 }
 
+export const OMR_VERIFY_CREDIT_COST = 0.25
+
 async function assertScanQuota(
   mainDb: PrismaClient,
   tenantId: string,
-  tenantDb: TenantPrismaClient,
-  requestedPages: number,
-): Promise<number> {
-  const subStatus = await getTenantSubscriptionDetails(mainDb, tenantId, tenantDb)
-  const omrQuota = subStatus.quotas.omrSheets
-  if (omrQuota.remaining < requestedPages) {
+  _tenantDb: TenantPrismaClient,
+  _requestedPages: number,
+  options?: { isReplace?: boolean },
+): Promise<{ remainingQuota: number; creditBalance: number }> {
+  const tenant = await mainDb.tenant.findUnique({
+    where: { id: tenantId },
+    select: { creditBalance: true },
+  })
+  const creditBalance = roundCredits(tenant?.creditBalance ?? 0)
+  const remainingQuota = Math.floor((creditBalance + 1e-9) / OMR_VERIFY_CREDIT_COST)
+
+  if (!options?.isReplace && creditBalance + 1e-9 < OMR_VERIFY_CREDIT_COST) {
     throw new TRPCError({
       code: "FORBIDDEN",
-      message: `আপনার মাসিক OMR শিট স্ক্যান সীমা (${omrQuota.limit}টি) পূর্ণ হয়েছে অথবা অবশিষ্ট (${omrQuota.remaining}টি) যথেষ্ট নয়।`,
+      message: `OMR খাতা ভেরিফাই করতে প্রতি খাতায় ${OMR_VERIFY_CREDIT_COST} ক্রেডিট প্রয়োজন। আপনার অবশিষ্ট ব্যালেন্স ${creditBalance} ক্রেডিট — অনুগ্রহ করে ক্রেডিট টপ-আপ করুন।`,
     })
   }
-  return omrQuota.remaining
+  return { remainingQuota, creditBalance }
 }
 
 export async function checkQuickScanQuota(
@@ -327,13 +342,38 @@ export async function checkQuickScanQuota(
   tenantId: string,
   input: z.infer<typeof checkQuickScanQuotaSchema>,
 ) {
-  const remainingQuota = await assertScanQuota(
+  const { remainingQuota, creditBalance } = await assertScanQuota(
     mainDb,
     tenantId,
     tenantDb,
     input.requestedPages,
   )
-  return { remainingQuota }
+
+  if (input.overridePaperId) {
+    const bundle = await resolveAnswerBundleForPaper(
+      mainDb,
+      tenantDb,
+      input.overridePaperId,
+    )
+    return {
+      remainingQuota,
+      creditBalance,
+      creditCostPerVerify: OMR_VERIFY_CREDIT_COST,
+      paperLayout: {
+        totalQuestions: bundle.totalQuestions,
+        columns: bundle.columns,
+        hasRollNumber: bundle.hasRollNumber,
+        hasSetCode: bundle.hasSetCode,
+      },
+    }
+  }
+
+  return {
+    remainingQuota,
+    creditBalance,
+    creditCostPerVerify: OMR_VERIFY_CREDIT_COST,
+    paperLayout: null,
+  }
 }
 
 export async function prepareScanBatch(
@@ -350,11 +390,12 @@ export async function prepareScanBatch(
     throw new TRPCError({ code: "NOT_FOUND", message: "OMR session not found." })
   }
 
-  const remainingQuota = await assertScanQuota(
+  const { remainingQuota, creditBalance } = await assertScanQuota(
     mainDb,
     tenantId,
     tenantDb,
     input.requestedPages,
+    { isReplace: input.isReplace },
   )
 
   return {
@@ -364,6 +405,8 @@ export async function prepareScanBatch(
     hasRollNumber: session.hasRollNumber,
     hasSetCode: session.hasSetCode,
     remainingQuota,
+    creditBalance,
+    creditCostPerVerify: OMR_VERIFY_CREDIT_COST,
   }
 }
 
@@ -400,6 +443,18 @@ function buildScanRecordData(
     }
   }
 
+  const sheetPage = pageRes.qrMetadata?.sheetPage ?? 1
+  const totalSheetPages = pageRes.qrMetadata?.totalSheetPages ?? 1
+  const isMultiPage = totalSheetPages > 1
+  const previewDataUrl = pageRes.warpedPreviewBase64
+    ? `data:image/jpeg;base64,${pageRes.warpedPreviewBase64}`
+    : null
+
+  const baseReasons = [...pageRes.reviewReasons]
+  if (isMultiPage) {
+    baseReasons.push("INCOMPLETE_MULTI_PAGE")
+  }
+
   const setCodeVal =
     pageRes.setCode?.status === "SELECTED" ? pageRes.setCode.selectedSet : null
 
@@ -411,7 +466,7 @@ function buildScanRecordData(
     hasRollNumber: config.hasRollNumber,
     studentRoll: pageRes.rollNumber ?? null,
     rollNeedsReview: pageRes.rollNeedsReview,
-    baseReviewReasons: pageRes.reviewReasons,
+    baseReviewReasons: baseReasons,
     detections: pageRes.answers.map((a) => ({
       questionNumber: a.questionNumber,
       selectedOption: a.selectedOption,
@@ -443,6 +498,14 @@ function buildScanRecordData(
       rollDigits: pageRes.rollDigits,
       rollCropBase64: pageRes.rollCropBase64 ?? null,
       setCodeDetection: pageRes.setCode ?? null,
+      multiPage: isMultiPage
+        ? {
+            totalSheetPages,
+            receivedPages: [sheetPage],
+            pagePreviews: previewDataUrl ? { [String(sheetPage)]: previewDataUrl } : {},
+          }
+        : null,
+      subjectBreakdown: grade.subjectBreakdown ?? null,
       questions: grade.gradedQuestions,
     } as any,
     score: grade.score,
@@ -453,16 +516,252 @@ function buildScanRecordData(
     ambiguousCount: grade.ambiguousCount,
     averageConfidence: pageRes.averageConfidence,
     reviewReasons: grade.reviewReasons,
-    previewImage: pageRes.warpedPreviewBase64
-      ? `data:image/jpeg;base64,${pageRes.warpedPreviewBase64}`
-      : null,
+    previewImage: previewDataUrl,
     verifiedBy: grade.status === "VERIFIED" ? userId : null,
     verifiedAt: grade.status === "VERIFIED" ? new Date() : null,
   }
 }
 
-export async function recordScanBatch(
+async function persistScanResultWithMultiPageMerge(
   tenantDb: TenantPrismaClient,
+  sessionId: string,
+  pageRes: EnginePageResultInput,
+  config: {
+    totalQuestions: number
+    answerKey: OmrAnswerKeyBundle
+    hasSetCode: boolean
+    hasRollNumber: boolean
+    marksPerCorrect: number
+    negativeMarking: boolean
+    negativeMarkPerWrong: number
+  },
+  userId: string,
+  replaceScanId?: string,
+) {
+  if (replaceScanId) {
+    const recordData = buildScanRecordData(pageRes, config, userId)
+    const record = await tenantDb.omrScanRecord.update({
+      where: { id: replaceScanId },
+      data: recordData,
+    })
+    return { record, isNewNonFailed: false }
+  }
+
+  const sheetPage = pageRes.qrMetadata?.sheetPage ?? 1
+  const totalSheetPages = pageRes.qrMetadata?.totalSheetPages ?? 1
+
+  if (pageRes.success && totalSheetPages > 1) {
+    const pendingCandidates = await tenantDb.omrScanRecord.findMany({
+      where: {
+        sessionId,
+        reviewReasons: { has: "INCOMPLETE_MULTI_PAGE" },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    })
+
+    const cleanIncomingRoll =
+      pageRes.rollNumber && !pageRes.rollNumber.includes("?") ? pageRes.rollNumber : null
+
+    const matchCandidate = pendingCandidates.find((rec) => {
+      const mp = ((rec.detectedData as any)?.multiPage || {}) as {
+        totalSheetPages?: number
+        receivedPages?: number[]
+      }
+      if (mp.totalSheetPages !== totalSheetPages) return false
+      const received = Array.isArray(mp.receivedPages) ? mp.receivedPages : []
+      if (received.includes(sheetPage)) return false
+
+      if (cleanIncomingRoll && rec.studentRoll === cleanIncomingRoll) {
+        return true
+      }
+      // Fallback for multi-page PDF uploads where both halves share the same source filename
+      if (
+        !cleanIncomingRoll &&
+        rec.sourceFilename === pageRes.sourceFilename &&
+        Math.abs(pageRes.pageNumber - rec.pageNumber) === 1
+      ) {
+        return true
+      }
+      return false
+    })
+
+    if (matchCandidate) {
+      const existingData = (matchCandidate.detectedData || {}) as Record<string, any>
+      const existingQuestions: StoredQuestionDetection[] = Array.isArray(existingData.questions)
+        ? existingData.questions
+        : []
+      const existingMp = (existingData.multiPage || {}) as {
+        totalSheetPages?: number
+        receivedPages?: number[]
+        pagePreviews?: Record<string, string>
+      }
+
+      const incomingQuestionsByNum = new Map<number, StoredQuestionDetection>()
+      for (const a of pageRes.answers) {
+        incomingQuestionsByNum.set(a.questionNumber, {
+          questionNumber: a.questionNumber,
+          selectedOption: a.selectedOption,
+          markedOptions: a.markedOptions ?? [],
+          bestGuess: a.bestGuess ?? null,
+          status: a.status,
+          confidence: a.confidence,
+          scores: a.scores,
+          cropBase64: a.cropBase64 ?? null,
+        })
+      }
+
+      const mergedByNum = new Map<number, StoredQuestionDetection>()
+      for (const prevQ of existingQuestions) {
+        const inc = incomingQuestionsByNum.get(prevQ.questionNumber)
+        if (inc) {
+          mergedByNum.set(prevQ.questionNumber, {
+            ...inc,
+            overrideOption: prevQ.overrideOption ?? null,
+          })
+          incomingQuestionsByNum.delete(prevQ.questionNumber)
+        } else {
+          mergedByNum.set(prevQ.questionNumber, prevQ)
+        }
+      }
+      for (const [qNum, inc] of incomingQuestionsByNum.entries()) {
+        mergedByNum.set(qNum, inc)
+      }
+
+      const mergedDetections = Array.from(mergedByNum.values()).sort(
+        (a, b) => a.questionNumber - b.questionNumber,
+      )
+
+      const receivedPages = Array.from(
+        new Set([...(existingMp.receivedPages ?? [1]), sheetPage]),
+      ).sort((a, b) => a - b)
+
+      const isComplete = receivedPages.length >= totalSheetPages
+      const mergedReasons = Array.from(
+        new Set([...matchCandidate.reviewReasons, ...pageRes.reviewReasons]),
+      ).filter((r) => (isComplete ? r !== "INCOMPLETE_MULTI_PAGE" : true))
+      if (!isComplete && !mergedReasons.includes("INCOMPLETE_MULTI_PAGE")) {
+        mergedReasons.push("INCOMPLETE_MULTI_PAGE")
+      }
+
+      const incomingSet =
+        pageRes.setCode?.status === "SELECTED" ? pageRes.setCode.selectedSet : null
+      const effectiveSet = matchCandidate.setCode || incomingSet
+      const existingRollValid = Boolean(
+        matchCandidate.studentRoll && !matchCandidate.studentRoll.includes("?"),
+      )
+      const effectiveRoll = existingRollValid
+        ? matchCandidate.studentRoll
+        : cleanIncomingRoll ?? matchCandidate.studentRoll ?? pageRes.rollNumber ?? null
+      const rollNeedsReview = config.hasRollNumber && (!effectiveRoll || effectiveRoll.includes("?"))
+
+      const grade = gradeOmrDetections({
+        totalQuestions: config.totalQuestions,
+        answerKey: config.answerKey,
+        hasSetCode: config.hasSetCode,
+        setCode: effectiveSet,
+        hasRollNumber: config.hasRollNumber,
+        studentRoll: effectiveRoll,
+        rollNeedsReview,
+        baseReviewReasons: mergedReasons,
+        detections: mergedDetections,
+        marksPerCorrect: config.marksPerCorrect,
+        negativeMarking: config.negativeMarking,
+        negativeMarkPerWrong: config.negativeMarkPerWrong,
+      })
+
+      const incomingPreview = pageRes.warpedPreviewBase64
+        ? `data:image/jpeg;base64,${pageRes.warpedPreviewBase64}`
+        : null
+      const pagePreviews = {
+        ...(existingMp.pagePreviews || {}),
+        ...(incomingPreview ? { [String(sheetPage)]: incomingPreview } : {}),
+      }
+
+      const updated = await tenantDb.omrScanRecord.update({
+        where: { id: matchCandidate.id },
+        data: {
+          status: grade.status,
+          studentRoll: effectiveRoll,
+          setCode: effectiveSet,
+          detectedData: {
+            ...existingData,
+            partialFiducial: Boolean(existingData.partialFiducial || pageRes.partialFiducial),
+            usedManualCorners: Boolean(existingData.usedManualCorners || pageRes.usedManualCorners),
+            multiPage: {
+              totalSheetPages,
+              receivedPages,
+              pagePreviews,
+            },
+            subjectBreakdown: grade.subjectBreakdown ?? null,
+            questions: grade.gradedQuestions,
+          } as any,
+          score: grade.score,
+          correctCount: grade.correctCount,
+          wrongCount: grade.wrongCount,
+          unansweredCount: grade.unansweredCount,
+          multiMarkedCount: grade.multiMarkedCount,
+          ambiguousCount: grade.ambiguousCount,
+          averageConfidence: (matchCandidate.averageConfidence + pageRes.averageConfidence) / 2,
+          reviewReasons: grade.reviewReasons,
+          verifiedBy: grade.status === "VERIFIED" ? userId : null,
+          verifiedAt: grade.status === "VERIFIED" ? new Date() : null,
+        },
+      })
+      return { record: updated, isNewNonFailed: false }
+    }
+  }
+
+  const recordData = buildScanRecordData(pageRes, config, userId)
+  const created = await tenantDb.omrScanRecord.create({
+    data: {
+      sessionId,
+      ...recordData,
+    },
+  })
+  return { record: created, isNewNonFailed: created.status !== "FAILED" }
+}
+
+async function chargeForVerifiedOmrSheets(
+  mainDb: PrismaClient,
+  tenantDb: TenantPrismaClient,
+  tenantId: string,
+  newlyCreatedBillableIds: string[],
+  context: { sessionId?: string; mode: "SESSION" | "QUICK_VERIFY" },
+): Promise<{ creditsCharged: number; remainingCreditBalance: number | null }> {
+  if (newlyCreatedBillableIds.length === 0) {
+    return { creditsCharged: 0, remainingCreditBalance: null }
+  }
+
+  const totalCharge = roundCredits(newlyCreatedBillableIds.length * OMR_VERIFY_CREDIT_COST)
+  try {
+    const res = await chargeTenantCredits(mainDb, {
+      tenantId,
+      amount: totalCharge,
+      description: `OMR খাতা ভেরিফিকেশন (${newlyCreatedBillableIds.length}টি খাতা × ${OMR_VERIFY_CREDIT_COST} ক্রেডিট)`,
+      metadata: {
+        feature: "OMR_VERIFY",
+        mode: context.mode,
+        sessionId: context.sessionId ?? null,
+        sheetsVerified: newlyCreatedBillableIds.length,
+        unitCost: OMR_VERIFY_CREDIT_COST,
+      },
+    })
+    return { creditsCharged: totalCharge, remainingCreditBalance: res.newBalance }
+  } catch (err) {
+    await tenantDb.omrScanRecord
+      .deleteMany({
+        where: { id: { in: newlyCreatedBillableIds } },
+      })
+      .catch(() => {})
+    throw err
+  }
+}
+
+export async function recordScanBatch(
+  mainDb: PrismaClient,
+  tenantDb: TenantPrismaClient,
+  tenantId: string,
   userId: string,
   input: z.infer<typeof recordScanBatchSchema>,
 ) {
@@ -475,11 +774,14 @@ export async function recordScanBatch(
   }
 
   const answerKey = (session.answerKey || { default: {} }) as OmrAnswerKeyBundle
-  const savedRecords = []
+  const savedRecords: Array<Awaited<ReturnType<typeof persistScanResultWithMultiPageMerge>>["record"]> = []
+  const newlyCreatedBillableIds: string[] = []
 
   for (let idx = 0; idx < input.engineResults.length; idx++) {
     const pageRes = input.engineResults[idx]!
-    const recordData = buildScanRecordData(
+    const { record, isNewNonFailed } = await persistScanResultWithMultiPageMerge(
+      tenantDb,
+      session.id,
       pageRes,
       {
         totalQuestions: session.totalQuestions,
@@ -491,26 +793,27 @@ export async function recordScanBatch(
         negativeMarkPerWrong: session.negativeMarkPerWrong,
       },
       userId,
+      input.replaceScanId && idx === 0 ? input.replaceScanId : undefined,
     )
-
-    if (input.replaceScanId && idx === 0) {
-      const updated = await tenantDb.omrScanRecord.update({
-        where: { id: input.replaceScanId },
-        data: recordData,
-      })
-      savedRecords.push(updated)
-    } else {
-      const created = await tenantDb.omrScanRecord.create({
-        data: {
-          sessionId: session.id,
-          ...recordData,
-        },
-      })
-      savedRecords.push(created)
+    savedRecords.push(record)
+    if (isNewNonFailed) {
+      newlyCreatedBillableIds.push(record.id)
     }
   }
 
-  return savedRecords
+  const billing = await chargeForVerifiedOmrSheets(
+    mainDb,
+    tenantDb,
+    tenantId,
+    newlyCreatedBillableIds,
+    { sessionId: session.id, mode: "SESSION" },
+  )
+
+  return {
+    records: savedRecords,
+    creditsCharged: billing.creditsCharged,
+    remainingCreditBalance: billing.remainingCreditBalance,
+  }
 }
 
 function isRealPaperId(raw?: string | null): raw is string {
@@ -527,6 +830,7 @@ function isRealPaperId(raw?: string | null): raw is string {
 export async function recordQuickVerifyBatch(
   mainDb: PrismaClient,
   tenantDb: TenantPrismaClient,
+  tenantId: string,
   userId: string,
   input: z.infer<typeof recordQuickVerifyBatchSchema>,
 ) {
@@ -564,6 +868,8 @@ export async function recordQuickVerifyBatch(
       primarySessionTitle: null as string | null,
       records: [],
       quickCards: [],
+      creditsCharged: 0,
+      remainingCreditBalance: null as number | null,
     }
   }
 
@@ -582,6 +888,8 @@ export async function recordQuickVerifyBatch(
       primarySessionTitle: null as string | null,
       records: [],
       quickCards: [],
+      creditsCharged: 0,
+      remainingCreditBalance: null as number | null,
     }
   }
 
@@ -646,7 +954,8 @@ export async function recordQuickVerifyBatch(
     return { bundle, autoSession }
   }
 
-  const savedRecords = []
+  const savedRecords: Array<Awaited<ReturnType<typeof persistScanResultWithMultiPageMerge>>["record"]> = []
+  const newlyCreatedBillableIds: string[] = []
   const quickCards: Array<{
     scanId: string
     sessionId: string
@@ -667,6 +976,7 @@ export async function recordQuickVerifyBatch(
     passMarks: number
     totalQuestions: number
     reviewReasons: string[]
+    subjectBreakdown?: OmrSubjectScoreBreakdown[] | null
   }> = []
 
   for (const pageRes of input.engineResults) {
@@ -679,7 +989,9 @@ export async function recordQuickVerifyBatch(
     const { bundle, autoSession } = await getBundleAndSession(targetPaperId)
     const answerKey = (autoSession.answerKey || bundle.answerKey) as OmrAnswerKeyBundle
 
-    const recordData = buildScanRecordData(
+    const { record: created, isNewNonFailed } = await persistScanResultWithMultiPageMerge(
+      tenantDb,
+      autoSession.id,
       pageRes,
       {
         totalQuestions: autoSession.totalQuestions,
@@ -694,16 +1006,17 @@ export async function recordQuickVerifyBatch(
       },
       userId,
     )
+    if (isNewNonFailed) {
+      newlyCreatedBillableIds.push(created.id)
+    }
+    const recIdx = savedRecords.findIndex((r) => r.id === created.id)
+    if (recIdx >= 0) {
+      savedRecords[recIdx] = created
+    } else {
+      savedRecords.push(created)
+    }
 
-    const created = await tenantDb.omrScanRecord.create({
-      data: {
-        sessionId: autoSession.id,
-        ...recordData,
-      },
-    })
-    savedRecords.push(created)
-
-    quickCards.push({
+    const nextCard = {
       scanId: created.id,
       sessionId: autoSession.id,
       sessionTitle: autoSession.title,
@@ -723,10 +1036,27 @@ export async function recordQuickVerifyBatch(
       passMarks: autoSession.passMarks,
       totalQuestions: autoSession.totalQuestions,
       reviewReasons: created.reviewReasons,
-    })
+      subjectBreakdown: Array.isArray((created.detectedData as any)?.subjectBreakdown)
+        ? ((created.detectedData as any).subjectBreakdown as OmrSubjectScoreBreakdown[])
+        : null,
+    }
+    const cardIdx = quickCards.findIndex((c) => c.scanId === created.id)
+    if (cardIdx >= 0) {
+      quickCards[cardIdx] = nextCard
+    } else {
+      quickCards.push(nextCard)
+    }
   }
 
   const primarySession = Array.from(sessionCache.values())[0]!
+
+  const billing = await chargeForVerifiedOmrSheets(
+    mainDb,
+    tenantDb,
+    tenantId,
+    newlyCreatedBillableIds,
+    { sessionId: primarySession.id, mode: "QUICK_VERIFY" },
+  )
 
   return {
     requiresPublish: false as const,
@@ -737,6 +1067,8 @@ export async function recordQuickVerifyBatch(
     primarySessionTitle: primarySession.title,
     records: savedRecords,
     quickCards,
+    creditsCharged: billing.creditsCharged,
+    remainingCreditBalance: billing.remainingCreditBalance,
   }
 }
 
@@ -778,6 +1110,11 @@ export async function overrideScanResult(
 
   const rollFixed = Boolean(nextRoll && !nextRoll.includes("?"))
 
+  const cleanManualReasons =
+    input.markVerified
+      ? scan.reviewReasons.filter((r) => r !== "INCOMPLETE_MULTI_PAGE")
+      : scan.reviewReasons
+
   const grade = gradeOmrDetections({
     totalQuestions: scan.session.totalQuestions,
     answerKey: (scan.session.answerKey || { default: {} }) as OmrAnswerKeyBundle,
@@ -786,7 +1123,7 @@ export async function overrideScanResult(
     hasRollNumber: scan.session.hasRollNumber,
     studentRoll: nextRoll,
     rollNeedsReview: !rollFixed,
-    baseReviewReasons: scan.reviewReasons,
+    baseReviewReasons: cleanManualReasons,
     detections: updatedQuestions,
     marksPerCorrect: scan.session.marksPerCorrect,
     negativeMarking: scan.session.negativeMarking,
@@ -808,6 +1145,7 @@ export async function overrideScanResult(
       detectedData: {
         ...detectedData,
         rollCropBase64: rollFixed ? null : detectedData.rollCropBase64,
+        subjectBreakdown: grade.subjectBreakdown ?? null,
         questions: grade.gradedQuestions,
       } as any,
       score: grade.score,

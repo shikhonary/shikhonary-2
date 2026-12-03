@@ -4,12 +4,14 @@ import React, { useMemo } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
   buildOmrQrPayload,
-  buildOmrTemplateSpec,
+  buildOmrSheetPages,
   encodeOmrQrPayload,
   getAruco4x4Matrix,
   getPaperMcqSummary,
+  resolveEffectiveOmrColumns,
   toBengaliDigits,
   type ArucoMarkerId,
+  type OmrTemplateSpec,
 } from "@workspace/utils";
 import { useBuilderStore } from "../../../store/use-builder-store";
 import { useQuestionPaperById } from "@/modules/question-paper/services/use-question-paper";
@@ -21,6 +23,9 @@ export interface OMRBlockProps {
   columns?: 2 | 3 | 4;
   includeRollNumber?: boolean;
   includeSetCode?: boolean;
+  /** Optional 0-based page slice when wrapped inside fixed A4 pagination */
+  sheetPageIndex?: number;
+  showAppBranding?: boolean;
   institutionName?: string;
   examName?: string;
   subjectName?: string;
@@ -122,18 +127,10 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
   const effectivePaperId = props.paperId !== undefined ? props.paperId : storePaperId;
   const { data: paperQuery } = useQuestionPaperById(effectivePaperId || "");
 
-  const columns: 2 | 3 | 4 =
-    props.columns ??
-    (settings.omrSettings?.columns === 2 ||
-    settings.omrSettings?.columns === 3 ||
-    settings.omrSettings?.columns === 4
-      ? settings.omrSettings.columns
-      : 4);
-
   const includeRollNumber =
     props.includeRollNumber ?? Boolean(settings.omrSettings?.includeRollNumber ?? true);
-  const includeSetCode =
-    props.includeSetCode ?? Boolean(settings.omrSettings?.includeSetCode ?? false);
+  // Set code is only needed on standalone/custom multi-set sheets; Question Papers carry their exact set paperId in QR.
+  const includeSetCode = props.includeSetCode ?? false;
 
   const detectedMcqCount = useMemo(() => {
     if (typeof props.mcqCount === "number" && props.mcqCount > 0) {
@@ -142,9 +139,13 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
     return getPaperMcqSummary(paperQuery).effectiveMcqs;
   }, [props.mcqCount, paperQuery]);
 
-  const spec = useMemo(
+  const columns: 2 | 3 | 4 =
+    props.columns ??
+    resolveEffectiveOmrColumns(detectedMcqCount, settings.omrSettings);
+
+  const pageSpecs = useMemo(
     () =>
-      buildOmrTemplateSpec({
+      buildOmrSheetPages({
         mcqCount: detectedMcqCount,
         columns,
         includeRollNumber,
@@ -153,6 +154,81 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
     [detectedMcqCount, columns, includeRollNumber, includeSetCode],
   );
 
+  const visibleSpecs = useMemo(() => {
+    if (typeof props.sheetPageIndex === "number") {
+      const target = pageSpecs[props.sheetPageIndex];
+      return target ? [target] : [];
+    }
+    return pageSpecs;
+  }, [pageSpecs, props.sheetPageIndex]);
+
+  const institutionName = props.institutionName ?? settings.institutionName;
+  const examName = props.examName ?? (settings.examName || "পরীক্ষা");
+  const subjectName = props.subjectName ?? settings.subjectName;
+  const className = props.className ?? settings.className;
+  const showAppBranding = props.showAppBranding ?? (settings.showAppBranding ?? true);
+
+  if (visibleSpecs.length === 0) return null;
+
+  if (visibleSpecs.length === 1) {
+    return (
+      <OmrSinglePageSheet
+        spec={visibleSpecs[0]!}
+        effectivePaperId={effectivePaperId}
+        includeRollNumber={includeRollNumber}
+        includeSetCode={includeSetCode}
+        institutionName={institutionName}
+        examName={examName}
+        subjectName={subjectName}
+        className={className}
+        showAppBranding={showAppBranding}
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6 print:gap-0 w-full items-center">
+      {visibleSpecs.map((spec) => (
+        <OmrSinglePageSheet
+          key={`omr-sheet-p-${spec.mcqSection.sheetPage}`}
+          spec={spec}
+          effectivePaperId={effectivePaperId}
+          includeRollNumber={includeRollNumber}
+          includeSetCode={includeSetCode}
+          institutionName={institutionName}
+          examName={examName}
+          subjectName={subjectName}
+          className={className}
+          showAppBranding={showAppBranding}
+        />
+      ))}
+    </div>
+  );
+};
+
+interface OmrSinglePageSheetProps {
+  spec: OmrTemplateSpec;
+  effectivePaperId: string | null | undefined;
+  includeRollNumber: boolean;
+  includeSetCode: boolean;
+  institutionName: string;
+  examName: string;
+  subjectName: string;
+  className: string;
+  showAppBranding: boolean;
+}
+
+const OmrSinglePageSheet: React.FC<OmrSinglePageSheetProps> = ({
+  spec,
+  effectivePaperId,
+  includeRollNumber,
+  includeSetCode,
+  institutionName,
+  examName,
+  subjectName,
+  className,
+  showAppBranding,
+}) => {
   const qrString = useMemo(
     () =>
       encodeOmrQrPayload(
@@ -162,21 +238,33 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
           columns: spec.mcqSection.columns,
           includeRollNumber,
           includeSetCode,
+          startQuestion: spec.mcqSection.startQuestion,
+          sheetPage: spec.mcqSection.sheetPage,
+          totalSheetPages: spec.mcqSection.totalSheetPages,
+          totalExamQuestions: spec.mcqSection.totalExamQuestions,
         }),
       ),
-    [effectivePaperId, spec.mcqSection.mcqCount, spec.mcqSection.columns, includeRollNumber, includeSetCode],
+    [
+      effectivePaperId,
+      spec.mcqSection.mcqCount,
+      spec.mcqSection.columns,
+      spec.mcqSection.startQuestion,
+      spec.mcqSection.sheetPage,
+      spec.mcqSection.totalSheetPages,
+      spec.mcqSection.totalExamQuestions,
+      includeRollNumber,
+      includeSetCode,
+    ],
   );
 
-  const institutionName = props.institutionName ?? settings.institutionName;
-  const examName = props.examName ?? (settings.examName || "পরীক্ষা");
-  const subjectName = props.subjectName ?? settings.subjectName;
-  const className = props.className ?? settings.className;
-
   const { widthMm: pageW, heightMm: pageH } = spec.page;
+  const endQ = spec.mcqSection.startQuestion + spec.mcqSection.mcqCount - 1;
+  const isMultiPage = spec.mcqSection.totalSheetPages > 1;
 
   return (
     <div
       data-omr-sheet="true"
+      data-omr-sheet-page={spec.mcqSection.sheetPage}
       data-omr-version={spec.version}
       data-omr-count={spec.mcqSection.mcqCount}
       data-omr-cols={spec.mcqSection.columns}
@@ -218,13 +306,15 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
         className="flex flex-col justify-between pr-2"
       >
         <div>
-          <h1 className="text-[15px] leading-tight font-bold text-black truncate">
+          <h1 className="text-[17px] leading-tight font-bold text-black truncate">
             {institutionName}
           </h1>
-          <p className="text-[11px] font-semibold text-black/90 truncate mt-0.5">
-            {examName} — OMR উত্তরপত্র ({toBengaliDigits(spec.mcqSection.mcqCount)}টি প্রশ্ন)
+          <p className="text-[13px] font-semibold text-black/90 truncate mt-0.5">
+            {isMultiPage
+              ? `${examName} — OMR উত্তরপত্র (পৃষ্ঠা ${toBengaliDigits(spec.mcqSection.sheetPage)}/${toBengaliDigits(spec.mcqSection.totalSheetPages)} • প্রশ্ন ${toBengaliDigits(spec.mcqSection.startQuestion)}–${toBengaliDigits(endQ)})`
+              : `${examName} — OMR উত্তরপত্র (${toBengaliDigits(spec.mcqSection.mcqCount)}টি প্রশ্ন)`}
           </p>
-          <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[10px] text-black/85 mt-1">
+          <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-black/85 mt-1">
             {subjectName && (
               <span>
                 <strong>বিষয়:</strong> {subjectName}
@@ -239,7 +329,7 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
         </div>
 
         {/* Write-in student name & date line */}
-        <div className="flex items-end gap-3 text-[9.5px] pt-1">
+        <div className="flex items-end gap-3 text-[11.5px] pt-1">
           <div className="flex-1 flex items-end gap-1">
             <span className="font-semibold shrink-0">শিক্ষার্থীর নাম:</span>
             <span className="flex-1 border-b border-black/70 h-3" />
@@ -259,7 +349,7 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
           top: pctY(spec.qrBox.yMm, pageH),
           width: pctX(spec.qrBox.sizeMm, pageW),
           height: pctY(spec.qrBox.sizeMm, pageH),
-          padding: "3%",
+          padding: "1.2mm",
           backgroundColor: "#ffffff",
           border: "1px solid #94a3b8",
         }}
@@ -267,7 +357,7 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
       >
         <QRCodeSVG
           value={qrString}
-          level="L"
+          level="M"
           marginSize={0}
           bgColor="#ffffff"
           fgColor="#000000"
@@ -284,6 +374,7 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
         className="text-center text-[7.5px] font-mono text-black/70 leading-none"
       >
         {effectivePaperId ? effectivePaperId.slice(0, 8) : "standalone"}
+        {isMultiPage ? ` • P${spec.mcqSection.sheetPage}/${spec.mcqSection.totalSheetPages}` : ""}
       </div>
 
       {/* ── Roll / ID Grid ──────────────────────────────────────────────── */}
@@ -300,7 +391,7 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
               borderRadius: "4px",
             }}
           >
-            <div className="text-center font-bold text-[10px] border-b border-black py-0.5 tracking-wide">
+            <div className="text-center font-bold text-[12px] border-b border-black py-0.5 tracking-wide">
               রোল নম্বর (Roll / ID)
             </div>
           </div>
@@ -350,7 +441,7 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
               borderRadius: "4px",
             }}
           >
-            <div className="text-center font-bold text-[10px] border-b border-black py-0.5">
+            <div className="text-center font-bold text-[12px] border-b border-black py-0.5">
               সেট কোড (Set Code)
             </div>
           </div>
@@ -384,10 +475,10 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
             border: "1px solid #000000",
             borderRadius: "4px",
           }}
-          className="p-2 flex flex-col justify-between text-[8.5px] leading-snug"
+          className="px-2 py-1.5 flex flex-col justify-between text-[10.5px] leading-tight overflow-hidden"
         >
           <div>
-            <div className="font-bold text-[9.5px] border-b border-black/40 pb-0.5 mb-1">
+            <div className="font-bold text-[11.5px] border-b border-black/40 pb-0.5 mb-1">
               বৃত্ত ভরাটের নিয়মাবলি
             </div>
             <ul className="space-y-0.5 text-black/85 list-disc pl-3">
@@ -397,7 +488,7 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
             </ul>
           </div>
 
-          <div className="flex items-center justify-between pt-1 border-t border-black/20 text-[8px]">
+          <div className="flex items-center justify-between pt-1 border-t border-black/20 text-[10px]">
             <span className="flex items-center gap-1 font-semibold">
               <span>সঠিক:</span>
               <span className="inline-block w-3 h-3 rounded-full bg-black border border-black" />
@@ -438,7 +529,7 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
           top: pctY(spec.mcqSection.zone.yMm + 0.5, pageH),
           width: pctX(spec.mcqSection.zone.widthMm, pageW),
         }}
-        className="text-center font-bold text-[11px] leading-none"
+        className="text-center font-bold text-[13px] leading-none"
       >
         সঠিক উত্তরের বৃত্তটি ভরাট করো
       </div>
@@ -509,6 +600,21 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
           ))}
         </React.Fragment>
       ))}
+
+      {/* ── Footer App Branding (Respects showAppBranding setting) ──────── */}
+      {showAppBranding && (
+        <div
+          style={{
+            position: "absolute",
+            left: "15%",
+            right: "15%",
+            bottom: "8px",
+          }}
+          className="text-center text-[10px] text-black/40 italic pointer-events-none select-none leading-none"
+        >
+          Generated via Shikhonary
+        </div>
+      )}
     </div>
   );
 };

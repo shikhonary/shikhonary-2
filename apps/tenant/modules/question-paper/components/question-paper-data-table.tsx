@@ -34,6 +34,7 @@ import {
   Plus,
   Loader2,
   BookmarkPlus,
+  Download,
 } from "lucide-react"
 import { QuestionPaperCardGrid } from "./question-paper-card-grid"
 import type { QuestionPaperViewMode } from "../hooks/use-question-paper-search-params"
@@ -88,6 +89,8 @@ interface QuestionPaperDataTableProps {
   onSaveAsTemplate?: (id: string, title: string) => void
   onGenerateAnswer?: (id: string, title: string) => void
   generatingAnswerId?: string | null
+  onDownload?: (id: string, title: string) => void
+  downloadingId?: string | null
   onDelete: (id: string, title: string) => void
 }
 
@@ -102,6 +105,8 @@ export function QuestionPaperDataTable({
   onSaveAsTemplate,
   onGenerateAnswer,
   generatingAnswerId,
+  onDownload,
+  downloadingId,
   onDelete,
 }: QuestionPaperDataTableProps) {
   const getStatusBadge = (status: string) => {
@@ -155,6 +160,8 @@ export function QuestionPaperDataTable({
         onSaveAsTemplate={onSaveAsTemplate}
         onGenerateAnswer={onGenerateAnswer}
         generatingAnswerId={generatingAnswerId}
+        onDownload={onDownload}
+        downloadingId={downloadingId}
         onDelete={onDelete}
       />
     )
@@ -253,6 +260,8 @@ export function QuestionPaperDataTable({
               onSaveAsTemplate={onSaveAsTemplate}
               onGenerateAnswer={onGenerateAnswer}
               generatingAnswerId={generatingAnswerId}
+              onDownload={onDownload}
+              downloadingId={downloadingId}
               onDelete={onDelete}
             />
           </div>
@@ -340,6 +349,27 @@ export function QuestionPaperDataTable({
 
                       <TableCell className="py-4 px-6 text-right">
                         <div className="flex items-center justify-end gap-2">
+                          {onDownload && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon-sm"
+                              disabled={
+                                downloadingId !== null &&
+                                downloadingId !== undefined
+                              }
+                              onClick={() => onDownload(item.id, item.title)}
+                              className="rounded-xl h-8 w-8 border-indigo-200/80 dark:border-indigo-800/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 cursor-pointer shrink-0"
+                              title="PDF ডাউনলোড করুন"
+                            >
+                              {downloadingId === item.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Download className="h-3.5 w-3.5" />
+                              )}
+                            </Button>
+                          )}
+
                           <Button
                             variant="outline"
                             size="sm"
@@ -372,6 +402,23 @@ export function QuestionPaperDataTable({
                                   <span>বিল্ডার ওপেন করুন</span>
                                 </Link>
                               </DropdownMenuItem>
+                              {onDownload && (
+                                <DropdownMenuItem
+                                  disabled={
+                                    downloadingId !== null &&
+                                    downloadingId !== undefined
+                                  }
+                                  onClick={() => onDownload(item.id, item.title)}
+                                  className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
+                                >
+                                  {downloadingId === item.id ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <Download className="h-3.5 w-3.5" />
+                                  )}
+                                  <span>PDF ডাউনলোড করুন</span>
+                                </DropdownMenuItem>
+                              )}
                               <DropdownMenuItem
                                 asChild
                                 className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground hover:bg-slate-100 dark:hover:bg-white/[0.06]"

@@ -80,9 +80,10 @@ export const OmrVerifierView: React.FC = () => {
   const refreshActive = () => {
     queryClient.invalidateQueries({ queryKey: [["omr"]] });
     queryClient.invalidateQueries({ queryKey: [["subscription"]] });
+    queryClient.invalidateQueries({ queryKey: [["credit"]] });
   };
 
-  const omrQuota = subData?.quotas?.omrSheets;
+  const creditQuota = subData?.quotas?.credits;
   const activeScans = (activeSession?.scans || []) as OmrScanItem[];
   const pendingReviewCount = activeScans.filter((s) => s.status !== "VERIFIED").length;
   const verifiedCount = activeScans.filter((s) => s.status === "VERIFIED").length;
@@ -158,12 +159,12 @@ export const OmrVerifierView: React.FC = () => {
               </h1>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 shrink-0 font-headline">
                 <Sparkles className="w-3 h-3 text-emerald-500" />
-                {omrQuota ? (
+                {creditQuota !== undefined ? (
                   <span>
-                    কোটা: {toBengaliDigits(omrQuota.used)} / {toBengaliDigits(omrQuota.limit)} {omrQuota.unit}
+                    ব্যালেন্স: {toBengaliDigits(creditQuota.balance)} ক্রেডিট • প্রতি খাতা ০.২৫ ক্রেডিট
                   </span>
                 ) : (
-                  <span>স্মার্ট ভিশন ইঞ্জিন</span>
+                  <span>প্রতি খাতা ০.২৫ ক্রেডিট</span>
                 )}
               </span>
             </div>
@@ -173,25 +174,16 @@ export const OmrVerifierView: React.FC = () => {
           </div>
         </div>
 
-        <div
-          className={cn(
-            "gap-2 sm:gap-3 shrink-0 w-full md:w-auto",
-            verifierMode === "session" && activeSession
-              ? "grid grid-cols-2 sm:flex sm:items-center"
-              : "flex items-center",
-          )}
-        >
-          {verifierMode === "session" && activeSession && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setPrintOpen(true)}
-              className="h-10 sm:h-11 px-3 sm:px-4 rounded-xl sm:rounded-2xl border-border bg-card hover:bg-muted text-xs sm:text-sm font-bold font-headline text-foreground cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0"
-            >
-              <Printer className="w-4 h-4 text-muted-foreground shrink-0" />
-              <span className="truncate">ফাঁকা ওএমআর প্রিন্ট</span>
-            </Button>
-          )}
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3 shrink-0 w-full md:w-auto">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setPrintOpen(true)}
+            className="h-10 sm:h-11 px-3 sm:px-4 rounded-xl sm:rounded-2xl border-border bg-card hover:bg-muted text-xs sm:text-sm font-bold font-headline text-foreground cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0"
+          >
+            <Printer className="w-4 h-4 text-muted-foreground shrink-0" />
+            <span className="truncate">ফাঁকা ওএমআর প্রিন্ট</span>
+          </Button>
           <Button
             type="button"
             onClick={() => setCreateOpen(true)}
@@ -545,13 +537,11 @@ export const OmrVerifierView: React.FC = () => {
         }}
       />
 
-      {activeSession && (
-        <StandaloneOmrPrintDialog
-          open={printOpen}
-          onOpenChange={setPrintOpen}
-          session={activeSession}
-        />
-      )}
+      <StandaloneOmrPrintDialog
+        open={printOpen}
+        onOpenChange={setPrintOpen}
+        session={verifierMode === "session" ? activeSession ?? null : null}
+      />
     </div>
   );
 };

@@ -159,8 +159,8 @@ export const CreateOmrSessionDialog: React.FC<CreateOmrSessionDialogProps> = ({
   };
 
   const customQuestionNums = useMemo(
-    () => Array.from({ length: Math.min(totalQuestions, columns * 25) }, (_, i) => i + 1),
-    [totalQuestions, columns],
+    () => Array.from({ length: Math.min(totalQuestions, 100) }, (_, i) => i + 1),
+    [totalQuestions],
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -184,7 +184,7 @@ export const CreateOmrSessionDialog: React.FC<CreateOmrSessionDialogProps> = ({
       questionPaperId: sourceType === "QUESTION_PAPER" ? selectedPaperId : undefined,
       onlineExamId: sourceType === "ONLINE_EXAM" ? selectedExamId : undefined,
       columns,
-      totalQuestions: Math.min(totalQuestions, columns * 25),
+      totalQuestions: Math.min(totalQuestions, 100),
       hasRollNumber,
       hasSetCode,
       answerKey: sourceType === "CUSTOM" ? { default: customKeyMap } : undefined,
@@ -305,9 +305,9 @@ export const CreateOmrSessionDialog: React.FC<CreateOmrSessionDialogProps> = ({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {QUICK_COUNTS.filter((c) => c <= columns * 25).map((c) => (
+                      {QUICK_COUNTS.map((c) => (
                         <SelectItem key={c} value={String(c)} className="text-xs font-body">
-                          {toBengaliDigits(c)}টি MCQ
+                          {toBengaliDigits(c)}টি MCQ{c === 40 ? " (ডিফল্ট)" : c > 50 ? " (২ পাতা)" : ""}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -321,18 +321,15 @@ export const CreateOmrSessionDialog: React.FC<CreateOmrSessionDialogProps> = ({
                     onValueChange={(v) => {
                       const nextCols = Number(v) as 2 | 3 | 4;
                       setColumns(nextCols);
-                      if (totalQuestions > nextCols * 25) {
-                        setTotalQuestions(nextCols * 25);
-                      }
                     }}
                   >
                     <SelectTrigger className="h-9 rounded-xl text-xs font-body">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="2" className="text-xs font-body">২ কলাম (সর্বোচ্চ ৫০)</SelectItem>
-                      <SelectItem value="3" className="text-xs font-body">৩ কলাম (সর্বোচ্চ ৭৫)</SelectItem>
-                      <SelectItem value="4" className="text-xs font-body">৪ কলাম (সর্বোচ্চ ১০০)</SelectItem>
+                      <SelectItem value="2" className="text-xs font-body">২ কলাম</SelectItem>
+                      <SelectItem value="3" className="text-xs font-body">৩ কলাম</SelectItem>
+                      <SelectItem value="4" className="text-xs font-body">৪ কলাম</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

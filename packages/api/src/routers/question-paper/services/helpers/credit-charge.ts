@@ -15,6 +15,11 @@ export interface RefundCreditsParams {
   metadata?: Record<string, any>
 }
 
+export function roundCredits(value: number): number {
+  if (!Number.isFinite(value)) return 0
+  return Math.round(value * 100) / 100
+}
+
 /**
  * Fetch the credit cost of a given question type. Defaults to 1 if not found.
  */
@@ -62,7 +67,8 @@ export async function chargeTenantCredits(
   db: PrismaClient,
   params: ChargeCreditsParams
 ): Promise<{ success: boolean; newBalance: number }> {
-  if (params.amount <= 0) return { success: true, newBalance: 0 }
+  const chargeAmount = roundCredits(params.amount)
+  if (chargeAmount <= 0) return { success: true, newBalance: 0 }
 
   return db.$transaction(async (tx) => {
     const tenant = await tx.tenant.findUnique({
@@ -77,15 +83,16 @@ export async function chargeTenantCredits(
       })
     }
 
-    if (tenant.creditBalance < params.amount) {
+    const currentBalance = roundCredits(tenant.creditBalance)
+    if (currentBalance + 1e-6 < chargeAmount) {
       throw new TRPCError({
         code: "BAD_REQUEST",
-        message: `Insufficient credit balance. You need ${params.amount} credit(s), but your current balance is ${tenant.creditBalance} credit(s). Please upgrade your subscription or contact administration.`,
+        message: `Insufficient credit balance. You need ${chargeAmount} credit(s), but your current balance is ${currentBalance} credit(s). Please upgrade your subscription or top up credits.`,
       })
     }
 
-    const newBalance = tenant.creditBalance - params.amount
-    const newTotalUsed = tenant.totalCreditsUsed + params.amount
+    const newBalance = Math.max(0, roundCredits(currentBalance - chargeAmount))
+    const newTotalUsed = roundCredits(tenant.totalCreditsUsed + chargeAmount)
 
     await tx.tenant.update({
       where: { id: params.tenantId },
@@ -99,7 +106,7 @@ export async function chargeTenantCredits(
       data: {
         tenantId: params.tenantId,
         type: "USAGE",
-        amount: -params.amount,
+        amount: -chargeAmount,
         balance: newBalance,
         description: params.description,
         metadata: (params.metadata ?? {}) as any,
@@ -117,7 +124,8 @@ export async function refundTenantCredits(
   db: PrismaClient,
   params: RefundCreditsParams
 ): Promise<{ success: boolean; newBalance: number }> {
-  if (params.amount <= 0) return { success: true, newBalance: 0 }
+  const refundAmount = roundCredits(params.amount)
+  if (refundAmount <= 0) return { success: true, newBalance: 0 }
 
   return db.$transaction(async (tx) => {
     const tenant = await tx.tenant.findUnique({
@@ -127,8 +135,8 @@ export async function refundTenantCredits(
 
     if (!tenant) return { success: false, newBalance: 0 }
 
-    const newBalance = tenant.creditBalance + params.amount
-    const newTotalUsed = Math.max(0, tenant.totalCreditsUsed - params.amount)
+    const newBalance = roundCredits(tenant.creditBalance + refundAmount)
+    const newTotalUsed = Math.max(0, roundCredits(tenant.totalCreditsUsed - refundAmount))
 
     await tx.tenant.update({
       where: { id: params.tenantId },
@@ -142,7 +150,7 @@ export async function refundTenantCredits(
       data: {
         tenantId: params.tenantId,
         type: "REFUND",
-        amount: params.amount,
+        amount: refundAmount,
         balance: newBalance,
         description: params.description,
         metadata: (params.metadata ?? {}) as any,

@@ -231,7 +231,7 @@ const SectionTitleBlock = ({ data }: { data: any }) => {
         <h3
           className="font-bold text-center flex-1 text-black"
           style={{
-            fontSize: `${(settings.fontSize || 13) + 2}pt`,
+            fontSize: `calc(${(settings.fontSize || 13) + 2}pt - 4px)`,
             fontFamily: settings.fontFamily,
             color: "#000000",
           }}
@@ -573,7 +573,10 @@ const SubjectTitleBlock = ({ data }: { data: any }) => {
   const title = nameBn || nameEn || "";
   const totalMarksText = typeof subjectTotal === "number" || subjectTotal ? ` - ${toBengaliDigits(subjectTotal)}` : "";
   return (
-    <h3 className="font-bold text-center text-base text-black" style={{ color: "#000000" }}>
+    <h3
+      className="font-bold text-center text-[21px] text-black"
+      style={{ fontSize: "21px", color: "#000000" }}
+    >
       {title}{totalMarksText}
     </h3>
   );

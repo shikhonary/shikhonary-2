@@ -54,7 +54,13 @@ export const onlineExamRouter = createTRPCRouter({
   create: tenantMemberProcedure
     .input(createOnlineExamSchema)
     .mutation(({ ctx, input }) =>
-      createOnlineExam(ctx.tenantDb, ctx.db, ctx.session.user.id, input),
+      createOnlineExam(
+        ctx.tenantDb,
+        ctx.db,
+        ctx.tenant.id,
+        ctx.session.user.id,
+        input,
+      ),
     ),
 
   update: tenantMemberProcedure
@@ -96,7 +102,13 @@ export const onlineExamRouter = createTRPCRouter({
   replaceExamMcqs: tenantMemberProcedure
     .input(replaceExamMcqsSchema)
     .mutation(({ ctx, input }) =>
-      replaceExamMcqs(ctx.tenantDb, ctx.db, ctx.session.user.id, input),
+      replaceExamMcqs(
+        ctx.tenantDb,
+        ctx.db,
+        ctx.tenant.id,
+        ctx.session.user.id,
+        input,
+      ),
     ),
 
   randomMcqIds: tenantMemberProcedure
@@ -108,6 +120,12 @@ export const onlineExamRouter = createTRPCRouter({
   removeQuestion: tenantMemberProcedure
     .input(removeExamQuestionSchema)
     .mutation(({ ctx, input }) =>
-      removeExamQuestion(ctx.tenantDb, ctx.session.user.id, input),
+      removeExamQuestion(
+        ctx.tenantDb,
+        ctx.db,
+        ctx.tenant.id,
+        ctx.session.user.id,
+        input,
+      ),
     ),
 })

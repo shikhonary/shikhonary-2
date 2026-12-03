@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { getPaperMcqSummary, toBengaliDigits } from "@workspace/utils";
+import { getPaperMcqSummary, resolveEffectiveOmrColumns, toBengaliDigits } from "@workspace/utils";
 import { useQuestionPaperById } from "@/modules/question-paper/services/use-question-paper";
 import { toast } from "@workspace/ui/components/sonner";
 import { useBuilderStore } from "../../../../store/use-builder-store";
@@ -9,7 +9,7 @@ import { useDownloadPaper } from "../../../../hooks/use-download-paper";
 import { Button } from "@workspace/ui/components/button";
 import { Label } from "@workspace/ui/components/label";
 import { Switch } from "@workspace/ui/components/switch";
-import { AlertTriangle, CheckSquare2, Columns, Download, Info, Layers, Loader2, Lock, UserCheck } from "lucide-react";
+import { AlertTriangle, CheckSquare2, Download, Info, Loader2, Lock, UserCheck } from "lucide-react";
 
 export const OMRSettingsCard: React.FC = () => {
   const settings = useBuilderStore((state) => state.settings);
@@ -22,10 +22,21 @@ export const OMRSettingsCard: React.FC = () => {
   const isPublished = storeIsPublished || paperQuery?.status === "Published";
 
   const mcqSummary = useMemo(() => getPaperMcqSummary(paperQuery), [paperQuery]);
+  const activeCols = resolveEffectiveOmrColumns(
+    mcqSummary.effectiveMcqs,
+    settings.omrSettings,
+  );
 
   const handleToggleOmr = (checked: boolean) => {
     if (checked && paperQuery && !mcqSummary.hasAnyMcqSetup) {
       toast.warning("এই প্রশ্নপত্রে কোনো MCQ নেই — OMR শিট যুক্ত করতে আগে MCQ বিভাগ বা প্রশ্ন যোগ করুন।");
+      return;
+    }
+
+    if (checked && paperQuery && mcqSummary.exceedsOmrLimit) {
+      toast.warning(
+        `মোট ${toBengaliDigits(mcqSummary.effectiveMcqs)}টি MCQ আছে — OMR শিট সর্বোচ্চ ১০০টি MCQ (২টি পাতা) সাপোর্ট করে।`,
+      );
       return;
     }
 
@@ -83,6 +94,16 @@ export const OMRSettingsCard: React.FC = () => {
         </div>
       )}
 
+      {/* Warning when combined MCQs across subjects exceed 100 */}
+      {paperQuery && mcqSummary.exceedsOmrLimit && (
+        <div className="rounded-xl border border-rose-200/80 dark:border-rose-900/50 bg-rose-50/70 dark:bg-rose-950/30 px-3 py-2 flex items-start gap-2 text-[11px] text-rose-800 dark:text-rose-200 font-body">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+          <span>
+            সব বিষয় মিলিয়ে মোট {toBengaliDigits(mcqSummary.effectiveMcqs)}টি MCQ আছে। স্বয়ংক্রিয় OMR সর্বোচ্চ ১০০টি MCQ (২টি পাতা) পর্যন্ত সমর্থন করে।
+          </span>
+        </div>
+      )}
+
       {/* Info notice when MCQ distribution is planned but no questions picked yet */}
       {settings.showOMRSheet && paperQuery && mcqSummary.plannedMcqs > 0 && mcqSummary.placedMcqs === 0 && (
         <div className="rounded-xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/30 px-3 py-2 flex items-start gap-2 text-[11px] text-amber-800 dark:text-amber-200 font-body">
@@ -95,42 +116,30 @@ export const OMRSettingsCard: React.FC = () => {
 
       {settings.showOMRSheet && (
         <div className="pt-3 border-t border-border/60 space-y-3.5 animate-in fade-in-50 duration-200">
-          {/* OMR Columns */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground font-headline">
-              OMR কলাম
-            </Label>
-            <div className="grid grid-cols-3 gap-2">
-              {[2, 3, 4].map((cols) => {
-                const isSelected = settings.omrSettings?.columns === cols;
-                return (
-                  <button
-                    key={cols}
-                    type="button"
-                    onClick={() => setOMRSetting('columns', cols)}
-                    className={`py-2 px-2.5 text-xs rounded-xl font-headline transition-all cursor-pointer border flex items-center justify-between ${
-                      isSelected
-                        ? "bg-indigo-50/80 dark:bg-indigo-950/60 border-indigo-500 text-indigo-950 dark:text-indigo-200 font-bold shadow-2xs"
-                        : "bg-muted/30 hover:bg-muted/60 text-muted-foreground border-slate-200/60 dark:border-white/[0.06] hover:text-foreground"
-                    }`}
-                  >
-                    <div className="flex items-center gap-1">
-                      <Columns className="w-3 h-3 opacity-70" />
-                      <span>{cols} কলাম</span>
-                    </div>
-                    <span className={`size-3.5 rounded-full border flex items-center justify-center shrink-0 ${
-                      isSelected
-                        ? "border-indigo-600 dark:border-indigo-400"
-                        : "border-slate-300 dark:border-zinc-600"
-                    }`}>
-                      {isSelected && (
-                        <span className="size-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="rounded-xl border border-indigo-200/60 dark:border-indigo-900/40 bg-indigo-50/60 dark:bg-indigo-950/30 px-3 py-2 flex items-start gap-2 text-[11px] text-indigo-900 dark:text-indigo-200 font-body">
+            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-indigo-600 dark:text-indigo-400" />
+            <span>
+              {mcqSummary.effectiveMcqs > 50 ? (
+                <>
+                  মোট {toBengaliDigits(mcqSummary.effectiveMcqs)}টি প্রশ্ন থাকায় OMR শিটটি স্বয়ংক্রিয়ভাবে{" "}
+                  <strong>২টি A4 পাতায় ({toBengaliDigits(activeCols)} কলাম)</strong> (পৃষ্ঠা ১: ১–{toBengaliDigits(Math.ceil(mcqSummary.effectiveMcqs / 2))}, পৃষ্ঠা ২:{" "}
+                  {toBengaliDigits(Math.ceil(mcqSummary.effectiveMcqs / 2) + 1)}–{toBengaliDigits(mcqSummary.effectiveMcqs)}) তৈরি হবে।
+                </>
+              ) : (
+                <>
+                  মোট {toBengaliDigits(mcqSummary.effectiveMcqs)}টি প্রশ্ন • ১টি A4 পাতা ({toBengaliDigits(activeCols)} কলাম)
+                  {!mcqSummary.hasAnyMcqSetup ? " (ডিফল্ট বেস: ৪০)" : ""}।
+                </>
+              )}
+              {mcqSummary.subjectMcqCounts.length > 1 && (
+                <span className="block mt-1 text-[10.5px] opacity-90">
+                  {mcqSummary.subjectMcqCounts
+                    .map((s) => `${s.subjectName} ${toBengaliDigits(s.count)}`)
+                    .join(" + ")}{" "}
+                  (প্রশ্নপত্রে একটানা নম্বরিং প্রযোজ্য হবে)
+                </span>
+              )}
+            </span>
           </div>
 
           {/* Roll & Reg Grid */}
@@ -154,27 +163,6 @@ export const OMRSettingsCard: React.FC = () => {
             />
           </div>
 
-          {/* Set Code Grid */}
-          <div className="flex items-center justify-between pt-1">
-            <div>
-              <div className="flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                <Label htmlFor="set-code-toggle" className="text-xs sm:text-sm font-semibold text-foreground font-headline cursor-pointer">
-                  সেট কোড বাবল (ক/খ/গ/ঘ)
-                </Label>
-              </div>
-              <span className="text-[11px] text-muted-foreground font-body pl-5">
-                একাধিক প্রশ্ন সেটের জন্য সেট কোড বাবল যুক্ত করুন
-              </span>
-            </div>
-            <Switch
-              id="set-code-toggle"
-              checked={Boolean(settings.omrSettings?.includeSetCode)}
-              onCheckedChange={(c) => setOMRSetting('includeSetCode', c)}
-              className="data-[state=checked]:bg-indigo-600 cursor-pointer"
-            />
-          </div>
-
           {/* Separate A4 OMR PDF Download */}
           <div className="pt-2 border-t border-border/60 space-y-2">
             {!isPublished && (
@@ -192,7 +180,7 @@ export const OMRSettingsCard: React.FC = () => {
               onClick={() =>
                 window.dispatchEvent(new CustomEvent("shikhonary:request-omr-download"))
               }
-              disabled={isDownloading}
+              disabled={isDownloading || mcqSummary.exceedsOmrLimit}
               className="w-full h-9 rounded-xl border-indigo-200/80 dark:border-indigo-800/50 bg-indigo-50/50 dark:bg-indigo-950/40 hover:bg-indigo-100/70 dark:hover:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-headline font-bold text-xs gap-1.5 cursor-pointer"
             >
               {isDownloading ? (

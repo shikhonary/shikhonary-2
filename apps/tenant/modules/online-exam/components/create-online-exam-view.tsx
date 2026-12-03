@@ -137,10 +137,18 @@ export function CreateOnlineExamView() {
   const selectedClassObj = classes.find((c) => c.id === classId)
   const selectedSubjectObj = subjects.find((s) => s.id === subjectId)
 
+  const { data: subData } = useQuery({
+    ...trpc.subscription.getMySubscription.queryOptions(),
+    retry: false,
+  })
+  const creditQuota = subData?.quotas?.credits
+
   const createMutation = useMutation(
     trpc.onlineExam.create.mutationOptions({
       onSuccess: (created) => {
         queryClient.invalidateQueries({ queryKey: [["onlineExam"]] })
+        queryClient.invalidateQueries({ queryKey: [["credit"]] })
+        queryClient.invalidateQueries({ queryKey: [["subscription"]] })
         if (selectedPaper) {
           toast.success("অনলাইন পরীক্ষা সফলভাবে তৈরি হয়েছে!")
           router.push("/online-exam")
@@ -945,6 +953,27 @@ export function CreateOnlineExamView() {
                 <span className="font-semibold">
                   {passcode.trim() ? "পাসকোড সুরক্ষিত" : "খোলা লিংক"}
                 </span>
+              </div>
+
+              <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-800/40 p-3 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-amber-800 dark:text-amber-300 font-medium">
+                    বর্তমান ব্যালেন্স
+                  </span>
+                  <span className="font-bold text-amber-900 dark:text-amber-200">
+                    {creditQuota !== undefined
+                      ? `${toBengaliDigits(creditQuota.balance)} ক্রেডিট`
+                      : "লোড হচ্ছে..."}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-amber-700 dark:text-amber-400">
+                  <span>নতুন প্রশ্ন ফি</span>
+                  <span className="font-semibold">
+                    {selectedPaper
+                      ? "০ ক্রেডিট (প্রশ্নপত্র থেকে)"
+                      : "১ ক্রেডিট / MCQ"}
+                  </span>
+                </div>
               </div>
             </div>
 

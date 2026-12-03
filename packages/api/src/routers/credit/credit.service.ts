@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { notFound } from "../../utils/errors"
+import { roundCredits } from "../question-paper/services/helpers/credit-charge"
 import type {
   CreditPackItem,
   EstimatePaperCostInput,
@@ -35,8 +36,8 @@ export async function getTenantCreditBalance(db: PrismaClient, tenantId: string)
 
   return {
     tenantId: tenant.id,
-    creditBalance: tenant.creditBalance,
-    totalCreditsUsed: tenant.totalCreditsUsed,
+    creditBalance: roundCredits(tenant.creditBalance),
+    totalCreditsUsed: roundCredits(tenant.totalCreditsUsed),
     subscriptionStatus: tenant.subscription?.status ?? "INACTIVE",
     planName: tenant.subscription?.plan?.displayName ?? "Free Plan",
     defaultCreditLimit: tenant.subscription?.plan?.defaultCreditLimit ?? 0,
@@ -183,7 +184,7 @@ export async function purchaseCreditPack(
   if (!tenant) throw notFound("Tenant")
 
   const totalCreditsToAdd = pack.totalCredits
-  const newBalance = tenant.creditBalance + totalCreditsToAdd
+  const newBalance = roundCredits(tenant.creditBalance + totalCreditsToAdd)
 
   return db.$transaction(async (tx) => {
     // 1. Update Tenant balance

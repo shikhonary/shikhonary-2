@@ -17,6 +17,11 @@ export async function POST(req: Request) {
     const sessionId = String(formData.get("sessionId") || "").trim();
     const isQuickVerify =
       String(formData.get("quickVerify") || "") === "true" || !sessionId;
+    const overridePaperIdRaw = formData.get("overridePaperId");
+    const overridePaperId =
+      typeof overridePaperIdRaw === "string" && overridePaperIdRaw.trim()
+        ? overridePaperIdRaw.trim()
+        : undefined;
     const replaceScanIdRaw = formData.get("replaceScanId");
     const replaceScanId =
       typeof replaceScanIdRaw === "string" && replaceScanIdRaw.trim()
@@ -44,20 +49,32 @@ export async function POST(req: Request) {
     }
     engineForm.append("include_preview", "true");
 
-    let remainingQuota = 0;
-
     if (isQuickVerify) {
       const quotaRes = await caller.omr.checkQuickScanQuota({
         requestedPages: files.length,
+        overridePaperId,
       });
-      remainingQuota = quotaRes.remainingQuota;
+      if (quotaRes.paperLayout) {
+        const pageMcqCount =
+          quotaRes.paperLayout.totalQuestions > 50
+            ? Math.ceil(quotaRes.paperLayout.totalQuestions / 2)
+            : quotaRes.paperLayout.totalQuestions;
+        engineForm.append("override_mcq_count", String(pageMcqCount));
+        engineForm.append("override_columns", String(quotaRes.paperLayout.columns));
+        engineForm.append("override_roll", String(quotaRes.paperLayout.hasRollNumber));
+        engineForm.append("override_set_code", String(quotaRes.paperLayout.hasSetCode));
+      }
     } else {
       const sessionMeta = await caller.omr.prepareScanBatch({
         sessionId,
         requestedPages: files.length,
+        isReplace: Boolean(replaceScanId),
       });
-      remainingQuota = sessionMeta.remainingQuota;
-      engineForm.append("override_mcq_count", String(sessionMeta.totalQuestions));
+      const pageMcqCount =
+        sessionMeta.totalQuestions > 50
+          ? Math.ceil(sessionMeta.totalQuestions / 2)
+          : sessionMeta.totalQuestions;
+      engineForm.append("override_mcq_count", String(pageMcqCount));
       engineForm.append("override_columns", String(sessionMeta.columns));
       engineForm.append("override_roll", String(sessionMeta.hasRollNumber));
       engineForm.append("override_set_code", String(sessionMeta.hasSetCode));
@@ -94,18 +111,10 @@ export async function POST(req: Request) {
       results: any[];
     };
 
-    if (enginePayload.totalPages > remainingQuota) {
-      return NextResponse.json(
-        {
-          error: `পিডিএফ/ব্যাচে ${enginePayload.totalPages}টি পৃষ্ঠা আছে, কিন্তু আপনার অবশিষ্ট OMR স্ক্যান সীমা ${remainingQuota}টি।`,
-        },
-        { status: 403 },
-      );
-    }
-
     if (isQuickVerify) {
       const quickRes = await caller.omr.recordQuickVerifyBatch({
         engineResults: enginePayload.results,
+        overridePaperId,
       });
 
       if (quickRes.requiresPaperSelection) {
@@ -145,10 +154,12 @@ export async function POST(req: Request) {
         failedPages: enginePayload.failedPages,
         records: quickRes.records,
         quickCards: quickRes.quickCards,
+        creditsCharged: quickRes.creditsCharged,
+        remainingCreditBalance: quickRes.remainingCreditBalance,
       });
     }
 
-    const records = await caller.omr.recordScanBatch({
+    const batchRes = await caller.omr.recordScanBatch({
       sessionId,
       replaceScanId,
       engineResults: enginePayload.results,
@@ -159,7 +170,9 @@ export async function POST(req: Request) {
       totalPages: enginePayload.totalPages,
       succeededPages: enginePayload.succeededPages,
       failedPages: enginePayload.failedPages,
-      records,
+      records: batchRes.records,
+      creditsCharged: batchRes.creditsCharged,
+      remainingCreditBalance: batchRes.remainingCreditBalance,
     });
   } catch (err: any) {
     if (err instanceof TRPCError) {

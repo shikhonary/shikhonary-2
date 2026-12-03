@@ -5,21 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  LayoutDashboard,
   LogOut,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
   GraduationCap,
-  Settings,
-  FileText,
-  BookOpen,
-  Sparkles,
-  ScanLine,
-  Globe,
-  Share2,
-  Calculator,
-  Users,
   Plus,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar";
@@ -34,25 +24,10 @@ import {
   TooltipProvider,
 } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
-
-type NavSubItem = {
-  href: string;
-  label: string;
-  badge?: string;
-};
-
-type NavItem = {
-  href: string;
-  label: string;
-  icon: typeof LayoutDashboard;
-  badge?: string;
-  subItems?: NavSubItem[];
-};
-
-type NavGroup = {
-  groupLabel: string;
-  items: NavItem[];
-};
+import {
+  getDashboardNavGroups,
+  isNavRouteActive,
+} from "./sidebar-nav-config";
 
 interface DashboardSidebarProps {
   collapsed: boolean;
@@ -108,12 +83,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     window.location.href = "/auth/sign-in";
   };
 
-  const isActive = (url: string) => {
-    if (url === "/") {
-      return pathname === "/" || pathname === "/admin";
-    }
-    return pathname === url || pathname.startsWith(url + "/");
-  };
+  const isActive = (url: string) => isNavRouteActive(pathname, url);
 
   const isExactActive = (url: string) => {
     return pathname === url;
@@ -132,77 +102,12 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     }
   };
 
-  const navGroups: NavGroup[] = [
-    {
-      groupLabel: "প্রধান",
-      items: [
-        { href: "/", label: "ড্যাশবোর্ড", icon: LayoutDashboard },
-      ],
-    },
-    {
-      groupLabel: "অ্যাকাডেমিক ও মূল্যায়ন",
-      items: [
-        { href: "/question-bank", label: "প্রশ্ন ব্যাংক", icon: BookOpen },
-        {
-          href: "/question-papers",
-          label: "প্রশ্নপত্র",
-          icon: FileText,
-          subItems: [
-            { href: "/question-papers", label: "সকল প্রশ্নপত্র" },
-            { href: "/question-papers/create", label: "নতুন প্রশ্নপত্র" },
-          ],
-        },
-        { href: "/omr-verifier", label: "ওএমআর ভেরিফায়ার", icon: ScanLine, badge: "নতুন" },
-        { href: "/online-exam", label: "অনলাইন পরীক্ষা", icon: Globe, badge: "শিগগিরই" },
-      ],
-    },
-    ...(canManageBilling || isAdmin
-      ? [
-          {
-            groupLabel: "বিলিং ও রিওয়ার্ডস",
-            items: [
-              ...(canManageBilling
-                ? [{ href: "/subscription", label: "সাবস্ক্রিপশন ও প্ল্যান", icon: Sparkles }]
-                : []),
-              { href: "/resource-pricing", label: "রিসোর্স মূল্যতালিকা", icon: Calculator },
-              { href: "/refer", label: "রেফার ও রিওয়ার্ডস", icon: Share2 },
-            ],
-          },
-        ]
-      : [
-          {
-            groupLabel: "রিসোর্স",
-            items: [
-              { href: "/resource-pricing", label: "রিসোর্স মূল্যতালিকা", icon: Calculator },
-            ],
-          },
-        ]),
-    ...(canManageBranding || canManageMembers
-      ? [
-          {
-            groupLabel: "টিম ও সেটিংস",
-            items: [
-              ...(canManageMembers
-                ? [
-                    {
-                      href: "/team",
-                      label: "টিম ও শিক্ষক",
-                      icon: Users,
-                      subItems: [
-                        { href: "/team", label: "সদস্য তালিকা" },
-                        { href: "/team/invite", label: "আমন্ত্রণ পাঠান" },
-                      ],
-                    },
-                  ]
-                : []),
-              ...(canManageBranding
-                ? [{ href: "/profile", label: "প্রতিষ্ঠান প্রোফাইল", icon: Settings }]
-                : []),
-            ],
-          },
-        ]
-      : []),
-  ];
+  const navGroups = getDashboardNavGroups({
+    isAdmin,
+    canManageBilling,
+    canManageBranding,
+    canManageMembers,
+  });
 
   const roleInfo = getRoleBadge(role);
 
@@ -367,19 +272,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                         )}
                       </Link>
 
-                      {!collapsed && item.badge && (
-                        <span
-                          className={cn(
-                            "text-[10px] px-2 py-0.5 rounded-md font-bold leading-normal shrink-0",
-                            active
-                              ? "bg-primary text-white"
-                              : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60"
-                          )}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-
                       {!collapsed && hasSubItems && (
                         <button
                           type="button"
@@ -418,11 +310,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                               )}
                             >
                               <span className="truncate">{sub.label}</span>
-                              {sub.badge && (
-                                <span className="text-[9px] px-1.5 py-0.2 rounded bg-muted text-muted-foreground">
-                                  {sub.badge}
-                                </span>
-                              )}
                             </Link>
                           );
                         })}
@@ -441,11 +328,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                         className="flex items-center gap-2 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 px-3 py-1.5 text-xs font-bold shadow-xl border border-slate-700/50 dark:border-slate-300/50 font-solaiman z-50"
                       >
                         <span>{item.label}</span>
-                        {item.badge && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-indigo-500 text-white font-bold">
-                            {item.badge}
-                          </span>
-                        )}
                       </TooltipContent>
                     </Tooltip>
                   );

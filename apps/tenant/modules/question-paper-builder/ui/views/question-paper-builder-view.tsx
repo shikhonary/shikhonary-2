@@ -177,6 +177,16 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
       return;
     }
 
+    const paperMcqs = paperQuery
+      ? paperQuery.questions?.filter((q: any) => Boolean(q?.mcqId) && !q?.parentQuestionId).length ?? 0
+      : 0;
+    if (paperMcqs > 100) {
+      toast.warning(
+        `এই প্রশ্নপত্রে ${paperMcqs}টি MCQ আছে। OMR সর্বোচ্চ ১০০টি MCQ (২টি পাতা) সমর্থন করে।`,
+      );
+      return;
+    }
+
     if (!isPaperComplete) {
       setIncompleteActionType("download");
       setShowIncompleteModal(true);

@@ -259,6 +259,19 @@ export const OmrResultsMeritView: React.FC<OmrResultsMeritViewProps> = ({
                       <p className="text-xs text-muted-foreground truncate mt-1 font-body">
                         {scan.studentName || scan.sourceFilename}
                       </p>
+                      {Array.isArray((scan as any).detectedData?.subjectBreakdown) &&
+                        (scan as any).detectedData.subjectBreakdown.length > 1 && (
+                          <div className="flex flex-wrap gap-1 mt-1.5">
+                            {(scan as any).detectedData.subjectBreakdown.map((sb: any) => (
+                              <span
+                                key={sb.subjectName}
+                                className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[10px] font-body"
+                              >
+                                {sb.subjectName}: {toBengaliDigits(sb.score)}/{toBengaliDigits(sb.maxMarks)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                     </div>
                     {renderStatusPill(scan.status)}
                   </div>
@@ -353,9 +366,24 @@ export const OmrResultsMeritView: React.FC<OmrResultsMeritViewProps> = ({
                         )}
                       </TableCell>
                       <TableCell className="font-body text-xs sm:text-sm">
-                        {scan.studentName || (
-                          <span className="text-muted-foreground">{scan.sourceFilename}</span>
-                        )}
+                        <div>
+                          {scan.studentName || (
+                            <span className="text-muted-foreground">{scan.sourceFilename}</span>
+                          )}
+                        </div>
+                        {Array.isArray((scan as any).detectedData?.subjectBreakdown) &&
+                          (scan as any).detectedData.subjectBreakdown.length > 1 && (
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {(scan as any).detectedData.subjectBreakdown.map((sb: any) => (
+                                <span
+                                  key={sb.subjectName}
+                                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[10px] font-body"
+                                >
+                                  {sb.subjectName}: {toBengaliDigits(sb.score)}/{toBengaliDigits(sb.maxMarks)}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                       </TableCell>
                       {session.hasSetCode && (
                         <TableCell className="text-xs">{scan.setCode || "—"}</TableCell>

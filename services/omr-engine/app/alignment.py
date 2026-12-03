@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from typing import Optional
 
@@ -55,7 +56,23 @@ def _build_aruco_detector() -> cv2.aruco.ArucoDetector:
     return cv2.aruco.ArucoDetector(dictionary, params)
 
 
-_DETECTOR = _build_aruco_detector()
+_THREAD_LOCAL = threading.local()
+
+
+def _get_aruco_detector() -> cv2.aruco.ArucoDetector:
+    detector = getattr(_THREAD_LOCAL, "aruco_detector", None)
+    if detector is None:
+        detector = _build_aruco_detector()
+        _THREAD_LOCAL.aruco_detector = detector
+    return detector
+
+
+def _get_qr_detector() -> cv2.QRCodeDetector:
+    detector = getattr(_THREAD_LOCAL, "qr_detector", None)
+    if detector is None:
+        detector = cv2.QRCodeDetector()
+        _THREAD_LOCAL.qr_detector = detector
+    return detector
 
 
 def _detect_aruco_markers(image_bgr: np.ndarray) -> dict[int, np.ndarray]:
@@ -68,10 +85,11 @@ def _detect_aruco_markers(image_bgr: np.ndarray) -> dict[int, np.ndarray]:
         np.uint8
     )
 
+    detector = _get_aruco_detector()
     found: dict[int, np.ndarray] = {}
 
     for candidate in (gray, clahe, norm_gray):
-        corners_list, ids, _ = _DETECTOR.detectMarkers(candidate)
+        corners_list, ids, _ = detector.detectMarkers(candidate)
         if ids is None:
             continue
         for corner_arr, mid_arr in zip(corners_list, ids):
@@ -92,6 +110,15 @@ def _has_non_collinear_span(marker_ids: list[int]) -> bool:
     return s == {0, 2} or s == {1, 3}
 
 
+def _is_valid_homography(H: Optional[np.ndarray]) -> bool:
+    if H is None or H.shape != (3, 3) or not np.all(np.isfinite(H)):
+        return False
+    if abs(float(H[2, 2])) < 1e-7:
+        return False
+    det_upper = float(np.linalg.det(H[:2, :2]))
+    return abs(det_upper) > 1e-4
+
+
 def _warp_from_markers(image_bgr: np.ndarray, markers: dict[int, np.ndarray]) -> Optional[np.ndarray]:
     if not _has_non_collinear_span(list(markers.keys())):
         return None
@@ -105,9 +132,22 @@ def _warp_from_markers(image_bgr: np.ndarray, markers: dict[int, np.ndarray]) ->
     src = np.vstack(src_pts).astype(np.float32)
     dst = np.vstack(dst_pts).astype(np.float32)
 
-    method = 0 if len(src) <= 12 else cv2.RANSAC
-    H, _ = cv2.findHomography(src, dst, method=method, ransacReprojThreshold=4.0)
-    if H is None:
+    H: Optional[np.ndarray] = None
+    if len(src) <= 12:
+        H, _ = cv2.findHomography(src, dst, method=0)
+    else:
+        best_err = 1e9
+        for method_flag in (0, cv2.RHO, cv2.RANSAC):
+            cand_H, _ = cv2.findHomography(src, dst, method=method_flag, ransacReprojThreshold=5.0)
+            if not _is_valid_homography(cand_H):
+                continue
+            projected = cv2.perspectiveTransform(src.reshape(-1, 1, 2), cand_H).reshape(-1, 2)
+            med_err = float(np.median(np.linalg.norm(projected - dst, axis=1)))
+            if med_err < best_err:
+                best_err = med_err
+                H = cand_H
+
+    if not _is_valid_homography(H):
         return None
 
     return cv2.warpPerspective(
@@ -180,7 +220,7 @@ def _decode_qr_from_roi(warped_bgr: np.ndarray) -> tuple[Optional[str], Optional
             return res.text, decode_qr_payload(res.text)
 
     # OpenCV fallback
-    detector = cv2.QRCodeDetector()
+    detector = _get_qr_detector()
     for candidate in (gray_roi, clahe_roi, sharp_up, otsu_roi):
         text, _, _ = detector.detectAndDecode(candidate)
         if text:

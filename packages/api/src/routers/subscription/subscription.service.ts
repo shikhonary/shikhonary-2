@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { conflict, notFound } from "../../utils/errors"
+import { roundCredits } from "../question-paper/services/helpers/credit-charge"
 import { processReferralRewardOnFirstSubscription } from "../referral/referral.service"
 import type {
   CancelSubscriptionInput,
@@ -375,9 +376,10 @@ export async function getTenantSubscriptionDetails(
     }),
   ])
 
-  const creditBalance =
+  const creditBalance = roundCredits(
     tenantRecord?.creditBalance ?? lastCreditTransaction?.balance ?? subscription?.plan.defaultCreditLimit ?? 500
-  const totalCreditsUsed = tenantRecord?.totalCreditsUsed ?? 0
+  )
+  const totalCreditsUsed = roundCredits(tenantRecord?.totalCreditsUsed ?? 0)
 
   // Estimated / Mocked count for upcoming Online Exams quota
   const onlineExamsUsed = 0
@@ -490,7 +492,7 @@ export async function tenantChangeSubscriptionPlan(
       select: { creditBalance: true },
     })
 
-    const newBalance = (tenant?.creditBalance || 0) + creditsToAdd
+    const newBalance = roundCredits((tenant?.creditBalance || 0) + creditsToAdd)
 
     await tx.tenant.update({
       where: { id: tenantId },

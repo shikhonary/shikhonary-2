@@ -59,6 +59,12 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
     trpc.onlineExam.byId.queryOptions({ id: examId }),
   )
 
+  const { data: subData } = useQuery({
+    ...trpc.subscription.getMySubscription.queryOptions(),
+    retry: false,
+  })
+  const creditQuota = subData?.quotas?.credits
+
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [marksPerQuestion, setMarksPerQuestion] = useState(1)
   const [targetCount, setTargetCount] = useState<number>(25)
@@ -137,11 +143,19 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
     });
   };
 
+  const initialQuestionCount = exam?.questions.length ?? 0
+  const mcqDelta = selectedIds.length - initialQuestionCount
+  const extraCreditCost = Math.max(0, mcqDelta)
+  const refundCreditAmount =
+    mcqDelta < 0 && !exam?.questionPaperId ? Math.abs(mcqDelta) : 0
+
   const saveMutation = useMutation(
     trpc.onlineExam.replaceExamMcqs.mutationOptions({
       onSuccess: () => {
         toast.success("পরীক্ষার প্রশ্নসমূহ সফলভাবে সংরক্ষণ করা হয়েছে!")
         queryClient.invalidateQueries({ queryKey: [["onlineExam"]] })
+        queryClient.invalidateQueries({ queryKey: [["credit"]] })
+        queryClient.invalidateQueries({ queryKey: [["subscription"]] })
         router.push(`/online-exam/${examId}`)
       },
       onError: (err) => {
@@ -167,6 +181,16 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
     }
     if (selectedIds.length === 0) {
       toast.error("অনুগ্রহ করে অন্তত একটি এমসিকিউ প্রশ্ন নির্বাচন করুন।")
+      return
+    }
+    if (
+      extraCreditCost > 0 &&
+      creditQuota !== undefined &&
+      creditQuota.balance + 1e-6 < extraCreditCost
+    ) {
+      toast.error(
+        `পর্যাপ্ত ক্রেডিট নেই! অতিরিক্ত ${toBengaliDigits(extraCreditCost)}টি প্রশ্নের জন্য ${toBengaliDigits(extraCreditCost)} ক্রেডিট প্রয়োজন (ব্যালেন্স: ${toBengaliDigits(creditQuota.balance)})।`,
+      )
       return
     }
     if (targetCount > 0 && selectedIds.length < targetCount) {
@@ -479,6 +503,16 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
             </span>
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
+            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/40 shrink-0">
+              {extraCreditCost > 0
+                ? `খরচ: ${toBengaliDigits(extraCreditCost)} ক্রেডিট`
+                : refundCreditAmount > 0
+                  ? `ফেরত: +${toBengaliDigits(refundCreditAmount)} ক্রেডিট`
+                  : "অতিরিক্ত খরচ: ০"}
+              {creditQuota !== undefined
+                ? ` • ব্যালেন্স: ${toBengaliDigits(creditQuota.balance)}`
+                : ""}
+            </span>
             <Button
               className="w-full md:w-auto rounded-xl md:rounded-full h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold cursor-pointer gap-1.5 text-xs px-5 shrink-0 shadow-xs transition-all active:scale-95"
               disabled={saveMutation.isPending || isLiveOrCompleted}
