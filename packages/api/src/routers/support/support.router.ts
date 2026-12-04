@@ -1,4 +1,10 @@
-import { createTRPCRouter, tenantMemberProcedure, adminProcedure } from "../../trpc"
+import {
+  createTRPCRouter,
+  publicProcedure,
+  tenantMemberProcedure,
+  adminProcedure,
+} from "../../trpc"
+import { db } from "@workspace/db/main"
 import {
   adminListSupportConversationsSchema,
   adminSendSupportMessageSchema,
@@ -6,6 +12,10 @@ import {
   conversationIdSchema,
   createSupportConversationSchema,
   listMyConversationsSchema,
+  publicCreateSupportConversationSchema,
+  publicListSupportConversationsSchema,
+  publicSendSupportMessageSchema,
+  publicSupportMessagesSchema,
   sendTenantSupportMessageSchema,
 } from "./support.schema"
 import {
@@ -15,11 +25,15 @@ import {
   adminSendSupportMessage,
   adminUpdateSupportConversationStatus,
   createMySupportConversation,
+  createPublicSupportConversation,
   getMySupportConversationMessages,
   getMySupportUnreadCount,
+  getPublicSupportConversationMessages,
   listMySupportConversations,
+  listPublicSupportConversations,
   markMySupportConversationRead,
   sendMySupportMessage,
+  sendPublicSupportMessage,
 } from "./support.service"
 
 export const supportRouter = createTRPCRouter({
@@ -79,6 +93,32 @@ export const supportRouter = createTRPCRouter({
         userName: ctx.session.user.name || ctx.session.user.email || "User",
         input,
       })
+    ),
+
+  // ── Public Home Visitor Procedures ──────────────────────────────────────
+
+  publicConversations: publicProcedure
+    .input(publicListSupportConversationsSchema)
+    .query(({ input }) =>
+      listPublicSupportConversations(db, input.visitorToken, input.limit)
+    ),
+
+  publicMessages: publicProcedure
+    .input(publicSupportMessagesSchema)
+    .query(({ input }) =>
+      getPublicSupportConversationMessages(db, input.conversationId, input.visitorToken)
+    ),
+
+  publicCreateConversation: publicProcedure
+    .input(publicCreateSupportConversationSchema)
+    .mutation(({ input }) =>
+      createPublicSupportConversation(db, { input })
+    ),
+
+  publicSendMessage: publicProcedure
+    .input(publicSendSupportMessageSchema)
+    .mutation(({ input }) =>
+      sendPublicSupportMessage(db, { input })
     ),
 
   // ── Admin Procedures ────────────────────────────────────────────────────

@@ -6,15 +6,21 @@ import type {
   AdminSendSupportMessageInput,
   AdminUpdateSupportStatusInput,
   CreateSupportConversationInput,
+  PublicCreateSupportConversationInput,
+  PublicSendSupportMessageInput,
   SendTenantSupportMessageInput,
 } from "./support.schema"
 
 const TOPIC_LABELS_BN: Record<string, string> = {
   BILLING: "বিলিং ও ক্রেডিট",
+  PRICING: "প্ল্যান ও মূল্যতালিকা",
+  DEMO: "ডেমো ও পরিচিতি",
+  ONBOARDING: "নতুন অ্যাকাউন্ট ও নিবন্ধন",
   QUESTION_PAPER: "প্রশ্নপত্র ও প্রিন্ট",
   OMR: "OMR ভেরিফায়ার",
   ONLINE_EXAM: "অনলাইন পরীক্ষা",
   TECHNICAL: "কারিগরি সহায়তা",
+  CONTACT: "যোগাযোগ ফর্ম",
   GENERAL: "সাধারণ সহায়তা",
 }
 
@@ -297,6 +303,238 @@ export async function sendMySupportMessage(
   return message
 }
 
+// ── Public Home Support Operations ───────────────────────────────────────
+
+export async function listPublicSupportConversations(
+  db: PrismaClient,
+  visitorToken: string,
+  limit = 15
+) {
+  const [items, unreadAggregate] = await Promise.all([
+    db.supportConversation.findMany({
+      where: {
+        source: "HOME",
+        visitorToken,
+      },
+      orderBy: { lastMessageAt: "desc" },
+      take: limit,
+    }),
+    db.supportConversation.aggregate({
+      where: {
+        source: "HOME",
+        visitorToken,
+      },
+      _sum: { unreadByTenant: true },
+    }),
+  ])
+
+  return {
+    items,
+    totalUnread: unreadAggregate._sum.unreadByTenant ?? 0,
+  }
+}
+
+export async function getPublicSupportConversationMessages(
+  db: PrismaClient,
+  conversationId: string,
+  visitorToken: string
+) {
+  const conversation = await db.supportConversation.findFirst({
+    where: {
+      id: conversationId,
+      source: "HOME",
+      visitorToken,
+    },
+  })
+
+  if (!conversation) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "সাপোর্ট কথোপকথনটি খুঁজে পাওয়া যায়নি।",
+    })
+  }
+
+  if (conversation.unreadByTenant > 0) {
+    await db.$transaction([
+      db.supportConversation.update({
+        where: { id: conversation.id },
+        data: { unreadByTenant: 0 },
+      }),
+      db.supportMessage.updateMany({
+        where: {
+          conversationId: conversation.id,
+          senderType: { in: ["ADMIN", "AI", "SYSTEM"] },
+          isRead: false,
+        },
+        data: { isRead: true, readAt: new Date() },
+      }),
+    ])
+  }
+
+  const messages = await db.supportMessage.findMany({
+    where: { conversationId: conversation.id },
+    orderBy: { createdAt: "asc" },
+  })
+
+  return {
+    conversation: {
+      ...conversation,
+      unreadByTenant: 0,
+    },
+    messages,
+  }
+}
+
+export async function createPublicSupportConversation(
+  db: PrismaClient,
+  params: {
+    userId?: string | null
+    input: PublicCreateSupportConversationInput
+  }
+) {
+  const { userId, input } = params
+  const topic = input.topic || "GENERAL"
+  const subject = input.subject?.trim() || TOPIC_LABELS_BN[topic] || "হোম সহায়তা অনুরোধ"
+  const preview = buildPreview(input.message)
+  const now = new Date()
+
+  const conversation = await db.supportConversation.create({
+    data: {
+      source: "HOME",
+      tenantId: null,
+      userId: userId || null,
+      visitorToken: input.visitorToken,
+      guestName: input.guestName.trim(),
+      guestPhone: input.guestPhone.trim(),
+      guestEmail: input.guestEmail?.trim() || null,
+      guestInstitution: input.guestInstitution?.trim() || null,
+      topic,
+      subject,
+      status: "WAITING_ADMIN",
+      handlingMode: "HUMAN",
+      lastMessageAt: now,
+      lastMessagePreview: preview,
+      unreadByTenant: 0,
+      unreadByAdmin: 1,
+      metadata: {
+        sourcePathname: input.pathname || null,
+      },
+      messages: {
+        create: {
+          senderType: "GUEST",
+          senderId: userId || null,
+          senderName: input.guestName.trim(),
+          body: input.message.trim(),
+          isRead: false,
+        },
+      },
+    },
+    include: {
+      messages: true,
+    },
+  })
+
+  try {
+    await NotificationDispatcher.sendToSuperAdmins(
+      {
+        title: `New home visitor message from ${input.guestName.trim()}`,
+        titleBn: `হোম পোর্টাল থেকে নতুন বার্তা (${input.guestName.trim()})`,
+        message: `${input.guestPhone.trim()}: ${preview}`,
+        messageBn: `${input.guestPhone.trim()}: ${preview}`,
+        category: "SUPPORT",
+        priority: "HIGH",
+        actionUrl: `/support?thread=${conversation.id}`,
+        metadata: {
+          type: "SUPPORT_MESSAGE",
+          conversationId: conversation.id,
+          source: "HOME",
+        },
+      },
+      db
+    )
+  } catch (err) {
+    console.warn("[SupportService] Failed to notify super admins for home lead:", err)
+  }
+
+  return conversation
+}
+
+export async function sendPublicSupportMessage(
+  db: PrismaClient,
+  params: {
+    userId?: string | null
+    input: PublicSendSupportMessageInput
+  }
+) {
+  const { userId, input } = params
+
+  const existing = await db.supportConversation.findFirst({
+    where: {
+      id: input.conversationId,
+      source: "HOME",
+      visitorToken: input.visitorToken,
+    },
+  })
+
+  if (!existing) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "সাপোর্ট কথোপকথনটি খুঁজে পাওয়া যায়নি।",
+    })
+  }
+
+  const trimmed = input.body.trim()
+  const preview = buildPreview(trimmed)
+  const senderLabel = existing.guestName || "অতিথি ব্যবহারকারী"
+
+  const [message] = await db.$transaction([
+    db.supportMessage.create({
+      data: {
+        conversationId: existing.id,
+        senderType: "GUEST",
+        senderId: userId || existing.userId || null,
+        senderName: senderLabel,
+        body: trimmed,
+        isRead: false,
+      },
+    }),
+    db.supportConversation.update({
+      where: { id: existing.id },
+      data: {
+        status: "WAITING_ADMIN",
+        lastMessageAt: new Date(),
+        lastMessagePreview: preview,
+        unreadByAdmin: { increment: 1 },
+        unreadByTenant: 0,
+      },
+    }),
+  ])
+
+  try {
+    await NotificationDispatcher.sendToSuperAdmins(
+      {
+        title: `Home visitor reply from ${senderLabel}`,
+        titleBn: `হোম ভিজিটর থেকে নতুন বার্তা (${senderLabel})`,
+        message: preview,
+        messageBn: preview,
+        category: "SUPPORT",
+        priority: "HIGH",
+        actionUrl: `/support?thread=${existing.id}`,
+        metadata: {
+          type: "SUPPORT_MESSAGE",
+          conversationId: existing.id,
+          source: "HOME",
+        },
+      },
+      db
+    )
+  } catch (err) {
+    console.warn("[SupportService] Failed to notify super admins for home reply:", err)
+  }
+
+  return message
+}
+
 // ── Admin Support Operations ─────────────────────────────────────────────
 
 export async function adminListSupportConversations(
@@ -308,6 +546,9 @@ export async function adminListSupportConversations(
   const skip = (page - 1) * limit
 
   const where: any = {}
+  if (input.source) {
+    where.source = input.source
+  }
   if (input.status) {
     where.status = input.status
   }
@@ -315,6 +556,10 @@ export async function adminListSupportConversations(
     where.OR = [
       { subject: { contains: input.search, mode: "insensitive" } },
       { lastMessagePreview: { contains: input.search, mode: "insensitive" } },
+      { guestName: { contains: input.search, mode: "insensitive" } },
+      { guestPhone: { contains: input.search, mode: "insensitive" } },
+      { guestEmail: { contains: input.search, mode: "insensitive" } },
+      { guestInstitution: { contains: input.search, mode: "insensitive" } },
       { tenant: { name: { contains: input.search, mode: "insensitive" } } },
       { tenant: { nameBn: { contains: input.search, mode: "insensitive" } } },
       { user: { name: { contains: input.search, mode: "insensitive" } } },
@@ -416,7 +661,7 @@ export async function adminGetSupportConversationMessages(
       db.supportMessage.updateMany({
         where: {
           conversationId: conversation.id,
-          senderType: "TENANT_USER",
+          senderType: { in: ["TENANT_USER", "GUEST"] },
           isRead: false,
         },
         data: { isRead: true, readAt: new Date() },
@@ -487,28 +732,30 @@ export async function adminSendSupportMessage(
     }),
   ])
 
-  try {
-    await NotificationDispatcher.send(
-      {
-        tenantId: existing.tenantId,
-        userId: existing.userId,
-        title: "New reply from Shikhonary Support",
-        titleBn: "শিখনারী সাপোর্ট টিম থেকে উত্তর এসেছে",
-        message: preview,
-        messageBn: preview,
-        category: "SUPPORT",
-        priority: "HIGH",
-        actionUrl: `/?support=open&thread=${existing.id}`,
-        metadata: {
-          type: "SUPPORT_MESSAGE",
-          conversationId: existing.id,
-          senderName: adminName,
+  if (existing.userId) {
+    try {
+      await NotificationDispatcher.send(
+        {
+          tenantId: existing.tenantId,
+          userId: existing.userId,
+          title: "New reply from Shikhonary Support",
+          titleBn: "শিখনারী সাপোর্ট টিম থেকে উত্তর এসেছে",
+          message: preview,
+          messageBn: preview,
+          category: "SUPPORT",
+          priority: "HIGH",
+          actionUrl: `/?support=open&thread=${existing.id}`,
+          metadata: {
+            type: "SUPPORT_MESSAGE",
+            conversationId: existing.id,
+            senderName: adminName,
+          },
         },
-      },
-      db
-    )
-  } catch (err) {
-    console.warn("[SupportService] Failed to dispatch tenant push notification:", err)
+        db
+      )
+    } catch (err) {
+      console.warn("[SupportService] Failed to dispatch tenant push notification:", err)
+    }
   }
 
   return message

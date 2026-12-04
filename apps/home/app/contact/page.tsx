@@ -1,7 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
-import { Mail, MapPin, Phone, Send, CheckCircle2 } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Mail, MapPin, Phone, Send, CheckCircle2, Loader2, Headphones } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { trpc } from "@/trpc/client";
+import { openHomeSupportChat } from "@/modules/support/home-support-provider";
+import {
+  getOrCreateVisitorToken,
+  getSavedGuestProfile,
+  saveGuestProfile,
+} from "@/modules/support/visitor-token";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
@@ -11,17 +19,52 @@ import { SiteFooter } from "@/modules/layout/site-footer";
 import { PageContainer } from "@/modules/layout/page-container";
 
 export default function ContactPage() {
+  const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [institution, setInstitution] = useState("");
   const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [submittedThreadId, setSubmittedThreadId] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    const saved = getSavedGuestProfile();
+    if (saved.name) setName(saved.name);
+    if (saved.phone) setPhone(saved.phone);
+    if (saved.institution) setInstitution(saved.institution);
+  }, []);
+
+  const createMutation = useMutation(
+    trpc.support.publicCreateConversation.mutationOptions({
+      onSuccess: (created) => {
+        setSubmittedThreadId(created.id);
+        queryClient.invalidateQueries(trpc.support.pathFilter());
+        toast.success("আপনার বার্তা গ্রহণ করা হয়েছে। শীঘ্রই আমাদের টিম যোগাযোগ করবে।");
+      },
+      onError: (err) => {
+        toast.error(err.message || "বার্তা পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
+      },
+    })
+  );
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || !message.trim()) return;
-    setSubmitted(true);
-    toast.success("আপনার বার্তা গ্রহণ করা হয়েছে। শীঘ্রই আমাদের টিম যোগাযোগ করবে।");
+    if (!name.trim() || !phone.trim() || !message.trim() || createMutation.isPending) return;
+    const visitorToken = getOrCreateVisitorToken();
+    saveGuestProfile({
+      name: name.trim(),
+      phone: phone.trim(),
+      institution: institution.trim(),
+    });
+    await createMutation.mutateAsync({
+      visitorToken,
+      guestName: name.trim(),
+      guestPhone: phone.trim(),
+      guestInstitution: institution.trim() || undefined,
+      topic: "CONTACT",
+      subject: institution.trim() ? `যোগাযোগ: ${institution.trim()}` : "হোম যোগাযোগ ফর্ম",
+      message: message.trim(),
+      pathname: "/contact",
+    });
   };
 
   return (
@@ -74,7 +117,7 @@ export default function ContactPage() {
 
             <div className="lg:col-span-7">
               <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-level-1">
-                {submitted ? (
+                {submittedThreadId ? (
                   <div className="py-12 text-center space-y-4">
                     <div className="mx-auto h-14 w-14 rounded-full bg-tertiary/10 text-tertiary flex items-center justify-center">
                       <CheckCircle2 className="h-7 w-7" />
@@ -83,23 +126,30 @@ export default function ContactPage() {
                       ধন্যবাদ! আপনার বার্তা পাঠানো হয়েছে
                     </h2>
                     <p className="text-sm text-on-surface-variant font-solaiman max-w-md mx-auto">
-                      আমাদের সাপোর্ট প্রতিনিধি খুব দ্রুত আপনার দেওয়া মোবাইল নম্বর বা
-                      তথ্যের মাধ্যমে যোগাযোগ করবেন।
+                      আমাদের সাপোর্ট প্রতিনিধি খুব দ্রুত লাইভ চ্যাট অথবা আপনার দেওয়া মোবাইল
+                      নম্বরের মাধ্যমে যোগাযোগ করবেন।
                     </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        setSubmitted(false);
-                        setName("");
-                        setPhone("");
-                        setInstitution("");
-                        setMessage("");
-                      }}
-                      className="rounded-xl font-bold font-solaiman"
-                    >
-                      আরেকটি বার্তা পাঠান
-                    </Button>
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                      <Button
+                        type="button"
+                        onClick={() => openHomeSupportChat({ conversationId: submittedThreadId })}
+                        className="rounded-xl font-bold font-solaiman bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+                      >
+                        <Headphones className="h-4 w-4" />
+                        <span>লাইভ চ্যাটে চালিয়ে যান</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setSubmittedThreadId(null);
+                          setMessage("");
+                        }}
+                        className="rounded-xl font-bold font-solaiman"
+                      >
+                        আরেকটি বার্তা পাঠান
+                      </Button>
+                    </div>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-4">
@@ -156,10 +206,15 @@ export default function ContactPage() {
 
                     <Button
                       type="submit"
+                      disabled={createMutation.isPending}
                       className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold font-solaiman h-12 text-base"
                     >
-                      <Send className="h-4 w-4 mr-2" />
-                      <span>বার্তা পাঠান</span>
+                      {createMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Send className="h-4 w-4 mr-2" />
+                      )}
+                      <span>{createMutation.isPending ? "পাঠানো হচ্ছে..." : "বার্তা পাঠান"}</span>
                     </Button>
                   </form>
                 )}

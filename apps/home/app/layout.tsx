@@ -6,6 +6,8 @@ import "katex/dist/katex.min.css";
 import "@workspace/ui/globals.css";
 import { APP_URL } from "@/lib/constants";
 import { TRPCReactProvider } from "@/trpc/react";
+import { HomeSupportProvider } from "@/modules/support/home-support-provider";
+import { HomeSupportWidget } from "@/modules/support/home-support-widget";
 
 const fontSans = Geist({
   subsets: ["latin"],
@@ -68,9 +70,12 @@ export default function RootLayout({
         className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased bg-background text-foreground selection:bg-primary/15 selection:text-primary`}
       >
         <TRPCReactProvider>
-          <NextTopLoader showSpinner={false} color="#4338ca" height={3} />
-          {children}
-          <Toaster position="top-right" />
+          <HomeSupportProvider>
+            <NextTopLoader showSpinner={false} color="#4338ca" height={3} />
+            {children}
+            <HomeSupportWidget />
+            <Toaster position="top-right" />
+          </HomeSupportProvider>
         </TRPCReactProvider>
       </body>
     </html>

@@ -23,7 +23,7 @@ interface SupportConversationItem {
 interface SupportMessageItem {
   id: string
   conversationId: string
-  senderType: "TENANT_USER" | "ADMIN" | "AI" | "SYSTEM"
+  senderType: "TENANT_USER" | "GUEST" | "ADMIN" | "AI" | "SYSTEM"
   senderId: string | null
   senderName: string | null
   body: string

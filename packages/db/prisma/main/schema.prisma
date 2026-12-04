@@ -3911,15 +3911,27 @@ enum SupportHandlingMode {
 
 enum SupportSenderType {
   TENANT_USER
+  GUEST
   ADMIN
   AI
   SYSTEM
 }
 
+enum SupportSource {
+  TENANT
+  HOME
+}
+
 model SupportConversation {
   id                 String                    @id @default(cuid())
-  tenantId           String
-  userId             String
+  source             SupportSource             @default(TENANT)
+  tenantId           String?
+  userId             String?
+  visitorToken       String?
+  guestName          String?
+  guestPhone         String?
+  guestEmail         String?
+  guestInstitution   String?
   subject            String?
   topic              String                    @default("GENERAL")
   status             SupportConversationStatus @default(OPEN)
@@ -3933,12 +3945,14 @@ model SupportConversation {
   createdAt          DateTime                  @default(now())
   updatedAt          DateTime                  @updatedAt
 
-  tenant        Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  user          User             @relation("SupportRequester", fields: [userId], references: [id], onDelete: Cascade)
+  tenant        Tenant?          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user          User?            @relation("SupportRequester", fields: [userId], references: [id], onDelete: Cascade)
   assignedAdmin User?            @relation("SupportAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull)
   messages      SupportMessage[]
 
   @@index([tenantId, userId, lastMessageAt])
+  @@index([visitorToken, lastMessageAt])
+  @@index([source, status, lastMessageAt])
   @@index([status, lastMessageAt])
   @@index([assignedAdminId])
   @@map("support_conversation")

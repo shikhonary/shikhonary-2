@@ -345,7 +345,8 @@ export const SupportChatWidget: React.FC = () => {
                   )
                 }
 
-                const isUser = msg.senderType === "TENANT_USER"
+                const isUser =
+                  msg.senderType === "TENANT_USER" || msg.senderType === "GUEST"
                 const isAi = msg.senderType === "AI"
 
                 return (

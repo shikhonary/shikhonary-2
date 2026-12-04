@@ -12,7 +12,9 @@ import {
   MessageSquare,
   ScanLine,
   Sparkles,
+  Headphones,
 } from "lucide-react";
+import { openHomeSupportChat } from "@/modules/support/home-support-provider";
 import { Button } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
 import {
@@ -182,6 +184,14 @@ export function FaqCtaSection() {
               </div>
               <div className="flex flex-col gap-2 pt-1">
                 <Button
+                  type="button"
+                  onClick={() => openHomeSupportChat({ topic: "GENERAL" })}
+                  className="w-full rounded-xl font-bold font-solaiman bg-emerald-600 hover:bg-emerald-700 text-white justify-between cursor-pointer"
+                >
+                  <span>লাইভ চ্যাট শুরু করুন</span>
+                  <Headphones className="h-4 w-4" />
+                </Button>
+                <Button
                   asChild
                   variant="outline"
                   className="w-full rounded-xl font-bold font-solaiman bg-card justify-between"
@@ -299,13 +309,23 @@ export function FaqCtaSection() {
                   </p>
                 </div>
               </div>
-              <Button
-                asChild
-                variant="outline"
-                className="w-full sm:w-auto rounded-xl font-bold font-solaiman bg-card"
-              >
-                <Link href="/contact">সহায়তা কেন্দ্রে যোগাযোগ করুন</Link>
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <Button
+                  type="button"
+                  onClick={() => openHomeSupportChat({ topic: "GENERAL" })}
+                  className="w-full sm:w-auto rounded-xl font-bold font-solaiman bg-emerald-600 hover:bg-emerald-700 text-white gap-2 cursor-pointer"
+                >
+                  <Headphones className="h-4 w-4" />
+                  <span>লাইভ চ্যাট</span>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="w-full sm:w-auto rounded-xl font-bold font-solaiman bg-card"
+                >
+                  <Link href="/contact">সহায়তা কেন্দ্রে যোগাযোগ করুন</Link>
+                </Button>
+              </div>
             </div>
           </div>
         </div>

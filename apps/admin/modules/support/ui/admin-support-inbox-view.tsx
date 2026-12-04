@@ -20,6 +20,8 @@ import {
   User,
   Bot,
   MessageSquare,
+  Globe,
+  Phone,
 } from "lucide-react"
 
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
@@ -47,10 +49,14 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
 
 const TOPIC_LABELS: Record<string, string> = {
   BILLING: "Billing & Credits",
+  PRICING: "Pricing & Plans",
+  DEMO: "Free Demo",
+  ONBOARDING: "Onboarding",
   QUESTION_PAPER: "Question Paper",
   OMR: "OMR Verifier",
   ONLINE_EXAM: "Online Exam",
   TECHNICAL: "Technical",
+  CONTACT: "Contact Form",
   GENERAL: "General",
 }
 
@@ -75,6 +81,7 @@ function formatRelative(dateInput: Date | string): string {
 export function AdminSupportInboxView() {
   const queryClient = useQueryClient()
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [sourceFilter, setSourceFilter] = useState<"ALL" | "TENANT" | "HOME">("ALL")
   const [statusFilter, setStatusFilter] = useState<string>("ALL")
   const [search, setSearch] = useState("")
   const [replyText, setReplyText] = useState("")
@@ -101,6 +108,7 @@ export function AdminSupportInboxView() {
 
   const listQuery = useQuery({
     ...trpc.support.adminList.queryOptions({
+      source: sourceFilter === "ALL" ? undefined : sourceFilter,
       status: statusFilter === "ALL" ? undefined : (statusFilter as any),
       search: search.trim() || undefined,
       limit: 50,
@@ -208,6 +216,28 @@ export function AdminSupportInboxView() {
 
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {[
+                { key: "ALL", label: "All Sources" },
+                { key: "TENANT", label: "Tenant" },
+                { key: "HOME", label: "Home Leads" },
+              ].map((src) => (
+                <button
+                  key={src.key}
+                  type="button"
+                  onClick={() => setSourceFilter(src.key as "ALL" | "TENANT" | "HOME")}
+                  className={cn(
+                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer",
+                    sourceFilter === src.key
+                      ? "bg-emerald-600 text-white"
+                      : "bg-background hover:bg-muted text-muted-foreground border border-border"
+                  )}
+                >
+                  {src.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {[
                 { key: "ALL", label: "All" },
                 { key: "WAITING_ADMIN", label: "Needs Reply" },
                 { key: "WAITING_USER", label: "Replied" },
@@ -245,6 +275,14 @@ export function AdminSupportInboxView() {
               conversations.map((conv) => {
                 const badge = STATUS_BADGE[conv.status] ?? STATUS_BADGE["OPEN"]!
                 const isSelected = conv.id === selectedId
+                const isHomeLead = conv.source === "HOME"
+                const displayTitle = isHomeLead
+                  ? conv.guestName || "Home Visitor"
+                  : conv.tenant?.nameBn || conv.tenant?.name || "Tenant"
+                const subline = isHomeLead
+                  ? `${conv.guestPhone || conv.guestEmail || "Guest"} • ${TOPIC_LABELS[conv.topic] || conv.topic}`
+                  : `${conv.user?.name || conv.user?.email || "User"} • ${TOPIC_LABELS[conv.topic] || conv.topic}`
+
                 return (
                   <button
                     key={conv.id}
@@ -256,9 +294,16 @@ export function AdminSupportInboxView() {
                     )}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-semibold text-xs text-foreground truncate">
-                        {conv.tenant.nameBn || conv.tenant.name}
-                      </span>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        {isHomeLead && (
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[9px] font-bold uppercase shrink-0">
+                            Home
+                          </span>
+                        )}
+                        <span className="font-semibold text-xs text-foreground truncate">
+                          {displayTitle}
+                        </span>
+                      </div>
                       <span
                         className={cn(
                           "px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0",
@@ -270,9 +315,7 @@ export function AdminSupportInboxView() {
                     </div>
 
                     <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground mb-1">
-                      <span className="truncate">
-                        {conv.user.name || conv.user.email} • {TOPIC_LABELS[conv.topic] || conv.topic}
-                      </span>
+                      <span className="truncate">{subline}</span>
                       <span className="text-[10px] shrink-0">
                         {formatRelative(conv.lastMessageAt)}
                       </span>
@@ -311,6 +354,11 @@ export function AdminSupportInboxView() {
               <div className="px-4 py-3 border-b border-border bg-card flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2">
+                    {activeConversation.source === "HOME" && (
+                      <Badge className="bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-[10px]">
+                        Home Lead
+                      </Badge>
+                    )}
                     <h2 className="font-bold text-sm truncate">
                       {activeConversation.subject || "Support Request"}
                     </h2>
@@ -319,15 +367,39 @@ export function AdminSupportInboxView() {
                     </Badge>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <Building2 className="w-3 h-3" />
-                      {activeConversation.tenant.nameBn || activeConversation.tenant.name} (
-                      {activeConversation.tenant.slug})
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <User className="w-3 h-3" />
-                      {activeConversation.user.name || "User"} ({activeConversation.user.email})
-                    </span>
+                    {activeConversation.source === "HOME" ? (
+                      <>
+                        <span className="flex items-center gap-1">
+                          <Globe className="w-3 h-3" />
+                          {activeConversation.guestInstitution || "Public Home Portal"}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <User className="w-3 h-3" />
+                          {activeConversation.guestName || "Visitor"}
+                        </span>
+                        {activeConversation.guestPhone && (
+                          <span className="flex items-center gap-1">
+                            <Phone className="w-3 h-3" />
+                            {activeConversation.guestPhone}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <span className="flex items-center gap-1">
+                          <Building2 className="w-3 h-3" />
+                          {activeConversation.tenant?.nameBn ||
+                            activeConversation.tenant?.name ||
+                            "Tenant"}{" "}
+                          ({activeConversation.tenant?.slug})
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <User className="w-3 h-3" />
+                          {activeConversation.user?.name || "User"} (
+                          {activeConversation.user?.email})
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -447,8 +519,13 @@ export function AdminSupportInboxView() {
                             {msg.body}
                           </div>
                           <span className="text-[10px] text-muted-foreground px-1">
-                            {msg.senderName || (isAdmin ? "Support" : "Tenant User")} •{" "}
-                            {formatTime(msg.createdAt)}
+                            {msg.senderName ||
+                              (isAdmin
+                                ? "Support"
+                                : activeConversation.source === "HOME"
+                                ? "Visitor"
+                                : "Tenant User")}{" "}
+                            • {formatTime(msg.createdAt)}
                           </span>
                         </div>
                       </div>
@@ -463,7 +540,11 @@ export function AdminSupportInboxView() {
                   <Input
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    placeholder="Type your reply to the tenant (triggers Web Push notification)..."
+                    placeholder={
+                      activeConversation.source === "HOME"
+                        ? "Type your reply to the home visitor..."
+                        : "Type your reply to the tenant (triggers Web Push notification)..."
+                    }
                     disabled={sendReplyMutation.isPending}
                     className="flex-1 h-10 rounded-xl text-xs"
                   />
