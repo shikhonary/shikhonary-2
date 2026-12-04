@@ -82,6 +82,7 @@ import { teamRouter } from "./routers/team/team.router"
 import { onlineExamRouter } from "./routers/online-exam/online-exam.router"
 import { examRunnerRouter } from "./routers/exam-runner/exam-runner.router"
 import { omrRouter } from "./routers/omr/omr.router"
+import { supportRouter } from "./routers/support/support.router"
 
 export const appRouter = createTRPCRouter({
   omr: omrRouter,
@@ -161,6 +162,7 @@ export const appRouter = createTRPCRouter({
   numbersInWord: numberInWordsRouter,
   rearrange: rearrangeRouter,
   notification: notificationRouter,
+  support: supportRouter,
 })
 
 /** Type used by the client to infer procedure types end-to-end. */

@@ -16,6 +16,7 @@ import {
   BellRing,
   ExternalLink,
   Loader2,
+  Headphones,
 } from "lucide-react"
 import {
   Popover,
@@ -58,6 +59,8 @@ function getCategoryIcon(category: string) {
       return <FileCheck className="size-4 text-purple-600 dark:text-purple-400" />
     case "SECURITY":
       return <Shield className="size-4 text-rose-600 dark:text-rose-400" />
+    case "SUPPORT":
+      return <Headphones className="size-4 text-emerald-600 dark:text-emerald-400" />
     default:
       return <Sparkles className="size-4 text-slate-600 dark:text-slate-400" />
   }

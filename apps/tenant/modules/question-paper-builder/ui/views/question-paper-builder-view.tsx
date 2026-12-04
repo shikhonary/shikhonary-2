@@ -37,6 +37,7 @@ import { CanvasZoomControls } from "../components/toolbar/canvas-zoom-controls";
 import { CanvasHistoryControls } from "../components/toolbar/canvas-history-controls";
 import { buildQuestionPaperTitle, toBengaliDigits } from "@workspace/utils";
 import { cn } from "@workspace/ui/lib/utils";
+import { AssistantProvider } from "@/modules/ai-assistant";
 
 interface Props {
   paperId: string;
@@ -397,7 +398,8 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
   }
 
   return (
-    <div className="flex flex-col w-full h-full min-h-0 max-h-full print:h-auto overflow-hidden print:overflow-visible bg-background font-display select-none">
+    <AssistantProvider>
+      <div className="flex flex-col w-full h-full min-h-0 max-h-full print:h-auto overflow-hidden print:overflow-visible bg-background font-display select-none">
       <AutoSaveManager paperId={paperId} />
       
       {/* Top Header */}
@@ -673,7 +675,8 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
         isLoading={isPublishing || isManualSaving}
       />
       <ExportOverlay />
-    </div>
+      </div>
+    </AssistantProvider>
   );
 };
 

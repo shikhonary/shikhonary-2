@@ -6,7 +6,7 @@ import { DashboardSidebar } from "./dashboard-sidebar";
 import DashboardHeader from "./dashboard-header";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 
-import { AssistantProvider, SpeedDialAssistant } from "@/modules/ai-assistant";
+import { SupportProvider, SupportChatWidget } from "@/modules/support";
 import { QuestionReportModal } from "@/modules/question-bank/ui/components/modals/question-report-modal";
 import { SaveAsTemplateModal } from "@/modules/question-paper/components/save-as-template-modal";
 
@@ -50,7 +50,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   }, []);
 
   return (
-    <AssistantProvider>
+    <SupportProvider>
       <div
         className={`bg-background text-on-background flex font-sans w-full min-w-0 ${
           isStudioRoute
@@ -101,14 +101,11 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       {/* Mobile Bottom Navigation Bar - Hidden on detail, builder, and picker routes */}
       {!hideSidebar && <MobileBottomNav />}
 
-      {/* Speed Dial AI Assistant - Hidden on studio routes since builder has its own drawer and picker has dedicated workspace */}
-      {!isStudioRoute && <SpeedDialAssistant />}
-
-      {/* Global Question Error Report Modal */}
-      <QuestionReportModal />
+      {/* Support Chat Widget - Hidden on studio routes so builder AI canvas remains unobstructed */}
+      {!isStudioRoute && <SupportChatWidget />}
 
       {/* Global Save as Blueprint Template Modal */}
       <SaveAsTemplateModal />
-    </AssistantProvider>
+    </SupportProvider>
   );
 };

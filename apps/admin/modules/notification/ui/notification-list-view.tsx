@@ -18,6 +18,7 @@ import {
   BellRing,
   Loader2,
   Filter,
+  Headphones,
 } from "lucide-react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { trpc } from "@/trpc/client"
@@ -66,6 +67,8 @@ function getCategoryIcon(category: string) {
       return <FileCheck className="size-4 text-purple-600 dark:text-purple-400" />
     case "SECURITY":
       return <Shield className="size-4 text-rose-600 dark:text-rose-400" />
+    case "SUPPORT":
+      return <Headphones className="size-4 text-emerald-600 dark:text-emerald-400" />
     default:
       return <Sparkles className="size-4 text-slate-600 dark:text-slate-400" />
   }
@@ -223,6 +226,7 @@ export function NotificationListView() {
               <SelectItem value="FEE_PAYMENT">ফি ও পেমেন্ট</SelectItem>
               <SelectItem value="EXAM_RESULT">পরীক্ষার ফলাফল</SelectItem>
               <SelectItem value="SECURITY">নিরাপত্তা ও সতর্কতা</SelectItem>
+              <SelectItem value="SUPPORT">সাপোর্ট ডেস্ক</SelectItem>
               <SelectItem value="SYSTEM">সিস্টেম বার্তা</SelectItem>
             </SelectContent>
           </Select>

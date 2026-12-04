@@ -9,6 +9,7 @@ export const NOTIFICATION_CATEGORIES = [
   "EXAM_RESULT",
   "ADMISSION",
   "SECURITY",
+  "SUPPORT",
 ] as const
 
 export const listNotificationsSchema = z.object({

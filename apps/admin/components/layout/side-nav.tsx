@@ -31,6 +31,7 @@ import {
   SlidersHorizontal,
   Inbox,
   Share2,
+  Headphones,
   type LucideIcon,
 } from "lucide-react"
 import Image from "next/image"
@@ -59,6 +60,7 @@ const navGroups: NavGroup[] = [
     items: [
       { href: "/tenants", label: "Schools & Colleges", icon: GraduationCap },
       { href: "/tenants/applications", label: "Onboarding Requests", icon: Inbox },
+      { href: "/support", label: "Support Desk", icon: Headphones },
       { href: "/refer", label: "Referral Program", icon: Share2 },
     ],
   },

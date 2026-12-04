@@ -8,6 +8,32 @@ import { toast } from "@workspace/ui/components/sonner"
 import { authClient } from "@workspace/auth/client"
 import { getClientMessaging } from "../lib/firebase-client"
 import { getToken, onMessage } from "firebase/messaging"
+import { useSupportStore } from "@/modules/support/client/use-support-store"
+
+// Module-level singleton refs so multiple useNotifications() mounts share 1 SSE & 1 FCM listener
+let activeSseCount = 0
+let sharedEventSource: EventSource | null = null
+let activeFcmCount = 0
+let sharedFcmUnsubscribe: (() => void) | undefined
+let fcmSetupInFlight = false
+let latestSseHandler: ((payload: any) => void) | null = null
+let latestFcmHandler: ((payload: any) => void) | null = null
+const recentPayloadKeys = new Map<string, number>()
+
+function isDuplicateEvent(key: string): boolean {
+  const now = Date.now()
+  for (const [k, ts] of recentPayloadKeys) {
+    if (now - ts > 4000) recentPayloadKeys.delete(k)
+  }
+  if (recentPayloadKeys.has(key)) return true
+  recentPayloadKeys.set(key, now)
+  return false
+}
+
+function isAppWindowFocused(): boolean {
+  if (typeof document === "undefined") return false
+  return document.visibilityState === "visible" && document.hasFocus()
+}
 
 export function useNotifications() {
   const router = useRouter()
@@ -79,54 +105,84 @@ export function useNotifications() {
     }
   }, [isAuthenticated])
 
-  // 4. SSE Real-time Live Connection (only active when user is signed in)
+  // 4. SSE Real-time Live Connection (singleton shared across hook mounts)
   useEffect(() => {
     if (typeof window === "undefined" || !isAuthenticated) return
 
-    let eventSource: EventSource | null = null
+    latestSseHandler = (payload: any) => {
+      const dedupeKey = `sse:${payload.id || `${payload.title}:${payload.createdAt}`}`
+      if (isDuplicateEvent(dedupeKey)) return
 
-    try {
-      eventSource = new EventSource("/api/notifications/stream")
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+        navigator.vibrate([100, 50, 100])
+      }
 
-      eventSource.addEventListener("notification", (event) => {
-        try {
-          const payload = JSON.parse(event.data)
-          if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-            navigator.vibrate([100, 50, 100])
-          }
+      const isSupportMessage =
+        payload.category === "SUPPORT" || payload.metadata?.type === "SUPPORT_MESSAGE"
+      const supportThreadId = payload.metadata?.conversationId as string | undefined
+      if (isSupportMessage) {
+        queryClient.invalidateQueries(trpc.support.pathFilter())
+      }
 
-          toast(payload.titleBn || payload.title, {
-            description: payload.messageBn || payload.message,
-            duration: 6000,
-            action: payload.actionUrl
+      const supportState = useSupportStore.getState()
+      const isViewingThisThread =
+        isSupportMessage &&
+        supportState.isOpen &&
+        Boolean(supportThreadId) &&
+        supportState.activeConversationId === supportThreadId
+
+      if (!isViewingThisThread) {
+        toast(payload.titleBn || payload.title, {
+          description: payload.messageBn || payload.message,
+          duration: 6000,
+          action:
+            isSupportMessage && supportThreadId
+              ? {
+                  label: "দেখুন",
+                  onClick: () => useSupportStore.getState().openThread(supportThreadId),
+                }
+              : payload.actionUrl
               ? {
                   label: "দেখুন",
                   onClick: () => router.push(payload.actionUrl),
                 }
               : undefined,
-          })
-
-          queryClient.invalidateQueries(trpc.notification.pathFilter())
-        } catch (parseErr) {
-          console.error("[SSE] Failed parsing notification payload:", parseErr)
-        }
-      })
-
-      eventSource.onerror = () => {
-        // EventSource automatically retries on error
+        })
       }
-    } catch (err) {
-      console.warn("[SSE] EventSource connection failed:", err)
+
+      queryClient.invalidateQueries(trpc.notification.pathFilter())
+    }
+
+    activeSseCount += 1
+    if (!sharedEventSource) {
+      try {
+        sharedEventSource = new EventSource("/api/notifications/stream")
+        sharedEventSource.addEventListener("notification", (event) => {
+          try {
+            const payload = JSON.parse(event.data)
+            latestSseHandler?.(payload)
+          } catch (parseErr) {
+            console.error("[SSE] Failed parsing notification payload:", parseErr)
+          }
+        })
+        sharedEventSource.onerror = () => {
+          // EventSource automatically retries on error
+        }
+      } catch (err) {
+        console.warn("[SSE] EventSource connection failed:", err)
+      }
     }
 
     return () => {
-      if (eventSource) {
-        eventSource.close()
+      activeSseCount = Math.max(0, activeSseCount - 1)
+      if (activeSseCount === 0 && sharedEventSource) {
+        sharedEventSource.close()
+        sharedEventSource = null
       }
     }
   }, [isAuthenticated, queryClient, router])
 
-  // 5. Firebase Foreground Push Listener & Permission Detection
+  // 5. Firebase Foreground Push Listener & Permission Detection (singleton shared across mounts)
   useEffect(() => {
     if (typeof window === "undefined" || !isAuthenticated || !("Notification" in window)) {
       setIsPushSupported(false)
@@ -136,52 +192,103 @@ export function useNotifications() {
     setIsPushSupported(true)
     setPushPermission(Notification.permission)
 
-    let unsubscribe: (() => void) | undefined
-    getClientMessaging().then((messaging) => {
-      if (!messaging) return
-      unsubscribe = onMessage(messaging, (payload) => {
-        console.log("[FCM] Foreground message received:", payload)
-        const title = payload.notification?.title || payload.data?.title || payload.data?.titleBn || "বিজ্ঞপ্তি"
-        const body = payload.notification?.body || payload.data?.body || payload.data?.message || payload.data?.messageBn || ""
-        const actionUrl = payload.fcmOptions?.link || payload.data?.actionUrl
+    latestFcmHandler = (payload: any) => {
+      const title =
+        payload.notification?.title || payload.data?.title || payload.data?.titleBn || "বিজ্ঞপ্তি"
+      const body =
+        payload.notification?.body ||
+        payload.data?.body ||
+        payload.data?.message ||
+        payload.data?.messageBn ||
+        ""
+      const actionUrl = payload.fcmOptions?.link || payload.data?.actionUrl
+      const messageId = payload.messageId || `${title}:${body}:${payload.data?.conversationId || ""}`
 
+      if (isDuplicateEvent(`fcm:${messageId}`)) return
+
+      console.log("[FCM] Foreground message received:", payload)
+
+      const isSupportMessage =
+        payload.data?.category === "SUPPORT" || payload.data?.type === "SUPPORT_MESSAGE"
+      const supportThreadId = payload.data?.conversationId
+      if (isSupportMessage) {
+        queryClient.invalidateQueries(trpc.support.pathFilter())
+      }
+
+      const supportState = useSupportStore.getState()
+      const isViewingThisThread =
+        isSupportMessage &&
+        supportState.isOpen &&
+        Boolean(supportThreadId) &&
+        supportState.activeConversationId === supportThreadId
+
+      if (!isViewingThisThread) {
         toast(title, {
           description: body,
-          action: actionUrl
-            ? {
-                label: "দেখুন",
-                onClick: () => router.push(actionUrl),
-              }
-            : undefined,
+          action:
+            isSupportMessage && supportThreadId
+              ? {
+                  label: "দেখুন",
+                  onClick: () => useSupportStore.getState().openThread(supportThreadId),
+                }
+              : actionUrl
+              ? {
+                  label: "দেখুন",
+                  onClick: () => router.push(actionUrl),
+                }
+              : undefined,
         })
 
-        // Also display OS notification if permission is granted
-        if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+        // Only trigger an OS push notification if the browser window is NOT focused
+        if (!isAppWindowFocused() && Notification.permission === "granted") {
           try {
             new Notification(title, {
               body,
               icon: "/logo.png",
+              tag: supportThreadId ? `support-${supportThreadId}` : messageId,
               data: { url: actionUrl || "/" },
             })
           } catch {
             if ("serviceWorker" in navigator) {
-              navigator.serviceWorker.ready.then((reg) => {
-                reg.showNotification(title, {
-                  body,
-                  icon: "/logo.png",
-                  data: { url: actionUrl || "/" },
+              navigator.serviceWorker.ready
+                .then((reg) => {
+                  reg.showNotification(title, {
+                    body,
+                    icon: "/logo.png",
+                    tag: supportThreadId ? `support-${supportThreadId}` : messageId,
+                    data: { url: actionUrl || "/" },
+                  })
                 })
-              }).catch(() => {})
+                .catch(() => {})
             }
           }
         }
+      }
 
-        queryClient.invalidateQueries(trpc.notification.pathFilter())
-      })
-    })
+      queryClient.invalidateQueries(trpc.notification.pathFilter())
+    }
+
+    activeFcmCount += 1
+    if (!sharedFcmUnsubscribe && !fcmSetupInFlight) {
+      fcmSetupInFlight = true
+      getClientMessaging()
+        .then((messaging) => {
+          if (!messaging || activeFcmCount === 0) return
+          sharedFcmUnsubscribe = onMessage(messaging, (payload) => {
+            latestFcmHandler?.(payload)
+          })
+        })
+        .finally(() => {
+          fcmSetupInFlight = false
+        })
+    }
 
     return () => {
-      if (unsubscribe) unsubscribe()
+      activeFcmCount = Math.max(0, activeFcmCount - 1)
+      if (activeFcmCount === 0 && sharedFcmUnsubscribe) {
+        sharedFcmUnsubscribe()
+        sharedFcmUnsubscribe = undefined
+      }
     }
   }, [isAuthenticated, queryClient, router])
 

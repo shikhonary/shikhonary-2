@@ -33,7 +33,15 @@ messaging.onBackgroundMessage((payload) => {
     },
   }
 
-  return self.registration.showNotification(title, notificationOptions)
+  return clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+    const hasFocusedWindow = clientList.some(
+      (client) => client.focused && client.visibilityState === "visible"
+    )
+    if (hasFocusedWindow) {
+      return
+    }
+    return self.registration.showNotification(title, notificationOptions)
+  })
 })
 
 // Handle click on OS notification

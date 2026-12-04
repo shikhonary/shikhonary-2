@@ -2,6 +2,7 @@
 
 import React from "react"
 import { ShieldCheck, Lock, CreditCard, HelpCircle, PhoneCall, Headphones, ArrowRight } from "lucide-react"
+import { useSupportStore } from "@/modules/support/client/use-support-store"
 import {
   Accordion,
   AccordionContent,
@@ -183,9 +184,7 @@ export const TrustAndSupportSection: React.FC<TrustAndSupportSectionProps> = ({
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer backdrop-blur-xs"
             type="button"
             onClick={() => {
-              if (typeof window !== "undefined") {
-                window.open("https://wa.me/8801800000000", "_blank")
-              }
+              useSupportStore.getState().openNewChat("BILLING")
             }}
           >
             <Headphones className="w-4 h-4" />

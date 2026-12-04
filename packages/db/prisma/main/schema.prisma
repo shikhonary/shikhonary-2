@@ -27,6 +27,8 @@ model User {
   notifications       Notification[]
   deviceTokens        DeviceToken[]
   notificationPreferences NotificationPreference[]
+  supportConversations         SupportConversation[] @relation("SupportRequester")
+  assignedSupportConversations SupportConversation[] @relation("SupportAssignee")
 
   // ── Authoring Relations ──
   createdMcqs                        Mcq[]                         @relation("McqCreator")
@@ -358,6 +360,7 @@ model Tenant {
   mathDivisions               MathDivision[]
   notifications               Notification[]
   deviceTokens                DeviceToken[]
+  supportConversations        SupportConversation[]
 
   @@index([isActive])
   @@index([deletedAt, isActive])
@@ -3810,6 +3813,7 @@ enum NotificationCategory {
   EXAM_RESULT
   ADMISSION
   SECURITY
+  SUPPORT
 }
 
 enum NotificationPriority {
@@ -3888,5 +3892,73 @@ model NotificationPreference {
 
   @@unique([userId, category, tenantId])
   @@map("notification_preference")
+}
+
+// ── Support Chat System ──────────────────────────────────
+
+enum SupportConversationStatus {
+  OPEN
+  WAITING_ADMIN
+  WAITING_USER
+  RESOLVED
+  CLOSED
+}
+
+enum SupportHandlingMode {
+  HUMAN
+  AI
+}
+
+enum SupportSenderType {
+  TENANT_USER
+  ADMIN
+  AI
+  SYSTEM
+}
+
+model SupportConversation {
+  id                 String                    @id @default(cuid())
+  tenantId           String
+  userId             String
+  subject            String?
+  topic              String                    @default("GENERAL")
+  status             SupportConversationStatus @default(OPEN)
+  handlingMode       SupportHandlingMode       @default(HUMAN)
+  assignedAdminId    String?
+  lastMessageAt      DateTime                  @default(now())
+  lastMessagePreview String?
+  unreadByTenant     Int                       @default(0)
+  unreadByAdmin      Int                       @default(0)
+  metadata           Json                      @default("{}")
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+
+  tenant        Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user          User             @relation("SupportRequester", fields: [userId], references: [id], onDelete: Cascade)
+  assignedAdmin User?            @relation("SupportAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  messages      SupportMessage[]
+
+  @@index([tenantId, userId, lastMessageAt])
+  @@index([status, lastMessageAt])
+  @@index([assignedAdminId])
+  @@map("support_conversation")
+}
+
+model SupportMessage {
+  id             String            @id @default(cuid())
+  conversationId String
+  senderType     SupportSenderType
+  senderId       String?
+  senderName     String?
+  body           String
+  metadata       Json              @default("{}")
+  isRead         Boolean           @default(false)
+  readAt         DateTime?
+  createdAt      DateTime          @default(now())
+
+  conversation SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("support_message")
 }
 

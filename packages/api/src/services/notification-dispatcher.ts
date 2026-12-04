@@ -11,7 +11,7 @@ export interface DispatchNotificationInput {
   titleBn?: string
   message: string
   messageBn?: string
-  category?: "SYSTEM" | "ONBOARDING" | "ACADEMIC" | "ATTENDANCE" | "FEE_PAYMENT" | "EXAM_RESULT" | "ADMISSION" | "SECURITY"
+  category?: "SYSTEM" | "ONBOARDING" | "ACADEMIC" | "ATTENDANCE" | "FEE_PAYMENT" | "EXAM_RESULT" | "ADMISSION" | "SECURITY" | "SUPPORT"
   priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT"
   channel?: "IN_APP" | "PUSH" | "ALL"
   actionUrl?: string
