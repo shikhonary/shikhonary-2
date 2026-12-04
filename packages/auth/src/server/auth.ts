@@ -34,9 +34,11 @@ function buildTrustedOrigins(): string[] {
   const origins: string[] = [
     "http://localhost:3000",
     "http://localhost:3001",
+    "http://localhost:3002",
     // Any *.localhost subdomain — local dev (test.localhost:3001, etc.)
     "http://*.localhost:3000",
     "http://*.localhost:3001",
+    "http://*.localhost:3002",
   ]
   const appUrl = process.env.NEXT_PUBLIC_APP_URL
   if (appUrl) {

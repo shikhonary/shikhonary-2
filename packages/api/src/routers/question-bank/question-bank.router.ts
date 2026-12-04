@@ -1,4 +1,5 @@
-import { createTRPCRouter, tenantMemberProcedure } from "../../trpc"
+import { db } from "@workspace/db/main"
+import { createTRPCRouter, publicProcedure, tenantMemberProcedure } from "../../trpc"
 import {
   listQuestionBankSchema,
   getQuestionDetailsSchema,
@@ -6,6 +7,7 @@ import {
   getFilterOptionsSchema,
   getClassDetailsSchema,
   getSubjectDetailsSchema,
+  getPublicSamplesSchema,
 } from "./question-bank.schema"
 import {
   listQuestions,
@@ -15,9 +17,24 @@ import {
   getClassesWithStats,
   getClassDetails,
   getSubjectDetails,
+  getPublicQuestionBankSummary,
+  getPublicQuestionSamples,
+  getPublicRecentQuestionActivity,
 } from "./question-bank.service"
 
 export const questionBankRouter = createTRPCRouter({
+  publicSummary: publicProcedure.query(() =>
+    getPublicQuestionBankSummary(db)
+  ),
+
+  publicSamples: publicProcedure
+    .input(getPublicSamplesSchema)
+    .query(({ input }) => getPublicQuestionSamples(db, input)),
+
+  publicRecentActivity: publicProcedure.query(() =>
+    getPublicRecentQuestionActivity(db)
+  ),
+
   getClasses: tenantMemberProcedure.query(({ ctx }) =>
     getClassesWithStats(ctx.db)
   ),

@@ -8,6 +8,7 @@ import type {
   GetFilterOptionsInput,
   GetClassDetailsInput,
   GetSubjectDetailsInput,
+  GetPublicSamplesInput,
 } from "./question-bank.schema"
 
 export interface NormalizedQuestionItem {
@@ -887,6 +888,236 @@ export async function getSubjectDetails(
     totalQuestions,
     totalChapters,
     totalQuestionTypes: totalQuestionTypes > 0 ? totalQuestionTypes : questionTypes.length,
+  }
+}
+
+export async function getPublicQuestionBankSummary(db: PrismaClient) {
+  const [classesData, statsData, totalChapters, totalQuestionTypes] = await Promise.all([
+    getClassesWithStats(db),
+    getQuestionStats(db, {}),
+    db.academicChapter.count({ where: { isActive: true } }).catch(() => 0),
+    db.questionType.count({ where: { isActive: true } }).catch(() => 0),
+  ])
+
+  return {
+    classes: classesData.classes,
+    totalClasses: classesData.totalClasses,
+    totalSubjects: classesData.totalSubjects,
+    totalChapters,
+    totalQuestionTypes,
+    totalQuestions: statsData.totalQuestions,
+    breakdown: {
+      mcqs: statsData.totalMcqs,
+      cqs: statsData.totalCqs,
+      shortAnswers: statsData.totalShortAnswers,
+      pbqs: statsData.totalPbqs,
+    },
+  }
+}
+
+export async function getPublicQuestionSamples(
+  db: PrismaClient,
+  input: GetPublicSamplesInput
+) {
+  const result = await listQuestions(db, {
+    classId: input.classId,
+    subjectId: input.subjectId,
+    category: input.category ?? "MCQ",
+    page: 1,
+    limit: 5,
+    sort: "newest",
+  })
+
+  return {
+    totalAvailable: result.totalItems,
+    items: result.items.map((item) => ({
+      id: item.id,
+      category: item.category,
+      categoryLabelBn: item.categoryLabelBn,
+      subjectNameBn: item.subjectNameBn,
+      chapterNameBn: item.chapterNameBn ?? null,
+      questionText: item.questionText,
+      context: item.context ?? null,
+      options: item.options,
+      subQuestions: item.subQuestions,
+      isMath: item.isMath,
+      difficulty: item.difficulty,
+      reference: item.reference,
+      source: item.source ?? null,
+    })),
+  }
+}
+
+const RECENT_ACTIVITY_MODELS: Array<{
+  model: string
+  group: "MCQ" | "CQ" | "SHORT" | "OTHER"
+}> = [
+  { model: "mcq", group: "MCQ" },
+  { model: "cq", group: "CQ" },
+  { model: "cS", group: "CQ" },
+  { model: "pBQ", group: "OTHER" },
+  { model: "shortAnswer", group: "SHORT" },
+  { model: "shortQuestion", group: "SHORT" },
+  { model: "descriptiveQuestion", group: "OTHER" },
+  { model: "mathQuestion", group: "OTHER" },
+  { model: "grammarQuestion", group: "OTHER" },
+  { model: "paragraph", group: "OTHER" },
+  { model: "changingSentence", group: "OTHER" },
+  { model: "rightFormOfVerb", group: "OTHER" },
+  { model: "fillInTheBlanksWithClues", group: "OTHER" },
+  { model: "fillInTheBlanksWithoutClues", group: "OTHER" },
+  { model: "danBamMilkoron", group: "OTHER" },
+  { model: "seenComprehension", group: "OTHER" },
+  { model: "essay", group: "OTHER" },
+  { model: "letter", group: "OTHER" },
+  { model: "application", group: "OTHER" },
+  { model: "summary", group: "OTHER" },
+  { model: "essence", group: "OTHER" },
+]
+
+function toDhakaDateKey(date: Date): string {
+  const dhakaMs = date.getTime() + 6 * 60 * 60 * 1000
+  const d = new Date(dhakaMs)
+  const y = d.getUTCFullYear()
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0")
+  const day = String(d.getUTCDate()).padStart(2, "0")
+  return `${y}-${m}-${day}`
+}
+
+const DHAKA_WEEKDAYS_BN = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"]
+
+export async function getPublicRecentQuestionActivity(db: PrismaClient) {
+  const now = new Date()
+  const sevenDaysAgo = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000)
+  // Align window start to beginning of Dhaka day 6 days ago
+  const dhakaStartMs =
+    new Date(
+      `${toDhakaDateKey(sevenDaysAgo)}T00:00:00.000Z`
+    ).getTime() -
+    6 * 60 * 60 * 1000
+  const windowStart = new Date(dhakaStartMs)
+
+  // Prepare 7 day buckets in Dhaka timezone (oldest -> today)
+  const dayBuckets: Array<{
+    dateKey: string
+    dayLabelBn: string
+    count: number
+  }> = []
+  const bucketMap = new Map<string, number>()
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000)
+    const dhakaD = new Date(d.getTime() + 6 * 60 * 60 * 1000)
+    const key = toDhakaDateKey(d)
+    const weekday = DHAKA_WEEKDAYS_BN[dhakaD.getUTCDay()] ?? ""
+    bucketMap.set(key, 0)
+    dayBuckets.push({
+      dateKey: key,
+      dayLabelBn: i === 0 ? "আজ" : weekday,
+      count: 0,
+    })
+  }
+
+  const perModelResults = await Promise.all(
+    RECENT_ACTIVITY_MODELS.map(async ({ model, group }) => {
+      const delegate = (db as any)[model]
+      if (!delegate) {
+        return { group, rows: [] as Array<{ createdAt: Date; subjectId: string | null }>, latest: null as Date | null }
+      }
+
+      const [rows, latestRow] = await Promise.all([
+        delegate
+          .findMany({
+            where: {
+              isGlobal: true,
+              deletedAt: null,
+              createdAt: { gte: windowStart },
+            },
+            select: { createdAt: true, subjectId: true },
+          })
+          .catch(() => [] as Array<{ createdAt: Date; subjectId: string | null }>),
+        delegate
+          .findFirst({
+            where: { isGlobal: true, deletedAt: null },
+            orderBy: { createdAt: "desc" },
+            select: { createdAt: true },
+          })
+          .catch(() => null as { createdAt: Date } | null),
+      ])
+
+      return {
+        group,
+        rows: rows as Array<{ createdAt: Date; subjectId: string | null }>,
+        latest: latestRow?.createdAt ? new Date(latestRow.createdAt) : null,
+      }
+    })
+  )
+
+  let last7DaysTotal = 0
+  let latestAddedAt: Date | null = null
+  const groupCounts: Record<"MCQ" | "CQ" | "SHORT" | "OTHER", number> = {
+    MCQ: 0,
+    CQ: 0,
+    SHORT: 0,
+    OTHER: 0,
+  }
+  const subjectCountMap = new Map<string, number>()
+
+  for (const res of perModelResults) {
+    if (res.latest && (!latestAddedAt || res.latest > latestAddedAt)) {
+      latestAddedAt = res.latest
+    }
+
+    for (const row of res.rows) {
+      last7DaysTotal += 1
+      groupCounts[res.group] += 1
+
+      const key = toDhakaDateKey(new Date(row.createdAt))
+      if (bucketMap.has(key)) {
+        bucketMap.set(key, (bucketMap.get(key) ?? 0) + 1)
+      }
+
+      if (row.subjectId) {
+        subjectCountMap.set(row.subjectId, (subjectCountMap.get(row.subjectId) ?? 0) + 1)
+      }
+    }
+  }
+
+  for (const bucket of dayBuckets) {
+    bucket.count = bucketMap.get(bucket.dateKey) ?? 0
+  }
+
+  const topSubjectEntries = Array.from(subjectCountMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+
+  let topSubjects: Array<{ id: string; nameBn: string; count: number }> = []
+  if (topSubjectEntries.length > 0) {
+    const subjects = await db.academicSubject
+      .findMany({
+        where: { id: { in: topSubjectEntries.map(([id]) => id) } },
+        select: { id: true, nameBn: true, nameEn: true },
+      })
+      .catch(() => [])
+
+    const subNameMap = new Map(
+      subjects.map((s) => [s.id, s.nameBn || s.nameEn])
+    )
+    topSubjects = topSubjectEntries
+      .map(([id, count]) => ({
+        id,
+        nameBn: subNameMap.get(id) ?? "",
+        count,
+      }))
+      .filter((s) => Boolean(s.nameBn))
+  }
+
+  return {
+    last7DaysTotal,
+    latestAddedAt: latestAddedAt ? latestAddedAt.toISOString() : null,
+    dailyBreakdown: dayBuckets,
+    groupCounts,
+    topSubjects,
   }
 }
 

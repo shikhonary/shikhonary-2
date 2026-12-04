@@ -49,3 +49,11 @@ export const getSubjectDetailsSchema = z.object({
 
 export type GetSubjectDetailsInput = z.infer<typeof getSubjectDetailsSchema>
 
+export const getPublicSamplesSchema = z.object({
+  classId: z.string().optional(),
+  subjectId: z.string().optional(),
+  category: z.enum(["MCQ", "CQ", "SA", "PBQ", "MATH_QUESTION"]).optional(),
+})
+
+export type GetPublicSamplesInput = z.infer<typeof getPublicSamplesSchema>
+

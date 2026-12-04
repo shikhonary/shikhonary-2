@@ -81,3 +81,56 @@ export function formatBengaliDate(dateInput: string | Date | undefined | null): 
     return "—"
   }
 }
+
+/**
+ * Formats an integer BDT price in Bengali numerals (e.g., "৳১,২০০").
+ */
+export function formatBengaliPrice(amount: number): string {
+  return `৳${toBengaliDigits(amount.toLocaleString("en-IN"))}`
+}
+
+/**
+ * Normalizes subscription plan display names to natural Bengali labels.
+ */
+export function naturalizePlanName(name?: string | null): string {
+  if (!name) return "শিক্ষক প্যাক"
+  const trimmed = name.trim()
+  const lower = trimmed.toLowerCase()
+  if (lower === "teacher" || lower === "teacher pack" || lower.includes("teacher")) {
+    return "শিক্ষক প্যাক"
+  }
+  if (lower === "academy" || lower === "academy pack" || lower.includes("academy")) {
+    return "একাডেমি প্যাক"
+  }
+  if (lower === "campus" || lower === "campus pack" || lower.includes("campus")) {
+    return "ক্যাম্পাস প্যাক"
+  }
+  if (lower === "free" || lower === "free pack" || lower.includes("free")) {
+    return "ফ্রি প্যাক"
+  }
+  return trimmed
+}
+
+/**
+ * Normalizes subscription plan descriptions to natural Bengali descriptions.
+ */
+export function naturalizePlanDescription(
+  planName?: string | null,
+  description?: string | null
+): string {
+  const isEnglish = description && /^[A-Za-z0-9\s.,!?:;'"()-]+$/.test(description.trim())
+  if (!description || isEnglish) {
+    const lower = (planName || "").toLowerCase()
+    if (lower.includes("teacher")) {
+      return "ব্যক্তিগত শিক্ষক ও গৃহশিক্ষকদের জন্য আদর্শ প্রশ্নপত্র ও পরীক্ষা প্যাক"
+    }
+    if (lower.includes("academy")) {
+      return "কোচিং সেন্টার ও একাডেমি প্রতিষ্ঠানের জন্য সম্পূর্ণ প্রশ্নভাণ্ডার ও ওএমআর প্যাকেজ"
+    }
+    if (lower.includes("campus")) {
+      return "স্কুল, কলেজ ও বৃহৎ শিক্ষাপ্রতিষ্ঠানের জন্য কাস্টম ব্র্যান্ডিং ও আনলিমিটেড রিসোর্স প্যাক"
+    }
+    return "ডিজিটাল প্রশ্নপত্র তৈরি, ওএমআর ও অনলাইন পরীক্ষার সম্পূর্ণ সমাধান"
+  }
+  return description
+}

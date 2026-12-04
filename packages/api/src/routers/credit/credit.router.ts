@@ -1,5 +1,7 @@
+import { db } from "@workspace/db/main"
 import {
   createTRPCRouter,
+  publicProcedure,
   tenantMemberProcedure,
   tenantAdminProcedure,
   tenantOwnerProcedure,
@@ -39,6 +41,14 @@ export const creditRouter = createTRPCRouter({
 
   getPricing: tenantMemberProcedure.query(({ ctx }) =>
     getQuestionTypePricing(ctx.db)
+  ),
+
+  getPublicPricing: publicProcedure.query(() =>
+    getQuestionTypePricing(db)
+  ),
+
+  listPublicPacks: publicProcedure.query(() =>
+    listCreditPacks(db)
   ),
 
   estimateCost: tenantMemberProcedure
