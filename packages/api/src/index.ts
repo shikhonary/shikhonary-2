@@ -173,6 +173,7 @@ export type {
   DeleteMcqInput,
   BulkDeleteMcqsInput,
   ToggleMcqActiveInput,
+  BulkToggleMcqsActiveInput,
   ImportMcqsInput,
   ResolveMcqReportInput,
   AssignMcqReportInput,
@@ -186,6 +187,7 @@ export type {
   DeleteCqInput,
   BulkDeleteCqsInput,
   ToggleCqActiveInput,
+  BulkToggleCqsActiveInput,
   ImportCqsInput,
   ResolveCqReportInput,
   AssignCqReportInput,
@@ -199,6 +201,7 @@ export type {
   DeleteCsInput,
   BulkDeleteCsInput,
   ToggleCsActiveInput,
+  BulkToggleCsActiveInput,
   ImportCsInput,
   ResolveCsReportInput,
   AssignCsReportInput,
@@ -212,6 +215,7 @@ export type {
   DeleteShortAnswerInput,
   BulkDeleteShortAnswersInput,
   ToggleShortAnswerActiveInput,
+  BulkToggleShortAnswersActiveInput,
   ImportShortAnswersInput,
 } from "./routers/short-answer/short-answer.schema"
 export type {

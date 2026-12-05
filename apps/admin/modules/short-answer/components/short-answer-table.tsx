@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@workspace/ui/components/button"
@@ -12,6 +12,7 @@ import {
   QuestionCardHeader,
   QuestionCardFooter,
   QuestionCardActions,
+  QuestionBulkToolbar,
   type QuestionReportItem,
 } from "@/components/shared"
 import { toBengaliDigits } from "@workspace/utils"
@@ -23,7 +24,6 @@ import {
   DropdownMenuSeparator,
 } from "@workspace/ui/components/dropdown-menu"
 import {
-  Trash2,
   FileQuestion,
   Plus,
   Eye,
@@ -90,6 +90,8 @@ interface ShortAnswerTableProps {
   isError: boolean
   onDelete: (id: string, questionSnippet: string) => void
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   onResolveReport?: (item: ShortAnswerItem) => void
   onAssignReport?: (item: ShortAnswerItem) => void
   currentPage: number
@@ -106,6 +108,8 @@ export function ShortAnswerTable({
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   onResolveReport,
   onAssignReport,
   currentPage,
@@ -121,6 +125,11 @@ export function ShortAnswerTable({
 
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [expandedAnswers, setExpandedAnswers] = useState<Record<string, boolean>>({})
+
+  const activeSelectedIds = useMemo(() => {
+    const itemIds = new Set(items.map((item) => item.id))
+    return selectedIds.filter((id) => itemIds.has(id))
+  }, [items, selectedIds])
 
   const optionLetters = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ"]
 
@@ -148,48 +157,27 @@ export function ShortAnswerTable({
   }
 
   const allSelected =
-    items.length > 0 && items.every((item) => selectedIds.includes(item.id))
+    items.length > 0 && items.every((item) => activeSelectedIds.includes(item.id))
+
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    if (!onBulkToggleActive) return
+    await onBulkToggleActive(ids, isActive)
+    setSelectedIds([])
+  }
 
   return (
     <div className="w-full space-y-6">
       {/* Selection Toolbar */}
-      {items.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-3 sm:p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={allSelected}
-                onChange={(e) => handleSelectAll(e.target.checked)}
-                className="h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500/20 cursor-pointer"
-              />
-              <span className="text-xs font-bold text-foreground font-headline">
-                সবগুলো নির্বাচন করুন ({toBengaliDigits(items.length)}টি)
-              </span>
-            </label>
-
-            {selectedIds.length > 0 && (
-              <div className="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-white/[0.08]">
-                <span className="text-xs font-semibold text-indigo-600 dark:text-primary font-body">
-                  {toBengaliDigits(selectedIds.length)}টি নির্বাচিত
-                </span>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => {
-                    onBulkDelete(selectedIds)
-                    setSelectedIds([])
-                  }}
-                  className="h-8 px-3 rounded-xl text-xs font-bold gap-1.5 cursor-pointer shadow-xs"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>নির্বাচিতগুলো মুছুন</span>
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
+      {!isLoading && !isError && items.length > 0 && (
+        <QuestionBulkToolbar
+          totalCount={items.length}
+          selectedIds={activeSelectedIds}
+          allSelected={allSelected}
+          onSelectAll={handleSelectAll}
+          onBulkDelete={onBulkDelete}
+          onBulkToggleActive={onBulkToggleActive ? handleBulkToggleActive : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+        />
       )}
 
       {/* Loading Skeleton State */}
@@ -260,7 +248,7 @@ export function ShortAnswerTable({
       {!isLoading && !isError && items.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:gap-6">
           {items.map((item, idx) => {
-            const isSelected = selectedIds.includes(item.id)
+            const isSelected = activeSelectedIds.includes(item.id)
             const globalIndex = (currentPage - 1) * itemsPerPage + idx + 1
             const isAnswerExpanded = Boolean(expandedAnswers[item.id])
 

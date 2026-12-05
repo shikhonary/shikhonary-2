@@ -13,15 +13,18 @@ import {
   useChaptersForSelection,
   useDeleteCq,
   useBulkDeleteCqs,
+  useBulkToggleCqActive,
   useResolveCqReport,
   useAssignCqReport,
 } from "../services/use-cq"
+import { useApplySpellingFixAction } from "@/modules/content-tracker/services/use-content-tracker"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
 import { ResolveReportDialog } from "@/components/shared/resolve-report-dialog"
 import { AssignReportDialog } from "@/components/shared/assign-report-dialog"
 import { Button } from "@workspace/ui/components/button"
 import { toast } from "@workspace/ui/components/sonner"
+import { toBengaliDigits } from "@workspace/utils"
 import { BookOpen, Plus, Upload } from "lucide-react"
 import { CqStatsCards } from "./cq-stats-cards"
 import { CqFilters } from "./cq-filters"
@@ -70,8 +73,11 @@ export function CqListView() {
 
   const deleteMutation = useDeleteCq()
   const bulkDeleteMutation = useBulkDeleteCqs()
+  const bulkToggleActiveMutation = useBulkToggleCqActive()
   const resolveCqMutation = useResolveCqReport()
   const assignCqMutation = useAssignCqReport()
+  const { applySpellingFix: handleApplySpellingFix, isApplyingFix } =
+    useApplySpellingFixAction(() => setResolveTarget(null))
 
   const handleConfirmResolve = async (resolvedNote?: string) => {
     if (!resolveTarget) return
@@ -130,6 +136,20 @@ export function CqListView() {
       setBulkDeleteTarget(null)
     } catch (err: any) {
       toast.error(err.message || "CQ ডিলিট করা সম্ভব হয়নি")
+    }
+  }
+
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(
+        isActive
+          ? `সফলভাবে ${toBengaliDigits(res.updatedCount)}টি CQ অ্যাক্টিভ করা হয়েছে।`
+          : `সফলভাবে ${toBengaliDigits(res.updatedCount)}টি CQ ইনঅ্যাক্টিভ করা হয়েছে।`
+      )
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "CQ স্ট্যাটাস পরিবর্তন করা সম্ভব হয়নি")
+      throw err
     }
   }
 
@@ -243,6 +263,8 @@ export function CqListView() {
         isError={isError}
         onDelete={(id, question) => setDeleteTarget({ id, question })}
         onBulkDelete={(selectedIds) => setBulkDeleteTarget(selectedIds)}
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
         onResolveReport={(item) => setResolveTarget(item)}
         onAssignReport={(item) => setAssignTarget(item)}
         currentPage={currentPage}
@@ -271,7 +293,9 @@ export function CqListView() {
         }
         reports={resolveTarget?.reports}
         onConfirmResolve={handleConfirmResolve}
+        onApplySpellingFix={handleApplySpellingFix}
         isLoading={resolveCqMutation.isPending}
+        isApplyingFix={isApplyingFix}
       />
 
       {/* Reusable Assign CQ Report Dialog */}

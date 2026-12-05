@@ -11,6 +11,7 @@ import type {
   DeleteShortAnswerInput,
   BulkDeleteShortAnswersInput,
   ToggleShortAnswerActiveInput,
+  BulkToggleShortAnswersActiveInput,
   ResolveShortAnswerReportInput,
   AssignShortAnswerReportInput,
   ImportShortAnswersInput,
@@ -260,6 +261,7 @@ export async function listShortAnswers(db: PrismaClient, input: ListShortAnswers
             status: true,
             reportType: true,
             description: true,
+            suggestedData: true,
             resolvedNote: true,
             resolvedAt: true,
             createdAt: true,
@@ -534,6 +536,21 @@ export async function toggleShortAnswerActive(
     where: { id: input.id },
     data: { isActive: input.isActive },
   })
+}
+
+export async function bulkToggleShortAnswersActive(
+  db: PrismaClient,
+  input: BulkToggleShortAnswersActiveInput
+) {
+  const res = await db.shortAnswer.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }
 
 export async function getShortAnswerStats(

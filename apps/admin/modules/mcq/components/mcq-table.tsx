@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@workspace/ui/components/button"
@@ -13,6 +13,7 @@ import {
   QuestionCardHeader,
   QuestionCardFooter,
   QuestionCardActions,
+  QuestionBulkToolbar,
   type QuestionReportItem,
 } from "@/components/shared"
 import { toBengaliDigits, MCQ_TYPE_OPTIONS } from "@workspace/utils"
@@ -25,7 +26,6 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import {
   Edit3,
-  Trash2,
   FileQuestion,
   Calculator,
   Tag,
@@ -37,6 +37,7 @@ import {
   UserCheck,
   Flag,
   ChevronDown,
+  Loader2,
 } from "lucide-react"
 
 export type { QuestionReportItem }
@@ -94,6 +95,9 @@ interface McqTableProps {
   isError: boolean
   onDelete: (id: string, question: string) => void
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
+  onUpdateAnswer?: (id: string, answer: string) => Promise<void> | void
   onResolveReport?: (item: McqItem) => void
   onAssignReport?: (item: McqItem) => void
   currentPage: number
@@ -110,6 +114,9 @@ export function McqTable({
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
+  onUpdateAnswer,
   onResolveReport,
   onAssignReport,
   currentPage,
@@ -124,6 +131,12 @@ export function McqTable({
     queryString ? `/mcqs/${id}/edit?${queryString}` : `/mcqs/${id}/edit`
 
   const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [updatingAnswerKey, setUpdatingAnswerKey] = useState<string | null>(null)
+
+  const activeSelectedIds = useMemo(() => {
+    const itemIds = new Set(items.map((item) => item.id))
+    return selectedIds.filter((id) => itemIds.has(id))
+  }, [items, selectedIds])
 
   const optionLetters = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ"]
   const romanNumerals = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"]
@@ -145,45 +158,42 @@ export function McqTable({
   }
 
   const allSelected =
-    items.length > 0 && items.every((item) => selectedIds.includes(item.id))
+    items.length > 0 && items.every((item) => activeSelectedIds.includes(item.id))
+
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    if (!onBulkToggleActive) return
+    await onBulkToggleActive(ids, isActive)
+    setSelectedIds([])
+  }
+
+  const handleSelectCorrectOption = async (
+    mcqId: string,
+    optionText: string,
+    optIdx: number
+  ) => {
+    if (!onUpdateAnswer || updatingAnswerKey) return
+    const key = `${mcqId}:${optIdx}`
+    setUpdatingAnswerKey(key)
+    try {
+      await onUpdateAnswer(mcqId, optionText)
+    } finally {
+      setUpdatingAnswerKey(null)
+    }
+  }
 
   return (
     <div className="w-full space-y-6">
       {/* Selection Toolbar */}
-      {items.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-3 sm:p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={allSelected}
-                onChange={(e) => handleSelectAll(e.target.checked)}
-                className="h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500/20 cursor-pointer"
-              />
-              <span className="text-xs font-bold text-foreground font-headline">
-                সবগুলো নির্বাচন করুন ({toBengaliDigits(items.length)}টি)
-              </span>
-            </label>
-
-            {selectedIds.length > 0 && (
-              <div className="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-white/[0.08]">
-                <span className="text-xs font-semibold text-indigo-600 dark:text-primary font-body">
-                  {toBengaliDigits(selectedIds.length)}টি নির্বাচিত
-                </span>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => onBulkDelete(selectedIds)}
-                  className="h-8 px-3 rounded-xl text-xs font-bold gap-1.5 cursor-pointer shadow-xs"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>নির্বাচিতগুলো মুছুন</span>
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
+      {!isLoading && !isError && items.length > 0 && (
+        <QuestionBulkToolbar
+          totalCount={items.length}
+          selectedIds={activeSelectedIds}
+          allSelected={allSelected}
+          onSelectAll={handleSelectAll}
+          onBulkDelete={onBulkDelete}
+          onBulkToggleActive={onBulkToggleActive ? handleBulkToggleActive : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+        />
       )}
 
       {/* Loading Skeleton State */}
@@ -250,7 +260,7 @@ export function McqTable({
       {!isLoading && !isError && items.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:gap-6">
           {items.map((item, idx) => {
-            const isSelected = selectedIds.includes(item.id)
+            const isSelected = activeSelectedIds.includes(item.id)
             const globalIndex = (currentPage - 1) * itemsPerPage + idx + 1
 
             const itemReports = Array.isArray(item.reports) ? item.reports : []
@@ -386,51 +396,98 @@ export function McqTable({
                       )}
 
                       {/* Option Choices Grid */}
-                      {Array.isArray(item.options) && item.options.length > 0 && (
-                        <div className="space-y-2 pt-1">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block font-headline">
-                            বিকল্প অপশনসমূহ ({toBengaliDigits(item.options.length)}টি):
-                          </span>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {item.options.map((opt, optIdx) => {
-                              const isCorrect = item.answer === opt
-                              const letter = optionLetters[optIdx] || String(optIdx + 1)
+                      {Array.isArray(item.options) && item.options.length > 0 && (() => {
+                        const hasMatchingAnswer = item.options.some((opt) => opt === item.answer)
+                        const isCardUpdatingAnswer = Boolean(
+                          updatingAnswerKey?.startsWith(`${item.id}:`)
+                        )
 
-                              return (
-                                <div
-                                  key={optIdx}
-                                  className={cn(
-                                    "flex items-center gap-2.5 rounded-xl border p-2.5 text-xs transition-colors font-body",
-                                    isCorrect
-                                      ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200 font-bold ring-1 ring-emerald-500/20"
-                                      : "border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] text-slate-800 dark:text-slate-200"
-                                  )}
-                                >
-                                  <span
-                                    className={cn(
-                                      "flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold font-headline",
+                        return (
+                          <div className="space-y-2 pt-1">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block font-headline">
+                                বিকল্প অপশনসমূহ ({toBengaliDigits(item.options.length)}টি)
+                                {onUpdateAnswer ? " — সঠিক উত্তর বদলাতে অপশনে ক্লিক করুন:" : ":"}
+                              </span>
+
+                              {!hasMatchingAnswer && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/40 text-[10px] font-bold text-rose-700 dark:text-rose-300 font-body">
+                                  <AlertTriangle className="w-3 h-3 shrink-0" />
+                                  <span>
+                                    উত্তর অমিল ({item.answer ? `"${item.answer}"` : "ফাঁকা"})
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {item.options.map((opt, optIdx) => {
+                                const isCorrect = item.answer === opt
+                                const letter = optionLetters[optIdx] || String(optIdx + 1)
+                                const isThisUpdating =
+                                  updatingAnswerKey === `${item.id}:${optIdx}`
+
+                                return (
+                                  <button
+                                    key={optIdx}
+                                    type="button"
+                                    disabled={!onUpdateAnswer || isCorrect || isCardUpdatingAnswer}
+                                    onClick={() =>
+                                      handleSelectCorrectOption(item.id, opt, optIdx)
+                                    }
+                                    title={
                                       isCorrect
-                                        ? "bg-emerald-600 text-white"
-                                        : "bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-muted-foreground"
+                                        ? "বর্তমান সঠিক উত্তর"
+                                        : onUpdateAnswer
+                                          ? "সঠিক উত্তর হিসেবে নির্ধারণ করুন"
+                                          : undefined
+                                    }
+                                    className={cn(
+                                      "group/opt flex items-center gap-2.5 rounded-xl border p-2.5 text-xs text-left transition-colors font-body w-full",
+                                      isCorrect
+                                        ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200 font-bold ring-1 ring-emerald-500/20"
+                                        : onUpdateAnswer
+                                          ? "border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] text-slate-800 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-700/70 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                                          : "border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] text-slate-800 dark:text-slate-200"
                                     )}
                                   >
-                                    {letter}
-                                  </span>
-                                  <span className="flex-1 min-w-0 whitespace-normal break-words">
-                                    <RenderMath text={opt} isMath={item.isMath} />
-                                  </span>
-                                  {isCorrect && (
-                                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/50 px-2 py-0.5 rounded-md shrink-0 flex items-center gap-0.5">
-                                      <Check className="w-3 h-3 stroke-[2.5]" />
-                                      <span>সঠিক</span>
+                                    <span
+                                      className={cn(
+                                        "flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold font-headline",
+                                        isCorrect
+                                          ? "bg-emerald-600 text-white"
+                                          : "bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-muted-foreground group-hover/opt:bg-emerald-100 group-hover/opt:text-emerald-700 dark:group-hover/opt:bg-emerald-900/50 dark:group-hover/opt:text-emerald-300"
+                                      )}
+                                    >
+                                      {letter}
                                     </span>
-                                  )}
-                                </div>
-                              )
-                            })}
+                                    <span className="flex-1 min-w-0 whitespace-normal break-words">
+                                      <RenderMath text={opt} isMath={item.isMath} />
+                                    </span>
+                                    {isCorrect && (
+                                      <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/50 px-2 py-0.5 rounded-md shrink-0 flex items-center gap-0.5">
+                                        <Check className="w-3 h-3 stroke-[2.5]" />
+                                        <span>সঠিক</span>
+                                      </span>
+                                    )}
+                                    {!isCorrect && isThisUpdating && (
+                                      <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 rounded-md shrink-0 flex items-center gap-1">
+                                        <Loader2 className="w-3 h-3 animate-spin" />
+                                        <span>সেভ হচ্ছে...</span>
+                                      </span>
+                                    )}
+                                    {!isCorrect && !isThisUpdating && onUpdateAnswer && (
+                                      <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/40 px-2 py-0.5 rounded-md shrink-0 opacity-0 group-hover/opt:opacity-100 focus-visible:opacity-100 transition-opacity">
+                                        সঠিক করুন
+                                      </span>
+                                    )}
+                                  </button>
+                                )
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )
+                      })()}
 
                       {/* Explanation Notes */}
                       {item.explanation && (

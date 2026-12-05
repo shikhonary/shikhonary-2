@@ -100,6 +100,20 @@ export function useToggleCsActive() {
 }
 
 /**
+ * Hook to bulk toggle CS question active state.
+ */
+export function useBulkToggleCsActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.cs.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.cs.pathFilter())
+    },
+  })
+}
+
+/**
  * Hook to bulk import CS question records.
  */
 export function useImportCs() {

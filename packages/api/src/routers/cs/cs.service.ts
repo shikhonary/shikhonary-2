@@ -9,6 +9,7 @@ import type {
   UpdateCsInput,
   BulkDeleteCsInput,
   ToggleCsActiveInput,
+  BulkToggleCsActiveInput,
   ImportCsInput,
   CsStatsInput,
   ResolveCsReportInput,
@@ -179,6 +180,7 @@ export async function listCs(db: PrismaClient, input: ListCsInput) {
             status: true,
             reportType: true,
             description: true,
+            suggestedData: true,
             resolvedNote: true,
             resolvedAt: true,
             createdAt: true,
@@ -504,6 +506,21 @@ export async function toggleCsActive(db: PrismaClient, input: ToggleCsActiveInpu
     where: { id: input.id },
     data: { isActive: input.isActive },
   })
+}
+
+export async function bulkToggleCsActive(
+  db: PrismaClient,
+  input: BulkToggleCsActiveInput
+) {
+  const res = await (db as any).cS.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }
 
 export async function importCs(db: PrismaClient, input: ImportCsInput) {

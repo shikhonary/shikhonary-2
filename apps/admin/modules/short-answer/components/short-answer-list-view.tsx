@@ -13,15 +13,18 @@ import {
   useChaptersForSelection,
   useDeleteShortAnswer,
   useBulkDeleteShortAnswers,
+  useBulkToggleShortAnswerActive,
   useResolveShortAnswerReport,
   useAssignShortAnswerReport,
 } from "../services/use-short-answer"
+import { useApplySpellingFixAction } from "@/modules/content-tracker/services/use-content-tracker"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
 import { ResolveReportDialog } from "@/components/shared/resolve-report-dialog"
 import { AssignReportDialog } from "@/components/shared/assign-report-dialog"
 import { Button } from "@workspace/ui/components/button"
 import { toast } from "@workspace/ui/components/sonner"
+import { toBengaliDigits } from "@workspace/utils"
 import { HelpCircle, Plus, Upload } from "lucide-react"
 import { ShortAnswerStatsCards } from "./short-answer-stats-cards"
 import { ShortAnswerFilters } from "./short-answer-filters"
@@ -70,8 +73,11 @@ export function ShortAnswerListView() {
 
   const deleteMutation = useDeleteShortAnswer()
   const bulkDeleteMutation = useBulkDeleteShortAnswers()
+  const bulkToggleActiveMutation = useBulkToggleShortAnswerActive()
   const resolveReportMutation = useResolveShortAnswerReport()
   const assignReportMutation = useAssignShortAnswerReport()
+  const { applySpellingFix: handleApplySpellingFix, isApplyingFix } =
+    useApplySpellingFixAction(() => setResolveTarget(null))
 
   const handleConfirmResolve = async (resolvedNote?: string) => {
     if (!resolveTarget) return
@@ -130,6 +136,20 @@ export function ShortAnswerListView() {
       setBulkDeleteTarget(null)
     } catch (err: any) {
       toast.error(err.message || "সংক্ষিপ্ত উত্তর ডিলিট করা সম্ভব হয়নি")
+    }
+  }
+
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(
+        isActive
+          ? `সফলভাবে ${toBengaliDigits(res.updatedCount)}টি সংক্ষিপ্ত উত্তর প্রশ্ন অ্যাক্টিভ করা হয়েছে।`
+          : `সফলভাবে ${toBengaliDigits(res.updatedCount)}টি সংক্ষিপ্ত উত্তর প্রশ্ন ইনঅ্যাক্টিভ করা হয়েছে।`
+      )
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "সংক্ষিপ্ত উত্তর স্ট্যাটাস পরিবর্তন করা সম্ভব হয়নি")
+      throw err
     }
   }
 
@@ -249,6 +269,8 @@ export function ShortAnswerListView() {
         isError={isError}
         onDelete={(id, question) => setDeleteTarget({ id, question })}
         onBulkDelete={(selectedIds) => setBulkDeleteTarget(selectedIds)}
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
         onResolveReport={(item) => setResolveTarget(item)}
         onAssignReport={(item) => setAssignTarget(item)}
         currentPage={currentPage}
@@ -277,7 +299,9 @@ export function ShortAnswerListView() {
         }
         reports={resolveTarget?.reports}
         onConfirmResolve={handleConfirmResolve}
+        onApplySpellingFix={handleApplySpellingFix}
         isLoading={resolveReportMutation.isPending}
+        isApplyingFix={isApplyingFix}
       />
 
       {/* Reusable Assign Report Dialog */}

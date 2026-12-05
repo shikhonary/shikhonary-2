@@ -60,6 +60,8 @@
     "seed:class3-islamic-dan-bam-milkoron": "npx -y tsx scripts/seed-class3-islamic-dan-bam-milkoron.ts",
     "seed:number-in-words": "tsx scripts/seed-number-in-words.ts",
     "seed:class9-10-bengali-2nd-chapters": "tsx scripts/seed-class9-10-bengali-2nd-chapters.ts",
+    "deactivate:class9-10-bengali-1st-paper": "npx -y tsx scripts/deactivate-class9-10-bengali-1st-paper.ts",
+    "spell-check:subject": "npx -y tsx scripts/spell-check-subject.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -2,6 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { trpc } from "@/trpc/client"
+import { toast } from "@workspace/ui/components/sonner"
+import { toBengaliDigits } from "@workspace/utils"
 import type {
   GetGlobalSummaryInput,
   GetMissingAttachmentsInput,
@@ -62,4 +64,46 @@ export function useContentTrackerResolveReport() {
       queryClient.invalidateQueries(trpc.contentTracker.pathFilter())
     },
   })
+}
+
+export function useContentTrackerApplySpellingSuggestion() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    ...trpc.contentTracker.applySpellingSuggestion.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.contentTracker.pathFilter())
+      queryClient.invalidateQueries(trpc.mcq.pathFilter())
+      queryClient.invalidateQueries(trpc.cq.pathFilter())
+      queryClient.invalidateQueries(trpc.cs.pathFilter())
+      queryClient.invalidateQueries(trpc.shortAnswer.pathFilter())
+    },
+  })
+}
+
+export function useApplySpellingFixAction(onApplied?: () => void) {
+  const mutation = useContentTrackerApplySpellingSuggestion()
+
+  const applySpellingFix = async (payload: {
+    reportId: string
+    selectedFixIndices: number[]
+    editedOverrides: Record<string, string>
+    resolvedNote?: string
+  }) => {
+    try {
+      const res = await mutation.mutateAsync(payload)
+      toast.success(
+        `সফলভাবে ${toBengaliDigits(res.appliedCount)}টি বানান/টেক্সট সাজেশন প্রয়োগ করা হয়েছে।`,
+      )
+      onApplied?.()
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error ? err.message : "সাজেশন প্রয়োগ করতে সমস্যা হয়েছে",
+      )
+    }
+  }
+
+  return {
+    applySpellingFix,
+    isApplyingFix: mutation.isPending,
+  }
 }

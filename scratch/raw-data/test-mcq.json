@@ -1,21 +1,21 @@
 {
-  "subjectId": "cmx5zaibk0000cstolbxog3sf",
+  "subjectId": "cmxahlr8y0000egtoc1l7smr0",
   "className": "Nine",
-  "chapterTitle": "পর্যায় সারণি",
+  "chapterTitle": "জীবনীশক্তি",
   "questions": [
     {
       "type": "SINGLE",
-      "question": "কে সর্বপ্রথম মৌলসমূহকে বিভিন্ন গ্রুপে ভাগ করেন?",
+      "question": "ADP এর সাথে অজৈব ফসফেট যুক্ত হওয়াকে বলা হয়—",
       "options": [
-        "ল্যাভয়সিয়ে",
-        "লুথার মেয়ার",
-        "ম্যান্ডেলিফ",
-        "জন নিউল্যান্ড"
+        "ফটোলাইসিস",
+        "অক্সিডেটিভ ফসফোরাইলেশন",
+        "ফটোফসফোরাইলেশন",
+        "ফার্মেন্টেশন"
       ],
-      "answer": "ল্যাভয়সিয়ে",
+      "answer": "ফটোফসফোরাইলেশন",
       "explanation": null,
       "reference": [
-        "শহিদ বীর উত্তম লে. আনোয়ার গার্লস স্কুল ও কলেজ, ঢাকা; নি. প. ২৫"
+        "ঢা. বো. ২০২১"
       ],
       "statements": [],
       "context": null,
@@ -28,17 +28,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "মেন্ডেলিফের পর্যায় সারণির মূলভিত্তি কী?",
+      "question": "কোনটি রিচার্জেবল ব্যাটারি?",
       "options": [
-        "পারমাণবিক সংখ্যা",
-        "পারমাণবিক আকার",
-        "ইলেকট্রন বিন্যাস",
-        "পারমাণবিক ভর"
+        "AMP",
+        "ADP",
+        "ATP",
+        "NADP"
       ],
-      "answer": "পারমাণবিক ভর",
+      "answer": "ATP",
       "explanation": null,
       "reference": [
-        "চি. বো. ২৫; ম. বো. ২২; রা. বো. ২১; মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল; নি. প. ২৫"
+        "বান্দরবান ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ; নি. প. ২০২৫"
       ],
       "statements": [],
       "context": null,
@@ -51,17 +51,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "মেন্ডেলিফ কত সাল পর্যায় সূত্র প্রদান করেন?",
+      "question": "ATP এর পূর্ণরূপ কোনটি?",
       "options": [
-        "1789",
-        "1869",
-        "1894",
-        "1896"
+        "অ্যাডিনোসিন মনোফসফেট",
+        "অ্যাডিনোসিন ডাইফসফেট",
+        "অ্যাডিনোসিন ট্রাইফসফেট",
+        "অ্যাডিনোসিন পেন্টাফসফেট"
       ],
-      "answer": "1869",
+      "answer": "অ্যাডিনোসিন ট্রাইফসফেট",
       "explanation": null,
       "reference": [
-        "কু.বো. ১৫"
+        "সি. বো. ২০২২"
       ],
       "statements": [],
       "context": null,
@@ -74,17 +74,18 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন বিজ্ঞানী পারমাণবিক সংখ্যার ধারণা দেন?",
+      "question": "প্রতিমোল ATP অণুর প্রান্তীয় ফসফেট গ্রুপে কত কিলোক্যালরি শক্তি জমা থাকতে পারে?",
       "options": [
-        "ডিমিট্রি মেন্ডেলিফ",
-        "নীলস্ বোর",
-        "হেনরি মোসলে",
-        "রাদারফোর্ড"
+        "7.1 kCal",
+        "7.3 kCal",
+        "7.6 kCal",
+        "7.9 kCal"
       ],
-      "answer": "হেনরি মোসলে",
+      "answer": "7.3 kCal",
       "explanation": null,
       "reference": [
-        "য.বো. ১৫; উত্তরা হাই স্কুল এন্ড কলেজ, ঢাকা; নি. প. ২৫"
+        "ঢা. বো. ২০২১",
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
       ],
       "statements": [],
       "context": null,
@@ -97,17 +98,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "আধুনিক পর্যায় সূত্র আবিষ্কৃত হয় কত সালে?",
+      "question": "ফসফেট গ্রুপ থেকে শক্তি বের হয়ে আসার প্রক্রিয়ার নাম কী?",
       "options": [
-        "1789",
-        "1813",
-        "1889",
-        "1913"
+        "ফটোফসফোরাইলেশন",
+        "ফটোলাইসিস",
+        "ডি-ফসফোরাইলেশন",
+        "ফটোসিনথেসিস"
       ],
-      "answer": "1913",
+      "answer": "ডি-ফসফোরাইলেশন",
       "explanation": null,
       "reference": [
-        "ব. বো. ১৬"
+        "কু. বো. ২০২৬"
       ],
       "statements": [],
       "context": null,
@@ -120,17 +121,20 @@
     },
     {
       "type": "SINGLE",
-      "question": "মেন্ডেলিফ কতটি আবিষ্কৃত মৌল নিয়ে পর্যায় সারণি করেন?",
+      "question": "কোনটিকে জৈবমুদ্রা বলা হয়?",
       "options": [
-        "33",
-        "63",
-        "64",
-        "67"
+        "NAD",
+        "ADP",
+        "ATP",
+        "AMP"
       ],
-      "answer": "63",
+      "answer": "ATP",
       "explanation": null,
       "reference": [
-        "সি. বো. ২১; রাজশাহী ক্যাডেট কলেজ; নি. প. ২৫"
+        "দি. বো. ২০১৭",
+        "দি.বো., য. বো. ২০১৫",
+        "দি. বো. ২০১৬",
+        "ঝিনাইদহ ক্যাডেট কলেজ; নি. প. ২০২৫"
       ],
       "statements": [],
       "context": null,
@@ -143,17 +147,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "মেন্ডেলিফ কতটি মৌল নিয়ে আধুনিক পর্যায় সারণি প্রবর্তন করেন?",
+      "question": "ADP এর সাথে Pi যুক্ত হওয়াকে বলে—",
       "options": [
-        "63",
-        "67",
-        "84",
-        "98"
+        "ফটোলাইসিস",
+        "ফটোফসফোরাইলেশন",
+        "ফার্মেন্টেশন",
+        "গাঁজন"
       ],
-      "answer": "67",
+      "answer": "ফটোফসফোরাইলেশন",
       "explanation": null,
       "reference": [
-        "চ. বো. ১৬"
+        "সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল"
       ],
       "statements": [],
       "context": null,
@@ -166,923 +170,691 @@
     },
     {
       "type": "SINGLE",
-      "question": "ল্যাভয়সিয়ে মোট কতটি মৌল নিয়ে পর্যায় সারণি ছক তৈরির কাজ শুরু করেন?",
+      "question": "চিত্রে P চিহ্নিত অংশটির নাম কী?",
       "options": [
-        "67",
-        "63",
-        "36",
-        "33"
+        "ATP",
+        "ADP",
+        "ট্রাইফসফেট",
+        "ডাইফসফেট"
       ],
-      "answer": "33",
+      "answer": "ট্রাইফসফেট",
       "explanation": null,
       "reference": [
-        "রা. বো. ২৬"
+        "রা. বো. ২০২৫"
       ],
       "statements": [],
       "context": null,
       "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "জে. ডব্লিউ ডোবেরাইনারের ত্রয়ী কোনটি?",
-      "options": [
-        "Li, Na, K",
-        "N, P, V",
-        "Li, Mg, Ca",
-        "F, Br, I"
-      ],
-      "answer": "Li, Na, K",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২০"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণির ‘অষ্টক সূত্র’ কে প্রদান করেন?",
-      "options": [
-        "ল্যাভয়সিয়ে",
-        "ডোবেরাইনার",
-        "মেন্ডেলিফ",
-        "নিউল্যান্ড"
-      ],
-      "answer": "নিউল্যান্ড",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২২; হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা; বিসিআইসি কলেজ, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "বিজ্ঞানী মেন্ডেলিফের প্রথম পর্যায় সারণিতে কলাম সংখ্যা কতটি ছিল?",
-      "options": [
-        "18",
-        "12",
-        "8",
-        "7"
-      ],
-      "answer": "8",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৫; দি. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "মেন্ডেলিফের পর্যায় সারণিতে কতটি আনুভূমিক সারি ছিল?",
-      "options": [
-        "7",
-        "8",
-        "12",
-        "18"
-      ],
-      "answer": "12",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২২"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "IUPAC কর্তৃক স্বীকৃত মৌলের সংখ্যা কতটি?",
-      "options": [
-        "98",
-        "112",
-        "114",
-        "118"
-      ],
-      "answer": "118",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ১৭"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "২য় পর্যায়ের সর্বশেষ মৌল কোনটি?",
-      "options": [
-        "He",
-        "Ne",
-        "Ar",
-        "Kr"
-      ],
-      "answer": "Ne",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "সালফারের সাথে নিচের কোন মৌলের ধর্মের মিল বিদ্যমান?",
-      "options": [
-        "N",
-        "C",
-        "Si",
-        "O"
-      ],
-      "answer": "O",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অ্যাকটিনাইড সারির মৌলগুলো কোন পর্যায়ে অবস্থিত?",
-      "options": [
-        "৪র্থ",
-        "৫ম",
-        "৬ষ্ঠ",
-        "৭ম"
-      ],
-      "answer": "৭ম",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "ল্যান্থানাইড সারিতে কতটি মৌল বিদ্যমান?",
-      "options": [
-        "12 টি",
-        "14 টি",
-        "15 টি",
-        "18 টি"
-      ],
-      "answer": "15 টি",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২৬; দি. বো. ২২"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অ্যাকটিনাইড সারির মৌলসমূহের পারমাণবিক সংখ্যা হলো—",
-      "options": [
-        "104–118",
-        "89–103",
-        "74–88",
-        "57–71"
-      ],
-      "answer": "89–103",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২৪; বিসিআইসি কলেজ, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অ্যাকটিনাইড সারির মৌলের সংখ্যা কত?",
-      "options": [
-        "32",
-        "30",
-        "18",
-        "15"
-      ],
-      "answer": "15",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২২"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন গ্রুপে মৌলের সংখ্যা কম?",
-      "options": [
-        "12",
-        "13",
-        "14",
-        "15"
-      ],
-      "answer": "12",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২২"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণিতে কতটি গ্রুপ আছে?",
-      "options": [
-        "7",
-        "9",
-        "18",
-        "20"
-      ],
-      "answer": "18",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৩; সি. বো. ১৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণিতে কতটি পর্যায় আছে?",
-      "options": [
-        "6",
-        "7",
-        "8",
-        "9"
-      ],
-      "answer": "7",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণির কোন গ্রুপে মৌল সংখ্যা সর্বাধিক?",
-      "options": [
-        "3",
-        "13",
-        "15",
-        "18"
-      ],
-      "answer": "3",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২৬; কু. বো. ২৩; ঢাকা রেসিডেনসিয়াল মডেল কলেজ; বিসিআইসি কলেজ, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণির গ্রুপ-3 এ মৌলের সংখ্যা কত?",
-      "options": [
-        "4",
-        "6",
-        "7",
-        "32"
-      ],
-      "answer": "32",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২৫; চ. বো. ২৩; কু. বো. ২০; রাজউক উত্তরা মডেল কলেজ, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "গ্রুপ-17 এ কতটি মৌল বিদ্যমান?",
-      "options": [
-        "4",
-        "5",
-        "6",
-        "7"
-      ],
-      "answer": "6",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণিতে ৬ষ্ঠ পর্যায়ে কতটি মৌল আছে?",
-      "options": [
-        "2",
-        "8",
-        "18",
-        "32"
-      ],
-      "answer": "32",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণির ৫ম পর্যায়ে মৌলের সংখ্যা কতটি?",
-      "options": [
-        "8",
-        "16",
-        "18",
-        "32"
-      ],
-      "answer": "18",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "লিথিয়াম পর্যায় সারণির কোন পর্যায়ে অবস্থিত?",
-      "options": [
-        "২য়",
-        "৩য়",
-        "৪র্থ",
-        "৫ম"
-      ],
-      "answer": "২য়",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২৩; সিলেট ক্যাডেট কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "আয়রন পর্যায় সারণির কোন পর্যায়ে অবস্থিত?",
-      "options": [
-        "২য়",
-        "৩য়",
-        "৪র্থ",
-        "৫ম"
-      ],
-      "answer": "৪র্থ",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২৪; কু. বো. ২১; ঢা. বো. ১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "চতুর্থ পর্যায়ের মৌল কোনটি?",
-      "options": [
-        "Mg",
-        "Cl",
-        "Cr",
-        "Sr"
-      ],
-      "answer": "Cr",
-      "explanation": null,
-      "reference": [
-        "য. বো. ১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পটাশিয়াম পর্যায় সারণির কোন পর্যায়ে অবস্থিত?",
-      "options": [
-        "2",
-        "3",
-        "4",
-        "5"
-      ],
-      "answer": "4",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "A মৌলটি সারণির কোন পর্যায়ে অবস্থান করছে?",
-      "options": [
-        "6",
-        "4",
-        "3",
-        "2"
-      ],
-      "answer": "4",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ১৭"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির একটি পর্যায়ের খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "K",
-          "$A$",
-          "Sc",
-          "Ti",
-          "V"
-        ],
-        "rows": []
-      },
-      "bottomContent": "এটি পর্যায় সারণির একটি পর্যায়ের খণ্ডিত অংশ।"
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: অ্যাডিনোসিন ও তিনটি ফসফেট গ্রুপের গঠন",
+      "table": null,
+      "bottomContent": null
     },
     {
       "type": "SINGLE",
-      "question": "$_{14}Z$ [Z প্রতীকী অর্থে ব্যবহৃত হয়] মৌলটির পর্যায়—",
+      "question": "5 মোল ATP অণুর প্রান্তীয় ফসফেট গ্রুপে কী পরিমাণ শক্তি জমা থাকে?",
       "options": [
-        "1",
-        "2",
+        "৭৫.৪ কিলোক্যালরি",
+        "৩০.৫৫ কিলোক্যালরি",
+        "৩৬.৫ কিলোক্যালরি",
+        "২৯.৪ কিলোক্যালরি"
+      ],
+      "answer": "৩৬.৫ কিলোক্যালরি",
+      "explanation": null,
+      "reference": [
+        "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "দিনের কোন সময়ে পাতায় বেশি শর্করা জমা হয়?",
+      "options": [
+        "সকালে",
+        "দুপুরে",
+        "বিকেলে",
+        "ভোরবেলায়"
+      ],
+      "answer": "বিকেলে",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২০২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "দূর্বা ঘাসের শর্করা তৈরির প্রধান স্থান কোনটি?",
+      "options": [
+        "ফুল",
+        "মেসোফিল টিস্যু",
+        "মূল",
+        "জাইলেম টিস্যু"
+      ],
+      "answer": "মেসোফিল টিস্যু",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "উদ্ভিদের খাদ্য প্রস্তুতের প্রক্রিয়াকে কী বলে?",
+      "options": [
+        "ফটোলাইসিস",
+        "ফটোফসফোরাইলেশন",
+        "সালোকসংশ্লেষণ",
+        "শ্বসন"
+      ],
+      "answer": "সালোকসংশ্লেষণ",
+      "explanation": null,
+      "reference": [],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "$C_6H_{12}O_6 \\xrightarrow{\\text{এনজাইম}} 2C_2H_5OH + 2CO_2 + \\text{শক্তি}$ বিক্রিয়াটি কোন জীবে সংঘটিত হয়?",
+      "options": [
+        "ইস্ট",
+        "ঘাস",
+        "আমগাছ",
+        "হরিণ"
+      ],
+      "answer": "ইস্ট",
+      "explanation": null,
+      "reference": [
+        "ভোলা সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অক্সিডেটিভ ফসফোরাইলেশন হচ্ছে—",
+      "options": [
+        "শ্বসনে NADH এর উৎপাদন",
+        "শ্বসনে ATP এর উৎপাদন",
+        "সালোকসংশ্লেষণে NADPH এর উৎপাদন",
+        "সালোকসংশ্লেষণে ATP এর উৎপাদন"
+      ],
+      "answer": "শ্বসনে ATP এর উৎপাদন",
+      "explanation": null,
+      "reference": [
+        "ময়মনসিংহ গার্লস ক্যাডেট কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পাতার মেসোফিল কোষের অম্লত্ব বৃদ্ধি পায় কোনটির কারণে?",
+      "options": [
+        "পটাশিয়াম",
+        "কার্বন-ডাই-অক্সাইড",
+        "এনজাইম",
+        "অক্সিজেন"
+      ],
+      "answer": "কার্বন-ডাই-অক্সাইড",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২০২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "মূল কর্তৃক শোষিত পানির সর্বশেষ গন্তব্য কোনটি?",
+      "options": [
+        "এপিডার্মিস",
+        "সিভনল",
+        "এন্ডোডার্মিস",
+        "মেসোফিল টিস্যু"
+      ],
+      "answer": "মেসোফিল টিস্যু",
+      "explanation": null,
+      "reference": [
+        "সিলেট ক্যাডেট কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটিতে সালোকসংশ্লেষণের হার বেশি?",
+      "options": [
+        "মুথা ঘাস",
+        "অ্যামারান্থাস",
+        "দুর্বাঘাস",
+        "কচুরিপানা"
+      ],
+      "answer": "কচুরিপানা",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২০২১",
+        "সকল বোর্ড ২০১৮",
+        "বিসিআইসি কলেজ, ঢাকা; নি. প. ২০২৫",
+        "আল-আমিন একাডেমি স্কুল এন্ড কলেজ, চাঁদপুর; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "বায়ুমণ্ডলে শতকরা কত পরিমাণে $CO_2$ বিদ্যমান থাকে?",
+      "options": [
+        "০.০০০৩",
+        "০.০০৩",
+        "০.০৩",
+        "০.৩"
+      ],
+      "answer": "০.০৩",
+      "explanation": null,
+      "reference": [],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন উদ্ভিদে সালোকসংশ্লেষণের হার অপেক্ষাকৃত বেশি?",
+      "options": [
+        "জলজ",
+        "স্থলজ",
+        "মরুজ",
+        "মেরুজ"
+      ],
+      "answer": "জলজ",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২০১৭"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পানিতে শতকরা কত ভাগ $CO_2$ থাকে?",
+      "options": [
+        "০.৩%",
+        "০.০৩%",
+        "২০.৯৫%",
+        "০.০৩৩%"
+      ],
+      "answer": "০.৩%",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২০২৬",
+        "সি. বো., ব. বো. ২০২১",
+        "য. বো. ২০১৯",
+        "কু. বো. ২০১৬",
+        "দি. বো. ২০১৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ব্ল্যাকম্যান কত সালে সালোকসংশ্লেষণ প্রক্রিয়াকে দুটি পর্যায়ে ভাগ করেন?",
+      "options": [
+        "১৯০৫",
+        "১৯১৫",
+        "১৯২০",
+        "১৯২৫"
+      ],
+      "answer": "১৯০৫",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০২১",
+        "রা. বো. ২০১৭",
+        "ঘাটাইল ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, টাঙ্গাইল"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি সালোকসংশ্লেষণের উপজাত দ্রব্য?",
+      "options": [
+        "$CO_2$",
+        "ATP",
+        "$C_6H_{12}O_6$",
+        "$O_2$"
+      ],
+      "answer": "$O_2$",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২০২৩",
+        "মনিপুর উচ্চ বিদ্যালয় ও কলেজ, ঢাকা"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটি অ্যাডিনোসিন ডাইফসফেট?",
+      "options": [
+        "AMP",
+        "ADP",
+        "$AD_2P$",
+        "$ADP_2$"
+      ],
+      "answer": "ADP",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২০২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সালোকসংশ্লেষণের আলোক পর্যায়ে কী ঘটে?",
+      "options": [
+        "পানি জারিত হয়ে অক্সিজেন উৎপন্ন হয়",
+        "$NADH_2$ ও $FADH_2$ জারিত হয়",
+        "কার্বন ডাইঅক্সাইড বিজারিত হয়ে শর্করা উৎপন্ন হয়",
+        "অক্সিডেটিভ ফসফোরাইলেশন এর ফলে শক্তি (ATP) উৎপন্ন হয়"
+      ],
+      "answer": "পানি জারিত হয়ে অক্সিজেন উৎপন্ন হয়",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২০২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সালোকসংশ্লেষণের সময় পানি হতে নির্গত প্রোটন ও ইলেকট্রন কোথায় ব্যবহৃত হয়?",
+      "options": [
+        "ATP হতে ADP তৈরিতে",
+        "NADP হতে $NADPH_2$ তৈরিতে",
+        "FAD হতে $FADH_2$ তৈরিতে",
+        "GDP হতে GTP তৈরিতে"
+      ],
+      "answer": "NADP হতে $NADPH_2$ তৈরিতে",
+      "explanation": null,
+      "reference": [
+        "ঝিনাইদহ ক্যাডেট কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "আলোক নিরপেক্ষ পর্যায়ে নিচের কোনটি বিজারিত হয়ে কার্বোহাইড্রেটে পরিণত হয়?",
+      "options": [
+        "$O_2$",
+        "$H_2O$",
+        "NADPH",
+        "$CO_2$"
+      ],
+      "answer": "$CO_2$",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ফটোলাইসিস প্রক্রিয়ায় কোনটি বিয়োজিত হয়?",
+      "options": [
+        "পানি",
+        "সূর্যের আলো",
+        "অক্সিজেন",
+        "হাইড্রোজেন"
+      ],
+      "answer": "পানি",
+      "explanation": null,
+      "reference": [
+        "বরিশাল সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "শর্করা জাতীয় খাদ্যের মধ্যে সৌরশক্তি কীরূপে সঞ্চিত থাকে?",
+      "options": [
+        "গতিশক্তি",
+        "স্থিতিশক্তি",
+        "তাপশক্তি",
+        "আলোকশক্তি"
+      ],
+      "answer": "স্থিতিশক্তি",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "হ্যাচ ও স্ল্যাক কত সালে $CO_2$ বিজারণের গতিপথ আবিষ্কার করেন?",
+      "options": [
+        "১৯৫০",
+        "১৯৫৫",
+        "১৯৬০",
+        "১৯৬৬"
+      ],
+      "answer": "১৯৬৬",
+      "explanation": null,
+      "reference": [
+        "জালালাবাদ ক্যান্টনমেন্ট পাবলিক স্কুল এন্ড কলেজ, সিলেট"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "হ্যাচ ও স্ল্যাক চক্রে প্রথম স্থায়ী পদার্থ কোনটি?",
+      "options": [
+        "কিটো এসিড",
+        "অক্সালো এসিটিক এসিড",
+        "পাইরুভিক এসিড",
+        "ফসফোগ্লিসারিক এসিড"
+      ],
+      "answer": "অক্সালো এসিটিক এসিড",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোন উদ্ভিদটির প্রথম স্থায়ী যৌগটি অক্সালো এসিটিক এসিড?",
+      "options": [
+        "অ্যামার‍্যান্থাস",
+        "সূর্যমুখী",
+        "টমেটো",
+        "পাট"
+      ],
+      "answer": "অ্যামার‍্যান্থাস",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২০২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন উদ্ভিদে শর্করা উৎপাদন বেশি হয়?",
+      "options": [
+        "ধান",
+        "ভুট্টা",
+        "নিটাম",
+        "কচুরিপানা"
+      ],
+      "answer": "কচুরিপানা",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২০২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "$C_3$-উদ্ভিদের প্রথম স্থায়ী যৌগ কোনটি?",
+      "options": [
+        "ল্যাকটিক এসিড",
+        "পাইরুভিক এসিড",
+        "ফসফোগ্লিসারিক এসিড",
+        "অক্সালো এসিটিক এসিড"
+      ],
+      "answer": "ফসফোগ্লিসারিক এসিড",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০১৯",
+        "কু. বো. ২০১৭",
+        "রাজউক উত্তরা মডেল কলেজ, ঢাকা"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ভুট্টা কোন ধরনের উদ্ভিদ?",
+      "options": [
+        "$C_4$",
+        "$C_3$",
+        "CAM",
+        "নগ্নবীজী"
+      ],
+      "answer": "$C_4$",
+      "explanation": null,
+      "reference": [
+        "রাজশাহী ক্যাডেট কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "$C_4$ গতিপথের প্রথম স্থায়ী পদার্থ হলো—",
+      "options": [
+        "কিটো এসিড",
+        "অক্সালো অ্যাসিটিক এসিড",
+        "রাইবুলোজ-১, ৫- ডাইফসফেট",
+        "ডাই হাইড্রক্সি অ্যাসিটোন ফসফেট"
+      ],
+      "answer": "অক্সালো অ্যাসিটিক এসিড",
+      "explanation": null,
+      "reference": [],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন উদ্ভিদে প্রথম স্থায়ী পদার্থ ফসফোগ্লিসারিক এসিড?",
+      "options": [
+        "আখ",
+        "ভুট্টা",
+        "কাঁঠাল",
+        "মুথাঘাস"
+      ],
+      "answer": "কাঁঠাল",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০২১",
+        "আল-আমিন একাডেমি স্কুল এন্ড কলেজ, চাঁদপুর; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অক্সালো এসিটিক এসিড কত কার্বনবিশিষ্ট?",
+      "options": [
         "3",
-        "4"
-      ],
-      "answer": "3",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অক্সিজেন পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
-      "options": [
-        "2",
-        "6",
-        "8",
-        "16"
-      ],
-      "answer": "16",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২০"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নাইট্রোজেন পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
-      "options": [
-        "15",
-        "9",
-        "7",
-        "5"
-      ],
-      "answer": "15",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২৩; রা. বো. ২২; এ. কে. স্কুল এন্ড কলেজ, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণিতে ফসফরাসের অবস্থান কোন গ্রুপে?",
-      "options": [
-        "গ্রুপ–17",
-        "গ্রুপ–15",
-        "গ্রুপ–14",
-        "গ্রুপ–13"
-      ],
-      "answer": "গ্রুপ–15",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ১৭"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণিতে Al এর অবস্থান কোন গ্রুপে?",
-      "options": [
-        "11",
-        "13",
-        "15",
-        "17"
-      ],
-      "answer": "13",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন মৌলদ্বয় পর্যায় সারণির একই গ্রুপে অবস্থিত?",
-      "options": [
-        "Be, Mg",
-        "B, C",
-        "Na, Ca",
-        "O, F"
-      ],
-      "answer": "Be, Mg",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "স্ক্যান্ডিয়ামের সর্বশেষ শক্তিস্তরের সঠিক ইলেকট্রন বিন্যাস কোনটি?",
-      "options": [
-        "$3s^23p^63d^4s^1$",
-        "$3s^23p^63d^34s^2$",
-        "$3s^23p^63d^24s^2$",
-        "$3s^23p^63d^14s^2$"
-      ],
-      "answer": "$3s^23p^63d^14s^2$",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "$X \\rightarrow 1s^2 2s^2 2p^6 3s^2 3p^6 3d^5 4s^1$ মৌলটি পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
-      "options": [
-        "গ্রুপ-14",
-        "গ্রুপ-6",
-        "গ্রুপ-5",
-        "গ্রুপ-1"
-      ],
-      "answer": "গ্রুপ-6",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ২২; সি. বো. ১৭; দি. বো. ১৬; সামসুল হক খান স্কুল অ্যান্ড কলেজ, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "X মৌলটি ক্লোরিনের সাথে মিলে $XCl_2$ সংকেতবিশিষ্ট যৌগ তৈরি করে, যা উচ্চ গলনাঙ্কবিশিষ্ট কঠিন পদার্থ। X যৌগটি পর্যায় সারণির কোন মৌলের সাথে একই গ্রুপে থাকবে?",
-      "options": [
-        "Na",
-        "Mg",
-        "Al",
-        "Si"
-      ],
-      "answer": "Mg",
-      "explanation": null,
-      "reference": [
-        "কুমিল্লা ক্যাডেট কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "$Z = .....ns^2(n-1)d^1$ হলে, পর্যায় সারণিতে Z এর অবস্থান কোন গ্রুপে? [Z প্রতীকী অর্থে ব্যবহৃত]",
-      "options": [
-        "15",
+        "4",
         "5",
-        "3",
-        "2"
-      ],
-      "answer": "3",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৩; গভ. মুসলিম হাই স্কুল, চট্টগ্রাম; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "একটি মৌলের ইলেকট্রন বিন্যাস— $1s^2 2s^2 2p^6 3s^2 3p^6 3d^{10} 4s^2 4p^6 4d^{10} 5s^2$ মৌলটি কোন গ্রুপের?",
-      "options": [
-        "02",
-        "04",
-        "12",
-        "14"
-      ],
-      "answer": "12",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি 14 নং গ্রুপের মৌল?",
-      "options": [
-        "Ca",
-        "Cl",
-        "Si",
-        "K"
-      ],
-      "answer": "Si",
-      "explanation": null,
-      "reference": [
-        "রাজউক উত্তরা মডেল কলেজ, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "‘X’$\\rightarrow 1s^22s^22p^63s^23p^63d^24s^2$ মৌলটি পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
-      "options": [
-        "Group-2",
-        "Group-4",
-        "Group-10",
-        "Group-12"
-      ],
-      "answer": "Group-4",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "Ni পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
-      "options": [
-        "2",
-        "4",
-        "10",
-        "12"
-      ],
-      "answer": "10",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২৫; কু. বো. ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "Ti মৌলটি পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
-      "options": [
-        "2",
-        "4",
-        "10",
-        "14"
+        "6"
       ],
       "answer": "4",
       "explanation": null,
       "reference": [
-        "দি. বো. ২২; পাবনা জিলা স্কুল; নি. প. ২৫"
+        "য. বো. ২০২৩"
       ],
       "statements": [],
       "context": null,
@@ -1095,86 +867,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "ম্যাঙ্গানিজ পর্যায় সারণির কত নম্বর গ্রুপে অবস্থিত?",
+      "question": "নিচের কোনটি $C_3$ উদ্ভিদ?",
       "options": [
-        "2",
-        "5",
-        "7",
-        "17"
+        "আখ",
+        "গম",
+        "ভুট্টা",
+        "মুথাঘাস"
       ],
-      "answer": "7",
+      "answer": "গম",
       "explanation": null,
       "reference": [
-        "রা. বো. ২৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "24 পারমাণবিক সংখ্যা বিশিষ্ট মৌলটির অবস্থান পর্যায় সারণির কোন গ্রুপে?",
-      "options": [
-        "6",
-        "8",
-        "10",
-        "12"
-      ],
-      "answer": "6",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ২৪"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "একটি মৌলের ইলেকট্রন বিন্যাস হচ্ছে 2, 8, 8, 1; পর্যায় সারণিতে মৌলটির অবস্থান হলো—",
-      "options": [
-        "৪র্থ পর্যায় এবং প্রথম গ্রুপ",
-        "৩য় পর্যায় এবং প্রথম গ্রুপ",
-        "৬ষ্ঠ পর্যায় এবং দ্বিতীয় গ্রুপ",
-        "৪র্থ পর্যায় এবং তৃতীয় গ্রুপ"
-      ],
-      "answer": "৪র্থ পর্যায় এবং প্রথম গ্রুপ",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ১৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণিতে $_{23}\\text{V}$ মৌলটির অবস্থান কোথায়?",
-      "options": [
-        "পর্যায় 3, গ্রুপ 12",
-        "পর্যায় 4, গ্রুপ 5",
-        "পর্যায় 4, গ্রুপ 15",
-        "পর্যায় 4, গ্রুপ 2"
-      ],
-      "answer": "পর্যায় 4, গ্রুপ 5",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ১৬; লালমনিরহাট সরকারি বালিকা উচ্চ বিদ্যালয়"
+        "ঢা. বো. ২০২৬"
       ],
       "statements": [],
       "context": null,
@@ -1187,17 +890,18 @@
     },
     {
       "type": "SINGLE",
-      "question": "‘A’ মৌলটির পারমাণবিক সংখ্যা 26, পর্যায় সারণিতে মৌলটির অবস্থান কোথায়?",
+      "question": "নিচের কোন তরঙ্গদৈর্ঘ্যের আলোতে সালোকসংশ্লেষণ ভালো হয়?",
       "options": [
-        "চতুর্থ পর্যায়, গ্রুপ-8",
-        "চতুর্থ পর্যায়, গ্রুপ-9",
-        "পঞ্চম পর্যায়, গ্রুপ-7",
-        "পঞ্চম পর্যায়, গ্রুপ-10"
+        "360 nm",
+        "420 nm",
+        "560 nm",
+        "860 nm"
       ],
-      "answer": "চতুর্থ পর্যায়, গ্রুপ-8",
+      "answer": "420 nm",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ১৬"
+        "ব. বো. ২০২০",
+        "সৃষ্টি একাডেমিক স্কুল, টাঙ্গাইল"
       ],
       "statements": [],
       "context": null,
@@ -1210,17 +914,18 @@
     },
     {
       "type": "SINGLE",
-      "question": "পর্যায় সারণিতে সালফারের অবস্থান—",
+      "question": "সালোকসংশ্লেষণ কত ন্যানোমিটার তরঙ্গদৈর্ঘ্য বিশিষ্ট আলোতে সবচেয়ে ভালো হয়?",
       "options": [
-        "৩য় পর্যায় ও গ্রুপ 16",
-        "৪র্থ পর্যায় ও গ্রুপ 16",
-        "৫ম পর্যায় ও গ্রুপ 15",
-        "৭ম পর্যায় ও গ্রুপ 15"
+        "৩০০-৪৬০ nm",
+        "৪০০-৪৮০ nm",
+        "৫০০-৫৬০ nm",
+        "৬০০-৬৬০ nm"
       ],
-      "answer": "৩য় পর্যায় ও গ্রুপ 16",
+      "answer": "৪০০-৪৮০ nm",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ১৫"
+        "কু. বো. ২০২৫, ২০২৩",
+        "ফেনী গার্লস ক্যাডেট কলেজ; নি. প. ২০২৫"
       ],
       "statements": [],
       "context": null,
@@ -1233,17 +938,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "তৃতীয় পর্যায়ের 16 নং শ্রেণির মৌলটির উত্তেজিত অবস্থায় যোজ্যতা শক্তি স্তরে সর্বোচ্চ কতটি বিজোড় ইলেকট্রন থাকতে পারে?",
+      "question": "কোনটির উপস্থিতিতে সালোকসংশ্লেষণ প্রক্রিয়া বন্ধ হয়ে যায়?",
       "options": [
-        "2",
-        "4",
-        "6",
-        "8"
+        "ইথেন",
+        "হাইড্রোজেন সালফাইড",
+        "ক্লোরিন",
+        "নাইট্রাস অক্সাইড"
       ],
-      "answer": "6",
+      "answer": "হাইড্রোজেন সালফাইড",
       "explanation": null,
       "reference": [
-        "চ. বো. ১৬"
+        "রাজউক উত্তরা মডেল কলেজ, ঢাকা"
       ],
       "statements": [],
       "context": null,
@@ -1256,17 +961,18 @@
     },
     {
       "type": "SINGLE",
-      "question": "পর্যায় সারণির মূল ভিত্তি কী?",
+      "question": "কোন আলোতে সালোকসংশ্লেষণ ভালো হয়?",
       "options": [
-        "ইলেকট্রন সংখ্যা",
-        "ইলেকট্রন বিন্যাস",
-        "পারমাণবিক সংখ্যা",
-        "পারমাণবিক ভরসংখ্যা"
+        "সবুজ, লাল",
+        "নীল, লাল",
+        "হলুদ, নীল",
+        "সবুজ, নীল"
       ],
-      "answer": "ইলেকট্রন বিন্যাস",
+      "answer": "নীল, লাল",
       "explanation": null,
       "reference": [
-        "ম. বো. ২২"
+        "ঢা. বো. ২০২৩",
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
       ],
       "statements": [],
       "context": null,
@@ -1279,17 +985,40 @@
     },
     {
       "type": "SINGLE",
-      "question": "$Cr^{3+}$ আয়নে কতটি ইলেকট্রন আছে?",
+      "question": "শ্বসনের হার কোথায় বেশি?",
       "options": [
-        "21",
-        "24",
-        "27",
-        "28"
+        "মূল ও কান্ডের অগ্রভাগে",
+        "পাতার নিম্নপৃষ্ঠে",
+        "ভ্রূণে",
+        "কান্ডে"
       ],
-      "answer": "21",
+      "answer": "মূল ও কান্ডের অগ্রভাগে",
       "explanation": null,
       "reference": [
-        "কু. বো. ২১"
+        "বিসিআইসি কলেজ, ঢাকা; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পাতার মেসোফিল টিস্যুর কোষের অম্লত্ব বেড়ে যায় কোনটির কারণে?",
+      "options": [
+        "$CO_2$ এর মাত্রা খুব বেশি বেড়ে গেলে",
+        "$O_2$ এর বেশি মাত্রা খুব কমে গেলে",
+        "খুব বেশি ক্লোরোপ্লাস্টের উপস্থিতিতে",
+        "এনজাইমের বেশি ঘাটতি থাকলে"
+      ],
+      "answer": "$CO_2$ এর মাত্রা খুব বেশি বেড়ে গেলে",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২০২২"
       ],
       "statements": [],
       "context": null,
@@ -1302,63 +1031,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "$Fe^{2+}$ এর ইলেকট্রন বিন্যাস কোনটি সঠিক?",
+      "question": "কোন আলোক বর্ণালিতে সালোকসংশ্লেষণ হার বেশি হয়?",
       "options": [
-        "$1s^22s^22p^63s^23p^63d^64s^2$",
-        "$1s^22s^22p^63s^23p^64s^23d^4$",
-        "$1s^22s^22p^63s^23p^63d^84s^2$",
-        "$1s^22s^22p^63s^23p^63d^6$"
+        "লাল",
+        "হলুদ",
+        "সবুজ",
+        "গোলাপি"
       ],
-      "answer": "$1s^22s^22p^63s^23p^63d^6$",
+      "answer": "লাল",
       "explanation": null,
       "reference": [
-        "সি. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "মনে কর একটি মৌলের সুস্থিত আয়ন $A^{2+}$ এর ইলেকট্রন বিন্যাস— $1s^2 2s^2 2p^6 3s^2 3p^6$ মৌলের গ্রুপ কোনটি?",
-      "options": [
-        "2",
-        "6",
-        "8",
-        "10"
-      ],
-      "answer": "2",
-      "explanation": null,
-      "reference": [
-        "সি.বো. ১৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোনটি অধাতু?",
-      "options": [
-        "হাইড্রোজেন",
-        "লিথিয়াম",
-        "জিঙ্ক",
-        "সিলভার"
-      ],
-      "answer": "হাইড্রোজেন",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২৪"
+        "ঢা. বো. ২০২৬"
       ],
       "statements": [],
       "context": null,
@@ -1371,17 +1054,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "ইলেকট্রন বিন্যাসের নিয়ম অনুসারে গ্রুপ নির্ণয়ে কোন মৌলটি ব্যতিক্রম?",
+      "question": "সালোকসংশ্লেষণের পরিমাণ বেশি মাত্রায় কমে যেতে দেখা যায় কোনটির অভাবে?",
       "options": [
-        "He",
-        "Al",
-        "K",
-        "Cu"
+        "সোডিয়াম",
+        "ক্যালসিয়াম",
+        "ম্যাগনেসিয়াম",
+        "পটাসিয়াম"
       ],
-      "answer": "He",
+      "answer": "পটাসিয়াম",
       "explanation": null,
       "reference": [
-        "ব. বো. ২২"
+        "ব. বো. ২০২৪"
       ],
       "statements": [],
       "context": null,
@@ -1394,40 +1077,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "একটি মৌলের ইলেকট্রন বিন্যাস: $1s^2 2s^2 2p^6 3s^2 3p^5$। এই মৌলটির প্রকৃতি হবে—",
+      "question": "পাতার বয়স বাড়ার সাথে ক্লোরোপ্লাস্টের সম্পর্ক কী?",
       "options": [
-        "ধাতব",
-        "অধাতব",
-        "মেটালয়েড",
-        "নিষ্ক্রিয় গ্যাস"
+        "সংখ্যায় বেশি হবে",
+        "কম সংখ্যক হবে",
+        "অপরিবর্তিত থাকবে",
+        "কার্যকারিতা কমে যাবে"
       ],
-      "answer": "অধাতব",
+      "answer": "সংখ্যায় বেশি হবে",
       "explanation": null,
       "reference": [
-        "সেন্ট যোসেফ উচ্চ মাধ্যমিক বিদ্যালয়, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোনটি ধাতু ও অধাতুর বৈশিষ্ট্য বহন করে?",
-      "options": [
-        "ফসফরাস",
-        "সিলিকন",
-        "সালফার",
-        "ফ্লোরিন"
-      ],
-      "answer": "সিলিকন",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ১৬"
+        "কু. বো. ২০২৩"
       ],
       "statements": [],
       "context": null,
@@ -1440,17 +1100,21 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোনটি অপধাতু?",
+      "question": "সালোকসংশ্লেষণের জন্য পরিমিত তাপমাত্রা কত?",
       "options": [
-        "C",
-        "Si",
-        "P",
-        "As"
+        "২০° সে. – ৩৫° সে.",
+        "২০° সে. – ৪৫° সে.",
+        "২২° সে. – ৩৫° সে.",
+        "২২° সে. – ৪৫° সে."
       ],
-      "answer": "Si",
+      "answer": "২২° সে. – ৩৫° সে.",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ২১"
+        "দি. বো. ২০২৬, ২০২৫",
+        "রা. বো. ২০২৪",
+        "য. বো. ২০২২",
+        "চ. বো., য. বো. ২০২০",
+        "ঢা. বো. ২০১৯"
       ],
       "statements": [],
       "context": null,
@@ -1463,17 +1127,22 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন মৌলটির ধাতব বৈশিষ্ট্য সর্বাধিক?",
+      "question": "শ্বসনের জন্য উত্তম তাপমাত্রা কোনটি?",
       "options": [
-        "Al",
-        "Si",
-        "P",
-        "Mg"
+        "২০° – ২৫° সে.",
+        "২০° – ৪৫° সে.",
+        "২৫° – ৩০° সে.",
+        "৩০° – ৩৪° সে."
       ],
-      "answer": "Mg",
+      "answer": "২০° – ৪৫° সে.",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ২৬; রা. বো. ১৯"
+        "সি. বো. ২০২৬, ২০২৪",
+        "য. বো. ২০২২",
+        "চ. বো., য. বো. ২০২০",
+        "ঢা. বো. ২০১৯",
+        "ঢাকা রেসিডেনসিয়াল মডেল কলেজ; নি. প. ২০২৫",
+        "চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ; নি. প. ২০২৫"
       ],
       "statements": [],
       "context": null,
@@ -1486,362 +1155,130 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন মৌলটির ধাতব ধর্ম বেশি?",
+      "question": "শ্বসনের অভ্যন্তরীণ প্রভাবক কোনটি?",
       "options": [
-        "Na",
-        "Mg",
-        "Ca",
-        "K"
-      ],
-      "answer": "K",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২২; সকল বোর্ড ১৮"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি বেশি সক্রিয়?",
-      "options": [
-        "O",
-        "N",
-        "P",
-        "F"
-      ],
-      "answer": "F",
-      "explanation": null,
-      "reference": [
-        "জয়পুরহাট গার্লস ক্যাডেট কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোন মৌলটির আকার সবচেয়ে ছোট?",
-      "options": [
-        "Mg",
-        "Al",
-        "Ca",
-        "K"
-      ],
-      "answer": "Al",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৫; ম. বো., কু. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোনটির আকার সবচেয়ে বড়?",
-      "options": [
-        "Na",
-        "$Na^+$",
-        "$Mg^{2+}$",
-        "$Al^{3+}$"
-      ],
-      "answer": "Na",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন ক্যাটায়নটির আকার সবচেয়ে ছোট?",
-      "options": [
-        "$Na^+$",
-        "$K^+$",
-        "$Mg^{2+}$",
-        "$Al^{3+}$"
-      ],
-      "answer": "$Al^{3+}$",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২৪; ঢা. বো. ২৩; দি. বো. ২২; ঢাকা রেসিডেনসিয়াল মডেল কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটির আয়নিক ব্যাসার্ধ সবচেয়ে ছোট?",
-      "options": [
-        "$S^{2-}$",
-        "$F^-$",
-        "$Na^+$",
-        "$Mg^{2+}$"
-      ],
-      "answer": "$Mg^{2+}$",
-      "explanation": null,
-      "reference": [
-        "ময়মনসিংহ গার্লস ক্যাডেট কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন মৌলের আকার ছোট?",
-      "options": [
-        "Si",
-        "Al",
-        "O",
-        "C"
-      ],
-      "answer": "O",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২২"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "$Na^+, Mg^{2+}$ এবং $Al^{3+}$ আয়নগুলোর আকারের সঠিক ক্রম কোনটি?",
-      "options": [
-        "$Al^{3+} > Mg^{2+} > Na^+$",
-        "$Al^{3+} < Mg^{2+} > Na^+$",
-        "$Na^+ < Mg^{2+} > Al^{3+}$",
-        "$Na^+ > Mg^{2+} > Al^{3+}$"
-      ],
-      "answer": "$Na^+ > Mg^{2+} > Al^{3+}$",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটির পারমাণবিক আকারের ক্রম সঠিক?",
-      "options": [
-        "Li > Na > Rb > Cs",
-        "I > Br > Cl > F",
-        "Si > Al > Mg > Na",
-        "N > C > B > Li"
-      ],
-      "answer": "I > Br > Cl > F",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২২"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোন মৌলটির আয়নীকরণ শক্তি সবচেয়ে কম?",
-      "options": [
-        "Na",
-        "Mg",
-        "F",
-        "Ar"
-      ],
-      "answer": "Na",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৬; ঢা. বো. ২৫; ঝিনাইদহ ক্যাডেট কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোনটির আয়নীকরণ শক্তি কম?",
-      "options": [
-        "Li",
-        "K",
-        "Na",
-        "Rb"
-      ],
-      "answer": "Rb",
-      "explanation": null,
-      "reference": [
-        "য. বো. ১৯"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোনটির আয়নীকরণ শক্তি বেশি?",
-      "options": [
-        "Mg",
-        "P",
-        "Si",
-        "Cl"
-      ],
-      "answer": "Cl",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২৫; ব. বো. ২২; রাজশাহী ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন মৌলটির আয়নীকরণ শক্তি বেশি?",
-      "options": [
-        "Na",
-        "K",
-        "Ca",
-        "Mg"
-      ],
-      "answer": "Mg",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটির আয়নীকরণ শক্তি বেশি?",
-      "options": [
-        "Na",
-        "Mg",
-        "Al",
-        "Si"
-      ],
-      "answer": "Si",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ২১; দি. বো. ১৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "ইলেকট্রন আসক্তির মানের ক্ষেত্রে নিচের কোন ক্রমটি সঠিক?",
-      "options": [
-        "B > C > Si > P",
-        "P > Si > C > B",
-        "Si > P > B > C",
-        "C > B > P > Si"
-      ],
-      "answer": "C > B > P > Si",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২৫; ঢাকা রেসিডেনসিয়াল মডেল কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন মৌলটির ইলেকট্রন আসক্তি বেশি?",
-      "options": [
-        "বেরিলিয়াম",
+        "এনজাইম",
         "অক্সিজেন",
-        "বোরন",
-        "নাইট্রোজেন"
+        "পানি",
+        "$CO_2$"
+      ],
+      "answer": "এনজাইম",
+      "explanation": null,
+      "reference": [
+        "কুমিল্লা ক্যাডেট কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটি সালোকসংশ্লেষণের অভ্যন্তরীণ প্রভাবক?",
+      "options": [
+        "পটাশিয়াম",
+        "নাইট্রোজেন",
+        "ম্যাগনেসিয়াম",
+        "লোহা"
+      ],
+      "answer": "পটাশিয়াম",
+      "explanation": null,
+      "reference": [],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সালোকসংশ্লেষণের বাহ্যিক প্রভাবক কোনটি?",
+      "options": [
+        "ক্লোরোফিল",
+        "আলো",
+        "পটাসিয়াম",
+        "এনজাইম"
+      ],
+      "answer": "আলো",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অক্সিজেনবিহীন পরিবেশে কোন প্রক্রিয়াটি সম্পূর্ণরূপে বন্ধ থাকে?",
+      "options": [
+        "প্রস্বেদন",
+        "শ্বসন",
+        "সালোকসংশ্লেষণ",
+        "ফটোলাইসিস"
+      ],
+      "answer": "সালোকসংশ্লেষণ",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২০২৩"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "শ্বসনের অভ্যন্তরীণ প্রভাবক কোনটি?",
+      "options": [
+        "কোষের বয়স",
+        "$CO_2$",
+        "আলো",
+        "$O_2$"
+      ],
+      "answer": "কোষের বয়স",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটি সালোকসংশ্লেষণ প্রক্রিয়ার বাহ্যিক প্রভাবক?",
+      "options": [
+        "অক্সিজেন",
+        "শর্করা",
+        "পটাশিয়াম",
+        "এনজাইম"
       ],
       "answer": "অক্সিজেন",
       "explanation": null,
       "reference": [
-        "সি. বো. ২৫; চ. বো. ২৩; ফৌজদারহাট ক্যাডেট কলেজ, চট্টগ্রাম; নি. প. ২৫"
+        "ঢা. বো. ২০২১"
       ],
       "statements": [],
       "context": null,
@@ -1854,17 +1291,19 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোনটির ইলেকট্রন আসক্তি কম?",
+      "question": "ক্লোরোফিলের প্রধান উপকরণ হচ্ছে—",
       "options": [
-        "B",
-        "C",
-        "Al",
-        "Si"
+        "Ca ও Fe",
+        "Mg ও N",
+        "Na ও Mg",
+        "Fe ও N"
       ],
-      "answer": "Al",
+      "answer": "Mg ও N",
       "explanation": null,
       "reference": [
-        "ম. বো. ২৬"
+        "দি. বো. ২০২৬",
+        "ঢা. বো., য. বো. ২০২৩",
+        "রা. বো. ২০২২"
       ],
       "statements": [],
       "context": null,
@@ -1877,17 +1316,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "নিচের কোন মৌলের ইলেকট্রন আসক্তি সবচেয়ে কম?",
+      "question": "কখন পাতায় বেশি পরিমাণ শর্করা জমা হয়?",
       "options": [
-        "Be",
-        "Ra",
-        "Sr",
-        "Mg"
+        "সকালে",
+        "দুপুরে",
+        "বিকালে",
+        "রাতে"
       ],
-      "answer": "Ra",
+      "answer": "বিকালে",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ২২; রাজউক উত্তরা মডেল কলেজ, ঢাকা; নি. প. ২৫"
+        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা; নি. প. ২০২৫"
       ],
       "statements": [],
       "context": null,
@@ -1900,178 +1339,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "কোন মৌলটি অধিকতর তড়িৎ ঋণাত্মক?",
-      "options": [
-        "N",
-        "O",
-        "F",
-        "Cl"
-      ],
-      "answer": "F",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২৪; ফৌজদারহাট ক্যাডেট কলেজ, চট্টগ্রাম; সিভিল এভিয়েশন স্কুল এন্ড কলেজ, তেজগাঁও, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোন মৌলটির তড়িৎ ঋণাত্মকতা সবচেয়ে বেশি?",
+      "question": "সালোকসংশ্লেষণ প্রক্রিয়ায় কোনটি অনুঘটক হিসেবে কাজ করে?",
       "options": [
         "Mg",
-        "Ca",
-        "Cl",
-        "Al"
-      ],
-      "answer": "Cl",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২৪"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি একটি মৌলের ভৌত ধর্ম?",
-      "options": [
-        "আয়নীকরণ শক্তি",
-        "ইলেকট্রন আসক্তি",
-        "গলনাঙ্ক",
-        "তড়িৎ ঋণাত্মকতা"
-      ],
-      "answer": "গলনাঙ্ক",
-      "explanation": null,
-      "reference": [
-        "রাজশাহী ক্যাডেট কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন মৌলদ্বয় হ্যালোজেন গ্রুপের ধর্ম প্রদর্শন করে?",
-      "options": [
-        "Na, Mg",
-        "F, Cl",
-        "N, O",
-        "P, S"
-      ],
-      "answer": "F, Cl",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২৩"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "ক্ষার ধাতুসমূহের সক্রিয়তার ক্রম কোনটি?",
-      "options": [
-        "Cs>Rb>K>Na",
-        "Rb>K>Na>Cs",
-        "Cs>K>Na>Rb",
-        "Na>K>Cs>Rb"
-      ],
-      "answer": "Cs>Rb>K>Na",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ১৭; চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোনটি মৃৎক্ষার ধাতু?",
-      "options": [
-        "Ar",
-        "Kr",
-        "Sr",
-        "Fr"
-      ],
-      "answer": "Sr",
-      "explanation": null,
-      "reference": [
-        "সি. বো., য. বো. ২৫; য. বো., রা. বো. ২৪; য. বো. ২০; ঝিনাইদহ ক্যাডেট কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি ৫ম পর্যায়ের মৃৎক্ষার ধাতু?",
-      "options": [
-        "Sr",
-        "Rb",
-        "Ba",
-        "Fr"
-      ],
-      "answer": "Sr",
-      "explanation": null,
-      "reference": [
-        "রাজউক উত্তরা মডেল কলেজ, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অবস্থান্তর মৌল কোনটি?",
-      "options": [
-        "Al",
         "K",
-        "Fe",
-        "Rb"
+        "N",
+        "Ca"
       ],
-      "answer": "Fe",
+      "answer": "K",
       "explanation": null,
       "reference": [
-        "কু. বো. ২৫; রা. বো., ব. বো. ২৫; য. বো. ১৭; জয়পুরহাট গার্লস ক্যাডেট কলেজ; মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল; ঢাকা রেসিডেনসিয়াল মডেল কলেজ; নি. প. ২৫"
+        "রংপুর ক্যাডেট কলেজ; নি. প. ২০২৫"
       ],
       "statements": [],
       "context": null,
@@ -2084,17 +1362,39 @@
     },
     {
       "type": "SINGLE",
-      "question": "নিচের কোন গ্রুপে অবস্থান্তর মৌল বিদ্যমান?",
+      "question": "বায়ুতে অক্সিজেনের পরিমাণ শতকরা কত ভাগ?",
       "options": [
-        "গ্রুপ-1",
-        "গ্রুপ-2",
-        "গ্রুপ-3",
-        "গ্রুপ-16"
+        "১৮.৯৫",
+        "২০.৯৫",
+        "২০.৯০",
+        "২৪.৯৫"
       ],
-      "answer": "গ্রুপ-3",
+      "answer": "২০.৯৫",
+      "explanation": null,
+      "reference": [],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সবাত শ্বসনে ১ অণু গ্লুকোজ হতে কী পরিমাণ শক্তি উৎপন্ন হয়?",
+      "options": [
+        "53k Cal/Mole",
+        "56 k Cal/Mole",
+        "683 k Cal/Mole",
+        "686 k Cal/Mole"
+      ],
+      "answer": "686 k Cal/Mole",
       "explanation": null,
       "reference": [
-        "ব. বো. ১৫; ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম; নি. প. ২৫"
+        "ব. বো. ২০২৩",
+        "দি. বো. ২০২১"
       ],
       "statements": [],
       "context": null,
@@ -2107,178 +1407,17 @@
     },
     {
       "type": "SINGLE",
-      "question": "নিচের কোনটি অবস্থান্তর মৌল নয়?",
+      "question": "২ অণু $C_6H_{12}O_6$ জারিত হয়ে অ্যাসিটাইল কো-এ পর্যন্ত নিট কয়টি ATP উৎপন্ন হয়?",
       "options": [
-        "Ni",
-        "Cu",
-        "As",
-        "Mo"
+        "৮",
+        "১৪",
+        "২৮",
+        "৩৮"
       ],
-      "answer": "As",
+      "answer": "২৮",
       "explanation": null,
       "reference": [
-        "দি. বো. ২৪"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "আন্তঃঅবস্থান্তর মৌলগুলো কোন ব্লকের মৌল?",
-      "options": [
-        "s",
-        "p",
-        "d",
-        "f"
-      ],
-      "answer": "f",
-      "explanation": null,
-      "reference": [
-        "বাংলাদেশ বিমান বাহিনী শাহীন কলেজ, শমশেরনগর, মৌলভীবাজার; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "কোন মৌল রঙিন যৌগ তৈরিতে ব্যবহৃত হয়?",
-      "options": [
-        "F",
-        "Si",
-        "Fe",
-        "Al"
-      ],
-      "answer": "Fe",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৫; রাজউক উত্তরা মডেল কলেজ, ঢাকা; সিভিল এভিয়েশন স্কুল এন্ড কলেজ, তেজগাঁও, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "মুদ্রা ধাতু কয়টি?",
-      "options": [
-        "2টি",
-        "3টি",
-        "4টি",
-        "5টি"
-      ],
-      "answer": "3টি",
-      "explanation": null,
-      "reference": [
-        "দি. বো. ২৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "নিচের কোনটি মুদ্রা ধাতু?",
-      "options": [
-        "Ag",
-        "Cs",
-        "Rb",
-        "Sr"
-      ],
-      "answer": "Ag",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ২৬; চ. বো., য. বো., ব. বো. ২৫; সি. বো. ২১; ব. বো. ১৭; ফেনী গার্লস ক্যাডেট কলেজ; ফৌজদারহাট ক্যাডেট কলেজ, চট্টগ্রাম; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "অভিজাত ধাতু কোনটি?",
-      "options": [
-        "Fe",
-        "Zn",
-        "Al",
-        "Au"
-      ],
-      "answer": "Au",
-      "explanation": null,
-      "reference": [
-        "ব. বো. ১৭"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "পর্যায় সারণিতে মুদ্রা ধাতুর অবস্থান কোন গ্রুপে?",
-      "options": [
-        "2",
-        "8",
-        "10",
-        "11"
-      ],
-      "answer": "11",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো. ২৬; কু. বো. ১৯; রাজশাহী ক্যাডেট কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "SINGLE",
-      "question": "চুনের পানিতে $CO_2$ গ্যাস চালনা করলে কোনটির সাদা অধঃক্ষেপ পড়ে?",
-      "options": [
-        "$Ca(OH)_2$",
-        "CaO",
-        "$CaCO_3$",
-        "$Ca(HCO_3)_2$"
-      ],
-      "answer": "$CaCO_3$",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২১"
+        "ব. বো. ২০২৬"
       ],
       "statements": [],
       "context": null,
@@ -2291,17 +1430,245 @@
     },
     {
       "type": "SINGLE",
-      "question": "চুনের পানিতে অতিরিক্ত $CO_2$ যোগ করায় কোন যৌগ উৎপন্ন হওয়ায় স্বচ্ছ দ্রবণ তৈরি হয়?",
+      "question": "সবাত শ্বসনে কতটি ATP উৎপন্ন হয়?",
       "options": [
-        "$CaCO_3$",
-        "CaO",
-        "$Ca(OH)_2$",
-        "$Ca(HCO_3)_2$"
+        "২টি",
+        "১৮টি",
+        "৩২টি",
+        "৩৮টি"
       ],
-      "answer": "$Ca(HCO_3)_2$",
+      "answer": "৩৮টি",
+      "explanation": null,
+      "reference": [],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অবাত শ্বসন ঘটে কোন উদ্ভিদে?",
+      "options": [
+        "ভুট্টা",
+        "ইস্ট",
+        "ফার্ন",
+        "শৈবাল"
+      ],
+      "answer": "ইস্ট",
       "explanation": null,
       "reference": [
-        "য. বো. ২৬"
+        "য. বো. ২০২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোনটিতে শ্বসনে ইথাইল অ্যালকোহল উৎপন্ন হয়?",
+      "options": [
+        "আখ",
+        "সবুজ শৈবাল",
+        "ধান",
+        "ইস্ট"
+      ],
+      "answer": "ইস্ট",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অবাত শ্বসন প্রক্রিয়ায় কোনটি উৎপন্ন হয়?",
+      "options": [
+        "অ্যামাইনো এসিড",
+        "ইথাইল অ্যালকোহল",
+        "পানি",
+        "অক্সিজেন"
+      ],
+      "answer": "ইথাইল অ্যালকোহল",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২০২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অবাত শ্বসনে ১ অণু গ্লুকোজের গ্লাইকোলাইসিসের কত অণু ATP পাওয়া যায়?",
+      "options": [
+        "১",
+        "২",
+        "৩",
+        "৪"
+      ],
+      "answer": "৪",
+      "explanation": null,
+      "reference": [],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অবাত শ্বসনের কোনটি উৎপন্ন হয়?",
+      "options": [
+        "গ্লুকোজ",
+        "ল্যাকটিক অ্যাসিড",
+        "ফরমাল অ্যাসিড",
+        "গ্লাইকোজেন"
+      ],
+      "answer": "ল্যাকটিক অ্যাসিড",
+      "explanation": null,
+      "reference": [
+        "রংপুর ক্যাডেট কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "গ্লাইকোলাইসিস প্রক্রিয়ায় দুই অণু গ্লুকোজ থেকে কয় অণু পাইরুভিক এসিড সৃষ্টি হয়?",
+      "options": [
+        "১",
+        "২",
+        "৩",
+        "৪"
+      ],
+      "answer": "৪",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২০২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "গ্লাইকোলাইসিস ধাপের পর নিট কত অণু ATP অবশিষ্ট থাকে?",
+      "options": [
+        "ছয়",
+        "আট",
+        "দশ",
+        "বারো"
+      ],
+      "answer": "আট",
+      "explanation": null,
+      "reference": [
+        "পাবনা ক্যাডেট কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উপরের বিক্রিয়াতে ৩ অণু '$X$' নিলে মোট কতটি ATP উৎপন্ন হবে?",
+      "options": [
+        "২৪",
+        "১৮",
+        "১২",
+        "৮"
+      ],
+      "answer": "২৪",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২০২১"
+      ],
+      "statements": [],
+      "context": "$X \\xrightarrow{\\text{এনজাইম}} C_3H_4O_3 + \\text{ATP}$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "কোন অঙ্গাণুতে ক্রেবস চক্রের বিক্রিয়া সংঘটিত হয়?",
+      "options": [
+        "কোষগহ্বর",
+        "গলজি বস্তু",
+        "রাইবোজোম",
+        "মাইটোকন্ড্রিয়া"
+      ],
+      "answer": "মাইটোকন্ড্রিয়া",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "পাইরুভিক এসিডের সংকেত কোনটি?",
+      "options": [
+        "$C_3H_4O_3$",
+        "$C_6H_{12}O_6$",
+        "$C_2H_5OH$",
+        "$CH_3OH$"
+      ],
+      "answer": "$C_3H_4O_3$",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০২৪",
+        "ম. বো. ২০২১",
+        "পাবনা ক্যাডেট কলেজ; নি. প. ২০২৫"
       ],
       "statements": [],
       "context": null,
@@ -2313,24 +1680,298 @@
       "bottomContent": null
     },
     {
-      "type": "MULTIPLE",
-      "question": "ত্রয়ী সূত্রকে সমর্থন করে—",
+      "type": "SINGLE",
+      "question": "ক্রেবস চক্রে কত অণু ATP উৎপন্ন হয়?",
       "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
+        "২৪",
+        "১৮",
+        "১২",
+        "৮"
       ],
-      "answer": "i ও iii",
+      "answer": "২৪",
       "explanation": null,
       "reference": [
-        "দি. বো. ২৩; নৌবাহিনী কলেজ, ঢাকা; বগুড়া ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ; নি. প. ২৫"
+        "দি. বো. ২০২৫"
       ],
-      "statements": [
-        "Li, Na, K",
-        "Be, Mg, Ca",
-        "C, N, O"
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ক্রেবস চক্রে মোট কত অণু $CO_2$ উৎপন্ন হয়?",
+      "options": [
+        "৮",
+        "৬",
+        "৪",
+        "২"
       ],
+      "answer": "৪",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২০২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "ক্রেবস চক্রে কোনটির জারণ ঘটে?",
+      "options": [
+        "গ্লুকোজ",
+        "পাইরুভিক এসিড",
+        "এডিনোসিন ট্রাইফসফেট",
+        "অ্যাসিটাইল Co-A"
+      ],
+      "answer": "অ্যাসিটাইল Co-A",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২০১৯"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "সবাত শ্বসনের কোন ধাপটি কোষের সাইটোপ্লাজমে ঘটে?",
+      "options": [
+        "গ্লাইকোলাইসিস",
+        "ইলেকট্রন প্রবাহতন্ত্র",
+        "অ্যাসিটাইল কো-এ সৃষ্টি",
+        "ক্রেবস চক্র"
+      ],
+      "answer": "গ্লাইকোলাইসিস",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২০২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "১ $NADH_2 \\rightarrow$ ৩ ATP; এটি কোথায় ঘটে?",
+      "options": [
+        "সাইটোপ্লাজম",
+        "মাইটোকন্ড্রিয়া",
+        "রাইবোজোম",
+        "গলজি বডি"
+      ],
+      "answer": "মাইটোকন্ড্রিয়া",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২০২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "৯ অণু $NADH_2$, ৩ অণু $FADH_2$, ২ অণু GTP সমান কত অণু ATP?",
+      "options": [
+        "১৪",
+        "২৯",
+        "৩৫",
+        "৩৮"
+      ],
+      "answer": "৩৫",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২০২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "৩ অণু $FADH_2$ হতে কত অণু ATP তৈরি হয়?",
+      "options": [
+        "৩",
+        "৬",
+        "৯",
+        "১২"
+      ],
+      "answer": "৬",
+      "explanation": null,
+      "reference": [
+        "পাবনা জিলা স্কুল"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "৬ অণু $FADH_2$ হতে কত অণু ATP উৎপন্ন হয়?",
+      "options": [
+        "৬",
+        "১২",
+        "১৮",
+        "২৪"
+      ],
+      "answer": "১২",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০২৩",
+        "রাজউক উত্তরা মডেল কলেজ, ঢাকা; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "নিচের কোনটিতে ল্যাকটিক এসিডের ফার্মেন্টেশন হয়?",
+      "options": [
+        "পাউরুটি",
+        "দই",
+        "মিষ্টি",
+        "বিস্কুট"
+      ],
+      "answer": "দই",
+      "explanation": null,
+      "reference": [
+        "ব. বো. ২০২০"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "১ অণু $FADH_2$ = কয় অণু ATP?",
+      "options": [
+        "২",
+        "৪",
+        "৬",
+        "৮"
+      ],
+      "answer": "২",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০১৭",
+        "দি. বো. ২০১৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "অ্যাসিটাইল Co-A ধাপে কত অণু ATP উৎপন্ন হয়?",
+      "options": [
+        "২ অণু",
+        "৬ অণু",
+        "১৮ অণু",
+        "২৪ অণু"
+      ],
+      "answer": "৬ অণু",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "বায়ুতে কোন গ্যাসের ঘনত্ব বেড়ে গেলে শ্বসনের হার কমে যায়?",
+      "options": [
+        "$O_2$",
+        "$CO_2$",
+        "$N_2$",
+        "$CH_4$"
+      ],
+      "answer": "$CO_2$",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "SINGLE",
+      "question": "গ্লুকোজ অণুজীব দ্বারা জারিত হয়ে কিসে পরিণত হয়?",
+      "options": [
+        "কার্বন-ডাইঅক্সাইড",
+        "হাইড্রোকার্বন",
+        "অ্যালকোহল",
+        "ক্লোরোফর্ম"
+      ],
+      "answer": "অ্যালকোহল",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২০২৬"
+      ],
+      "statements": [],
       "context": null,
       "isMath": false,
       "hasAttachment": false,
@@ -2341,203 +1982,7 @@
     },
     {
       "type": "MULTIPLE",
-      "question": "পর্যায় সারণির বৈশিষ্ট্য হলো—",
-      "options": [
-        "i ও ii",
-        "ii ও iii",
-        "i ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i, ii ও iii",
-      "explanation": null,
-      "reference": [
-        "মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল; নি. প. ২৫"
-      ],
-      "statements": [
-        "এর 18 টি গ্রুপ আছে",
-        "এর 7 টি পর্যায় আছে",
-        "মূল পর্যায় সারণির নিচে দুটি অনুভূমিক পর্যায় রয়েছে।"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "Ca ও Zn এর ক্ষেত্রে—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i ও iii",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২২"
-      ],
-      "statements": [
-        "যোজনী একই",
-        "গ্রুপ একই",
-        "পর্যায় একই"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "পর্যায়টিতে—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "ii ও iii",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ১৭"
-      ],
-      "statements": [
-        "বাম থেকে ডানে পারমাণবিক আকার বৃদ্ধি পায়",
-        "X ও Y মৌল দ্বারা গঠিত যৌগ সমযোজী",
-        "Y মৌলটির আয়নীকরণ শক্তি বেশি"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির একটি পর্যায়ের মৌলসমূহ",
-      "table": {
-        "headers": [
-          "Mg",
-          "Al",
-          "X",
-          "P",
-          "S",
-          "Y",
-          "Ar"
-        ],
-        "rows": []
-      },
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "পর্যায় সারণির বাম থেকে ডানে—",
-      "options": [
-        "i ও ii",
-        "ii ও iii",
-        "i ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i, ii ও iii",
-      "explanation": null,
-      "reference": [
-        "চ. বো. ২২; সেন্ট যোসেফ উচ্চ মাধ্যমিক বিদ্যালয়, ঢাকা; শহীদ পুলিশ স্মৃতি কলেজ, ঢাকা; নি. প. ২৫"
-      ],
-      "statements": [
-        "তড়িৎ ঋণাত্মকতা বাড়ে",
-        "অধাতব ধর্ম বাড়ে",
-        "মৌলের আকার কমে"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "উদ্দীপকের মৌলগুলোর মধ্যে—",
-      "options": [
-        "i ও ii",
-        "ii ও iii",
-        "i ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "ii ও iii",
-      "explanation": null,
-      "reference": [
-        "কু. বো. ২৪"
-      ],
-      "statements": [
-        "A-এর আয়নীকরণ শক্তি D অপেক্ষা কম",
-        "D-এর পারমাণবিক আকার Q অপেক্ষা ছোট",
-        "E, D অপেক্ষা অধিকতর সক্রিয়"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশে বিভিন্ন মৌলের অবস্থান",
-      "table": {
-        "headers": [
-          "Gr-1",
-          "Gr-16",
-          "Gr-17"
-        ],
-        "rows": [
-          [
-            "A",
-            "",
-            ""
-          ],
-          [
-            "D",
-            "",
-            "F"
-          ],
-          [
-            "E",
-            "S",
-            "Q"
-          ]
-        ]
-      },
-      "bottomContent": "[A, D, E এবং Q প্রতীকী অর্থে ব্যবহৃত]"
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "অবস্থান্তর মৌলের ক্ষেত্রে প্রযোজ্য—",
-      "options": [
-        "i ও ii",
-        "i ও iii",
-        "ii ও iii",
-        "i, ii ও iii"
-      ],
-      "answer": "i, ii ও iii",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ১৭"
-      ],
-      "statements": [
-        "মৌলসমূহের নিজস্ব বর্ণ আছে",
-        "মৌলগুলো দ্বারা গঠিত যৌগ আয়নিক",
-        "পরিবর্তনশীল যোজ্যতা প্রদর্শন করে"
-      ],
-      "context": null,
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "MULTIPLE",
-      "question": "অবস্থান্তর মৌলগুলো—",
+      "question": "পাতায় $CO_2$ এর পরিমাণ খুব বেশি হলে—",
       "options": [
         "i ও ii",
         "i ও iii",
@@ -2547,12 +1992,177 @@
       "answer": "i ও ii",
       "explanation": null,
       "reference": [
-        "দি. বো. ২৬"
+        "ম. বো. ২০২৪"
       ],
       "statements": [
-        "3 নং গ্রুপ থেকে 12 নং গ্রুপে অবস্থিত",
-        "প্রভাবক হিসেবে কাজ করে",
-        "রঙিন যৌগ গঠন করে না"
+        "মেসোফিল টিস্যুর কোষের এসিড বেড়ে যায়",
+        "পাতার রন্ধ্র বন্ধ হয়ে যায়",
+        "উদ্ভিদের খাদ্য তৈরির হার বেড়ে যায়"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "বায়ুমণ্ডলে $CO_2, CH_4, N_2O$ গ্যাসগুলো বেড়ে গেলে কী ঘটবে?",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "মীরপুর গার্লস আইডিয়াল ল্যাবরেটরী ইনস্টিটিউট, ঢাকা"
+      ],
+      "statements": [
+        "বনাঞ্চল ধ্বংস হবে",
+        "আবহাওয়া অপরিবর্তিত থাকবে",
+        "সমুদ্রের উচ্চতা বেড়ে যাবে"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "জলজ উদ্ভিদে সালোকসংশ্লেষণের হার বেশি কারণ—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০২১",
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
+      ],
+      "statements": [
+        "পানিতে $CO_2$ এর পরিমাণ 0.3%",
+        "সকল অঙ্গ $CO_2$ শোষণ করতে পারে",
+        "$CO_2$ ও $O_2$ এর পরিমাণ সমান"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "আত্তীকরণ শক্তি হলো—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "ii ও iii",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২০১৭",
+        "আদমজী ক্যান্টনমেন্ট পাবলিক স্কুল, ঢাকা"
+      ],
+      "statements": [
+        "NADP",
+        "ATP",
+        "$NADPH_2$"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "$H_2O$ বিয়োজিত হয়ে উৎপন্ন হয়—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২০২১",
+        "বিন্দুবাসিনী সরকারি বালক উচ্চ বিদ্যালয়, টাঙ্গাইল; নি. প. ২০২৫"
+      ],
+      "statements": [
+        "$e^-$",
+        "$H_2$",
+        "$O_2$"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "$H_2O$-এর ফটোলাইসিসের সময় নির্গত হয়—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "সিলেট ক্যাডেট কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [
+        "$e^-$",
+        "$H_2$",
+        "$O_2$"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "রাতের বেলায় উদ্ভিদে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "ঝিনাইদহ ক্যাডেট কলেজ"
+      ],
+      "statements": [
+        "কার্বন ডাইঅক্সাইড উৎপন্ন হয়",
+        "সালোকসংশ্লেষণ চালু থাকে",
+        "শ্বসন চলতে থাকে"
       ],
       "context": null,
       "isMath": false,
@@ -2564,22 +2174,22 @@
     },
     {
       "type": "MULTIPLE",
-      "question": "$_{26}^{57}\\text{Y}$ [এখানে Y একটি প্রতীক মাত্র কোন প্রচলিত মৌলের প্রতীক নয়]",
+      "question": "সালোকসংশ্লেষণের আলোক নির্ভর পর্যায়ে সৃষ্ট কোন দুটি উপাদান অন্ধকার পর্যায়ে ব্যয় হয়?",
       "options": [
         "i ও ii",
-        "i ও iii",
         "ii ও iii",
+        "i ও iii",
         "i, ii ও iii"
       ],
-      "answer": "i, ii ও iii",
+      "answer": "i ও iii",
       "explanation": null,
       "reference": [
-        "চ. বো. ১৫"
+        "বগুড়া ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ; নি. প. ২০২৫"
       ],
       "statements": [
-        "অবস্থান্তর মৌল",
-        "নিজস্ব বর্ণ আছে",
-        "ইলেকট্রন বিন্যাস স্বাভাবিক নিয়মে হয়"
+        "ATP",
+        "$NADH_2$",
+        "NADPH"
       ],
       "context": null,
       "isMath": true,
@@ -2590,22 +2200,26 @@
       "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "উদ্দীপকের মৌলটি পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
+      "type": "MULTIPLE",
+      "question": "নূরু রাস্তার পাশে কিছু অ্যামারান্থাস উদ্ভিদ দেখতে পেল। উক্ত উদ্ভিদে—",
       "options": [
-        "1",
-        "2",
-        "11",
-        "12"
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
       ],
-      "answer": "11",
+      "answer": "i ও iii",
       "explanation": null,
       "reference": [
-        "য. বো. ২২"
+        "কু. বো. ২০২৩"
       ],
-      "statements": [],
-      "context": "$_{29}\\text{X}$ মৌলটির 1টি পরমাণুর ভর $1.054 \\times 10^{-22}\\text{g}$ [X প্রচলিত কোনো মৌলের প্রতীক নয়]",
-      "isMath": true,
+      "statements": [
+        "সালোকসংশ্লেষণের হার বেশি",
+        "কার্বন বিজারণে ১ম স্থায়ী পদার্থ ফসফোগ্লিসারিক এসিড",
+        "গ্লুকোজ উৎপাদন ক্ষমতা বেশি"
+      ],
+      "context": null,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -2613,54 +2227,8 @@
       "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "X মৌলটির ইলেকট্রন বিন্যাস সর্বশেষ উপশক্তিস্তরে কতটি ইলেকট্রন থাকে?",
-      "options": [
-        "4",
-        "3",
-        "2",
-        "1"
-      ],
-      "answer": "1",
-      "explanation": null,
-      "reference": [
-        "য. বো. ২২"
-      ],
-      "statements": [],
-      "context": "$_{29}\\text{X}$ মৌলটির 1টি পরমাণুর ভর $1.054 \\times 10^{-22}\\text{g}$ [X প্রচলিত কোনো মৌলের প্রতীক নয়]",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "P মৌলটি কত নং গ্রুপে অবস্থিত?",
-      "options": [
-        "গ্রুপ-2",
-        "গ্রুপ-8",
-        "গ্রুপ-10",
-        "গ্রুপ-18"
-      ],
-      "answer": "গ্রুপ-2",
-      "explanation": null,
-      "reference": [
-        "ম. বো. ২৫"
-      ],
-      "statements": [],
-      "context": "$P = ........... (n-1)s^2 (n-1)p^6 ns^2$\n$Q = ........... (n-1)s^2 (n-1)p^6 ns^2 np^5$\n[এখানে, n = 3; P, Q মৌলের প্রকৃত প্রতীক নয়।]",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "type": "COMBINED",
-      "question": "P ও Q মৌলদ্বয়ের ক্ষেত্রে প্রযোজ্য—",
+      "type": "MULTIPLE",
+      "question": "সালোকসংশ্লেষণের হার হ্রাস পায়—",
       "options": [
         "i ও ii",
         "i ও iii",
@@ -2670,15 +2238,15 @@
       "answer": "ii ও iii",
       "explanation": null,
       "reference": [
-        "ম. বো. ২৫"
+        "ব. বো. ২০২৩"
       ],
       "statements": [
-        "পারমাণবিক ব্যাসার্ধ – $P < Q$",
-        "আয়নীকরণ শক্তি – $P < Q$",
-        "ইলেকট্রন আসক্তি – $P < Q$"
+        "ক্লোরোফিলের পরিমাণ বেশি হলে",
+        "শর্করার পরিমাণ বেশি হলে",
+        "অক্সিজেনের ঘনত্ব বেড়ে গেলে"
       ],
-      "context": "$P = ........... (n-1)s^2 (n-1)p^6 ns^2$\n$Q = ........... (n-1)s^2 (n-1)p^6 ns^2 np^5$\n[এখানে, n = 3; P, Q মৌলের প্রকৃত প্রতীক নয়।]",
-      "isMath": true,
+      "context": null,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -2686,44 +2254,8 @@
       "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "উদ্দীপকের Y মৌলটি পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
-      "options": [
-        "14",
-        "15",
-        "16",
-        "17"
-      ],
-      "answer": "16",
-      "explanation": null,
-      "reference": [
-        "ঢা. বো., সি. বো. ২৪; নওগাঁ জিলা স্কুল; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "C",
-          "$X$",
-          "$Y$"
-        ],
-        "rows": [
-          [
-            "",
-            "$Z$",
-            "S"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে X, Y ও Z প্রতীকী অর্থে ব্যবহৃত]"
-    },
-    {
-      "type": "COMBINED",
-      "question": "X, Y ও Z মৌলগুলোর ক্ষেত্রে—",
+      "type": "MULTIPLE",
+      "question": "সালোকসংশ্লেষণের ব্যাঘাত ঘটার কারণ হলো—",
       "options": [
         "i ও ii",
         "i ও iii",
@@ -2732,79 +2264,240 @@
       ],
       "answer": "i, ii ও iii",
       "explanation": null,
-      "reference": [
-        "ঢা. বো., সি. বো. ২৪; নওগাঁ জিলা স্কুল; নি. প. ২৫"
-      ],
+      "reference": [],
       "statements": [
-        "Z পরমাণুর আকার সবচেয়ে বড়",
-        "X এর আয়নীকরণ শক্তি Z থেকে বেশি",
-        "Y এর অধাতব ধর্ম সবচেয়ে বেশি"
+        "ক্লোরোফর্ম",
+        "হাইড্রোজেন সালফাইড",
+        "মিথেন"
       ],
       "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "C",
-          "$X$",
-          "$Y$"
-        ],
-        "rows": [
-          [
-            "",
-            "$Z$",
-            "S"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে X, Y ও Z প্রতীকী অর্থে ব্যবহৃত]"
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "X পর্যায় সারণির কোন গ্রুপে অবস্থিত?",
+      "type": "MULTIPLE",
+      "question": "সালোকসংশ্লেষণ-এ—",
       "options": [
-        "12",
-        "13",
-        "14",
-        "15"
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
       ],
-      "answer": "15",
+      "answer": "i ও iii",
       "explanation": null,
       "reference": [
-        "ম. বো. ২৬"
+        "ব. বো. ২০২১"
       ],
-      "statements": [],
+      "statements": [
+        "সূর্যালোক ও জীবনের মধ্যে সেতুবন্ধন সৃষ্টি হয়",
+        "সকল জীবই তার নিজের খাদ্য তৈরি করতে পারে",
+        "সৌরশক্তি রাসায়নিক শক্তিতে পরিণত হয়"
+      ],
       "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "$X$",
-          "$Y$",
-          "F"
-        ],
-        "rows": [
-          [
-            "",
-            "",
-            ""
-          ],
-          [
-            "$Z$",
-            "S",
-            ""
-          ]
-        ]
-      },
-      "bottomContent": "[X, Y, Z প্রতীকী অর্থে ব্যবহৃত]"
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "X, Y, Z মৌলগুলোর ক্ষেত্রে—",
+      "type": "MULTIPLE",
+      "question": "$C_4$ উদ্ভিদের—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২০২৫"
+      ],
+      "statements": [
+        "সালোকসংশ্লেষণের হার বেশি",
+        "উৎপাদন ক্ষমতা কম",
+        "উদাহরণ— নটে গাছ"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "সবাত শ্বসন এবং অবাত শ্বসনের মধ্যকার সাদৃশ্য হলো—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২০২০"
+      ],
+      "statements": [
+        "গ্লুকোজ ব্যবহৃত হয়",
+        "পানি উৎপন্ন হয়",
+        "পাইরুভিক এসিড উৎপন্ন হয়"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "শ্বসনের হার বেশি হয় উদ্ভিদের—",
+      "options": [
+        "i, ii ও iii",
+        "ii ও iii",
+        "i ও iii",
+        "i ও ii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২০২৫",
+        "সি. বো. ২০২৫"
+      ],
+      "statements": [
+        "ফুলের কুঁড়িতে",
+        "অঙ্কুরিত বীজে",
+        "মূলের অগ্রভাগে"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "স্বাভাবিকের চেয়ে শ্বসনের হার বেশি হবে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "কু. বো. ২০২১"
+      ],
+      "statements": [
+        "কুঁড়ি ও মূলে",
+        "কুঁড়ি ও কাণ্ডের অগ্রভাগে",
+        "মূল ও কাণ্ডে"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "শ্বসনের সময় জীবদেহের স্থিতিশক্তি—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২০২৩"
+      ],
+      "statements": [
+        "রাসায়নিক শক্তি হিসেবে তাপরূপে মুক্ত হয়",
+        "শরীরবৃত্তীয় কাজের প্রয়োজনীয় শক্তি যোগায়",
+        "নতুন ক্লোরোপ্লাস্ট সংশ্লেষিত হয়"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "অবাত শ্বসন দেখা যায়—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০২৬, ২০২২"
+      ],
+      "statements": [
+        "ইস্টে",
+        "শৈবালে",
+        "ব্যাকটেরিয়ায়"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "অবাত শ্বসনে উৎপাদিত বস্তু কোনটি?",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "ফেনী গার্লস ক্যাডেট কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [
+        "ল্যাকটিক এসিড",
+        "পানি",
+        "ইথাইল অ্যালকোহল"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "সবাত শ্বসনের অ্যাসিটাইল কো-এ ধাপে উৎপাদিত বস্তু—",
       "options": [
         "i ও ii",
         "ii ও iii",
@@ -2814,286 +2507,132 @@
       "answer": "ii ও iii",
       "explanation": null,
       "reference": [
-        "ম. বো. ২৬"
+        "বিসিআইসি কলেজ, ঢাকা; নি. প. ২০২৫"
       ],
       "statements": [
-        "শুধুমাত্র X একটি অধাতু",
-        "Y এর আকার ছোট",
-        "Z এর তড়িৎ ঋণাত্মকতার মান সবচেয়ে কম"
+        "$FADH_2$",
+        "$NADH_2$",
+        "$CO_2$"
       ],
       "context": null,
       "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "$X$",
-          "$Y$",
-          "F"
-        ],
-        "rows": [
-          [
-            "",
-            "",
-            ""
-          ],
-          [
-            "$Z$",
-            "S",
-            ""
-          ]
-        ]
-      },
-      "bottomContent": "[X, Y, Z প্রতীকী অর্থে ব্যবহৃত]"
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "M মৌলের সর্বশেষ কক্ষপথে ইলেকট্রন সংখ্যা কত?",
-      "options": [
-        "4",
-        "5",
-        "8",
-        "15"
-      ],
-      "answer": "5",
-      "explanation": null,
-      "reference": [
-        "রা. বো. ২১"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: তিনটি মৌলের পারমাণবিক সংখ্যা ও প্রতীক",
-      "table": {
-        "headers": [
-          "$_{15}M$",
-          "$_{16}Q$",
-          "$_{17}R$"
-        ],
-        "rows": []
-      },
-      "bottomContent": "[এখানে M, Q, R প্রতীকী অর্থে ব্যবহৃত]"
-    },
-    {
-      "type": "COMBINED",
-      "question": "উদ্দীপকের মৌলগুলোর মধ্যে—",
+      "type": "MULTIPLE",
+      "question": "গ্লাইকোলাইসিসের ক্ষেত্রে প্রযোজ্য—",
       "options": [
         "i ও ii",
-        "ii ও iii",
         "i ও iii",
+        "ii ও iii",
         "i, ii ও iii"
       ],
-      "answer": "i, ii ও iii",
+      "answer": "ii ও iii",
       "explanation": null,
       "reference": [
-        "রা. বো. ২১"
+        "রংপুর সরকারি বালিকা উচ্চ বিদ্যালয়"
       ],
       "statements": [
-        "R এর পারমাণবিক আকার ছোট",
-        "M এর ইলেকট্রন আসক্তি Q অপেক্ষা কম",
-        "R এর আয়নীকরণ শক্তি Q অপেক্ষা বেশি"
+        "অক্সিজেন আবশ্যক",
+        "দুই মলিকিউল পাইরুভিক এসিড উৎপন্ন হয়",
+        "সাইটোপ্লাজমে ঘটে"
       ],
       "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: তিনটি মৌলের পারমাণবিক সংখ্যা ও প্রতীক",
-      "table": {
-        "headers": [
-          "$_{15}M$",
-          "$_{16}Q$",
-          "$_{17}R$"
-        ],
-        "rows": []
-      },
-      "bottomContent": "[এখানে M, Q, R প্রতীকী অর্থে ব্যবহৃত]"
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "কোনটি অধিক তড়িৎ ঋণাত্মক মৌল?",
-      "options": [
-        "O",
-        "G",
-        "Cl",
-        "A"
-      ],
-      "answer": "G",
-      "explanation": null,
-      "reference": [
-        "উ. বো. ২৪; হলিক্রস সরকারি মডেল স্কুল এন্ড কলেজ, ঢাকা; সিলেট ক্যাডেট কলেজ; চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ; নি. প. ২৫"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "O",
-          "$G$"
-        ],
-        "rows": [
-          [
-            "$A$",
-            "Cl"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে A ও G প্রতীকী অর্থে ব্যবহৃত প্রচলিত কোনো মৌলের প্রতীক নয়]"
-    },
-    {
-      "type": "COMBINED",
-      "question": "A, G ও Cl মৌলগুলোর ক্ষেত্রে—",
+      "type": "MULTIPLE",
+      "question": "পাইরুভিক এসিড জারিত হয়ে উৎপন্ন হয়—",
       "options": [
         "i ও ii",
-        "ii ও iii",
         "i ও iii",
+        "ii ও iii",
         "i, ii ও iii"
       ],
-      "answer": "i ও iii",
+      "answer": "ii ও iii",
       "explanation": null,
       "reference": [
-        "উ. বো. ২৪; হলিক্রস সরকারি মডেল স্কুল এন্ড কলেজ, ঢাকা; সিলেট ক্যাডেট কলেজ; চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ; নি. প. ২৫"
+        "ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, রংপুর; নি. প. ২০২৫"
       ],
       "statements": [
-        "G-এর আকার ছোট",
-        "A-এর অধাতব ধর্ম বেশি",
-        "A-অপেক্ষা Cl এর আয়নীকরণ শক্তি বেশি"
+        "$O_2$",
+        "$CO_2$",
+        "$NADH_2$"
       ],
       "context": null,
       "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "O",
-          "$G$"
-        ],
-        "rows": [
-          [
-            "$A$",
-            "Cl"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে A ও G প্রতীকী অর্থে ব্যবহৃত প্রচলিত কোনো মৌলের প্রতীক নয়]"
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "Z মৌলটি পর্যায় সারণির কোন পর্যায়ের মৌল?",
-      "options": [
-        "২য়",
-        "৩য়",
-        "৪র্থ",
-        "৫ম"
-      ],
-      "answer": "৪র্থ",
-      "explanation": null,
-      "reference": [
-        "সি. বো. ২৬"
-      ],
-      "statements": [],
-      "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: তিনটি মৌলের পারমাণবিক সংখ্যা ও প্রতীক",
-      "table": {
-        "headers": [
-          "$_{11}X$",
-          "$_8Y$",
-          "$_{19}Z$"
-        ],
-        "rows": []
-      },
-      "bottomContent": "[এখানে X, Y এবং Z প্রতীকী অর্থে। প্রকৃত কোনো মৌলকে নির্দেশ করে না]"
-    },
-    {
-      "type": "COMBINED",
-      "question": "X মৌলটি—",
+      "type": "MULTIPLE",
+      "question": "ইলেকট্রন ট্রান্সপোর্ট সিস্টেমে কোনটি জারিত হয়?",
       "options": [
         "i ও ii",
-        "ii ও iii",
         "i ও iii",
+        "ii ও iii",
         "i, ii ও iii"
       ],
-      "answer": "i ও iii",
+      "answer": "ii ও iii",
       "explanation": null,
       "reference": [
-        "সি. বো. ২৬"
+        "জয়পুরহাট গার্লস ক্যাডেট কলেজ; নি. প. ২০২৫"
       ],
       "statements": [
-        "Z মৌল অপেক্ষা অধিক তড়িৎ ঋণাত্মক",
-        "সমযোজী অণু গঠন করে",
-        "পানির সাথে বিক্রিয়ায় হাইড্রোজেন গ্যাস তৈরি করে"
+        "অ্যাসিটাইল Co-A",
+        "$NADH + H^+$",
+        "GTP"
       ],
       "context": null,
       "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: তিনটি মৌলের পারমাণবিক সংখ্যা ও প্রতীক",
-      "table": {
-        "headers": [
-          "$_{11}X$",
-          "$_8Y$",
-          "$_{19}Z$"
-        ],
-        "rows": []
-      },
-      "bottomContent": "[এখানে X, Y এবং Z প্রতীকী অর্থে। প্রকৃত কোনো মৌলকে নির্দেশ করে না]"
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "L এর পারমাণবিক সংখ্যা কত?",
+      "type": "MULTIPLE",
+      "question": "অক্সিজেনের অনুপস্থিতিতে যে শ্বসন হয় তাতে—",
       "options": [
-        "14",
-        "15",
-        "16",
-        "17"
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
       ],
-      "answer": "15",
+      "answer": "i ও ii",
       "explanation": null,
       "reference": [
-        "কু. বো. ১৬"
+        "কু. বো. ২০২১"
       ],
-      "statements": [],
+      "statements": [
+        "শ্বসনিক বস্তুর আংশিক জারণ হয়",
+        "ল্যাকটিক অ্যাসিড উৎপন্ন হয়",
+        "বিপুল পরিমাণ শক্তি উৎপন্ন হয়"
+      ],
       "context": null,
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির একটি খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "",
-          "$A$",
-          "$B$",
-          "$D$",
-          "$E$",
-          "F",
-          "$G$"
-        ],
-        "rows": [
-          [
-            "",
-            "$M$",
-            "",
-            "",
-            "$L$",
-            "",
-            ""
-          ]
-        ]
-      },
-      "bottomContent": "[A, B, D, E, G, M, L প্রতীকী অর্থে মৌলের প্রতীক]"
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
     },
     {
-      "type": "COMBINED",
-      "question": "উদ্দীপকের—",
+      "type": "MULTIPLE",
+      "question": "শ্বসনের ক্রেবস চক্রে উৎপাদিত বস্তু—",
       "options": [
         "i ও ii",
         "i ও iii",
@@ -3103,72 +2642,544 @@
       "answer": "i, ii ও iii",
       "explanation": null,
       "reference": [
-        "কু. বো. ১৬"
+        "চ. বো. ২০২৫"
       ],
       "statements": [
-        "D এর আয়নীকরণ শক্তি E অপেক্ষা বেশি",
-        "F এর তড়িৎ ঋণাত্মকতা সবচেয়ে বেশি",
-        "L এর আয়নীকরণ শক্তি E অপেক্ষা কম"
+        "৬ অণু $NADH + H^+$",
+        "২ অণু $FADH_2$",
+        "২ অণু GTP"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "ক্রেবস চক্রে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২০১৫",
+        "ক্যান্টনমেন্ট পাবলিক স্কুল এন্ড কলেজ মোমেনশাহী, ময়মনসিংহ; নি. প. ২০২৫",
+        "দিনাজপুর জিলা স্কুল; নি. প. ২০২৫"
+      ],
+      "statements": [
+        "৪ অণু $CO_2$ উৎপন্ন হয়",
+        "২ অণু ATP উৎপন্ন হয়",
+        "৬ অণু $NADH_2$ উৎপন্ন হয়"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "শ্বসন কার্যে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "ii ও iii",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২০২৬"
+      ],
+      "statements": [
+        "আলোর প্রয়োজন পড়ে",
+        "কার্বন ডাইঅক্সাইড ব্যবহৃত হয় না",
+        "পাইরুভিক এসিড জারিত হয়"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "ইস্টের শ্বসন প্রক্রিয়ায় কোনটি উৎপন্ন হয়?",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
+      ],
+      "statements": [
+        "অ্যালকোহল",
+        "$CO_2$",
+        "ল্যাকটিক এসিড"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "MULTIPLE",
+      "question": "ফার্মেন্টেশনের মাধ্যমে উৎপন্ন হয়—",
+      "options": [
+        "i ও ii",
+        "ii ও iii",
+        "i ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [
+        "মতিঝিল সরকারি বালক উচ্চ বিদ্যালয়, ঢাকা"
+      ],
+      "statements": [
+        "দই ও পনির",
+        "অ্যালকোহল ও $CO_2$",
+        "পাউরুটি"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উদ্দীপকের প্রক্রিয়াটির ১ম ধাপে কত অণু ATP নিট উৎপাদন হয়?",
+      "options": [
+        "২",
+        "৪",
+        "৬",
+        "৮"
+      ],
+      "answer": "৮",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০২৪"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: পাতায় O₂ গ্রহণ ও CO₂ ত্যাগ",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উক্ত প্রক্রিয়াটি—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "ii ও iii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "শুধু দিনের বেলায় সংঘটিত হয়",
+        "মূলের অগ্রভাগে বেশি হয়",
+        "সম্পন্ন হতে কার্বোহাইড্রেট প্রয়োজন হয়"
+      ],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: পাতায় O₂ গ্রহণ ও CO₂ ত্যাগ",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "T তৈরির বিক্রিয়া কোথায় সংঘটিত হয়?",
+      "options": [
+        "গ্রানা",
+        "স্ট্রোমা",
+        "থাইলাকয়েড",
+        "স্ট্রোমা ল্যামেলাম"
+      ],
+      "answer": "স্ট্রোমা",
+      "explanation": null,
+      "reference": [
+        "রা. বো. ২০২৬"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: পাতায় CO₂ ও পানি (Q) থেকে গ্লুকোজ C₆H₁₂O₆ (T) ও অক্সিজেন (P) উৎপাদন",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "Q এর বিয়োজনের ফলে সৃষ্ট তিনটি উপাদানের একটি P। অন্য দুটি উপাদান হলো—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "ii ও iii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "$CO_2$",
+        "ইলেকট্রন",
+        "হাইড্রোজেন আয়ন"
       ],
       "context": null,
       "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির একটি খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "",
-          "$A$",
-          "$B$",
-          "$D$",
-          "$E$",
-          "F",
-          "$G$"
-        ],
-        "rows": [
-          [
-            "",
-            "$M$",
-            "",
-            "",
-            "$L$",
-            "",
-            ""
-          ]
-        ]
-      },
-      "bottomContent": "[A, B, D, E, G, M, L প্রতীকী অর্থে মৌলের প্রতীক]"
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: পাতায় CO₂ ও পানি (Q) থেকে গ্লুকোজ C₆H₁₂O₆ (T) ও অক্সিজেন (P) উৎপাদন",
+      "table": null,
+      "bottomContent": null
     },
     {
       "type": "COMBINED",
-      "question": "X মৌলটি পর্যায় সারণির কোন পর্যায়ে—",
+      "question": "X কে কী বলা হয়?",
       "options": [
-        "৬ষ্ঠ",
-        "৫ম",
-        "৪র্থ",
-        "৩য়"
+        "সৌরশক্তি",
+        "জৈব মুদ্রা বা শক্তি মুদ্রা",
+        "অজৈব শক্তির বাহক",
+        "মুক্ত শক্তির বাহক"
       ],
-      "answer": "৩য়",
+      "answer": "জৈব মুদ্রা বা শক্তি মুদ্রা",
       "explanation": null,
       "reference": [
-        "চ. বো. ২২"
+        "দিনাজপুর জিলা স্কুল; নি. প. ২০২৫"
       ],
       "statements": [],
-      "context": "(এখানে X ও Y প্রতীকী অর্থে প্রচলিত কোনো মৌলের প্রতীক নয়)",
+      "context": "$\\text{ADP} + \\text{Pi} \\xrightarrow{\\text{সৌরশক্তি, ক্লোরোফিল}} X$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "বিক্রিয়াটিতে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "সৌরশক্তির প্রয়োজন",
+        "ফটোফসফোরাইলেশন বলা হয়",
+        "ক্লোরোফিলের প্রয়োজন"
+      ],
+      "context": "$\\text{ADP} + \\text{Pi} \\xrightarrow{\\text{সৌরশক্তি, ক্লোরোফিল}} X$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উপরিউক্ত প্রক্রিয়ায় উৎপন্ন 'A' যৌগটি হলো নিচের কোনটি?",
+      "options": [
+        "ক্লোরোফিল",
+        "কার্বোহাইড্রেট",
+        "অ্যামিনো এসিড",
+        "পাইরুভিক এসিড"
+      ],
+      "answer": "কার্বোহাইড্রেট",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২০২১"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: সালোকসংশ্লেষণের আলোক নির্ভর পর্যায় ও ক্যালভিন চক্র",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উক্ত প্রক্রিয়ার আলোক নির্ভর পর্যায়ে উৎপন্ন হয়—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "ATP",
+        "NADPH",
+        "$O_2$"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: সালোকসংশ্লেষণের আলোক নির্ভর পর্যায় ও ক্যালভিন চক্র",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "E এর ক্ষেত্রে কোনটি প্রযোজ্য?",
+      "options": [
+        "$O_2$ প্রয়োজন হয়",
+        "অসম্পূর্ণ জারণ",
+        "অধিক শক্তি উৎপন্ন হয়",
+        "সম্পূর্ণ জারণ"
+      ],
+      "answer": "অসম্পূর্ণ জারণ",
+      "explanation": null,
+      "reference": [
+        "সি. বো. ২০২৬"
+      ],
+      "statements": [],
+      "context": "E – গ্লুকোজ $\\longrightarrow$ অ্যালকোহল + শক্তি\nF – উদ্ভিদ $CO_2$ বিজারণে ১ম স্থায়ী পদার্থ ফসফোগ্লিসারিক এসিড\nG – উদ্ভিদ $CO_2$ বিজারণে ১ম স্থায়ী পদার্থ অক্সালো এসিটিক এসিড",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "F উদ্ভিদ ও G উদ্ভিদের ক্ষেত্রে প্রযোজ্য—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "ii ও iii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "F উদ্ভিদের শর্করা বেশি উৎপন্ন হয়",
+        "G উদ্ভিদে একই সাথে $C_3$ ও $C_4$ চক্র সংঘটিত হয়",
+        "F উদ্ভিদের উৎপাদন ক্ষমতা G উদ্ভিদের তুলনায় কম"
+      ],
+      "context": "E – গ্লুকোজ $\\longrightarrow$ অ্যালকোহল + শক্তি\nF – উদ্ভিদ $CO_2$ বিজারণে ১ম স্থায়ী পদার্থ ফসফোগ্লিসারিক এসিড\nG – উদ্ভিদ $CO_2$ বিজারণে ১ম স্থায়ী পদার্থ অক্সালো এসিটিক এসিড",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "প্রতি মোল ATP-এর ফসফেট গ্রুপে কী পরিমাণ শক্তি আবদ্ধ বা সঞ্চিত থাকে?",
+      "options": [
+        "৩.৭ কিলোক্যালরি",
+        "৭.৩ কিলোক্যালরি",
+        "৬.৭ কিলোক্যালরি",
+        "৭.৬ কিলোক্যালরি"
+      ],
+      "answer": "৭.৩ কিলোক্যালরি",
+      "explanation": null,
+      "reference": [
+        "ময়মনসিংহ গার্লস ক্যাডেট কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": "$\\text{ADP} + \\text{Pi} + \\text{শক্তি} \\longrightarrow \\text{ATP}$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উপরের প্রক্রিয়াটি ঘটতে পারে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "ফটোলাইসিসে",
+        "সালোকসংশ্লেষণে",
+        "শ্বসনে"
+      ],
+      "context": "$\\text{ADP} + \\text{Pi} + \\text{শক্তি} \\longrightarrow \\text{ATP}$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উদ্দীপকের প্রক্রিয়া সংগঠনের জন্য উত্তম তাপমাত্রা কত?",
+      "options": [
+        "২২°-৩৫°",
+        "২২°-৪৫°",
+        "২০°-৩৫°",
+        "২০°-৪৫°"
+      ],
+      "answer": "২২°-৩৫°",
+      "explanation": null,
+      "reference": [
+        "নৌবাহিনী কলেজ, ঢাকা; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": "একটি উদ্ভিদের এমন একটি প্রক্রিয়া যাতে পানি জারিত হয়ে অক্সিজেন উৎপন্ন করে।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "নিচের কোনটিতে উদ্দীপকে উল্লিখিত প্রক্রিয়ার মাধ্যমে উৎপাদন ক্ষমতা বেশি?",
+      "options": [
+        "আম",
+        "জাম",
+        "কাঁঠাল",
+        "বাঁশ"
+      ],
+      "answer": "বাঁশ",
+      "explanation": null,
+      "reference": [],
+      "statements": [],
+      "context": "একটি উদ্ভিদের এমন একটি প্রক্রিয়া যাতে পানি জারিত হয়ে অক্সিজেন উৎপন্ন করে।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "'$X$' এর জারণ প্রক্রিয়াকে কী বলে?",
+      "options": [
+        "গ্লাইকোলাইসিস",
+        "ক্রেবস চক্র",
+        "অ্যাসিটাইল কো-এ",
+        "ইলেকট্রন ট্রান্সপোর্ট সিস্টেম"
+      ],
+      "answer": "গ্লাইকোলাইসিস",
+      "explanation": null,
+      "reference": [
+        "চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ; নি. প. ২০২৫"
+      ],
+      "statements": [],
+      "context": "'$X$' $+ O_2 \\rightarrow CO_2 + H_2O + \\text{শক্তি}$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "'$X$' এর ক্ষেত্রে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "২ অণু পাইরুভিক এসিড উৎপন্ন হয়",
+        "সাইটোপ্লাজমে ঘটে",
+        "২ অণু $CO_2$ উৎপন্ন হয়"
+      ],
+      "context": "'$X$' $+ O_2 \\rightarrow CO_2 + H_2O + \\text{শক্তি}$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উদ্দীপকের কোন অংশের উপাদানগুলোর উপস্থিতিতে সালোকসংশ্লেষণ বন্ধ হয়ে যেতে পারে?",
+      "options": [
+        "$P$",
+        "$Q$",
+        "$R$",
+        "$S$"
+      ],
+      "answer": "$Q$",
+      "explanation": null,
+      "reference": [
+        "য. বো. ২০১৭"
+      ],
+      "statements": [],
+      "context": null,
       "isMath": true,
       "hasAttachment": true,
       "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির একটি গ্রুপের খণ্ডিত অংশ",
+      "attachmentDescription": "ছক: সালোকসংশ্লেষণের সাথে সম্পর্কিত চারটি উপাদান (P, Q, R, S)",
       "table": {
         "headers": [
-          "Be"
+          "উপাদান ১",
+          "উপাদান ২"
         ],
         "rows": [
           [
-            "$X$"
+            "P-ক্লোরোফিল",
+            "R-পটাশিয়াম"
           ],
           [
-            "$Y$"
+            "Q-ক্লোরোফর্ম",
+            "S-ক্যালসিয়াম"
           ]
         ]
       },
@@ -3176,38 +3187,39 @@
     },
     {
       "type": "COMBINED",
-      "question": "উল্লিখিত মৌলগুলোর—",
+      "question": "$P$ এর খুব বেশি উপস্থিতি থাকলে কী হতে পারে?",
       "options": [
         "i ও ii",
-        "ii ও iii",
         "i ও iii",
+        "ii ও iii",
         "i, ii ও iii"
       ],
-      "answer": "i ও iii",
+      "answer": "খ",
       "explanation": null,
-      "reference": [
-        "চ. বো. ২২"
-      ],
+      "reference": [],
       "statements": [
-        "সর্বশেষ স্তরে দুইটি ইলেকট্রন আছে",
-        "পারমাণবিক আকার উপর থেকে নিচে হ্রাস পায়",
-        "একই রকম বিক্রিয়া প্রদর্শন করে"
+        "এনজাইম-এর অভাব দেখা যায়",
+        "এনজাইম-এর আধিক্য দেখা দেয়",
+        "সালোকসংশ্লেষণ হার হ্রাস পায়"
       ],
-      "context": "(এখানে X ও Y প্রতীকী অর্থে প্রচলিত কোনো মৌলের প্রতীক নয়)",
+      "context": null,
       "isMath": true,
       "hasAttachment": true,
       "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির একটি গ্রুপের খণ্ডিত অংশ",
+      "attachmentDescription": "ছক: সালোকসংশ্লেষণের সাথে সম্পর্কিত চারটি উপাদান (P, Q, R, S)",
       "table": {
         "headers": [
-          "Be"
+          "উপাদান ১",
+          "উপাদান ২"
         ],
         "rows": [
           [
-            "$X$"
+            "P-ক্লোরোফিল",
+            "R-পটাশিয়াম"
           ],
           [
-            "$Y$"
+            "Q-ক্লোরোফর্ম",
+            "S-ক্যালসিয়াম"
           ]
         ]
       },
@@ -3215,83 +3227,436 @@
     },
     {
       "type": "COMBINED",
-      "question": "X মৌলটি পর্যায় সারণির কোন পর্যায়ে?",
+      "question": "গাছগুলোতে শর্করা তৈরির কোন উপাদানের অভাব রয়েছে?",
       "options": [
-        "৩য়",
-        "৪র্থ",
-        "৫ম",
-        "৬ষ্ঠ"
+        "কার্বন ডাইঅক্সাইড",
+        "তাপমাত্রা",
+        "পানি",
+        "ক্লোরোফিল"
       ],
-      "answer": "৫ম",
+      "answer": "পানি",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ২৪; ব.বো. ১৬"
+        "রা. বো. ২০১৯"
+      ],
+      "statements": [],
+      "context": "গ্রীষ্মের দুপুরে প্রান্ত স্কুল থেকে বাসায় ফেরার পথে দেখলো রাস্তার ডিভাইডার-এ কিছু গাছ লাগানো আছে। গাছগুলোর পাতা নিস্তেজ ও প্রচুর ধূলাযুক্ত।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "প্রান্তর দেখা জীবগুলো যে রাজ্যের অন্তর্ভুক্ত, সেই রাজ্যটি—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "পরিবেশ ঠান্ডা রাখে",
+        "ধোঁয়া নিয়ন্ত্রণ করে",
+        "মানব সভ্যতা রক্ষা করে"
+      ],
+      "context": "গ্রীষ্মের দুপুরে প্রান্ত স্কুল থেকে বাসায় ফেরার পথে দেখলো রাস্তার ডিভাইডার-এ কিছু গাছ লাগানো আছে। গাছগুলোর পাতা নিস্তেজ ও প্রচুর ধূলাযুক্ত।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "$Q$ এর ক্ষেত্রে কোনটি প্রযোজ্য?",
+      "options": [
+        "প্রথম স্থায়ী যৌগ অক্সালো এসিটিক এসিড",
+        "বিকেলে সালোকসংশ্লেষণের হার কিছুটা কমে যায়",
+        "মিথেনের আধিক্যে সালোকসংশ্লেষণের হার একই থাকে",
+        "38°C তাপমাত্রায় সালোকসংশ্লেষণ ভাল হবে"
+      ],
+      "answer": "বিকেলে সালোকসংশ্লেষণের হার কিছুটা কমে যায়",
+      "explanation": null,
+      "reference": [
+        "ম. বো. ২০২৩"
       ],
       "statements": [],
       "context": null,
       "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির একটি গ্রুপের খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "$_{19}K$"
-        ],
-        "rows": [
-          [
-            "$X$"
-          ],
-          [
-            "$Y$"
-          ],
-          [
-            "$Z$"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে প্রতীকী অর্থে, প্রচলিত কোনো মৌলের প্রতীক নয়]"
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: দুটি উদ্ভিদের চিত্র (চিত্র: P ও চিত্র: Q)",
+      "table": null,
+      "bottomContent": null
     },
     {
       "type": "COMBINED",
-      "question": "উল্লিখিত মৌলগুলির—",
+      "question": "$P$ ও $Q$ উদ্ভিদের ক্ষেত্রে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "সালোকসংশ্লেষণের হারে তারতম্য হয়",
+        "অন্যান্য অঙ্গের তুলনায় ফুলে শ্বসনের হার বেশি হয়",
+        "পাতার এনজাইম নষ্ট হলে ক্লোরোফিল কমে যায়"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: দুটি উদ্ভিদের চিত্র (চিত্র: P ও চিত্র: Q)",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উল্লিখিত বিক্রিয়ায় মোট কতটি ATP উৎপন্ন হয়?",
+      "options": [
+        "৩৮",
+        "৪৮",
+        "৫৮",
+        "৬৮"
+      ],
+      "answer": "৩৮",
+      "explanation": null,
+      "reference": [
+        "ঢা. বো. ২০২২"
+      ],
+      "statements": [],
+      "context": "$C_6H_{12}O_6 + O_2 \\xrightarrow{\\text{enzyme}} CO_2 + H_2O + \\text{ATP}$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "বিক্রিয়াটি—",
       "options": [
         "i ও ii",
         "ii ও iii",
         "i ও iii",
         "i, ii ও iii"
       ],
-      "answer": "i ও iii",
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "উদ্ভিদের বৃদ্ধিতে সহায়তা করে",
+        "প্রচুর পরিমাণ শক্তি উৎপন্ন করে",
+        "কিছু কিছু অণুজীবে সংঘটিত হয়"
+      ],
+      "context": "$C_6H_{12}O_6 + O_2 \\xrightarrow{\\text{enzyme}} CO_2 + H_2O + \\text{ATP}$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "'$C$' ধাপে কতটি ATP উৎপন্ন হবে?",
+      "options": [
+        "10",
+        "24",
+        "38",
+        "40"
+      ],
+      "answer": "24",
       "explanation": null,
       "reference": [
-        "ঢা. বো. ২৪; ব.বো. ১৬"
+        "রা. বো. ২০২৩",
+        "ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ মোমেনশাহী, ময়মনসিংহ; নি. প. ২০২৫"
       ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: সবাত শ্বসনের ধাপসমূহের প্রবাহচিত্র (C₆H₁₂O₆ থেকে A, B, C)",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "'$A$' ও '$B$' এর ক্ষেত্রে প্রযোজ্য—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [],
       "statements": [
-        "সর্বশেষ স্তরে 1টি ইলেকট্রন আছে",
-        "পারমাণবিক আকার ক্রমান্বয়ে হ্রাস পায়",
-        "সক্রিয়তা ক্রমান্বয়ে বৃদ্ধি পায়"
+        "মাইটোকন্ড্রিয়ায় সংঘটিত হয়",
+        "সাইটোপ্লাজমে সংঘটিত হয়",
+        "মোট 2 অণু $CO_2$ উৎপন্ন হয়"
       ],
       "context": null,
       "isMath": true,
       "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: পর্যায় সারণির একটি গ্রুপের খণ্ডিত অংশ",
-      "table": {
-        "headers": [
-          "$_{19}K$"
-        ],
-        "rows": [
-          [
-            "$X$"
-          ],
-          [
-            "$Y$"
-          ],
-          [
-            "$Z$"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে প্রতীকী অর্থে, প্রচলিত কোনো মৌলের প্রতীক নয়]"
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: সবাত শ্বসনের ধাপসমূহের প্রবাহচিত্র (C₆H₁₂O₆ থেকে A, B, C)",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উল্লিখিত প্রক্রিয়ায় নিট কত অণু ATP তৈরি হয়?",
+      "options": [
+        "২ অণু",
+        "৪ অণু",
+        "৬ অণু",
+        "১৮ অণু"
+      ],
+      "answer": "২ অণু",
+      "explanation": null,
+      "reference": [
+        "দি. বো. ২০২০"
+      ],
+      "statements": [],
+      "context": "গ্লুকোজ $\\xrightarrow{\\text{এনজাইম}}$ ল্যাকটিক এসিড + কার্বন ডাইঅক্সাইড + শক্তি",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "প্রক্রিয়াটি—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও iii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "অণুজীবের শক্তি তৈরি করে",
+        "উদ্ভিদের বৃদ্ধিতে সহায়তা করে",
+        "দুগ্ধ শিল্পে কাজে লাগে"
+      ],
+      "context": "গ্লুকোজ $\\xrightarrow{\\text{এনজাইম}}$ ল্যাকটিক এসিড + কার্বন ডাইঅক্সাইড + শক্তি",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "নিচের কোনটি উচ্চ শক্তিসম্পন্ন যৌগ?",
+      "options": [
+        "$X$",
+        "$Pi$",
+        "$A$",
+        "ক্লোরোফিল"
+      ],
+      "answer": "$A$",
+      "explanation": null,
+      "reference": [
+        "বর্ডার গার্ড পাবলিক হাই স্কুল, শ্রীমঙ্গল, মৌলভীবাজার"
+      ],
+      "statements": [],
+      "context": "$A + \\text{Pi} \\xrightarrow{\\text{আলো}} X$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উদ্দীপকে উল্লিখিত প্রক্রিয়াটি না ঘটলে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i ও ii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "প্রাকৃতিক বনের সৃষ্টি হতো",
+        "মানব সভ্যতা ধ্বংস হতো",
+        "জীবজগত বিলুপ্ত হতো"
+      ],
+      "context": "$A + \\text{Pi} \\xrightarrow{\\text{আলো}} X$",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "প্রক্রিয়াটির প্রথম ধাপে কতটি নিট ATP উৎপন্ন হয়?",
+      "options": [
+        "৮",
+        "১০",
+        "৩৮",
+        "৪০"
+      ],
+      "answer": "৩৮",
+      "explanation": null,
+      "reference": [
+        "ময়মনসিংহ জিলা স্কুল"
+      ],
+      "statements": [],
+      "context": "সজীব কোষে ২ ধরনের শ্বসন প্রক্রিয়া সংঘটিত হয়। সমপরিমাণ গ্লুকোজের জারণের ফলে অবাত শ্বসনের তুলনায় সবাত শ্বসনে বেশি শক্তি উৎপন্ন বা নির্গত হয়। উভয় প্রক্রিয়ার প্রথম ধাপ একই।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উল্লিখিত প্রক্রিয়াটির হার —",
+      "options": [
+        "i ও ii",
+        "ii",
+        "ii ও iii",
+        "iii"
+      ],
+      "answer": "iii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "বৃদ্ধি পাবে যদি খাদ্য অপর্যাপ্ত থাকে",
+        "দ্রুত হবে যদি তাপমাত্রা কম থাকে",
+        "মন্থর হবে যদি তাপমাত্রা কম থাকে"
+      ],
+      "context": "সজীব কোষে ২ ধরনের শ্বসন প্রক্রিয়া সংঘটিত হয়। সমপরিমাণ গ্লুকোজের জারণের ফলে অবাত শ্বসনের তুলনায় সবাত শ্বসনে বেশি শক্তি উৎপন্ন বা নির্গত হয়। উভয় প্রক্রিয়ার প্রথম ধাপ একই।",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "চিত্রে উল্লিখিত প্রক্রিয়াটির নাম—",
+      "options": [
+        "শ্বসন",
+        "সালোকসংশ্লেষণ",
+        "ব্যাপন",
+        "প্রস্বেদন"
+      ],
+      "answer": "সালোকসংশ্লেষণ",
+      "explanation": null,
+      "reference": [
+        "সিলেট সরকারি পাইলট উচ্চ বিদ্যালয়"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: পাতায় CO₂ ও H₂O শোষণ এবং O₂ নির্গমন",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "উক্ত প্রক্রিয়ার ক্ষেত্রে প্রযোজ্য—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "$H_2O$ জারিত হয়",
+        "$CO_2$ বিজারিত হয়",
+        "উপজাত দ্রব্য $O_2$ ও $H_2O$"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: পাতায় CO₂ ও H₂O শোষণ এবং O₂ নির্গমন",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "শ্বসনের ফলে চিত্র '$X$' এর উৎপন্ন পদার্থ কোনটি?",
+      "options": [
+        "6 অণু ATP",
+        "686 k Cal/Mole শক্তি",
+        "$C_2H_5OH$",
+        "$H_2O$"
+      ],
+      "answer": "$C_2H_5OH$",
+      "explanation": null,
+      "reference": [
+        "চ. বো. ২০২২"
+      ],
+      "statements": [],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: অণুজীব (চিত্র: X) ও পাতার চিত্র (চিত্র: Y)",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "type": "COMBINED",
+      "question": "'$Y$' এর শ্বসনের ক্ষেত্রে—",
+      "options": [
+        "i ও ii",
+        "i ও iii",
+        "ii ও iii",
+        "i, ii ও iii"
+      ],
+      "answer": "i, ii ও iii",
+      "explanation": null,
+      "reference": [],
+      "statements": [
+        "দুইটি ধাপ শক্তিঘরে সম্পন্ন হয়",
+        "আদর্শ তাপমাত্রা 20°C–45°C",
+        "দিনের বেলায় এর হার বাড়ে"
+      ],
+      "context": null,
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: অণুজীব (চিত্র: X) ও পাতার চিত্র (চিত্র: Y)",
+      "table": null,
+      "bottomContent": null
     }
   ]
 }

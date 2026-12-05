@@ -11,15 +11,18 @@ import {
   useCsBoardYears,
   useDeleteCs,
   useBulkDeleteCs,
+  useBulkToggleCsActive,
   useResolveCsReport,
   useAssignCsReport,
 } from "../services/use-cs"
+import { useApplySpellingFixAction } from "@/modules/content-tracker/services/use-content-tracker"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
 import { ResolveReportDialog } from "@/components/shared/resolve-report-dialog"
 import { AssignReportDialog } from "@/components/shared/assign-report-dialog"
 import { Button } from "@workspace/ui/components/button"
 import { toast } from "@workspace/ui/components/sonner"
+import { toBengaliDigits } from "@workspace/utils"
 import { BookOpen, Plus, Upload } from "lucide-react"
 import { CsStatsCards } from "./cs-stats-cards"
 import { CsFilters } from "./cs-filters"
@@ -65,8 +68,11 @@ export function CsListView() {
 
   const deleteMutation = useDeleteCs()
   const bulkDeleteMutation = useBulkDeleteCs()
+  const bulkToggleActiveMutation = useBulkToggleCsActive()
   const resolveCsMutation = useResolveCsReport()
   const assignCsMutation = useAssignCsReport()
+  const { applySpellingFix: handleApplySpellingFix, isApplyingFix } =
+    useApplySpellingFixAction(() => setResolveTarget(null))
 
   const handleConfirmAssign = async (assignedToId: string, note?: string) => {
     if (!assignTarget) return
@@ -116,6 +122,20 @@ export function CsListView() {
       setBulkDeleteTarget(null)
     } catch (err: any) {
       toast.error(err.message || "CS ডিলিট করা সম্ভব হয়নি")
+    }
+  }
+
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(
+        isActive
+          ? `সফলভাবে ${toBengaliDigits(res.updatedCount)}টি CS অ্যাক্টিভ করা হয়েছে।`
+          : `সফলভাবে ${toBengaliDigits(res.updatedCount)}টি CS ইনঅ্যাক্টিভ করা হয়েছে।`
+      )
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "CS স্ট্যাটাস পরিবর্তন করা সম্ভব হয়নি")
+      throw err
     }
   }
 
@@ -239,6 +259,8 @@ export function CsListView() {
         isError={isError}
         onDelete={(id, snippet) => setDeleteTarget({ id, question: snippet })}
         onBulkDelete={(selectedIds) => setBulkDeleteTarget(selectedIds)}
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
         onResolveReport={(item) => setResolveTarget(item)}
         onAssignReport={(item) => setAssignTarget(item)}
         currentPage={currentPage}
@@ -288,7 +310,9 @@ export function CsListView() {
         }
         reports={resolveTarget?.reports}
         onConfirmResolve={handleConfirmResolve}
+        onApplySpellingFix={handleApplySpellingFix}
         isLoading={resolveCsMutation.isPending}
+        isApplyingFix={isApplyingFix}
       />
 
       {/* Shared Single Delete Modal */}

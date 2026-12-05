@@ -8,6 +8,7 @@ import {
   updateMcqSchema,
   bulkDeleteMcqsSchema,
   toggleMcqActiveSchema,
+  bulkToggleMcqsActiveSchema,
   importMcqsSchema,
   mcqStatsSchema,
   resolveMcqReportSchema,
@@ -21,6 +22,7 @@ import {
   updateMcq,
   bulkDeleteMcqs,
   toggleMcqActive,
+  bulkToggleMcqsActive,
   importMcqs,
   getMcqStats,
   getBoardYears,
@@ -71,6 +73,10 @@ export const mcqRouter = createTRPCRouter({
   toggleActive: superAdminProcedure
     .input(toggleMcqActiveSchema)
     .mutation(({ ctx, input }) => toggleMcqActive(ctx.db, input)),
+
+  bulkToggleActive: superAdminProcedure
+    .input(bulkToggleMcqsActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleMcqsActive(ctx.db, input)),
 
   import: superAdminProcedure
     .input(importMcqsSchema)

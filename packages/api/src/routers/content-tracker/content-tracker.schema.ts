@@ -52,7 +52,10 @@ export type ToggleQuestionActiveInput = z.infer<typeof toggleQuestionActiveSchem
 export const getQualityQueueSchema = z.object({
   subjectId: z.string().optional(),
   chapterId: z.string().optional(),
-  entityType: z.enum(["ALL", "MCQ", "CQ", "SHORT_ANSWER"]).optional().default("ALL"),
+  entityType: z
+    .enum(["ALL", "MCQ", "CQ", "CS", "SHORT_ANSWER"])
+    .optional()
+    .default("ALL"),
   filter: z.enum(["ALL", "INACTIVE", "FLAGGED"]).optional().default("ALL"),
   search: z.string().optional(),
   page: z.number().int().min(1).default(1),
@@ -67,3 +70,14 @@ export const resolveReportSchema = z.object({
 })
 
 export type ResolveReportInput = z.infer<typeof resolveReportSchema>
+
+export const applySpellingSuggestionSchema = z.object({
+  reportId: z.string().min(1, "Report ID is required"),
+  selectedFixIndices: z.array(z.number().int().min(0)).optional(),
+  editedOverrides: z.record(z.string(), z.string()).optional(),
+  resolvedNote: z.string().optional(),
+})
+
+export type ApplySpellingSuggestionInput = z.infer<
+  typeof applySpellingSuggestionSchema
+>

@@ -1,6 +1,12 @@
 import { z } from "zod"
 import { QUESTION_DIFFICULTY } from "@workspace/utils"
-import { idSchema, paginationSchema, questionAttachmentSchema } from "../../schemas/common"
+import {
+  idSchema,
+  paginationSchema,
+  questionAttachmentSchema,
+  bulkToggleActiveSchema,
+  type BulkToggleActiveInput,
+} from "../../schemas/common"
 
 export const listShortAnswersSchema = paginationSchema.extend({
   subjectId: z.string().optional(),
@@ -43,6 +49,8 @@ export const toggleShortAnswerActiveSchema = z.object({
   id: z.string().min(1),
   isActive: z.boolean(),
 })
+
+export const bulkToggleShortAnswersActiveSchema = bulkToggleActiveSchema
 
 export const createShortAnswerSchema = z.object({
   subjectId: z.string().min(1, "Subject is required"),
@@ -99,6 +107,7 @@ export type UpdateShortAnswerInput = z.infer<typeof updateShortAnswerSchema>
 export type DeleteShortAnswerInput = z.infer<typeof deleteShortAnswerSchema>
 export type BulkDeleteShortAnswersInput = z.infer<typeof bulkDeleteShortAnswersSchema>
 export type ToggleShortAnswerActiveInput = z.infer<typeof toggleShortAnswerActiveSchema>
+export type BulkToggleShortAnswersActiveInput = BulkToggleActiveInput
 export type ResolveShortAnswerReportInput = z.infer<typeof resolveShortAnswerReportSchema>
 export type AssignShortAnswerReportInput = z.infer<typeof assignShortAnswerReportSchema>
 export type ImportShortAnswersInput = z.infer<typeof importShortAnswersSchema>

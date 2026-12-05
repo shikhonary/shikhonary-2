@@ -8,6 +8,7 @@ import {
   updateCqSchema,
   bulkDeleteCqsSchema,
   toggleCqActiveSchema,
+  bulkToggleCqsActiveSchema,
   importCqsSchema,
   cqStatsSchema,
   resolveCqReportSchema,
@@ -21,6 +22,7 @@ import {
   updateCq,
   bulkDeleteCqs,
   toggleCqActive,
+  bulkToggleCqsActive,
   importCqs,
   getCqStats,
   getBoardYears,
@@ -69,6 +71,10 @@ export const cqRouter = createTRPCRouter({
   toggleActive: superAdminProcedure
     .input(toggleCqActiveSchema)
     .mutation(({ ctx, input }) => toggleCqActive(ctx.db, input)),
+
+  bulkToggleActive: superAdminProcedure
+    .input(bulkToggleCqsActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleCqsActive(ctx.db, input)),
 
   import: superAdminProcedure
     .input(importCqsSchema)

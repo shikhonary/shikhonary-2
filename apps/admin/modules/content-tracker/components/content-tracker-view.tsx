@@ -18,7 +18,7 @@ import { BookOpen, GraduationCap } from "lucide-react"
 
 export function ContentTrackerView() {
   const [
-    { tab, classId, subjectId, chapterId, status, page, limit },
+    { tab, classId, subjectId, chapterId, status, entityType, page, limit },
     setSearchParams,
   ] = useContentTrackerSearchParams()
 
@@ -64,6 +64,60 @@ export function ContentTrackerView() {
     0,
   )
 
+  const isChapterSelected = Boolean(chapterId && chapterId !== "All")
+  const selectedChapterData = isChapterSelected
+    ? pipelineChapters.find((ch) => ch.id === chapterId)
+    : undefined
+
+  const displayStats = selectedChapterData
+    ? {
+        totalQuestions: selectedChapterData.totalQuestions,
+        mcqCount: selectedChapterData.mcqCount,
+        cqCount: selectedChapterData.cqCount,
+        shortAnswerCount: selectedChapterData.shortAnswerCount,
+        activeCount: selectedChapterData.activeQuestions,
+        inactiveCount: selectedChapterData.inactiveQuestions,
+        activeRate:
+          selectedChapterData.totalQuestions > 0
+            ? Math.round(
+                (selectedChapterData.activeQuestions /
+                  selectedChapterData.totalQuestions) *
+                  100,
+              )
+            : 100,
+        totalVisual: selectedChapterData.visualAttachmentsCount,
+        uploadedVisual: selectedChapterData.uploadedVisualCount,
+        missingVisual: selectedChapterData.missingVisualCount,
+        attachmentRate:
+          selectedChapterData.visualAttachmentsCount > 0
+            ? Math.round(
+                (selectedChapterData.uploadedVisualCount /
+                  selectedChapterData.visualAttachmentsCount) *
+                  100,
+              )
+            : 100,
+        pendingReports: selectedChapterData.pendingReportsCount,
+        totalTables: selectedChapterData.tableCount,
+      }
+    : {
+        totalQuestions: summary?.totalQuestions,
+        mcqCount,
+        cqCount,
+        shortAnswerCount: saCount,
+        activeCount: summary?.totalActive,
+        inactiveCount: summary?.totalInactive,
+        activeRate: summary?.activeRate,
+        totalVisual: summary?.totalVisual,
+        uploadedVisual: summary?.uploadedVisual,
+        missingVisual: summary?.missingVisual,
+        attachmentRate: summary?.attachmentRate,
+        pendingReports: summary?.pendingReports,
+        totalTables: summary?.totalTables,
+      }
+
+  const availableChapters =
+    pipelineChapters.length > 0 ? pipelineChapters : chapters
+
   return (
     <div className="w-full min-w-0 max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200">
       {/* 1. Page Header (Shows tabs only when subject is selected) */}
@@ -72,9 +126,9 @@ export function ContentTrackerView() {
         onTabChange={(nextTab) => setSearchParams({ tab: nextTab, page: 1 })}
         onRefresh={handleRefresh}
         isLoading={isPipelineLoading}
-        missingVisualCount={summary?.missingVisual}
+        missingVisualCount={displayStats.missingVisual}
         pendingIssuesCount={
-          (summary?.pendingReports ?? 0) + (summary?.totalInactive ?? 0)
+          (displayStats.pendingReports ?? 0) + (displayStats.inactiveCount ?? 0)
         }
         showTabs={isSubjectSelected}
       />
@@ -104,7 +158,7 @@ export function ContentTrackerView() {
         onChapterChange={(newChapterId) =>
           setSearchParams({ chapterId: newChapterId, page: 1 })
         }
-        chapters={chapters}
+        chapters={availableChapters}
         selectedStatus={status}
         onStatusChange={(newStatus) =>
           setSearchParams({ status: newStatus, page: 1 })
@@ -118,6 +172,7 @@ export function ContentTrackerView() {
             subjectId: "All",
             chapterId: "All",
             status: "All",
+            entityType: "ALL",
             page: 1,
           })
         }
@@ -150,19 +205,19 @@ export function ContentTrackerView() {
         /* 4. When Subject is Selected: Show StatsCards & Tab View */
         <>
           <ContentTrackerStatsCards
-            totalQuestions={summary?.totalQuestions}
-            mcqCount={mcqCount}
-            cqCount={cqCount}
-            shortAnswerCount={saCount}
-            activeCount={summary?.totalActive}
-            inactiveCount={summary?.totalInactive}
-            activeRate={summary?.activeRate}
-            totalVisual={summary?.totalVisual}
-            uploadedVisual={summary?.uploadedVisual}
-            missingVisual={summary?.missingVisual}
-            attachmentRate={summary?.attachmentRate}
-            pendingReports={summary?.pendingReports}
-            totalTables={summary?.totalTables}
+            totalQuestions={displayStats.totalQuestions}
+            mcqCount={displayStats.mcqCount}
+            cqCount={displayStats.cqCount}
+            shortAnswerCount={displayStats.shortAnswerCount}
+            activeCount={displayStats.activeCount}
+            inactiveCount={displayStats.inactiveCount}
+            activeRate={displayStats.activeRate}
+            totalVisual={displayStats.totalVisual}
+            uploadedVisual={displayStats.uploadedVisual}
+            missingVisual={displayStats.missingVisual}
+            attachmentRate={displayStats.attachmentRate}
+            pendingReports={displayStats.pendingReports}
+            totalTables={displayStats.totalTables}
             isLoading={isPipelineLoading}
           />
 
@@ -198,7 +253,12 @@ export function ContentTrackerView() {
             <QualityControlDesk
               subjectId={effectiveSubjectId}
               chapterId={chapterId}
+              chapterStats={selectedChapterData}
               statusFilter={status}
+              entityType={entityType}
+              onEntityTypeChange={(nextEntityType) =>
+                setSearchParams({ entityType: nextEntityType, page: 1 })
+              }
               page={page}
               limit={limit}
               onPageChange={(p) => setSearchParams({ page: p })}

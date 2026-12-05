@@ -9,6 +9,7 @@ import type {
   UpdateCqInput,
   BulkDeleteCqsInput,
   ToggleCqActiveInput,
+  BulkToggleCqsActiveInput,
   ImportCqsInput,
   CqStatsInput,
   ResolveCqReportInput,
@@ -166,6 +167,7 @@ export async function listCqs(db: PrismaClient, input: ListCqsInput) {
             status: true,
             reportType: true,
             description: true,
+            suggestedData: true,
             resolvedNote: true,
             resolvedAt: true,
             createdAt: true,
@@ -569,6 +571,21 @@ export async function toggleCqActive(db: PrismaClient, input: ToggleCqActiveInpu
     where: { id: input.id },
     data: { isActive: input.isActive },
   })
+}
+
+export async function bulkToggleCqsActive(
+  db: PrismaClient,
+  input: BulkToggleCqsActiveInput
+) {
+  const res = await db.cq.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }
 
 export async function importCqs(db: PrismaClient, input: ImportCqsInput) {

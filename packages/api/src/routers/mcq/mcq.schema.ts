@@ -1,5 +1,11 @@
 import { z } from "zod"
-import { idSchema, paginationSchema, questionAttachmentSchema } from "../../schemas/common"
+import {
+  idSchema,
+  paginationSchema,
+  questionAttachmentSchema,
+  bulkToggleActiveSchema,
+  type BulkToggleActiveInput,
+} from "../../schemas/common"
 import { QUESTION_DIFFICULTY } from "@workspace/utils"
 
 export const listMcqsSchema = paginationSchema.extend({
@@ -76,6 +82,9 @@ export const toggleMcqActiveSchema = z.object({
 })
 
 export type ToggleMcqActiveInput = z.infer<typeof toggleMcqActiveSchema>
+
+export const bulkToggleMcqsActiveSchema = bulkToggleActiveSchema
+export type BulkToggleMcqsActiveInput = BulkToggleActiveInput
 
 export const importMcqsSchema = z.object({
   source: z.string().optional(),

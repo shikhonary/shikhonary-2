@@ -1,50 +1,48 @@
 {
-  "subjectId": "cmx5zaibk0000cstolbxog3sf",
+  "subjectId": "cmxahlr8y0000egtoc1l7smr0",
   "className": "Nine",
-  "chapterTitle": "পর্যায় সারণি",
+  "chapterTitle": "জীবনীশক্তি",
   "questions": [
     {
-      "context": null,
-      "questionA": "স্টয়কিওমিতি কাকে বলে?",
-      "questionB": "পরমাণুর সমস্ত ভর নিউক্লিয়াসে কেন্দ্রীভূত– ব্যাখ্যা করো।",
-      "questionC": "ইলেকট্রন বিন্যাসের সাহায্যে পর্যায় সারণিতে 'C' মৌলের অবস্থান নির্ণয় করো।",
-      "questionD": "'A' ও 'B' একই ধর্ম ও বিক্রিয়া প্রদর্শন করে– পরীক্ষার সাহায্যে প্রমাণ করো।",
+      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{সূর্যালোক}} Q + 6H_2O + 6O_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + R$",
+      "questionA": "জীবনীশক্তি কী?",
+      "questionB": "মুথা ঘাসকে '$C_4$' উদ্ভিদ বলা হয় কেন?",
+      "questionC": "(ii) নং প্রক্রিয়ায় 'R' উৎপাদনের হিসাব ছক আকারে দেখাও।",
+      "questionD": "উদ্দীপকের (i) ও (ii) প্রক্রিয়া দুটি একে অপরের পরিপূরক— মূল্যায়ন করো।",
+      "reference": [
+        "ঢাকা বোর্ড ২০২৬"
+      ],
+      "difficulty": "HARD",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6H_2O + 6O_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + E$",
+      "questionA": "ফটোলাইসিস কী?",
+      "questionB": "$C_3$ উদ্ভিদ বলতে কী বোঝায়?",
+      "questionC": "(ii) নং বিক্রিয়ার প্রক্রিয়াটির E তৈরির প্রবাহচিত্র অঙ্কন করো।",
+      "questionD": "(i) নং বিক্রিয়ার প্রক্রিয়াটি জীবজগতের জন্য অত্যন্ত গুরুত্বপূর্ণ— বিশ্লেষণ করো।",
       "reference": [
         "ময়মনসিংহ বোর্ড ২০২৬"
       ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: তিনটি মৌল ও তাদের প্রোটন সংখ্যা",
-      "table": {
-        "headers": [
-          "মৌল",
-          "প্রোটন সংখ্যা"
-        ],
-        "rows": [
-          [
-            "A",
-            "12"
-          ],
-          [
-            "B",
-            "20"
-          ],
-          [
-            "C",
-            "29"
-          ]
-        ]
-      },
-      "bottomContent": "[A, B ও C প্রকৃত প্রতীক নহে]"
+      "difficulty": "HARD",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
     },
     {
-      "context": "$_{8}A$, $_{24}B$, $_{29}C$\n(A, B ও C প্রতীকী অর্থে ব্যবহৃত হয়েছে)",
-      "questionA": "ক্যাটায়ন কাকে বলে?",
-      "questionB": "$SO_4^{2-}$ একটি যৌগমূলক — ব্যাখ্যা করো।",
-      "questionC": "পর্যায় সারণিতে 'B' মৌলের অবস্থান ইলেকট্রন বিন্যাসের মাধ্যমে ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের 'C' মৌলের ইলেকট্রন বিন্যাসে সাধারণ নিয়মের ব্যতিক্রম ঘটলেও 'A' মৌলের ইলেকট্রন বিন্যাস সাধারণ নিয়মে ঘটে— ব্যাখ্যা করো।",
+      "context": "(i) $CO_2 + H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} \\overline{X} + O_2 + H_2O$\n(ii) $\\overline{X} + O_2 \\xrightarrow{\\text{এনজাইম}} CO_2 + H_2O + ATP$",
+      "questionA": "অবাত শ্বসন কাকে বলে?",
+      "questionB": "সালোকসংশ্লেষণে কার্বন ডাইঅক্সাইডের ভূমিকা কী? ব্যাখ্যা করো।",
+      "questionC": "উদ্দীপকের 'X' এর উৎপাদন প্রক্রিয়া ব্যাখ্যা করো।",
+      "questionD": "জীবের অস্তিত্ব রক্ষায় উদ্দীপকের উভয় প্রক্রিয়া একে অপরের উপর নির্ভরশীল— বিশ্লেষণ করো।",
       "reference": [
         "রাজশাহী বোর্ড ২০২৬"
       ],
@@ -57,13 +55,13 @@
       "bottomContent": null
     },
     {
-      "context": "A, B ও C তিনটি মৌল যারা পর্যায় সারণির তৃতীয় পর্যায়ে অবস্থিত এবং যাদের যোজ্যতা ইলেকট্রন সংখ্যা যথাক্রমে 1, 2 ও 4।\n[এখানে A, B এবং C প্রতীকী অর্থে, প্রচলিত কোনো মৌলের প্রতীক নয়।]",
-      "questionA": "স্থূল সংকেত কাকে বলে?",
-      "questionB": "কোন মডেলকে নিউক্লিয়ার মডেল বলা হয় এবং কেনো? ব্যাখ্যা করো।",
-      "questionC": "B মৌলের পাঁচটি পরমাণুর ভর $1.99 \\times 10^{-22}$ g হলে এর আপেক্ষিক পারমাণবিক ভর নির্ণয় করো।",
-      "questionD": "উদ্দীপকের A, B ও C এর আয়নীকরণ শক্তির ক্রম বিশ্লেষণ করো।",
+      "context": "(i) \"G\" $\\xrightarrow{\\text{এনজাইম}} C_2H_5OH + 2CO_2 + ATP$\n(ii) $CO_2 + H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} \"X\" + H_2O + O_2$\n(iii) \"X\" $+ O_2 \\longrightarrow CO_2 + H_2O + \\text{শক্তি}$",
+      "questionA": "ফটোলাইসিস কাকে বলে?",
+      "questionB": "নটে গাছে সালোকসংশ্লেষণের হার বেশি হয় কেন?",
+      "questionC": "উদ্দীপকের (i) নং প্রক্রিয়াটিতে 'G' এর অসম্পূর্ণ জারণ ঘটে— ব্যাখ্যা করো।",
+      "questionD": "(ii) ও (iii) নং প্রক্রিয়ার মধ্যে বৈসাদৃশ্য বিশ্লেষণ করো।",
       "reference": [
-        "কুমিল্লা বোর্ড ২০২৬"
+        "দিনাজপুর বোর্ড ২০২৬"
       ],
       "difficulty": "HARD",
       "isMath": true,
@@ -75,238 +73,95 @@
     },
     {
       "context": null,
-      "questionA": "মুদ্রাধাতু কাকে বলে?",
-      "questionB": "ইথেন অণুর গঠন ব্যাখ্যা করো।",
-      "questionC": "'Q' মৌলটির 1টি পরমাণুর ভর নির্ণয় করো।",
-      "questionD": "X, Y এবং Z মৌল তিনটির আয়নীকরণ শক্তির তুলনা করো।",
+      "questionA": "প্রকরণ কাকে বলে?",
+      "questionB": "ক্রোমাটিডের মেরুমুখী চলন ব্যাখ্যা করো।",
+      "questionC": "C ধাপের বর্ণনা দাও।",
+      "questionD": "উদ্দীপকের প্রক্রিয়াদ্বয়ের শক্তি উৎপাদনের পরিমাণ একই হবে কি? তোমার মতামত দাও।",
+      "reference": [
+        "কুমিল্লা বোর্ড ২০২৬"
+      ],
+      "difficulty": "HARD",
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: গ্লুকোজ থেকে সবাত ও অবাত শ্বসনের ধাপসমূহ",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "$[A] + 6O_2 \\xrightarrow{\\text{Enzyme}} 6CO_2 + 6H_2O + [B]$",
+      "questionA": "অবাত শ্বসন কাকে বলে?",
+      "questionB": "মাটিতে পানির পরিমাণ কমে গেলে সালোকসংশ্লেষণের উপর কী প্রভাব পড়বে? ব্যাখ্যা করো।",
+      "questionC": "'A' ভেঙে 'B' তৈরির কোন কোন ধাপ মিলে ৩০টি ATP উৎপন্ন হয়— ব্যাখ্যা করো।",
+      "questionD": "বিক্রিয়ার জৈব অণুগুলোর সঠিক অনুপাত পরিবেশের ভারসাম্য রক্ষায় গুরুত্বপূর্ণ ভূমিকা পালন করে— বিশ্লেষণ করো।",
       "reference": [
         "চট্টগ্রাম বোর্ড ২০২৬"
       ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: চারটি মৌলের পর্যায় ও গ্রুপ অবস্থান",
-      "table": {
-        "headers": [
-          "মৌল",
-          "পর্যায়",
-          "গ্রুপ"
-        ],
-        "rows": [
-          [
-            "X",
-            "2",
-            "2"
-          ],
-          [
-            "Q",
-            "2",
-            "14"
-          ],
-          [
-            "Y",
-            "3",
-            "2"
-          ],
-          [
-            "Z",
-            "4",
-            "2"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে, X, Q, Y ও Z প্রতীকী অর্থে ব্যবহৃত।]"
+      "difficulty": "HARD",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
     },
     {
-      "context": "[এখানে X, Q, R, Y ও Z প্রতীকী অর্থে ব্যবহৃত।]",
-      "questionA": "ইলেকট্রন আসক্তি কাকে বলে?",
-      "questionB": "হিলিয়াম আকারে হাইড্রোজেন অপেক্ষা ছোট কেন? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের X, R ও Y মৌলের তড়িৎ ঋণাত্মকতার ক্রম ব্যাখ্যা করো।",
-      "questionD": "“একই গ্রুপের মৌলগুলো একই ধর্ম প্রদর্শন করে” তা উদ্দীপকের F, Y এবং Z মৌলের ধর্মের আলোকে বিশ্লেষণ করো।",
+      "context": "আবির তার কৃষি খামারের পুকুরে কলমি, পাশের জমিতে মুথা ঘাস এবং উঁচু ভিটি জমিতে লাউ চাষ করেন।",
+      "questionA": "সালোকসংশ্লেষণ কাকে বলে?",
+      "questionB": "অবাত শ্বসনে প্রতি অণু গ্লুকোজ থেকে কী পরিমাণ ATP উৎপন্ন হয়? ব্যাখ্যা করো।",
+      "questionC": "খামারের উৎপাদনের জন্য আলোর ভূমিকা ব্যাখ্যা করো।",
+      "questionD": "আবিরের চাষকৃত উদ্ভিদগুলোর মধ্যে কোনটির ফলন বেশি হবে— বিশ্লেষণ করো।",
       "reference": [
         "সিলেট বোর্ড ২০২৬"
       ],
       "difficulty": "MEDIUM",
       "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে Q, Mg, X, R, Y, F ও Z মৌলের অবস্থান",
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "প্রেক্ষাপট-১: একটি পরমাণুর শক্তিস্তর (n=1 ও n=2) থেকে ইলেকট্রন স্থানান্তরের ফলে নির্গত শক্তি ($h = 6.626 \\times 10^{-34}\\text{ m}^2\\text{ kg/s}$)।\nপ্রেক্ষাপট-২:\n[এখানে X, Y এবং Z প্রচলিত মৌলের প্রতীক নয়]",
-      "questionA": "পারমাণবিক বর্ণালী কী?",
-      "questionB": "পর্যায় সারণিতে হাইড্রোজেনের অবস্থান ব্যতিক্রম কেন? ব্যাখ্যা করো।",
-      "questionC": "প্রেক্ষাপট-১ এ উল্লিখিত পরমাণু যদি 700 nm তরঙ্গদৈর্ঘ্যের আলো বিকিরণ করে, তাহলে বিকিরিত শক্তির পরিমাণ কত? নির্ণয় করো।",
-      "questionD": "প্রেক্ষাপট-২ এর মৌলগুলোর আয়নীকরণ শক্তির ক্রম বিশ্লেষণ করো।",
+      "context": "(i) $C_6H_{12}O_6 + 6O_2 \\rightarrow 6CO_2 + 6H_2O + E$\n(ii) $6CO_2 + 12H_2O \\rightarrow A + 6H_2O + 6O_2$",
+      "questionA": "জৈব মুদ্রা কী?",
+      "questionB": "আখকে $C_4$ উদ্ভিদ বলা হয় কেন?",
+      "questionC": "উদ্দীপকে A উৎপাদনের প্রথম পর্যায় ব্যাখ্যা করো।",
+      "questionD": "জীবজগতের অস্তিত্ব রক্ষায় উদ্দীপকের (i) ও (ii) নং বিক্রিয়া দুটি গুরুত্বপূর্ণ ভূমিকা রাখে— বিশ্লেষণ করো।",
       "reference": [
         "যশোর বোর্ড ২০২৬"
       ],
-      "difficulty": "HARD",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: X, Y ও Z মৌলের পারমাণবিক ভর এবং পরমাণুর শক্তিস্তর চিত্র",
-      "table": {
-        "headers": [
-          "মৌল",
-          "পারমাণবিক ভর"
-        ],
-        "rows": [
-          [
-            "X",
-            "7"
-          ],
-          [
-            "Y",
-            "23"
-          ],
-          [
-            "Z",
-            "39"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে X, Y এবং Z প্রচলিত মৌলের প্রতীক নয়]"
-    },
-    {
-      "context": "[পর্যায় সারণি একটি খণ্ডিত অংশ। এখানে M, Q এবং R প্রতীকী অর্থে ব্যবহৃত।]",
-      "questionA": "তড়িৎ ঋণাত্মকতা কাকে বলে?",
-      "questionB": "Mg অপেক্ষা Na এর ধাতব ধর্ম বেশি— ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের Q ও R এর মধ্যে কোনটির পারমাণবিক ব্যাসার্ধ বেশি? বর্ণনা করো।",
-      "questionD": "উদ্দীপকের M ও R এর উভয়ই উচ্চমাত্রায় সক্রিয় হলেও সক্রিয়তার কারণ ভিন্ন— বিশ্লেষণ করো।",
-      "reference": [
-        "বরিশাল বোর্ড ২০২৬"
-      ],
       "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে H, M, Q, R ও Ar মৌলের অবস্থান",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
       "table": null,
       "bottomContent": null
     },
     {
-      "context": null,
-      "questionA": "গাঠনিক সংকেত কাকে বলে?",
-      "questionB": "বেরিলিয়ামকে মৃৎক্ষার ধাতু বলা হয় কেন?",
-      "questionC": "পর্যায় সারণিতে 'B' মৌলের অবস্থান কীভাবে নির্ণয় করবে? বর্ণনা করো।",
-      "questionD": "উপশক্তিস্তরের মাধ্যমে দেখাও যে, 'A' মৌলের বহিঃস্থস্তরের সর্বোচ্চ ইলেকট্রন ধারণ ক্ষমতা $2n^2$ এর সমান।",
+      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{N}]{\\text{M}} C_6H_{12}O_6 + 6H_2O + 6O_2$\n(ii) $X + 6CO_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + Y$",
+      "questionA": "ফসফোরাইলেশন কী?",
+      "questionB": "ক্যালভিন চক্রকে $C_3$ গতিপথ বলা হয় কেন?",
+      "questionC": "(ii) নং প্রক্রিয়ায় ২ অণু X জারিত হয়ে উক্ত প্রক্রিয়ার দ্বিতীয় ও তৃতীয় ধাপে নিট কত অণু Y উৎপন্ন করবে, হিসাব করে দেখাও।",
+      "questionD": "'M' ও 'N' ব্যতীত আরো কিছু প্রভাবক (i) নং প্রক্রিয়ার গতি নিয়ন্ত্রণে গুরুত্বপূর্ণ ভূমিকা পালন করে— উক্তিটির তাৎপর্য বিশ্লেষণ করো।",
       "reference": [
         "বরিশাল বোর্ড ২০২৬"
       ],
-      "difficulty": "MEDIUM",
+      "difficulty": "HARD",
       "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: দুটি মৌল ও তাদের পারমাণবিক সংখ্যা",
-      "table": {
-        "headers": [
-          "মৌল",
-          "পারমাণবিক সংখ্যা"
-        ],
-        "rows": [
-          [
-            "A",
-            "19"
-          ],
-          [
-            "B",
-            "30"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে A ও B প্রতীকী অর্থে ব্যবহৃত]"
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
     },
     {
-      "context": null,
-      "questionA": "রসায়ন কাকে বলে?",
-      "questionB": "আয়োডিনের তরল অবস্থা নেই— ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের 'Z' মৌলটির 10টি পরমাণুর ভর নির্ণয় করো।",
-      "questionD": "উদ্দীপকের 'X' 'Y' ও 'Z' মৌল তিনটির ইলেকট্রন আসক্তির ক্রম বিশ্লেষণ করো।",
-      "reference": [
-        "ঢাকা বোর্ড ২০২৫"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: তিনটি মৌল ও তাদের পারমাণবিক সংখ্যা",
-      "table": {
-        "headers": [
-          "মৌল",
-          "পারমাণবিক সংখ্যা"
-        ],
-        "rows": [
-          [
-            "X",
-            "8"
-          ],
-          [
-            "Y",
-            "12"
-          ],
-          [
-            "Z",
-            "15"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে X, Y ও Z প্রতীকী অর্থে ব্যবহৃত]"
-    },
-    {
-      "context": null,
-      "questionA": "পারমাণবিক সংখ্যা কাকে বলে?",
-      "questionB": "স্ট্রনসিয়ামকে মৃৎক্ষার ধাতু বলা হয় কেন? ব্যাখ্যা করো।",
-      "questionC": "পর্যায় সারণিতে 'Z' মৌলের অবস্থান নির্ণয় করো।",
-      "questionD": "M, X এবং Y মৌল তিনটির আয়নীকরণ শক্তির ক্রম বিশ্লেষণ করো।",
-      "reference": [
-        "ময়মনসিংহ বোর্ড ২০২৫"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: চারটি মৌলের পারমাণবিক সংখ্যা ও সর্ববহিঃস্থ শক্তিস্তরের ইলেকট্রন বিন্যাস",
-      "table": {
-        "headers": [
-          "মৌল",
-          "পারমাণবিক সংখ্যা",
-          "সর্ববহিঃস্থ শক্তিস্তরের ইলেকট্রন বিন্যাস"
-        ],
-        "rows": [
-          [
-            "M",
-            "—",
-            "$ns^1 (n = 5)$"
-          ],
-          [
-            "X",
-            "—",
-            "$ns^2np^1 (n = 3)$"
-          ],
-          [
-            "Y",
-            "—",
-            "$ns^2 (n = 3)$"
-          ],
-          [
-            "Z",
-            "25",
-            "—"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে M, X, Y ও Z প্রতীকী অর্থে ব্যবহৃত। প্রচলিত মৌলের প্রতীক নয়।]"
-    },
-    {
-      "context": "কিছু মৌলের পারমাণবিক সংখ্যা দেয়া আছে: $_{4}X$, $_{22}Y$, $_{24}Z$, $_{29}R$\n[X, Y, Z, R মৌলের প্রতীক নয়। প্রতীকী অর্থে ব্যবহৃত]",
-      "questionA": "যৌগমূলক কাকে বলে?",
-      "questionB": "ইথিনকে অলিফিন বলা হয় কেন? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের 'X' ও 'Y' মৌলের ইলেকট্রন বিন্যাস দেখিয়ে পর্যায় সারণিতে এদের অবস্থান নির্ণয় করো।",
-      "questionD": "উদ্দীপকের কোন মৌল দুটি ব্যতিক্রমধর্মী ইলেকট্রন বিন্যাস প্রদর্শন করে— উত্তরের সপক্ষে যুক্তি দাও।",
+      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6H_2O + 6CO_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{বিভিন্ন এনজাইম}} 6CO_2 + 6H_2O + \\text{শক্তি}$",
+      "questionA": "রাফেজ কী?",
+      "questionB": "ডিফসফোরাইলেশন কী? ব্যাখ্যা করো।",
+      "questionC": "উদ্দীপকে উল্লিখিত (ii) নং বিক্রিয়ার তৃতীয় ধাপটি বর্ণনা করো।",
+      "questionD": "জীবজগতের বেঁচে থাকার জন্য উভয় বিক্রিয়ার পারস্পরিক নির্ভরশীলতা বিশ্লেষণ করো।",
       "reference": [
         "রাজশাহী বোর্ড ২০২৫"
       ],
@@ -319,65 +174,99 @@
       "bottomContent": null
     },
     {
-      "context": "[এখানে P, Q, R, X ও Y প্রতীকী অর্থে ব্যবহৃত; প্রচলিত কোনো মৌলের প্রতীক নয়।]",
-      "questionA": "একমুখী বিক্রিয়া কাকে বলে?",
-      "questionB": "$CaCO_3$ এর তাপীয় বিয়োজন একটি তাপহারী বিক্রিয়া— ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকে উল্লিখিত পর্যায়টির আকারের ক্রম বিশ্লেষণ করো।",
-      "questionD": "উদ্দীপকে উল্লিখিত শ্রেণি ও পর্যায়ের মৌলগুলোর ধাতব ধর্ম বিশ্লেষণ করো।",
+      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6H_2O + 6CO_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{বিভিন্ন এনজাইম}} 6CO_2 + 6H_2O + \\text{শক্তি}$",
+      "questionA": "খনিজ পুষ্টি কী?",
+      "questionB": "আলু কোন ধরনের শর্করা? ব্যাখ্যা করো।",
+      "questionC": "উদ্দীপকে উল্লিখিত (ii) নং বিক্রিয়ার তৃতীয় ধাপটি বর্ণনা করো।",
+      "questionD": "জীবজগতের বেঁচে থাকার জন্য উভয় বিক্রিয়ার পারস্পরিক নির্ভরশীলতা বিশ্লেষণ করো।",
       "reference": [
-        "দিনাজপুর বোর্ড ২০২৫"
-      ],
-      "difficulty": "HARD",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে P, Q, R, X, Y, F ও Ne মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(A, M, E প্রতীকী অর্থে ব্যবহৃত)",
-      "questionA": "ভরসংখ্যা কাকে বলে?",
-      "questionB": "$_{8}^{16}O^{2-}$ বলতে কী বোঝায়? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকে উল্লিখিত E মৌলটির ইলেকট্রন বিন্যাস লিখে পর্যায় সারণিতে অবস্থান ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকে উল্লিখিত মৌল তিনটির ক্ষেত্রে ইলেকট্রন আসক্তির ক্রম বিশ্লেষণ করো।",
-      "reference": [
-        "সিলেট বোর্ড ২০২৫"
+        "চট্টগ্রাম বোর্ড ২০২৫"
       ],
       "difficulty": "MEDIUM",
       "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে 12A, 19M ও 29E মৌলের অবস্থান",
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "(iii) $_{4}K$, $_{12}M$, $_{15}N$ এবং $_{16}Q$\n(এখানে, K, M, N এবং Q মৌলসমূহের প্রচলিত প্রতীক নয়)",
-      "questionA": "মুদ্রা ধাতু কাকে বলে?",
-      "questionB": "পাতন এবং ঊর্ধ্বপাতন ব্যাখ্যা করো।",
-      "questionC": "পরমাণুর মডেল ব্যাখ্যার ক্ষেত্রে যদিও উদ্দীপকের মডেলসমূহের সীমাবদ্ধতা আছে তবুও একটি মডেল অধিক গ্রহণযোগ্য।— ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের মৌলসমূহের আকৃতি ও ইলেকট্রন আসক্তির ক্রম কেমন হবে? যুক্তিসহ বিশ্লেষণ করো।",
+      "context": null,
+      "questionA": "মৌল বিপাক শক্তি কী?",
+      "questionB": "প্রস্বেদনকে প্রয়োজনীয় অমঙ্গল বলা হয় কেন?",
+      "questionC": "চিত্র 'X' এ সংঘটিত প্রক্রিয়াটির সাইটোপ্লাজমিক ধাপের ব্যাখ্যা করো।",
+      "questionD": "জীবে 'X' ও 'Y' প্রক্রিয়া দুটি পরস্পর সম্পর্কযুক্ত— বিশ্লেষণ করো।",
       "reference": [
         "যশোর বোর্ড ২০২৫"
       ],
       "difficulty": "HARD",
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": true,
       "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: রাদারফোর্ড পরমাণু মডেল (মডেল-i) ও বোর পরমাণু মডেল (মডেল-ii)",
+      "attachmentDescription": "চিত্র: পাতায় O₂ গ্রহণ ও CO₂ ত্যাগ (চিত্র: X) এবং CO₂ গ্রহণ ও O₂ ত্যাগ (চিত্র: Y)",
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "$_{11}X$, $_{19}Y$, $_{35}Z$, $_{37}Q$\n[এখানে X, Y, Z ও Q প্রতীকী অর্থে ব্যবহৃত হয়, প্রচলিত মৌলের প্রতীক নয়]",
-      "questionA": "অণু কাকে বলে?",
-      "questionB": "কেরোসিনের দহন একটি রাসায়নিক পরিবর্তন— ব্যাখ্যা করো।",
-      "questionC": "পর্যায় সারণিতে 'Z' মৌলের অবস্থান নির্ণয় করো।",
-      "questionD": "X, Y ও Q মৌলসমূহ পর্যায় সারণির একই গ্রুপে অবস্থিত— যথাযথ সমীকরণের সাহায্যে প্রমাণ করো।",
+      "context": null,
+      "questionA": "ফটোলাইসিস কাকে বলে?",
+      "questionB": "মুথা ঘাসকে $C_4$ উদ্ভিদ বলা হয় কেন?",
+      "questionC": "চিত্র 'Y' প্রক্রিয়ার যে ধাপগুলো মাইটোকন্ড্রিয়াতে সংঘটিত হয় তা ব্যাখ্যা করো।",
+      "questionD": "চিত্রের 'X' প্রক্রিয়া সঠিকভাবে সম্পন্ন না হলে জীবজগতের বিলুপ্তি ঘটবে— বিশ্লেষণ করো।",
       "reference": [
         "বরিশাল বোর্ড ২০২৫"
       ],
+      "difficulty": "HARD",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: সূর্যালোকের উপস্থিতিতে পাতায় CO₂ গ্রহণ ও O₂ ত্যাগ (চিত্র-X) এবং পাতায় O₂ গ্রহণ ও CO₂ ত্যাগ (চিত্র-Y)",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": null,
+      "questionA": "হৃৎস্পন্দন কাকে বলে?",
+      "questionB": "সঠিক জীবনধারা হৃদযন্ত্রকে সুস্থ রাখে— ব্যাখ্যা করো।",
+      "questionC": "উদ্দীপকের 'S' উচ্চ ও নিম্নশ্রেণির সকল জীবে সংঘটিত হয়— ব্যাখ্যা করো।",
+      "questionD": "উল্লিখিত 'P' প্রক্রিয়াটি বাধাগ্রস্ত হলে 'S' এর ক্ষেত্রে জীবজগতে কী কী প্রভাব পড়বে? বিশ্লেষণ করো।",
+      "reference": [
+        "ঢাকা বোর্ড ২০২৪"
+      ],
+      "difficulty": "HARD",
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: P প্রক্রিয়ায় রাসায়নিক শক্তি উৎপাদন এবং S প্রক্রিয়ায় গ্লুকোজ থেকে পাইরুভিক এসিড উৎপাদন",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "(i) $6CO_2 + 12H_2O \\longrightarrow C_6H_{12}O_6 + 6H_2O + 6O_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\longrightarrow 6CO_2 + 6H_2O + \\text{শক্তি}$",
+      "questionA": "জীবনীশক্তি কী?",
+      "questionB": "সব আলোতে সালোকসংশ্লেষণ সমান হয় না— ব্যাখ্যা করো।",
+      "questionC": "(ii) নং বিক্রিয়ায় ১ অণু গ্লুকোজ ভেঙে কত অণু ATP উৎপন্ন হয়? হিসাবসহ দেখাও।",
+      "questionD": "উদ্দীপকের (i) ও (ii) প্রক্রিয়া দুটির তুলনামূলক পার্থক্য বিশ্লেষণ করো।",
+      "reference": [
+        "ময়মনসিংহ বোর্ড ২০২৪"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "$C_6H_{12}O_6 + M \\xrightarrow{\\text{Enzyme}} 6CO_2 + 6H_2O + \\text{শক্তি}$",
+      "questionA": "ফসফোরাইলেশন কী?",
+      "questionB": "জীবের জিনগত বৈচিত্র্য সৃষ্টিতে মিয়োসিস গুরুত্বপূর্ণ কেন?",
+      "questionC": "উদ্দীপকে 'M'-এর অনুপস্থিতিতে প্রক্রিয়াটি কীভাবে সংঘটিত হয়? ব্যাখ্যা করো।",
+      "questionD": "উদ্দীপকের প্রক্রিয়াটির গুরুত্ব বিশ্লেষণ করো।",
+      "reference": [
+        "দিনাজপুর বোর্ড ২০২৪"
+      ],
       "difficulty": "MEDIUM",
       "isMath": true,
       "hasAttachment": false,
@@ -388,109 +277,31 @@
     },
     {
       "context": null,
-      "questionA": "ভরসংখ্যা কাকে বলে?",
-      "questionB": "সমাণুকরণ বিক্রিয়া বলতে কী বোঝ? ব্যাখ্যা করো।",
-      "questionC": "গ. 'X' এর গড় আপেক্ষিক পারমাণবিক ভর নির্ণয় করো।",
-      "questionD": "Y, Z এবং M এর ইলেকট্রন আসক্তির ক্রম ব্যাখ্যা করো।",
+      "questionA": "জীবনীশক্তি কী?",
+      "questionB": "মূলে শ্বসনক্রিয়ার হার বেশি কেন?",
+      "questionC": "উদ্দীপকে 'X' কীভাবে উৎপন্ন হয়? বর্ণনা করো।",
+      "questionD": "'Y'-এ সংঘটিত প্রক্রিয়াটি জীব জগতের জন্য গুরুত্বপূর্ণ— বিশ্লেষণ করো।",
       "reference": [
-        "কুমিল্লা বোর্ড ২০২৫"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: X মৌলের আইসোটোপ ও শতকরা পরিমাণ এবং Y, Z, M মৌল",
-      "table": {
-        "headers": [
-          "মৌল",
-          "শতকরা পরিমাণ"
-        ],
-        "rows": [
-          [
-            "$_{29}^{63}X$",
-            "75%"
-          ],
-          [
-            "$_{29}^{65}X$",
-            "25%"
-          ],
-          [
-            "15Y",
-            "—"
-          ],
-          [
-            "12Z",
-            "—"
-          ],
-          [
-            "7M",
-            "—"
-          ]
-        ]
-      },
-      "bottomContent": null
-    },
-    {
-      "context": "[এখানে, U, V, W, X এবং Y প্রতীকী]",
-      "questionA": "আয়ন কাকে বলে?",
-      "questionB": "রুবিডিয়ামকে ক্ষার ধাতু বলা হয় কেন?",
-      "questionC": "ইলেকট্রন বিন্যাসের মাধ্যমে 'Y' মৌলটির গ্রুপ ও পর্যায় নির্ণয় করো।",
-      "questionD": "উদ্দীপকের মৌলগুলোর আয়নীকরণ শক্তির ক্রম শুধু ঊর্ধ্বমুখী না হওয়ার কারণ বিশ্লেষণ করো।",
-      "reference": [
-        "চট্টগ্রাম বোর্ড ২০২৪"
+        "কুমিল্লা বোর্ড ২০২৪"
       ],
       "difficulty": "HARD",
       "isMath": false,
       "hasAttachment": true,
       "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পারমাণবিক সংখ্যার সাথে U, V, W, X ও Y মৌলের আয়নীকরণ শক্তির লেখচিত্র",
+      "attachmentDescription": "চিত্র: পাতায় আলোক ও অন্ধকার পর্যায়ে X উৎপাদন এবং মাইটোকন্ড্রিয়া (Y)",
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "[A, Y এবং Z প্রতীকী অর্থে ব্যবহৃত]",
-      "questionA": "ধাতু কাকে বলে?",
-      "questionB": "$Mg^{2+}$ বলতে কী বোঝ? ব্যাখ্যা করো।",
-      "questionC": "'A' এবং 'X' এর ইলেকট্রন আসক্তির ক্রম ব্যাখ্যা করো।",
-      "questionD": "'Y' এবং 'Z' এর আয়নীকরণ শক্তি এবং পারমাণবিক ব্যাসার্ধ পরস্পর বিপরীতক্রমে পরিবর্তিত হয়— যুক্তিসহ ব্যাখ্যা করো।",
+      "context": "(i) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + \\text{শক্তি}$\n(ii) $6CO_2 + 12H_2O + \\text{শক্তি} \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{A}} C_6H_{12}O_6 + 6H_2O + 6O_2$",
+      "questionA": "ফটোলাইসিস কী?",
+      "questionB": "নটে গাছকে কেন $C_4$ উদ্ভিদ বলা হয়? ব্যাখ্যা করো।",
+      "questionC": "উদ্দীপকে উল্লিখিত (i) নং প্রক্রিয়ার ১ম ধাপটি ব্যাখ্যা করো।",
+      "questionD": "উদ্দীপকে উল্লিখিত (ii) নং প্রক্রিয়াটিতে A এর ভূমিকা বিশ্লেষণ করো।",
       "reference": [
-        "ঢাকা বোর্ড ২০২৩"
+        "সিলেট বোর্ড ২০২৪"
       ],
       "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে A, Li, X, Y, Z ও Ne মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "X, Y, Z ও R চারটি মৌল যাদের পারমাণবিক সংখ্যা যথাক্রমে 17, 20, 23 ও 30।",
-      "questionA": "নিঃসরণ কাকে বলে?",
-      "questionB": "পলিপ্রোপিনকে যুত পলিমার বলা হয় কেন?",
-      "questionC": "ইলেকট্রন বিন্যাস করে পর্যায় সারণিতে Z মৌলের অবস্থান নির্ণয় করো।",
-      "questionD": "উদ্দীপকের X, Y ও R মৌল তিনটির আকারের ক্রম বিশ্লেষণ করো।",
-      "reference": [
-        "রাজশাহী বোর্ড ২০২৩"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$_{21}X$, $_{17}Y$, $_{14}Z$ এবং $_{11}W$ চারটি মৌল।\n[এখানে X, Y, Z এবং W প্রচলিত মৌলের প্রতীক নয়]",
-      "questionA": "দুইয়ের নিয়ম কাকে বলে?",
-      "questionB": "$Fe^{2+}$ জারক ও বিজারক হিসাবে কাজ করে—ব্যাখ্যা দাও।",
-      "questionC": "ইলেকট্রন বিন্যাসের মাধ্যমে X, Z, W মৌলের পর্যায় সারণিতে অবস্থান নির্ণয় করো।",
-      "questionD": "Y, Z এবং W মৌলের ইলেকট্রন আসক্তি এবং পারমাণবিক ব্যাসার্ধের ক্রম ব্যাখ্যা করো।",
-      "reference": [
-        "চট্টগ্রাম বোর্ড ২০২৩"
-      ],
-      "difficulty": "HARD",
       "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
@@ -500,31 +311,31 @@
     },
     {
       "context": null,
-      "questionA": "উভমুখী বিক্রিয়া কাকে বলে?",
-      "questionB": "অক্সিজেনের যোজনী এবং যোজ্যতা ইলেকট্রন এক নয়— ব্যাখ্যা করো।",
-      "questionC": "X, Y এবং Z মৌল তিনটির ইলেকট্রন আসক্তির ক্রম ব্যাখ্যা করো।",
-      "questionD": "X এবং Z মৌল দুইটি উভয় অত্যন্ত সক্রিয় মৌল কিন্তু তাদের সক্রিয়তার কারণ ভিন্ন— বিশ্লেষণ করো।",
+      "questionA": "অ্যাডিনোসিন কী?",
+      "questionB": "ATP একটি জৈবশক্তি— কেন?",
+      "questionC": "S নির্ভর P প্রক্রিয়াটির ধাপ বর্ণনা করো।",
+      "questionD": "উল্লিখিত Q প্রক্রিয়াটির গুরুত্ব বিশ্লেষণ করো।",
       "reference": [
-        "সিলেট বোর্ড ২০২৩"
+        "যশোর বোর্ড ২০২৪"
       ],
-      "difficulty": "MEDIUM",
+      "difficulty": "HARD",
       "isMath": false,
       "hasAttachment": true,
       "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে X, Mg, Y, Z ও He মৌলের অবস্থান",
+      "attachmentDescription": "চিত্র: সূর্য (S) নির্ভর P প্রক্রিয়া এবং O₂ ও CO₂ বিনিময়কারী Q প্রক্রিয়া",
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "$_{11}^{23}A$, $_{14}^{28}B$ এবং $_{24}^{52}D$\n[এখানে, A, B, D প্রকৃত মৌল নয়, প্রতীকী অর্থে ব্যবহৃত।]",
-      "questionA": "সিলভারের ল্যাটিন নাম লেখো।",
-      "questionB": "পরমাণুর নিউক্লিয়াস ধনাত্মক চার্জবিশিষ্ট কেন? ব্যাখ্যা করো।",
-      "questionC": "A ও B এর আয়নীকরণ শক্তির তুলনামূলক ব্যাখ্যা করো।",
-      "questionD": "গ্রুপে মৌলের অবস্থান সর্বদাই বহিঃস্থ ইলেকট্রন সংখ্যার সমান হয় না— উদ্দীপকের আলোকে বিশ্লেষণ করো।",
+      "context": "খাদ্য উৎপাদনের দুটি পর্যায়ের মধ্যে P একটি যেখানে আলো অপরিহার্য। দ্বিতীয় পর্যায়টি Q যেখানে আলোর প্রত্যক্ষ প্রয়োজন পড়ে না।",
+      "questionA": "জৈবমুদ্রা কী?",
+      "questionB": "সবাত ও অবাত উভয় প্রকার শ্বসনের প্রথম পর্যায়— ব্যাখ্যা করো।",
+      "questionC": "উদ্দীপকে উল্লিখিত 'P' পর্যায় ব্যাখ্যা করো।",
+      "questionD": "উদ্দীপকের 'Q' এর $CO_2$ বিজারণের দুটি গতিপথের মধ্যে সাদৃশ্য ও বৈসাদৃশ্য বিশ্লেষণ করো।",
       "reference": [
-        "যশোর বোর্ড ২০২৩"
+        "ময়মনসিংহ বোর্ড ২০২৩"
       ],
-      "difficulty": "HARD",
+      "difficulty": "MEDIUM",
       "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
@@ -533,11 +344,45 @@
       "bottomContent": null
     },
     {
-      "context": "[P, Q, X, Y, Z, R প্রতীকী অর্থে ব্যবহৃত]",
-      "questionA": "ইলেকট্রন আসক্তি কাকে বলে?",
-      "questionB": "ক্লোরিন একটি হ্যালোজেন মৌল– ব্যাখ্যা করো।",
-      "questionC": "পারমাণবিক ভর পর্যায় সারণির মূলভিত্তি নয়– উদ্দীপকের Z এবং Q এর আলোকে ব্যাখ্যা করো।",
-      "questionD": "P, Q, X, Y মৌলসমূহকে পারমাণবিক আকারের ঊর্ধ্বক্রমে সাজিয়ে এর যৌক্তিক কারণ বিশ্লেষণ করো।",
+      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{A}} C_6H_{12}O_6 + 6H_2O + 6O_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + B$",
+      "questionA": "সালোকসংশ্লেষণ কাকে বলে?",
+      "questionB": "মধ্যবয়সী পাতায় সালোকসংশ্লেষণ বেশি ঘটে কেন?",
+      "questionC": "উদ্দীপকের (i) নং প্রক্রিয়ায় A এর ভূমিকা ব্যাখ্যা করো।",
+      "questionD": "(ii) নং প্রক্রিয়ায় B এর উৎপাদন ছকের মাধ্যমে দেখাও।",
+      "reference": [
+        "দিনাজপুর বোর্ড ২০২৩"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "$C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + E$",
+      "questionA": "জৈবমুদ্রা কী?",
+      "questionB": "ভুট্টাকে কেন $C_4$ উদ্ভিদ বলে?",
+      "questionC": "উদ্দীপকে E উৎপাদনের প্রবাহ চিত্রটি ব্যাখ্যা করো।",
+      "questionD": "উদ্দীপকের প্রক্রিয়াটি পরোক্ষভাবে সৌরশক্তির উপর নির্ভরশীল— বিশ্লেষণ করো।",
+      "reference": [
+        "বরিশাল বোর্ড ২০২৩"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": null,
+      "questionA": "কিউটিকল কাকে বলে?",
+      "questionB": "নিষ্ক্রিয় শোষণ থেকে সক্রিয় শোষণ আলাদা কেন?",
+      "questionC": "চিত্র 'F'-এ উৎপন্ন শক্তির প্রবাহ চিত্র লেখো।",
+      "questionD": "জীবজগতে চিত্র 'E' ও 'F' এর প্রক্রিয়া দুটি একে অপরের পরিপূরক- মূল্যায়ন করো।",
       "reference": [
         "ঢাকা বোর্ড ২০২২"
       ],
@@ -545,71 +390,20 @@
       "isMath": false,
       "hasAttachment": true,
       "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে P, Na, X, Y, Q, Ne, Z ও R মৌলের অবস্থান",
+      "attachmentDescription": "চিত্র: পাতায় CO₂ ও H₂O গ্রহণ (চিত্র: E) এবং পাতায় CO₂ ও O₂ বিনিময় (চিত্র: F)",
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "যেখানে, W, X, Y ও Z প্রচলিত প্রতীক নহে।",
-      "questionA": "মেন্ডেলিফের পর্যায় সূত্রটি লেখো।",
-      "questionB": "$CO_3^{2-}$ কে যৌগমূলক বলা হয় কেন? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের 'W' ও 'Z' মৌলের মধ্যে কোনটি অধিক সক্রিয়? ব্যাখ্যা করো।",
-      "questionD": "W, X, Y মৌলগুলোর আয়নীকরণ শক্তির ক্রম বিশ্লেষণ করো।",
-      "reference": [
-        "ময়মনসিংহ বোর্ড ২০২২"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে 3Li, W, Z, X, Cl, 9F ও Y মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "A, B, C এবং D চারটি মৌল যাদের পারমাণবিক সংখ্যা যথাক্রমে 4, 13, 16 এবং 24। [A, B, C এবং D প্রতীকী অর্থে ব্যবহৃত]",
-      "questionA": "তড়িৎ ঋণাত্মকতা কাকে বলে?",
-      "questionB": "KF কঠিন অবস্থায় বিদ্যুৎ পরিবহন করে না— ব্যাখ্যা করো।",
-      "questionC": "পর্যায় সারণিতে 'D' মৌলের অবস্থান নির্ণয় করো।",
-      "questionD": "A, B এবং C মৌলগুলোর আয়নীকরণ শক্তির ক্রম বিশ্লেষণ করো।",
-      "reference": [
-        "দিনাজপুর বোর্ড ২০২২"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "[বি:দ্র: W, X, Y ও Z মৌলের প্রচলিত প্রতীক নয়]",
-      "questionA": "ইলেকট্রন আসক্তি কাকে বলে?",
-      "questionB": "$Fe^{2+}$ ও $Fe^{3+}$ আয়নের মধ্যে কোনটি অধিক সুস্থিত? ব্যাখ্যা করো।",
-      "questionC": "পর্যায় সারণিতে 'Z' মৌলের অবস্থান নির্ণয় করো।",
-      "questionD": "W, X ও Y মৌলগুলো একই রকম ধর্ম প্রদর্শন করে– বিক্রিয়াসহ বিশ্লেষণ করো।",
-      "reference": [
-        "কুমিল্লা বোর্ড ২০২২"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে Li, W, X, Y, Cs, Mg, Al, Si, Z, S ও Cl মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$_{11}X$, $_{12}Y$, $_{15}Z$, $_{16}Q$\n[এখানে, X, Y, Z ও Q প্রতীকী অর্থে; প্রচলিত কোনো মৌলের প্রতীক নয়]",
-      "questionA": "মুদ্রা ধাতু কাকে বলে?",
-      "questionB": "$F^-$ ও Ne এর মধ্যে কোনটির আকার বড়? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের মৌলগুলোর মধ্যে কোনটির ধাতব ধর্ম সর্বাধিক? ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের মৌলগুলোর ইলেকট্রন আসক্তি ও আয়নীকরণ শক্তির ক্রম একই হবে কিনা? বিশ্লেষণ করো।",
+      "context": "$C_6H_{12}O_6 \\xrightarrow{\\text{এনজাইম}} C_2H_5OH + CO_2 + ATP$",
+      "questionA": "$C_3$ উদ্ভিদ কী?",
+      "questionB": "ফটোলাইসিস বলতে কী বোঝায়?",
+      "questionC": "উদ্দীপকের প্রক্রিয়াটি ব্যাখ্যা করো।",
+      "questionD": "উদ্দীপকের প্রক্রিয়াটি $O_2$ এর উপস্থিতিতে ঘটলে ATP উৎপাদনে কীরূপ পরিবর্তন হবে? বিশ্লেষণ করো।",
       "reference": [
         "চট্টগ্রাম বোর্ড ২০২২"
       ],
-      "difficulty": "HARD",
+      "difficulty": "MEDIUM",
       "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
@@ -618,45 +412,11 @@
       "bottomContent": null
     },
     {
-      "context": null,
-      "questionA": "ডোবেরাইনারের ত্রয়ী সূত্রটি লেখো।",
-      "questionB": "অক্সিজেনের যোজনী ও যোজনী ইলেকট্রন সমান নয়- ব্যাখ্যা করো।",
-      "questionC": "(i) নং এর মৌলসমূহের ধাতব ধর্ম ব্যাখ্যা করো।",
-      "questionD": "(ii) নং এর মৌলসমূহ একই গ্রুপের অন্তর্ভুক্ত কি-না? বিক্রিয়াসহ বিশ্লেষণ করো।",
-      "reference": [
-        "যশোর বোর্ড ২০২২"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: দুটি ভিন্ন জ্যামিতিক কাঠামোতে মৌলসমূহের অবস্থান (fig-i: Be, Mg, Ca এবং fig-ii: 9X, 17Y, 35Z)",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "[E, G ও J প্রচলিত কোনো মৌল নয়]",
-      "questionA": "সুপ্ত যোজনী কাকে বলে?",
-      "questionB": "ক্যালসিয়ামকে মৃৎক্ষার ধাতু বলা হয় কেন? ব্যাখ্যা করো।",
-      "questionC": "'Y' পর্যায়ের মৌলগুলোর পারমাণবিক আকারের ক্রম ব্যাখ্যা করো।",
-      "questionD": "'Q' গ্রুপের মৌলগুলোর আয়নীকরণ শক্তির ক্রম বিশ্লেষণ করো।",
-      "reference": [
-        "যশোর বোর্ড ২০২২"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে X, Y, Z পর্যায় এবং P, Q গ্রুপে Na, E, G, J, Rb ও Sr মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$_{19}P$, $_{33}Q$ এবং $_{37}R$ তিনটি মৌল।\n[এখানে P, Q, R প্রতীকী অর্থে ব্যবহৃত]",
-      "questionA": "অরবিট কাকে বলে?",
-      "questionB": "পরমাণু সামগ্রিকভাবে চার্জ নিরপেক্ষ— ব্যাখ্যা করো।",
-      "questionC": "ইলেকট্রন বিন্যাস করে Q এবং R মৌলের পর্যায় সারণিতে অবস্থান নির্ণয় করো।",
-      "questionD": "উদ্দীপকের P মৌলের আকার এবং এর আয়নের আকার ডায়াগ্রামসহ বিশ্লেষণ করো।",
+      "context": "$P + H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{Q}} C_6H_{12}O_6 + H_2O + O_2$",
+      "questionA": "সালোকসংশ্লেষণ কী?",
+      "questionB": "ATP কে জৈব মুদ্রা বলা হয় কেন?",
+      "questionC": "উদ্দীপকের প্রক্রিয়াটির আলোকনির্ভর পর্যায়টি বর্ণনা করো।",
+      "questionD": "“উদ্দীপকের Q এর অনুপস্থিতি এবং P এর ঘাটতি উক্ত প্রক্রিয়ায় বিঘ্ন সৃষ্টি করতে পারে”— বিশ্লেষণ করো।",
       "reference": [
         "ঢাকা বোর্ড ২০২১"
       ],
@@ -669,49 +429,15 @@
       "bottomContent": null
     },
     {
-      "context": "[চিত্রে পর্যায় সারণির একটি খণ্ডিত অংশ দেখানো হয়েছে। যেখানে A, B, C, D, E এবং G প্রতীকী অর্থে ব্যবহৃত।]",
-      "questionA": "ডোবেরাইনার এর ত্রয়ী সূত্রটি লেখো।",
-      "questionB": "লিথিয়াম একটি ক্ষার ধাতু—ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের C ও D মৌলদ্বয়ের মধ্যে কোনটির ইলেকট্রন আসক্তি বেশি? ব্যাখ্যা করো।",
-      "questionD": "'X' পর্যায় এবং 'S' গ্রুপে মৌলগুলির আকারের তুলনামূলক বিশ্লেষণ করো।",
-      "reference": [
-        "ময়মনসিংহ বোর্ড ২০২১"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে W, X, Y, Z পর্যায় এবং P, Q, R, S, T গ্রুপে Li, A, B, Rb, C, D, F, Cl, E, G, Ne ও Ar মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "নিচের পর্যায় সারণির একটি খণ্ডিত অংশ প্রদর্শিত হলো:\n[X, Y প্রতীকী অর্থে ব্যবহৃত]",
-      "questionA": "আয়নীকরণ শক্তি কাকে বলে?",
-      "questionB": "ক্লোরিনকে হ্যালোজেন বলা হয় কেন? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের X এবং Y এর মধ্যে কোনটির অধাতব ধর্ম বেশি? ব্যাখ্যা করো।",
-      "questionD": "যুক্তিসহ উদ্দীপকে উল্লিখিত মৌলগুলোর ইলেকট্রন আসক্তির তুলনা করো।",
-      "reference": [
-        "দিনাজপুর বোর্ড ২০২১"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির ১৩ ও ১৪ নং গ্রুপ এবং ২ ও ৩ নং পর্যায়ে X, Y, Al ও Si মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$_1W$, $_2X$, $_7Y$ ও $_{12}Z$ চারটি মৌল।\n[W, X, Y, Z প্রচলিত অর্থে কোনো মৌলের প্রতীক নয়]",
-      "questionA": "পর্যায় কাকে বলে?",
-      "questionB": "$CH_3 - CH_3$ একটি সম্পৃক্ত হাইড্রোকার্বন— ব্যাখ্যা করো।",
-      "questionC": "Y ও Z মৌলের আলোকে ব্যাখ্যা করো যে, ইলেকট্রন বিন্যাস পর্যায় সারণির মূলভিত্তি।",
-      "questionD": "পর্যায় সারণিতে W ও X মৌলের অবস্থান সামঞ্জস্যপূর্ণ নয়— উক্তিটি বিশ্লেষণ করো।",
+      "context": "(i) $C_6H_{12}O_6 + 6O_2 \\longrightarrow 6CO_2 + 6H_2O + \\text{শক্তি}$\n(ii) $C_6H_{12}O_6 \\longrightarrow 2C_2H_5OH + 2CO_2 + \\text{শক্তি}$",
+      "questionA": "ATP কী?",
+      "questionB": "$C_3$ ও $C_4$ উদ্ভিদের মধ্যে দুটি পার্থক্য লেখো।",
+      "questionC": "উদ্দীপকের (ii) নং বিক্রিয়াটি ব্যাখ্যা করো।",
+      "questionD": "(ii) নং থেকে (i) নং বিক্রিয়ায় অধিক শক্তি উৎপন্ন হয়— যুক্তি দেখাও।",
       "reference": [
         "চট্টগ্রাম বোর্ড ২০২১"
       ],
-      "difficulty": "HARD",
+      "difficulty": "MEDIUM",
       "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
@@ -720,217 +446,186 @@
       "bottomContent": null
     },
     {
-      "context": "পর্যায় সারণির একটি খণ্ডিতাংশ নিচে দেওয়া হলো:",
-      "questionA": "আইসোটোপ কাকে বলে?",
-      "questionB": "$C_3H_7$—একটি অ্যালকাইল মূলক— ব্যাখ্যা দাও।",
-      "questionC": "উদ্দীপকের A গ্রুপটির ধাতব ক্রমের— ব্যাখ্যা দাও।",
-      "questionD": "উদ্দীপকের A ও C গ্রুপ দুটির সক্রিয়তার ক্রম পরস্পরের বিপরীত— বিশ্লেষণ করো।",
+      "context": "$6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6O_2 + 6H_2O$",
+      "questionA": "ডিফসফোরাইলেশন কাকে বলে?",
+      "questionB": "ATP কে শক্তি মুদ্রা বলা হয় কেন?",
+      "questionC": "উদ্দীপকে উল্লিখিত প্রক্রিয়াটি ব্যাখ্যা করো।",
+      "questionD": "পরিবেশের ভারসাম্য রক্ষায় উদ্দীপকের প্রক্রিয়াটির গুরুত্ব বিশ্লেষণ করো।",
       "reference": [
-        "চট্টগ্রাম বোর্ড ২০২০"
+        "সিলেট বোর্ড ২০২১"
+      ],
+      "difficulty": "EASY",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "$6CO_2 + 12H_2O \\xrightarrow[\\text{Y}]{\\text{X}} \\text{C} + 6H_2O + 6O_2$",
+      "questionA": "আকর্ষণ তন্তু কী?",
+      "questionB": "খাদ্যদ্রব্যে ফরমালিন ব্যবহার কীরূপ স্বাস্থ্যঝুঁকি তৈরি করতে পারে? ব্যাখ্যা করো।",
+      "questionC": "উদ্দীপকের প্রক্রিয়ায় 'C' উৎপাদনে 'X' ও 'Y' এর কার্যকারিতা ব্যাখ্যা করো।",
+      "questionD": "\"উদ্দীপকের প্রক্রিয়াটির উপর জীবজগতের অস্তিত্ব নির্ভর করে\"— তোমার উত্তরের স্বপক্ষে যুক্তি দাও।",
+      "reference": [
+        "দিনাজপুর বোর্ড ২০২০"
       ],
       "difficulty": "MEDIUM",
       "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির A, B, C, D গ্রুপে H, Y, Na, Z, P, Q, R, X, Ne, Ar, Kr ও Xe মৌলের অবস্থান",
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
       "table": null,
       "bottomContent": null
     },
     {
       "context": null,
-      "questionA": "সমযোজী বন্ধন কাকে বলে?",
-      "questionB": "নাইট্রোজেন অণুর বন্ধন গঠন প্রক্রিয়া ব্যাখ্যা করো।",
-      "questionC": "পর্যায় সারণিতে X মৌলের অবস্থান ব্যাখ্যা করো।",
-      "questionD": "X এর বৈশিষ্ট্য কলামের অন্যান্য মৌলের অনুরূপ – উত্তরের স্বপক্ষে তোমার যুক্তি দাও।",
+      "questionA": "জৈবমুদ্রা কী?",
+      "questionB": "অবাত শ্বসন অপেক্ষা সবাত শ্বসনে বেশি শক্তি তৈরি হয় কেন?",
+      "questionC": "চিত্র: X এ সংঘটিত প্রক্রিয়া ব্যাখ্যা করো।",
+      "questionD": "জীবজগতে উক্ত প্রক্রিয়ার গুরুত্ব বিশ্লেষণ করো।",
       "reference": [
-        "মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল"
+        "দিনাজপুর বোর্ড ২০১৯",
+        "বরিশাল বোর্ড ২০১৯"
       ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": true,
       "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির একটি উল্লম্ব কলামে F, X, Br ও I মৌলের অবস্থান",
+      "attachmentDescription": "চিত্র: X (একটি সপুষ্পক উদ্ভিদের পাতায় $CO_2$ প্রবেশের চিহ্নিত চিত্র)",
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "পর্যায় সারণির একটি অংশ হলো—\n[এখানে, M, P, Q, R, X, Y এবং Z মৌলের মূল প্রতীক নয়]",
-      "questionA": "ল্যান্থানাইড সিরিজ কাকে বলে?",
-      "questionB": "$Na^+$ এর আয়নীকরণ শক্তি Na এর চেয়ে বেশি কেন?",
-      "questionC": "উপরের উদ্দীপকের Y এবং R মৌলের তড়িৎ ঋণাত্মকতার ক্রম ব্যাখ্যা করো।",
-      "questionD": "পর্যায় সারণিতে M এবং Z মৌলের অবস্থান নির্ধারণে মোসলে এবং মেন্ডেলিফের ধারণার তুলনামূলক বিশ্লেষণ করো।",
+      "context": "$\\text{A} + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6H_2O + 6O_2$",
+      "questionA": "AMP এর পূর্ণরূপ কী?",
+      "questionB": "মুথা ঘাসকে $C_4$ উদ্ভিদ বলা হয় কেন?",
+      "questionC": "উদ্দীপকে A এর তারতম্য কীভাবে বিক্রিয়াকে প্রভাবিত করে? ব্যাখ্যা করো।",
+      "questionD": "উদ্দীপকের “বিক্রিয়ায় উৎপন্ন পদার্থের উপরই প্রাণীকুল টিকে আছে”— উক্তিটি বিশ্লেষণ করো।",
       "reference": [
-        "জয়পুরহাট গার্লস ক্যাডেট কলেজ"
+        "কুমিল্লা বোর্ড ২০১৯"
       ],
-      "difficulty": "HARD",
+      "difficulty": "MEDIUM",
       "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে ১, ২, ১৭, ১৮ নং গ্রুপ এবং ১, ২, ৩, ৪ নং পর্যায়ে P, Q, X, Y, M, R ও Z মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "চিত্র-১ এ আধুনিক পর্যায় সারণির একটি ধারণা দেওয়া হয়েছে:",
-      "questionA": "$\\alpha$-কণা কী?",
-      "questionB": "ইলেকট্রন বিন্যাসের সাহায্য X এর অবস্থান ব্যাখ্যা করো।",
-      "questionC": "M, L, G, Q, R এবং Ne-এর আয়নীকরণ বিভবের মধ্যে তুলনা করো।",
-      "questionD": "N-এর সক্রিয়তা Z-এর চেয়ে সম্পূর্ণ ভিন্ন— উক্তিটি বিশ্লেষণ করো।",
-      "reference": [
-        "ঝিনাইদহ ক্যাডেট কলেজ"
-      ],
-      "difficulty": "HARD",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: আধুনিক পর্যায় সারণির একটি ধারণায় H, M, N, X, L, G, Q, R, He, Ne ও Z মৌলের অবস্থান",
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
       "table": null,
       "bottomContent": null
     },
     {
       "context": null,
-      "questionA": "অরবিটাল কাকে বলে?",
-      "questionB": "$^{99}Tc$ নিরাপদ তেজস্ক্রিয় আইসোটোপ কেন?",
-      "questionC": "উদ্দীপকের Y মৌলের পর্যায় সারণিতে অবস্থান নির্ণয় করো।",
-      "questionD": "উদ্দীপকের মৌলগুলোর আয়নীকরণ শক্তির ক্রম বিশ্লেষণ করো।",
+      "questionA": "শক্তিমুদ্রা কী?",
+      "questionB": "নতুন সৃষ্ট পাতাতে সালোকসংশ্লেষণের হার কীরূপ, ব্যাখ্যা দাও।",
+      "questionC": "চিত্র 'M' তে সংঘটিত প্রক্রিয়াটির সাইটোপ্লাজমিক ধাপের বর্ণনা দাও।",
+      "questionD": "'X' এর উপস্থিতি চিত্র 'M' এর শারীরবৃত্তীয় উপচিতিমূলক কার্যক্রমকে সচল রাখে।— বিশ্লেষণ করো।",
+      "reference": [
+        "সকল বোর্ড ২০১৮"
+      ],
+      "difficulty": "HARD",
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: M (পাতায় $CO_2$ গ্রহণ ও $O_2$ ত্যাগ) এবং চিত্র: X (সূর্য)",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": null,
+      "questionA": "ফটোফসফোরাইলেশন কী?",
+      "questionB": "প্রস্বেদনকে প্রয়োজনীয় অমঙ্গল বলা হয় কেন?",
+      "questionC": "'X' চিহ্নিত শক্তিটি কীভাবে 'Y' চিহ্নিত বস্তু তৈরিতে সহায়তা করে— ব্যাখ্যা করো।",
+      "questionD": "উল্লিখিত প্রক্রিয়াটির গুরুত্ব বিশ্লেষণ করো।",
+      "reference": [
+        "কুমিল্লা বোর্ড ২০১৭"
+      ],
+      "difficulty": "HARD",
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: পাতায় আলোক পর্যায়ে $H_2O$ ভেঙে $O_2$, $H^+$, $e^-$ এবং আত্তীকরণ শক্তি (X) সৃষ্টি ও অন্ধকার পর্যায়ে শর্করা (Y) উৎপাদনের প্রবাহচিত্র",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": null,
+      "questionA": "ফটোলাইসিস কী?",
+      "questionB": "$C_4$ উদ্ভিদ বলতে কী বোঝ?",
+      "questionC": "Fig: N এর ১ম ধাপটি ব্যাখ্যা করো।",
+      "questionD": "Fig: M ও N পরস্পরের উপর নির্ভরশীল- বিশ্লেষণ করো।",
+      "reference": [
+        "যশোর বোর্ড ২০১৭"
+      ],
+      "difficulty": "HARD",
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: সূর্যালোকের উপস্থিতিতে পাতায় $CO_2$ গ্রহণ ও $O_2$ ত্যাগ (Fig: M) এবং পাতায় $O_2$ গ্রহণ ও $CO_2$ ত্যাগ (Fig: N)",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "$C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{বিভিন্ন এনজাইম}} 6\\text{X} + 6H_2O + \\text{Y}$",
+      "questionA": "শক্তির মূল উৎস কী?",
+      "questionB": "রাত্রিবেলা বড় গাছের নিচে ঘুমালে শ্বাসকষ্ট দেখা দেয় কেন?",
+      "questionC": "'Y' উদ্ভিদদেহে কোথায় এবং কীভাবে তৈরি হয়? ব্যাখ্যা করো।",
+      "questionD": "বিক্রিয়াটির শেষে উৎপন্ন X এবং Y এর প্রয়োজনীয়তা বিশ্লেষণ করো।",
+      "reference": [
+        "যশোর বোর্ড ২০১৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "উদ্দীপক X: $6CO_2 + 6H_2O \\xrightarrow[\\text{B}]{\\text{A}} C_6H_{12}O_6 + 6O_2 + 6H_2O$\nউদ্দীপক Y: $C_6H_{12}O_6 + 6O_2 \\longrightarrow 6CO_2 + 6H_2O + \\text{শক্তি}$",
+      "questionA": "সিস্টার ক্রোমাটিড কী?",
+      "questionB": "ক্রেবস চক্র ব্যাখ্যা করো।",
+      "questionC": "উদ্দীপক X এর ক্ষেত্রে A ও B এর ভূমিকা ব্যাখ্যা করো।",
+      "questionD": "উদ্দীপকের X ও Y প্রক্রিয়াদ্বয়ের গুরুত্ব বর্ণনা করো।",
+      "reference": [
+        "ময়মনসিংহ গার্লস ক্যাডেট কলেজ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": null,
+      "questionA": "গ্লাইকোলাইসিস কী?",
+      "questionB": "লাইসোজোমের কাজ লেখো।",
+      "questionC": "উদ্দীপকের X স্থানে সংঘটিত সালোকসংশ্লেষণের পর্যায়টি ব্যাখ্যা করো।",
+      "questionD": "উদ্দীপকের X ও Y স্থানে সংঘটিত সালোকসংশ্লেষণের পর্যায় দুটির মধ্যে পার্থক্য বিশ্লেষণ করো।",
       "reference": [
         "রাজউক উত্তরা মডেল কলেজ, ঢাকা"
       ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: তিনটি মৌল ও তাদের পারমাণবিক সংখ্যা",
-      "table": {
-        "headers": [
-          "মৌল"
-        ],
-        "rows": [
-          [
-            "$_{11}X$",
-            "$_{16}Y$",
-            "$_{19}Z$"
-          ]
-        ]
-      },
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "সুপ্ত যোজনী কাকে বলে?",
-      "questionB": "অক্সিজেনের যোজ্যতা ও যোজ্যতা ইলেকট্রন সংখ্যা ভিন্ন। ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের মৌল তিনটির পর্যায় সারণিতে অবস্থান ইলেকট্রন বিন্যাসের মাধ্যমে নির্ণয় করো।",
-      "questionD": "উদ্দীপকের মৌলগুলোর আয়নীকরণ শক্তির ক্রমে ব্যতিক্রম পরিলক্ষিত হওয়ার কারণ বিশ্লেষণ করো।",
-      "reference": [
-        "ঢাকা রেসিডেনসিয়াল মডেল কলেজ"
-      ],
       "difficulty": "HARD",
       "isMath": false,
       "hasAttachment": true,
       "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পারমাণবিক সংখ্যার সাথে Na, Mg ও Al মৌলের আয়নীকরণ শক্তির লেখচিত্র",
+      "attachmentDescription": "চিত্র: ক্লোরোপ্লাস্টের অভ্যন্তরে গ্রানাম/থাইলাকয়েড (X) এবং স্ট্রোমা (Y) চিহ্নিত চিত্র",
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "[P, Q, R, A, B, C, D প্রকৃত প্রতীক নয়]",
-      "questionA": "ডোবেরাইনারের ত্রয়ী সূত্রটি লেখো।",
-      "questionB": "আর্গন কেন নিষ্ক্রিয় গ্যাস? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকে পর্যায়ের মৌলগুলোর আয়নীকরণ শক্তি তুলনা করো।",
-      "questionD": "উদ্দীপকে উল্লেখিত গ্রুপের মৌলগুলো একই রকম ধর্ম প্রদর্শন করে— সমকরণসহ বিশ্লেষণ করো।",
+      "context": "$\\text{M} \\rightarrow C_6H_{12}O_6 + CO_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + \\text{শক্তি}$\n$\\text{N} \\rightarrow 6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6H_2O + 6O_2$",
+      "questionA": "জাইগোট কী?",
+      "questionB": "ATP কে জৈব মুদ্রা বলে কেন?",
+      "questionC": "উদ্দীপকের 'M' প্রক্রিয়াটির প্রথম ধাপটি উচ্চ এবং নিম্ন শ্রেণির সকল জীবে সংঘটিত হয়— ব্যাখ্যা করো।",
+      "questionD": "উল্লিখিত 'N' প্রক্রিয়াটি বাধাগ্রস্ত হলে 'M' এর ক্ষেত্রে জীবজগতে কী কী প্রভাব পড়বে? বিশ্লেষণ করো।",
       "reference": [
         "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা"
       ],
       "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে 22P, 23Q, 24R, 9A, 17B, 35C ও 53D মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "[পর্যায় সারণির খণ্ডিত অংশ এবং P, Q, R ও S প্রচলিত অর্থে মৌল নয়।]",
-      "questionA": "অরবিটাল কী?",
-      "questionB": "সোডিয়াম থায়োসালফেট যৌগে কেন্দ্রীয় পরমাণুর জারণ মান নির্ণয় করো।",
-      "questionC": "উদ্দীপকের P ও Q এর মধ্যে কোনটির অধাতব ধর্ম বেশি- ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের মৌলগুলোর ইলেকট্রন আসক্তি ও আয়নীকরণ শক্তির ক্রম বিশ্লেষণ করো।",
-      "reference": [
-        "মিরপুর ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, ঢাকা"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির ১৩ ও ১৪ নং গ্রুপ এবং ২ ও ৩ নং পর্যায়ে P, Q, R ও S মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "[এখানে A, B, C ও D কোনো মৌলের প্রতীক নয়, প্রতীকী অর্থে ব্যবহৃত]",
-      "questionA": "মেন্ডেলিফের পর্যায় সূত্রটি লেখো।",
-      "questionB": "অবস্থান্তর মৌলের ২ টি বৈশিষ্ট্য লেখো।",
-      "questionC": "উদ্দীপকের পর্যায়টির ধাতব ও অধাতব ধর্ম আলোচনা করো।",
-      "questionD": "A, B, C ও D মৌলের আয়নীকরণ শক্তির তুলনা উপস্থাপন করো।",
-      "reference": [
-        "মনিপুর উচ্চ বিদ্যালয় ও কলেজ, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে Na, Mg, A, Si, B, S, D, Cl, C ও I মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "অবস্থান্তর ধাতু কাকে বলে?",
-      "questionB": "রুবেডিয়াম অক্সাইড কী ধরনের অক্সাইড— ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের B এবং Y এর মধ্যে কোনটির ইলেকট্রন আসক্তি বেশি এবং কেন ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের X, Y এবং Z মৌলসমূহের আয়নীকরণ শক্তির তুলনা করো এবং তাদেরকে আয়নীকরণ শক্তির ঊর্ধ্বক্রমানুসারে সাজাও।",
-      "reference": [
-        "সেন্ট যোসেফ উচ্চ মাধ্যমিক বিদ্যালয়, ঢাকা"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: গ্রুপ-১৫, ১৬, ১৭ এবং ২ ও ৩ নং পর্যায়ের মৌলসমূহ",
-      "table": {
-        "headers": [
-          "পর্যায়",
-          "গ্রুপ-15",
-          "গ্রুপ-16",
-          "গ্রুপ-17"
-        ],
-        "rows": [
-          [
-            "2",
-            "A",
-            "B",
-            "C"
-          ],
-          [
-            "3",
-            "X",
-            "Y",
-            "Z"
-          ]
-        ]
-      },
-      "bottomContent": null
-    },
-    {
-      "context": "$M = ns^2 np^2$\n$N = (n - 1) s^2 (n - 1)p^4$\n$Q = nd^6 (n + 1)s^2$\n$R = (n - 1)s^2 (n - 1)p^3$\nপ্রতি ক্ষেত্রে $n = 3$",
-      "questionA": "অ্যালকাইল মূলক কাকে বলে?",
-      "questionB": "তুঁতের কেলাস পানির শতকরা সংযুতি নির্ণয় করো।",
-      "questionC": "N, Q ও R মৌলগুলো চিহ্নিত করে পর্যায় সারণিতে অবস্থান নিরূপণ করো।",
-      "questionD": "উদ্দীপকের M, N ও R এর আয়নীকরণ শক্তির ক্রম কেমন হবে তা বিশ্লেষণ করো।",
-      "reference": [
-        "মোহাম্মদপুর প্রিপারেটরী স্কুল এন্ড কলেজ, ঢাকা"
-      ],
-      "difficulty": "HARD",
       "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
@@ -939,15 +634,15 @@
       "bottomContent": null
     },
     {
-      "context": "$_{14}X$, $_{16}Y$, $_{21}Z$ (X, Y, Z প্রতীকী অর্থে ব্যবহৃত)",
-      "questionA": "তড়িৎ ঋণাত্মকতা কাকে বলে?",
-      "questionB": "ক্রোমিয়াম এর ইলেকট্রন বিন্যাস স্বাভাবিক নিয়মে হয়না কেন?",
-      "questionC": "ইলেকট্রন বিন্যাসের সাহায্যে Y ও Z মৌল দুটির পর্যায় সারণিতে অবস্থান নির্ণয় ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের মৌল তিনটির আকার ও আয়নীকরণ শক্তির ক্রম ভিন্ন— আলোচনা করো।",
+      "context": "উদ্ভিদের তৈরিকৃত খাদ্য একটি বিশেষ প্রক্রিয়ায় সম্পূর্ণরূপে জারিত হয়ে $CO_2$, $H_2O$ ও ATP তৈরি করে। উন্নত জীবে $O_2$ এর উপস্থিতি ছাড়া এই জারণ সম্ভব নয়। অন্যদিকে অণুজীবে অক্সিজেনের অনুপস্থিতিতে ATP তৈরি করে।",
+      "questionA": "অ্যাডিনোসিন কী?",
+      "questionB": "কচুরিপানাতে $C_6H_{12}O_6$ উৎপাদন বেশি কেন?",
+      "questionC": "অণুজীবে ATP তৈরির ধাপ বর্ণনা করো।",
+      "questionD": "উদ্দীপকে উল্লিখিত প্রক্রিয়াটির গুরুত্ব মূল্যায়ন করো।",
       "reference": [
-        "রাজেন্দ্রপুর ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, গাজীপুর"
+        "আদমজী ক্যান্টনমেন্ট পাবলিক স্কুল, ঢাকা"
       ],
-      "difficulty": "HARD",
+      "difficulty": "MEDIUM",
       "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
@@ -956,33 +651,33 @@
       "bottomContent": null
     },
     {
-      "context": "[X, Y ও Z প্রচলিত অর্থে মৌল নয়]",
-      "questionA": "অধঃক্ষেপণ বিক্রিয়া কী?",
-      "questionB": "স্থূল সংকেত ও আণবিক সংকেত এর মধ্যে ৩টি পার্থক্য দাও।",
-      "questionC": "A ও D গ্রুপের মৌলগুলোর আকারের ক্রম বিশ্লেষণ করো।",
-      "questionD": "Y পর্যায়ের মৌলগুলোর আয়নীকরণ শক্তির ক্রম লেখচিত্রসহ বিশ্লেষণ করো।",
+      "context": "উদ্ভিদের খাদ্য উৎপাদনের দুইটি পর্যায়ের মধ্যে X একটি পর্যায় যেখানে আলোর প্রয়োজনীয়তা অপরিহার্য। ২য় পর্যায় Y যে ক্ষেত্রে আলোর সরাসরি প্রয়োজন পড়ে না।",
+      "questionA": "ফটোলাইসিস কী?",
+      "questionB": "ATP কে জৈব মুদ্রা বলা হয় কেন?",
+      "questionC": "উদ্দীপকের X পর্যায়টির ব্যাখ্যা করো।",
+      "questionD": "উদ্দীপকের ২য় পর্যায়ে $CO_2$ বিজারণের দুটি গতিপথের সাদৃশ্য ও বৈসাদৃশ্য বিশ্লেষণ করো।",
       "reference": [
-        "মজিদ জরিনা ফাউন্ডেশন স্কুল এন্ড কলেজ, শরীয়তপুর"
+        "সরকারি প্রমথনাথ বালিকা উচ্চ বিদ্যালয়, রাজশাহী"
       ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে X, Y, Z পর্যায় এবং A, B, C, D গ্রুপে Li, Na, Mg, Al, Si ও K মৌলের অবস্থান",
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "A ও B দুইটি মৌল যাদের ইলেকট্রন সংখ্যা 15 ও 35।",
-      "questionA": "অ্যাকটিনাইড সিরিজ কাকে বলে?",
-      "questionB": "পটাশিয়াম ম্যাঙ্গানেট এর আণবিক ভর নির্ণয় করো।",
-      "questionC": "উদ্দীপকের মৌল দুটির পর্যায় সারণীতে অবস্থান নির্ণয় করো।",
-      "questionD": "উল্লেখিত মৌল দুটির পর্যাবৃত্ত ধর্মের তুলনা করো।",
+      "context": "$\\text{A} \\rightarrow 6CO_2 + 12H_2O \\longrightarrow C_6H_{12}O_6 + 6H_2O + 6O_2$\n$\\text{B} \\rightarrow C_6H_{12}O_6 + 6O_2 \\longrightarrow 6CO_2 + 6H_2O + \\text{শক্তি}$",
+      "questionA": "শ্বসন কী?",
+      "questionB": "সালোকসংশ্লেষণে ক্লোরোফিলের ভূমিকা লেখো।",
+      "questionC": "B নং বিক্রিয়ার মাধ্যমে এক অণু গ্লুকোজ হতে কত অণু ATP উৎপন্ন হয় তা ছকের মাধ্যমে দেখাও।",
+      "questionD": "উদ্দীপকের প্রক্রিয়া দুটোর গুরুত্ব বিশ্লেষণ করো।",
       "reference": [
-        "রাজশাহী কলেজিয়েট স্কুল"
+        "সরকারি প্রমথনাথ বালিকা উচ্চ বিদ্যালয়, রাজশাহী"
       ],
       "difficulty": "MEDIUM",
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -991,171 +686,29 @@
     },
     {
       "context": null,
-      "questionA": "রাসায়নিক পরিবর্তন কাকে বলে?",
-      "questionB": "পরমাণুর নিউক্লিয়াস ধনাত্মক চার্জবিশিষ্ট কেন? ব্যাখ্যা করো।",
-      "questionC": "P মৌলটির পর্যায় সারণিতে অবস্থান নির্ণয় করো।",
-      "questionD": "P, Q ও R মৌল তিনটির আয়নীকরণ শক্তির ক্রম বিশ্লেষণ করো।",
+      "questionA": "ইথাইল অ্যালকোহলের সংকেত কী?",
+      "questionB": "অবাত শ্বসন ও সবাত শ্বসনের মধ্যে পার্থক্য লেখো।",
+      "questionC": "উক্ত প্রক্রিয়ার মাধ্যমে ATP ও $NADPH_2$ তৈরির প্রক্রিয়া ব্যাখ্যা করো।",
+      "questionD": "উপরোক্ত প্রক্রিয়াটির জন্য আলো যে প্রয়োজন তা পরীক্ষার মাধ্যমে প্রমাণ করো।",
       "reference": [
         "দিনাজপুর জিলা স্কুল"
       ],
       "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: তিনটি মৌলের পারমাণবিক সংখ্যা ও সর্ববহিঃস্থ শক্তিস্তরের ইলেকট্রন বিন্যাস",
-      "table": {
-        "headers": [
-          "মৌল",
-          "পারমাণবিক সংখ্যা",
-          "সর্ববহিঃস্থ শক্তিস্তরের ইলেকট্রন বিন্যাস"
-        ],
-        "rows": [
-          [
-            "P",
-            "37",
-            "-"
-          ],
-          [
-            "Q",
-            "-",
-            "$ns^2np^1 (n = 3)$"
-          ],
-          [
-            "R",
-            "-",
-            "$ns^2 (n = 4)$"
-          ]
-        ]
-      },
-      "bottomContent": "[এখানে P, Q ও R প্রচলিত মৌলের প্রতীক নয়]"
-    },
-    {
-      "context": null,
-      "questionA": "উপধাতু কাকে বলে?",
-      "questionB": "হিলিয়ামকে গ্রুপ-2 তে রাখা হয়নি কেন?",
-      "questionC": "A ও B এর মধ্যে কোনটির আয়নীকরণ শক্তি বেশি– ব্যাখ্যা করো।",
-      "questionD": "C ও D মৌল দুটি একই রকম ধর্ম প্রদর্শন করে— বিক্রিয়ার মাধ্যমে প্রমাণ করো।",
-      "reference": [
-        "ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, রংপুর"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: চারটি মৌল ও তাদের পারমাণবিক সংখ্যা",
-      "table": {
-        "headers": [
-          "মৌল",
-          "পারমাণবিক সংখ্যা"
-        ],
-        "rows": [
-          [
-            "A",
-            "4"
-          ],
-          [
-            "B",
-            "5"
-          ],
-          [
-            "C",
-            "9"
-          ],
-          [
-            "D",
-            "17"
-          ]
-        ]
-      },
-      "bottomContent": null
-    },
-    {
-      "context": "[এখানে A, B, C, D, E, F, G প্রচলিত অর্থে কোন প্রতীক নয়]",
-      "questionA": "ডোবেরাইনারের ত্রয়ী সূত্র কী?",
-      "questionB": "হিলিয়ামকে নিষ্ক্রিয় মৌল বলা হয় কেন?",
-      "questionC": "উদ্দীপকের A মৌল থেকে F মৌল পর্যন্ত পারমাণবিক ব্যাসার্ধের ক্রম বিশ্লেষণ কর।",
-      "questionD": "উদ্দীপকের উল্লেখিত শ্রেণিটির মৌলগুলোর ধর্ম অভিন্ন প্রকৃতির কিনা সমীকরণসহ বিশ্লেষণ করো।",
-      "reference": [
-        "কুমিল্লা মডার্ন হাই স্কুল"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": true,
       "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে 19A, 20B, 21C, 9D, 17E, 35F ও 53G মৌলের অবস্থান",
+      "attachmentDescription": "চিত্র: পাতার অভ্যন্তরে আলোক পর্যায়ে পানি বিভাজন ($O_2$, $H^+$, $e^-$), PS-II, PS-I এবং ATP ও $NADPH_2$ উৎপাদনের প্রবাহচিত্র (চিত্র-X)",
       "table": null,
       "bottomContent": null
     },
     {
-      "context": null,
-      "questionA": "তড়িৎ ঋণাত্মকতা কাকে বলে?",
-      "questionB": "Mg এর পারমাণবিক সংখ্যা 12 বলতে কী বুঝ?",
-      "questionC": "A মৌলটির গ্রুপের ভৌত ও রাসায়নিক ধর্মের বর্ণনা করো।",
-      "questionD": "Na, P, D মৌলগুলির আয়নীকরণ শক্তির ব্যাখ্যা করো।",
+      "context": "i) $\\text{গ্লুকোজ} + \\text{অক্সিজেন} \\longrightarrow \\text{E} + CO_2 + H_2O$\nii) $CO_2 + H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{সূর্যালোক}} \\text{খাদ্য} + O_2$",
+      "questionA": "ডিফসফোরাইলেশন কী?",
+      "questionB": "ব্যাকটেরিয়াতে অবাত শ্বসন হয় কেন?",
+      "questionC": "(i) নং বিক্রিয়ায় E উৎপন্ন হওয়ার ধাপগুলো প্রবাহচিত্রের মাধ্যমে দেখাও।",
+      "questionD": "জীবজগতের অস্তিত্ব রক্ষায় (ii) নং প্রক্রিয়ার গুরুত্ব বিশ্লেষণ করো।",
       "reference": [
-        "হাসান আলী সরকারি উচ্চ বিদ্যালয়, চাঁদপুর"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে A, C, Na, Mg, P, D, B, Ca ও Ne মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "মুদ্রা ধাতু কাকে বলে?",
-      "questionB": "2d অরবিটাল সম্ভব নয় কেন?",
-      "questionC": "ইলেকট্রন বিন্যাসের মাধ্যমে 'X' মৌল শনাক্ত করো।",
-      "questionD": "Y, W ও Z মৌলের ইলেকট্রন আসক্তির ক্রমের যৌক্তিক বিশ্লেষণ দাও।",
-      "reference": [
-        "চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: চারটি মৌলের গ্রুপ ও পর্যায় অবস্থান",
-      "table": {
-        "headers": [
-          "মৌল",
-          "গ্রুপ",
-          "পর্যায়"
-        ],
-        "rows": [
-          [
-            "X",
-            "8",
-            "4"
-          ],
-          [
-            "Y",
-            "17",
-            "2"
-          ],
-          [
-            "W",
-            "17",
-            "3"
-          ],
-          [
-            "Z",
-            "15",
-            "3"
-          ]
-        ]
-      },
-      "bottomContent": null
-    },
-    {
-      "context": "$_8P$, $_{10}Q$, $_{13}R$",
-      "questionA": "পানি-যোজন বিক্রিয়া কাকে বলে?",
-      "questionB": "হাইড্রোজেন কে Gr-1-এ স্থাপন করা হয়েছে কেন?",
-      "questionC": "Q মৌলটি যে গ্রুপে অবস্থিত তার ধর্ম ব্যাখ্যা করে",
-      "questionD": "P এবং R মৌল কীভাবে Q যৌগের $e^-$ বিন্যাস অর্জন করবে- বিশ্লেষণসহ ব্যাখ্যা করো।",
-      "reference": [
-        "ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
+        "কুমিল্লা জিলা স্কুল"
       ],
       "difficulty": "MEDIUM",
       "isMath": true,
@@ -1166,11 +719,45 @@
       "bottomContent": null
     },
     {
-      "context": "$_7P$, $_8Q$, $_{35}R$, $_{30}S$",
-      "questionA": "তড়িৎ ঋণাত্মকতা কাকে বলে?",
-      "questionB": "$Cl$ ও $Cl^-$ এর মধ্যে কোনটির আকার বড় ব্যাখ্যা করো।",
-      "questionC": "পর্যায় সারণিতে Q, R, S মৌল তিনটির অবস্থান নির্ণয় করো।",
-      "questionD": "P ও Q মৌলদ্বয়কে আয়নীকরণ শক্তির ঊর্ধ্বক্রম অনুসারে সাজাও ও স্বপক্ষে যুক্তি দাও।",
+      "context": "$C_6H_{12}O_6 + O_2 \\xrightarrow{\\text{এনজাইম}} H_2O + CO_2 + \\text{E}$",
+      "questionA": "ডিফসফোরাইলেশন কাকে বলে?",
+      "questionB": "অণুজীবে অবাত শ্বসন ঘটে কেন? ব্যাখ্যা করো।",
+      "questionC": "উদ্দীপকে উল্লিখিত প্রক্রিয়াটিতে 'E' উৎপন্ন হওয়ার প্রবাহচিত্র আঁকো।",
+      "questionD": "উদ্দীপকের প্রক্রিয়াটির ২ অণু গ্লুকোজ থেকে কত অণু 'E' উৎপন্ন হয় তা নির্ণয় করো।",
+      "reference": [
+        "চট্টগ্রাম সরকারি উচ্চ বিদ্যালয়"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": null,
+      "questionA": "জীবনীশক্তি কী?",
+      "questionB": "মূলে শ্বসন ক্রিয়ার হার বেশি কেন?",
+      "questionC": "'S' নির্ভর 'P' প্রক্রিয়াটির ধাপ বর্ণনা করো।",
+      "questionD": "উল্লিখিত 'Q' প্রক্রিয়াটির গুরুত্ব বিশ্লেষণ করো।",
+      "reference": [
+        "সরকারি অগ্রগামী বালিকা উচ্চ বিদ্যালয় ও কলেজ, সিলেট"
+      ],
+      "difficulty": "HARD",
+      "isMath": false,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: সূর্য (S) ও 'P' প্রক্রিয়ায় $O_2$ উৎপাদন এবং 'Q' প্রক্রিয়ায় $CO_2$ উৎপাদনের পারস্পরিক চক্রাকার সম্পর্ক",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "i. $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} \\text{A} + 6H_2O + \\text{B}$\nii. $\\text{A} + \\text{B} \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + \\text{শক্তি}$",
+      "questionA": "ফটোফসফোরাইলেশন কী?",
+      "questionB": "জলজ উদ্ভিদে সালোকসংশ্লেষণ বেশি হয় কেন?",
+      "questionC": "(ii) এর ধাপগুলো ব্যাখ্যা করো।",
+      "questionD": "পরিবেশের ভারসাম্য ও মানবসম্পদ রক্ষায় (i) ও (ii) এর গুরুত্ব ব্যাখ্যা করো।",
       "reference": [
         "যশোর জিলা স্কুল"
       ],
@@ -1183,69 +770,16 @@
       "bottomContent": null
     },
     {
-      "context": null,
-      "questionA": "আয়নীকরণ শক্তি কাকে বলে?",
-      "questionB": "ব্রোমিনের তড়িৎ ঋণাত্মকতা ক্লোরিন অপেক্ষা কম কেন?",
-      "questionC": "A, B, C মৌল গুলোর ইলেকট্রন বিন্যাসের মাধ্যমে পর্যায় সারণিতে অবস্থান নির্ণয় করো।",
-      "questionD": "উদ্দীপকের B ও C মৌলের ইলেকট্রন বিন্যাস স্বাভাবিক নিয়ম মেনে চলে কি না বিশ্লেষণ করো।",
+      "context": "(i) $6CO_2 + 12H_2O \\longrightarrow C_6H_{12}O_6 + 6H_2O + 6O_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\longrightarrow 6CO_2 + 6H_2O + \\text{শক্তি}$",
+      "questionA": "ফটোলাইসিস কী?",
+      "questionB": "'ATP' মুক্ত শক্তির বাহক-ব্যাখ্যা করো।",
+      "questionC": "(ii) নং বিক্রিয়ায় ১ অণু গ্লুকোজ ভেঙে কত অণু ATP উৎপন্ন হয়? হিসাবসহ দেখাও।",
+      "questionD": "উদ্দীপকের (i) ও (ii) নং প্রক্রিয়া পরস্পর সম্পর্কযুক্ত বিশ্লেষণ করো।",
       "reference": [
         "বরিশাল জিলা স্কুল"
       ],
       "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "TABLE",
-      "attachmentDescription": "ছক: তিনটি মৌল ও তাদের পারমাণবিক সংখ্যা",
-      "table": {
-        "headers": [
-          "মৌল",
-          "পারমাণবিক সংখ্যা"
-        ],
-        "rows": [
-          [
-            "A",
-            "21"
-          ],
-          [
-            "B",
-            "29"
-          ],
-          [
-            "C",
-            "18"
-          ]
-        ]
-      },
-      "bottomContent": null
-    },
-    {
-      "context": "[X ও Y মৌলের প্রচলিত প্রতীক নয়]",
-      "questionA": "মুদ্রা ধাতু কাকে বলে?",
-      "questionB": "নিষ্ক্রিয় মৌলসমূহ গ্যাসীয় হয় কেন?",
-      "questionC": "উদ্দীপকের পর্যায়ে অবস্থিত Y ও X মৌলের অক্সাইড ধর্মের তুলনা করো।",
-      "questionD": "রাসায়নিক বিক্রিয়ার মাধ্যমে দেখাও যে, উদ্দীপকে উল্লিখিত শ্রেণি দুটিতে মৌলসমূহের সক্রিয়তার ক্রম পরস্পরের বিপরীত।",
-      "reference": [
-        "বগুড়া জিলা স্কুল"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পর্যায় সারণির খণ্ডিত অংশে Be, Na, Mg, Y, Si, P, X, Cl, Ar, F, Ca, Br, Sr ও I মৌলের অবস্থান",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) Na, Ca, Li, Cu, Mn, I, Fr, Be, Au, Cr, Fe\n(ii) Sc, Zn",
-      "questionA": "ত্রয়ী সূত্রটি লেখো।",
-      "questionB": "পর্যায় সারণির প্রধান দুটি ত্রুটি লেখো।",
-      "questionC": "উদ্দীপকের মৌলগুলোর মধ্যে ক্ষার ধাতু, মৃৎক্ষার ধাতু, অবস্থান্তর মৌল ও মুদ্রা ধাতু কোনগুলো পৃথক করো এবং কারণ ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের ২য় ক্ষেত্রের মৌলগুলো শুধুই d-block মৌল, অবস্থান্তর মৌল নয়— ব্যাখ্যা করো।",
-      "reference": [
-        "বাংলাদেশ বিমান বাহিনী শাহীন কলেজ, শমশেরনগর, মৌলভীবাজার"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -1254,16 +788,35 @@
     },
     {
       "context": null,
-      "questionA": "Rb ধাতুর অবস্থান কোন গ্রুপে?",
-      "questionB": "পর্যায় সারণিতে Cu এর অবস্থান নির্ণয় করো।",
-      "questionC": "উদ্দীপকে সংঘটিত রাসায়নিক বিক্রিয়াসহ 'A' যৌগের ধর্ম ও শনাক্তকরণ ব্যাখ্যা করো।",
-      "questionD": "'A' যৌগটি উদ্দীপকের যন্ত্রপাতির সাহায্যে পরীক্ষাগারে কীভাবে প্রস্তুত করবে? বিশ্লেষণ করো।",
-      "reference": [],
-      "difficulty": "MEDIUM",
+      "questionA": "প্লাজমিড কী?",
+      "questionB": "বৃক্ক বিকল হওয়ার কারণ কী?",
+      "questionC": "চিহ্নিত B প্রক্রিয়ার প্রকারভেদ বর্ণনা করো।",
+      "questionD": "উদ্দীপকের A প্রক্রিয়া ব্যতীত B-প্রক্রিয়া চালু হবে না— কারণ বিশ্লেষণ করো।",
+      "reference": [
+        "ঢাকা রেসিডেনসিয়াল মডেল কলেজ"
+      ],
+      "difficulty": "HARD",
       "isMath": false,
       "hasAttachment": true,
       "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পরীক্ষাগারে কার্বন ডাইঅক্সাইড গ্যাস প্রস্তুতির যন্ত্রপাতি (থিসল ফানেল, গোলতলী ফ্লাস্ক, দুইবার সমকোণে বাঁকানো কাচনল ও গ্যাসজার)",
+      "attachmentDescription": "চিত্র: ক্লোরোপ্লাস্টের অভ্যন্তরে সূর্যালোক ও পানির উপস্থিতিতে আলোক পর্যায় (A) থেকে ATP ও $NADPH_2$ তৈরি এবং অন্ধকার পর্যায়ে (B) $CO_2$ থেকে $C_6H_{12}O_6$ উৎপাদনের চিত্র",
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "$C_6H_{12}O_6 + \\boxed{\\text{A}} \\xrightarrow{\\text{এনজাইম}} CO_2 + H_2O + \\text{শক্তি}$",
+      "questionA": "শ্বসনিক বস্তু কী?",
+      "questionB": "$C_3$ ও $C_4$ উদ্ভিদের মধ্যে পার্থক্য লেখো।",
+      "questionC": "উদ্দীপকের বিশেষ প্রক্রিয়ার ২য় ও ৩য় ধাপ বর্ণনা করো।",
+      "questionD": "উদ্দীপকের বিক্রিয়াটির প্রভাবকসমূহ বর্ণনা করো।",
+      "reference": [
+        "লক্ষ্মীপুর আদর্শ সামাদ সরকারি উচ্চ বিদ্যালয়"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
       "table": null,
       "bottomContent": null
     }

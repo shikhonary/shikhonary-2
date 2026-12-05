@@ -100,6 +100,20 @@ export function useToggleShortAnswerActive() {
 }
 
 /**
+ * Hook to bulk toggle Short Answer active state.
+ */
+export function useBulkToggleShortAnswerActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.shortAnswer.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.shortAnswer.pathFilter())
+    },
+  })
+}
+
+/**
  * Hook to bulk import Short Answer records.
  */
 export function useImportShortAnswers() {

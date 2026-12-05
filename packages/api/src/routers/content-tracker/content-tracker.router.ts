@@ -7,6 +7,7 @@ import {
   toggleQuestionActiveSchema,
   getQualityQueueSchema,
   resolveReportSchema,
+  applySpellingSuggestionSchema,
 } from "./content-tracker.schema"
 import {
   getGlobalSummary,
@@ -16,6 +17,7 @@ import {
   toggleQuestionActive,
   getQualityQueue,
   resolveReport,
+  applySpellingSuggestion,
 } from "./content-tracker.service"
 
 export const contentTrackerRouter = createTRPCRouter({
@@ -49,5 +51,11 @@ export const contentTrackerRouter = createTRPCRouter({
     .input(resolveReportSchema)
     .mutation(({ ctx, input }) =>
       resolveReport(ctx.db, input, ctx.session?.user?.id),
+    ),
+
+  applySpellingSuggestion: superAdminProcedure
+    .input(applySpellingSuggestionSchema)
+    .mutation(({ ctx, input }) =>
+      applySpellingSuggestion(ctx.db, input, ctx.session?.user?.id),
     ),
 })

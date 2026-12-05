@@ -9,6 +9,7 @@ import {
   deleteShortAnswerSchema,
   bulkDeleteShortAnswersSchema,
   toggleShortAnswerActiveSchema,
+  bulkToggleShortAnswersActiveSchema,
   resolveShortAnswerReportSchema,
   assignShortAnswerReportSchema,
   importShortAnswersSchema,
@@ -21,6 +22,7 @@ import {
   deleteShortAnswer,
   bulkDeleteShortAnswers,
   toggleShortAnswerActive,
+  bulkToggleShortAnswersActive,
   getShortAnswerStats,
   getShortAnswerBoardYears,
   resolveShortAnswerReport,
@@ -64,6 +66,10 @@ export const shortAnswerRouter = createTRPCRouter({
   toggleActive: superAdminProcedure
     .input(toggleShortAnswerActiveSchema)
     .mutation(({ ctx, input }) => toggleShortAnswerActive(ctx.db, input)),
+
+  bulkToggleActive: superAdminProcedure
+    .input(bulkToggleShortAnswersActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleShortAnswersActive(ctx.db, input)),
 
   import: superAdminProcedure
     .input(importShortAnswersSchema)

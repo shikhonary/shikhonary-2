@@ -55,6 +55,14 @@ export const searchSchema = z.object({
 
 export type SearchInput = z.infer<typeof searchSchema>
 
+/** Bulk active/inactive toggle input for multiple records. */
+export const bulkToggleActiveSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1, "At least one ID is required"),
+  isActive: z.boolean(),
+})
+
+export type BulkToggleActiveInput = z.infer<typeof bulkToggleActiveSchema>
+
 // ---------------------------------------------------------------------------
 // Question Attachments
 // ---------------------------------------------------------------------------

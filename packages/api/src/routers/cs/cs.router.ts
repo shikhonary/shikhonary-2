@@ -8,6 +8,7 @@ import {
   updateCsSchema,
   bulkDeleteCsSchema,
   toggleCsActiveSchema,
+  bulkToggleCsActiveSchema,
   importCsSchema,
   csStatsSchema,
   resolveCsReportSchema,
@@ -21,6 +22,7 @@ import {
   updateCs,
   bulkDeleteCs,
   toggleCsActive,
+  bulkToggleCsActive,
   importCs,
   getCsStats,
   getBoardYears,
@@ -69,6 +71,10 @@ export const csRouter = createTRPCRouter({
   toggleActive: superAdminProcedure
     .input(toggleCsActiveSchema)
     .mutation(({ ctx, input }) => toggleCsActive(ctx.db, input)),
+
+  bulkToggleActive: superAdminProcedure
+    .input(bulkToggleCsActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleCsActive(ctx.db, input)),
 
   import: superAdminProcedure
     .input(importCsSchema)

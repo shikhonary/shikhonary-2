@@ -3780,10 +3780,11 @@ model QuestionReport {
   entityType String
   entityId   String
 
-  reportType   String
-  description  String
-  status       String  @default("PENDING")
-  resolvedNote String?
+  reportType    String
+  description   String
+  suggestedData Json?
+  status        String  @default("PENDING")
+  resolvedNote  String?
 
   reportedById String?
   reporter     User?   @relation("ReportedQuestions", fields: [reportedById], references: [id], onDelete: SetNull)

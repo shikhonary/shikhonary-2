@@ -100,6 +100,20 @@ export function useToggleCqActive() {
 }
 
 /**
+ * Hook to bulk toggle CQ active state.
+ */
+export function useBulkToggleCqActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.cq.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.cq.pathFilter())
+    },
+  })
+}
+
+/**
  * Hook to bulk import CQ records.
  */
 export function useImportCqs() {

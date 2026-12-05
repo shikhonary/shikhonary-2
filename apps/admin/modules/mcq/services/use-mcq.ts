@@ -100,6 +100,20 @@ export function useToggleMcqActive() {
 }
 
 /**
+ * Hook to bulk toggle MCQ active state.
+ */
+export function useBulkToggleMcqActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.mcq.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.mcq.pathFilter())
+    },
+  })
+}
+
+/**
  * Hook to bulk import MCQ records.
  */
 export function useImportMcqs() {

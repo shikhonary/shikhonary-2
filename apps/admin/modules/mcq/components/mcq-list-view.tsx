@@ -13,15 +13,19 @@ import {
   useChaptersForSelection,
   useDeleteMcq,
   useBulkDeleteMcqs,
+  useBulkToggleMcqActive,
+  useUpdateMcq,
   useResolveMcqReport,
   useAssignMcqReport,
 } from "../services/use-mcq"
+import { useApplySpellingFixAction } from "@/modules/content-tracker/services/use-content-tracker"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
 import { ResolveReportDialog } from "@/components/shared/resolve-report-dialog"
 import { AssignReportDialog } from "@/components/shared/assign-report-dialog"
 import { Button } from "@workspace/ui/components/button"
 import { toast } from "@workspace/ui/components/sonner"
+import { toBengaliDigits } from "@workspace/utils"
 import { HelpCircle, Plus, Upload } from "lucide-react"
 import { McqStatsCards } from "./mcq-stats-cards"
 import { McqFilters } from "./mcq-filters"
@@ -71,8 +75,12 @@ export function McqListView() {
 
   const deleteMutation = useDeleteMcq()
   const bulkDeleteMutation = useBulkDeleteMcqs()
+  const bulkToggleActiveMutation = useBulkToggleMcqActive()
+  const updateMcqMutation = useUpdateMcq()
   const resolveMcqMutation = useResolveMcqReport()
   const assignMcqMutation = useAssignMcqReport()
+  const { applySpellingFix: handleApplySpellingFix, isApplyingFix } =
+    useApplySpellingFixAction(() => setResolveTarget(null))
 
   const handleConfirmResolve = async (resolvedNote?: string) => {
     if (!resolveTarget) return
@@ -131,6 +139,29 @@ export function McqListView() {
       setBulkDeleteTarget(null)
     } catch (err: any) {
       toast.error(err.message || "MCQ ডিলিট করা সম্ভব হয়নি")
+    }
+  }
+
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(
+        isActive
+          ? `সফলভাবে ${toBengaliDigits(res.updatedCount)}টি MCQ অ্যাক্টিভ করা হয়েছে।`
+          : `সফলভাবে ${toBengaliDigits(res.updatedCount)}টি MCQ ইনঅ্যাক্টিভ করা হয়েছে।`
+      )
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "MCQ স্ট্যাটাস পরিবর্তন করা সম্ভব হয়নি")
+      throw err
+    }
+  }
+
+  const handleUpdateAnswer = async (id: string, answer: string) => {
+    try {
+      await updateMcqMutation.mutateAsync({ id, answer })
+      toast.success("MCQ-এর সঠিক উত্তর সফলভাবে আপডেট করা হয়েছে।")
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "সঠিক উত্তর আপডেট করা সম্ভব হয়নি")
     }
   }
 
@@ -248,6 +279,9 @@ export function McqListView() {
         isError={isError}
         onDelete={(id, question) => setDeleteTarget({ id, question })}
         onBulkDelete={(selectedIds) => setBulkDeleteTarget(selectedIds)}
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
+        onUpdateAnswer={handleUpdateAnswer}
         onResolveReport={(item) => setResolveTarget(item)}
         onAssignReport={(item) => setAssignTarget(item)}
         currentPage={currentPage}
@@ -276,7 +310,9 @@ export function McqListView() {
         }
         reports={resolveTarget?.reports}
         onConfirmResolve={handleConfirmResolve}
+        onApplySpellingFix={handleApplySpellingFix}
         isLoading={resolveMcqMutation.isPending}
+        isApplyingFix={isApplyingFix}
       />
 
       {/* Reusable Assign MCQ Report Dialog */}

@@ -9,6 +9,7 @@ import type {
   UpdateMcqInput,
   BulkDeleteMcqsInput,
   ToggleMcqActiveInput,
+  BulkToggleMcqsActiveInput,
   ImportMcqsInput,
   McqStatsInput,
   ResolveMcqReportInput,
@@ -167,6 +168,7 @@ export async function listMcqs(db: PrismaClient, input: ListMcqsInput) {
             status: true,
             reportType: true,
             description: true,
+            suggestedData: true,
             resolvedNote: true,
             resolvedAt: true,
             createdAt: true,
@@ -498,6 +500,21 @@ export async function toggleMcqActive(db: PrismaClient, input: ToggleMcqActiveIn
     where: { id: input.id },
     data: { isActive: input.isActive },
   })
+}
+
+export async function bulkToggleMcqsActive(
+  db: PrismaClient,
+  input: BulkToggleMcqsActiveInput
+) {
+  const res = await db.mcq.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }
 
 export async function importMcqs(db: PrismaClient, input: ImportMcqsInput) {
