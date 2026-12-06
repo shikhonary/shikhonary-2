@@ -6,11 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@workspace/auth/client";
 import { useTenant, useTenantRole } from "@/modules/layout/ui/components/tenant-provider";
+import { TenantLogo } from "@/modules/layout/ui/components/tenant-logo";
 import { useNotifications } from "@/modules/notification/hooks/use-notifications";
 import {
   Menu,
   LogOut,
-  GraduationCap,
   Settings,
   Coins,
   Plus,
@@ -121,11 +121,7 @@ export function DashboardHeader() {
               {/* Header / Brand */}
               <SheetHeader className="h-16 px-4 border-b border-border/60 flex flex-row items-center gap-3 shrink-0">
                 <div className="w-10 h-10 rounded-2xl overflow-hidden shrink-0 border border-indigo-500/20 flex items-center justify-center bg-indigo-500/10 shadow-2xs">
-                  {tenant.logo ? (
-                    <img src={tenant.logo} alt={tenant.name} className="w-full h-full object-cover" />
-                  ) : (
-                    <GraduationCap className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                  )}
+                  <TenantLogo src={tenant.logo} alt={tenant.name} />
                 </div>
                 <div className="text-left min-w-0 flex-1">
                   <SheetTitle className="font-headline text-sm font-bold text-foreground leading-tight truncate">
@@ -226,11 +222,7 @@ export function DashboardHeader() {
           {/* Mobile Header Brand Identity: Logo only (Clean & compact on small screens) */}
           <div className="flex md:hidden items-center min-w-0">
             <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 border border-indigo-500/20 flex items-center justify-center bg-indigo-500/10 shadow-2xs">
-              {tenant.logo ? (
-                <img src={tenant.logo} alt={tenant.name} className="w-full h-full object-cover" />
-              ) : (
-                <GraduationCap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              )}
+              <TenantLogo src={tenant.logo} alt={tenant.name} />
             </div>
           </div>
 

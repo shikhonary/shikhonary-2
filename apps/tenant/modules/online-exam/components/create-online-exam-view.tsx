@@ -259,11 +259,11 @@ export function CreateOnlineExamView() {
   const estimatedTotalMarks = selectedPaper ? selectedPaper.totalMarks : 0
 
   return (
-    <div className="w-full space-y-6 sm:space-y-8 font-solaiman">
+    <div className="w-full space-y-3.5 md:space-y-8 font-solaiman">
       {/* হেডার অংশ */}
-      <div className="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-center justify-between pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
+      <div className="flex flex-col gap-2 md:gap-4 md:flex-row md:items-center justify-between pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
         <div>
-          <nav className="mb-2 flex items-center space-x-2 text-xs text-muted-foreground">
+          <nav className="mb-1 md:mb-2 flex items-center space-x-2 text-xs text-muted-foreground">
             <Link
               href="/online-exam"
               className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer flex items-center gap-1"
@@ -276,29 +276,29 @@ export function CreateOnlineExamView() {
               নতুন তৈরি
             </span>
           </nav>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
+          <h1 className="text-lg sm:text-xl md:text-3xl font-bold text-foreground tracking-tight">
             নতুন অনলাইন এমসিকিউ পরীক্ষা প্রণয়ন
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+          <p className="text-[11px] md:text-sm text-muted-foreground mt-0.5 md:mt-1 leading-snug">
             শ্রেণি ও বিষয় নির্বাচন করে অথবা তৈরিকৃত প্রশ্নপত্র ব্রাউজ করে অ্যান্টি-চিটিং সুবিধাসহ অনলাইন পরীক্ষা তৈরি করুন।
           </p>
         </div>
       </div>
 
       {/* দ্রুত শুরুর ব্যানার: প্রশ্নপত্র ব্রাউজ করুন */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-transparent border border-indigo-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-start sm:items-center gap-3.5">
-          <div className="size-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Bookmark className="w-5 h-5" />
+      <div className="p-3 md:p-5 rounded-xl md:rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-transparent border border-indigo-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 md:gap-4 shadow-xs">
+        <div className="flex items-start sm:items-center gap-2.5 md:gap-3.5">
+          <div className="size-9 md:size-11 rounded-lg md:rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Bookmark className="w-4 h-4 md:w-5 md:h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2 flex-wrap">
+            <h3 className="font-bold text-xs md:text-base text-foreground flex items-center gap-1.5 md:gap-2 flex-wrap">
               <span>তৈরিকৃত প্রশ্নপত্র দিয়ে দ্রুত শুরু করুন</span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white shadow-2xs">
                 সময় বাঁচান
               </span>
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5 leading-snug">
               আপনার পূর্বের তৈরি করা এমসিকিউ প্রশ্নপত্র থেকে এক ক্লিকেই অনলাইন পরীক্ষা তৈরি করুন
             </p>
           </div>
@@ -306,9 +306,9 @@ export function CreateOnlineExamView() {
         <Button
           type="button"
           onClick={() => setBrowseOpen(true)}
-          className="h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shrink-0 cursor-pointer shadow-xs gap-1.5 transition-all active:scale-95"
+          className="h-8.5 md:h-10 px-3.5 md:px-4 rounded-lg md:rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shrink-0 cursor-pointer shadow-xs gap-1.5 transition-all active:scale-95 w-full sm:w-auto"
         >
-          <Sparkles className="w-4 h-4 text-amber-300" />
+          <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4 text-amber-300" />
           <span>প্রশ্নপত্র ব্রাউজ করুন</span>
         </Button>
       </div>
@@ -316,22 +316,22 @@ export function CreateOnlineExamView() {
       {/* একক-পৃষ্ঠার ফর্ম */}
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start"
+        className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 md:gap-6 items-start"
       >
         {/* বাম পাশের ২ কলাম: মূল সেকশনসমূহ */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-3.5 md:space-y-6">
           {/* কার্ড ১: প্রাথমিক তথ্য ও প্রশ্ন উৎস */}
-          <section className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-5 sm:p-6 shadow-xs space-y-5">
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-white/[0.06]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                  <FileText className="w-4 h-4" />
+          <section className="bg-card rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-3.5 md:p-6 shadow-xs space-y-3 md:space-y-5">
+            <div className="flex items-center justify-between gap-2 pb-2 md:pb-3 border-b border-slate-100 dark:border-white/[0.06]">
+              <div className="flex items-center gap-2 md:gap-2.5">
+                <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <FileText className="w-3.5 h-3.5 md:w-4 md:h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-foreground">
+                  <h2 className="text-sm md:text-base font-bold text-foreground">
                     পরীক্ষার প্রাথমিক তথ্য ও বিষয় নির্বাচন
                   </h2>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[11px] md:text-xs text-muted-foreground">
                     {selectedPaper
                       ? "নির্বাচিত এমসিকিউ প্রশ্নপত্র ব্যবহার করা হচ্ছে"
                       : "শ্রেণি ও বিষয় নির্বাচন করে স্বয়ংক্রিয়ভাবে এমসিকিউ যুক্ত করুন"}
@@ -354,7 +354,7 @@ export function CreateOnlineExamView() {
             </div>
 
             {selectedPaper ? (
-              <div className="rounded-xl border border-indigo-200 dark:border-indigo-800/40 bg-indigo-50/50 dark:bg-indigo-950/20 p-4 flex items-center justify-between gap-3">
+              <div className="rounded-lg md:rounded-xl border border-indigo-200 dark:border-indigo-800/40 bg-indigo-50/50 dark:bg-indigo-950/20 p-3 md:p-4 flex items-center justify-between gap-2.5 md:gap-3">
                 <div className="space-y-1">
                   <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                     নির্বাচিত প্রশ্নপত্র
@@ -379,9 +379,9 @@ export function CreateOnlineExamView() {
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>শ্রেণি নির্বাচন করুন *</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+                <div className="space-y-1.5 md:space-y-2">
+                  <Label className="text-xs md:text-sm">শ্রেণি নির্বাচন করুন *</Label>
                   <Select
                     value={classId}
                     onValueChange={(val) => {
@@ -389,7 +389,7 @@ export function CreateOnlineExamView() {
                       setSubjectId("")
                     }}
                   >
-                    <SelectTrigger className="w-full h-11 rounded-xl border-slate-200 dark:border-white/[0.08] bg-background">
+                    <SelectTrigger className="w-full h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08] bg-background">
                       <SelectValue
                         placeholder={
                           loadingClasses
@@ -408,14 +408,14 @@ export function CreateOnlineExamView() {
                   </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label>বিষয় নির্বাচন করুন *</Label>
+                <div className="space-y-1.5 md:space-y-2">
+                  <Label className="text-xs md:text-sm">বিষয় নির্বাচন করুন *</Label>
                   <Select
                     value={subjectId}
                     onValueChange={setSubjectId}
                     disabled={!classId}
                   >
-                    <SelectTrigger className="w-full h-11 rounded-xl border-slate-200 dark:border-white/[0.08] bg-background">
+                    <SelectTrigger className="w-full h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08] bg-background">
                       <SelectValue
                         placeholder={
                           !classId
@@ -436,8 +436,8 @@ export function CreateOnlineExamView() {
                   </Select>
                 </div>
 
-                <div className="sm:col-span-2 space-y-2">
-                  <Label htmlFor="marks-per-q">প্রতি প্রশ্নের নম্বর</Label>
+                <div className="sm:col-span-2 space-y-1.5 md:space-y-2">
+                  <Label htmlFor="marks-per-q" className="text-xs md:text-sm">প্রতি প্রশ্নের নম্বর</Label>
                   <Input
                     id="marks-per-q"
                     type="number"
@@ -448,27 +448,27 @@ export function CreateOnlineExamView() {
                     onChange={(e) =>
                       setMarksPerQuestion(Number(e.target.value) || 1)
                     }
-                    className="h-11 rounded-xl border-slate-200 dark:border-white/[0.08]"
+                    className="h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08]"
                   />
                 </div>
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="exam-title">পরীক্ষার শিরোনাম *</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+              <div className="space-y-1.5 md:space-y-2">
+                <Label htmlFor="exam-title" className="text-xs md:text-sm">পরীক্ষার শিরোনাম *</Label>
                 <Input
                   id="exam-title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="যেমন: পদার্থবিজ্ঞান ৩য় অধ্যায় মূল্যায়ন"
-                  className="h-11 rounded-xl border-slate-200 dark:border-white/[0.08]"
+                  className="h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08]"
                   required
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="exam-passcode" className="flex items-center gap-1.5">
+              <div className="space-y-1.5 md:space-y-2">
+                <Label htmlFor="exam-passcode" className="flex items-center gap-1.5 text-xs md:text-sm">
                   <Lock className="w-3.5 h-3.5 text-muted-foreground" />
                   প্রবেশ পাসকোড (ঐচ্ছিক)
                 </Label>
@@ -477,49 +477,50 @@ export function CreateOnlineExamView() {
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   placeholder="খালি রাখলে যে কেউ লিংক দিয়ে ঢুকতে পারবে"
-                  className="h-11 rounded-xl border-slate-200 dark:border-white/[0.08]"
+                  className="h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08]"
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="exam-description">নির্দেশনা / বিবরণ (ঐচ্ছিক)</Label>
+            <div className="space-y-1.5 md:space-y-2">
+              <Label htmlFor="exam-description" className="text-xs md:text-sm">নির্দেশনা / বিবরণ (ঐচ্ছিক)</Label>
               <Textarea
                 id="exam-description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="পরীক্ষার্থীদের জন্য বিশেষ কোনো নির্দেশনা থাকলে লিখুন..."
-                className="rounded-xl border-slate-200 dark:border-white/[0.08] min-h-[84px]"
+                className="rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08] min-h-[68px] md:min-h-[84px]"
               />
             </div>
           </section>
 
           {/* কার্ড ২: সময়সূচি, সময়কাল ও নম্বর বণ্টন */}
-          <section className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-5 sm:p-6 shadow-xs space-y-5">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.06]">
-              <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                <Clock className="w-4 h-4" />
+          <section className="bg-card rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-3.5 md:p-6 shadow-xs space-y-3 md:space-y-5">
+            <div className="flex items-center gap-2 md:gap-2.5 pb-2 md:pb-3 border-b border-slate-100 dark:border-white/[0.06]">
+              <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <Clock className="w-3.5 h-3.5 md:w-4 md:h-4" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-foreground">
+                <h2 className="text-sm md:text-base font-bold text-foreground">
                   সময়সূচি ও নম্বর বণ্টন
                 </h2>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[11px] md:text-xs text-muted-foreground">
                   পরীক্ষা শুরুর সময়সীমা, প্রশ্ন প্রদর্শন ধরন ও মূল্যায়ন নিয়ম নির্ধারণ করুন
                 </p>
               </div>
             </div>
 
             {/* শ্যাডসিএন DatePicker দিয়ে সময়সীমা */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>শুরুর তারিখ ও সময় (ঐচ্ছিক)</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+              <div className="space-y-1.5 md:space-y-2">
+                <Label className="text-xs md:text-sm">শুরুর তারিখ ও সময় (ঐচ্ছিক)</Label>
                 <div className="flex items-center gap-2">
                   <div className="flex-1">
                     <DatePicker
                       date={startDate}
                       setDate={setStartDate}
                       placeholder="শুরুর তারিখ বাছাই করুন"
+                      className="h-9 md:h-11 rounded-lg md:rounded-xl text-xs md:text-sm px-2.5 md:px-3.5"
                     />
                   </div>
                   <Input
@@ -527,19 +528,20 @@ export function CreateOnlineExamView() {
                     value={startTime}
                     disabled={!startDate}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-32 h-11 rounded-xl border-slate-200 dark:border-white/[0.08]"
+                    className="w-28 md:w-32 h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08]"
                   />
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label>শেষের তারিখ ও সময় (ঐচ্ছিক)</Label>
+              <div className="space-y-1.5 md:space-y-2">
+                <Label className="text-xs md:text-sm">শেষের তারিখ ও সময় (ঐচ্ছিক)</Label>
                 <div className="flex items-center gap-2">
                   <div className="flex-1">
                     <DatePicker
                       date={endDate}
                       setDate={setEndDate}
                       placeholder="শেষের তারিখ বাছাই করুন"
+                      className="h-9 md:h-11 rounded-lg md:rounded-xl text-xs md:text-sm px-2.5 md:px-3.5"
                     />
                   </div>
                   <Input
@@ -547,15 +549,15 @@ export function CreateOnlineExamView() {
                     value={endTime}
                     disabled={!endDate}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-32 h-11 rounded-xl border-slate-200 dark:border-white/[0.08]"
+                    className="w-28 md:w-32 h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08]"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="exam-duration">সময়কাল (মিনিট)</Label>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-4">
+              <div className="space-y-1.5 md:space-y-2">
+                <Label htmlFor="exam-duration" className="text-xs md:text-sm">সময়কাল (মিনিট)</Label>
                 <Input
                   id="exam-duration"
                   type="number"
@@ -563,12 +565,12 @@ export function CreateOnlineExamView() {
                   max={360}
                   value={durationMinutes}
                   onChange={(e) => setDurationMinutes(Number(e.target.value) || 30)}
-                  className="h-11 rounded-xl border-slate-200 dark:border-white/[0.08]"
+                  className="h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08]"
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="exam-max-attempts">সর্বোচ্চ অংশগ্রহণ</Label>
+              <div className="space-y-1.5 md:space-y-2">
+                <Label htmlFor="exam-max-attempts" className="text-xs md:text-sm">সর্বোচ্চ অংশগ্রহণ</Label>
                 <Input
                   id="exam-max-attempts"
                   type="number"
@@ -576,12 +578,12 @@ export function CreateOnlineExamView() {
                   max={10}
                   value={maxAttempts}
                   onChange={(e) => setMaxAttempts(Number(e.target.value) || 1)}
-                  className="h-11 rounded-xl border-slate-200 dark:border-white/[0.08]"
+                  className="h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08]"
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="exam-pass-marks">পাস নম্বর</Label>
+              <div className="space-y-1.5 md:space-y-2">
+                <Label htmlFor="exam-pass-marks" className="text-xs md:text-sm">পাস নম্বর</Label>
                 <Input
                   id="exam-pass-marks"
                   type="number"
@@ -589,12 +591,12 @@ export function CreateOnlineExamView() {
                   step="0.5"
                   value={passMarks}
                   onChange={(e) => setPassMarks(Number(e.target.value) || 0)}
-                  className="h-11 rounded-xl border-slate-200 dark:border-white/[0.08]"
+                  className="h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08]"
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="exam-neg-mark">ভুল উত্তরে কাটা নম্বর</Label>
+              <div className="space-y-1.5 md:space-y-2">
+                <Label htmlFor="exam-neg-mark" className="text-xs md:text-sm">ভুল উত্তরে কাটা নম্বর</Label>
                 <Input
                   id="exam-neg-mark"
                   type="number"
@@ -606,20 +608,20 @@ export function CreateOnlineExamView() {
                   onChange={(e) =>
                     setNegativeMarkPerWrong(Number(e.target.value) || 0)
                   }
-                  className="h-11 rounded-xl border-slate-200 dark:border-white/[0.08]"
+                  className="h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08]"
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label>প্রশ্ন প্রদর্শন ধরন</Label>
+            <div className="space-y-1.5 md:space-y-2">
+              <Label className="text-xs md:text-sm">প্রশ্ন প্রদর্শন ধরন</Label>
               <Select
                 value={questionDisplayMode}
                 onValueChange={(val) =>
                   setQuestionDisplayMode(val as "ONE_BY_ONE" | "ALL_AT_ONCE")
                 }
               >
-                <SelectTrigger className="w-full h-11 rounded-xl border-slate-200 dark:border-white/[0.08] bg-background">
+                <SelectTrigger className="w-full h-9 md:h-11 rounded-lg md:rounded-xl border-slate-200 dark:border-white/[0.08] bg-background">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
@@ -633,8 +635,8 @@ export function CreateOnlineExamView() {
               </Select>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm pt-1">
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3 text-xs md:text-sm pt-0.5 md:pt-1">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3">
                 <span>নেগেটিভ মার্কিং</span>
                 <Switch
                   checked={negativeMarking}
@@ -642,7 +644,7 @@ export function CreateOnlineExamView() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3">
                 <span>তাৎক্ষণিক ফলাফল</span>
                 <Switch
                   checked={showResultImmediately}
@@ -650,7 +652,7 @@ export function CreateOnlineExamView() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3">
                 <span>সঠিক উত্তর দেখানো</span>
                 <Switch
                   checked={showCorrectAnswers}
@@ -658,7 +660,7 @@ export function CreateOnlineExamView() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3">
                 <span>লিডারবোর্ড / র‍্যাংক</span>
                 <Switch
                   checked={showLeaderboard}
@@ -669,23 +671,23 @@ export function CreateOnlineExamView() {
           </section>
 
           {/* কার্ড ৩: অ্যান্টি-চিটিং ও পরীক্ষা নিরাপত্তা */}
-          <section className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-5 sm:p-6 shadow-xs space-y-5">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.06]">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                <ShieldCheck className="w-4 h-4" />
+          <section className="bg-card rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-3.5 md:p-6 shadow-xs space-y-3 md:space-y-5">
+            <div className="flex items-center gap-2 md:gap-2.5 pb-2 md:pb-3 border-b border-slate-100 dark:border-white/[0.06]">
+              <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-3.5 h-3.5 md:w-4 md:h-4" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-foreground">
+                <h2 className="text-sm md:text-base font-bold text-foreground">
                   অ্যান্টি-চিটিং ও পরীক্ষা নিরাপত্তা
                 </h2>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[11px] md:text-xs text-muted-foreground">
                   নকল প্রতিরোধে প্রশ্ন রদবদল, ফুলস্ক্রিন লক ও ট্যাব-সুইচ সীমা নির্ধারণ করুন
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3 text-xs md:text-sm">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3.5">
                 <div>
                   <div className="font-medium">প্রশ্ন এলোমেলো করুন</div>
                   <div className="text-xs text-muted-foreground">
@@ -698,7 +700,7 @@ export function CreateOnlineExamView() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3.5">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3.5">
                 <div>
                   <div className="font-medium">অপশন এলোমেলো করুন</div>
                   <div className="text-xs text-muted-foreground">
@@ -711,7 +713,7 @@ export function CreateOnlineExamView() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3.5">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3.5">
                 <div>
                   <div className="font-medium">বাধ্যতামূলক ফুলস্ক্রিন</div>
                   <div className="text-xs text-muted-foreground">
@@ -724,7 +726,7 @@ export function CreateOnlineExamView() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3.5">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3.5">
                 <div>
                   <div className="font-medium">কপি-পেস্ট ও রাইট-ক্লিক বন্ধ</div>
                   <div className="text-xs text-muted-foreground">
@@ -737,7 +739,7 @@ export function CreateOnlineExamView() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3.5">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3.5">
                 <div>
                   <div className="font-medium">সীমা ছাড়ালে স্বয়ংক্রিয় জমা</div>
                   <div className="text-xs text-muted-foreground">
@@ -750,7 +752,7 @@ export function CreateOnlineExamView() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3.5">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3.5">
                 <div>
                   <div className="font-medium">সর্বোচ্চ ট্যাব সুইচ সীমা</div>
                   <div className="text-xs text-muted-foreground">
@@ -761,7 +763,7 @@ export function CreateOnlineExamView() {
                   type="number"
                   min={0}
                   max={20}
-                  className="w-16 h-9 text-center rounded-lg"
+                  className="w-16 h-8 md:h-9 text-center rounded-lg text-xs md:text-sm"
                   value={maxTabSwitches}
                   onChange={(e) => setMaxTabSwitches(Number(e.target.value) || 0)}
                 />
@@ -770,21 +772,21 @@ export function CreateOnlineExamView() {
           </section>
 
           {/* কার্ড ৪: কলাপসিবল অ্যাডভান্সড অ্যাক্সেস ও নিরাপত্তা সেটিংস */}
-          <section className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-5 sm:p-6 shadow-xs space-y-4">
+          <section className="bg-card rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-3.5 md:p-6 shadow-xs space-y-3 md:space-y-4">
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
               className="w-full flex items-center justify-between text-left"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/[0.08] text-foreground flex items-center justify-center">
-                  <SlidersHorizontal className="w-4 h-4" />
+              <div className="flex items-center gap-2 md:gap-2.5">
+                <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-slate-100 dark:bg-white/[0.08] text-foreground flex items-center justify-center shrink-0">
+                  <SlidersHorizontal className="w-3.5 h-3.5 md:w-4 md:h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-foreground">
+                  <h2 className="text-sm md:text-base font-bold text-foreground">
                     অ্যাডভান্সড অ্যাক্সেস ও অতিরিক্ত নিরাপত্তা সেটিংস
                   </h2>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[11px] md:text-xs text-muted-foreground">
                     ওয়াটারমার্ক, ডিভাইস লক, অনুমোদিত রোল তালিকা এবং শিক্ষার্থীর অতিরিক্ত তথ্য
                   </p>
                 </div>
@@ -797,9 +799,9 @@ export function CreateOnlineExamView() {
             </button>
 
             {showAdvanced && (
-              <div className="space-y-5 pt-3 border-t border-slate-100 dark:border-white/[0.06]">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3.5">
+              <div className="space-y-3 md:space-y-5 pt-2.5 md:pt-3 border-t border-slate-100 dark:border-white/[0.06]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-3 text-xs md:text-sm">
+                  <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3.5">
                     <div>
                       <div className="font-medium">স্ক্রিন ওয়াটারমার্ক</div>
                       <div className="text-xs text-muted-foreground">
@@ -812,7 +814,7 @@ export function CreateOnlineExamView() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3.5">
+                  <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3.5">
                     <div>
                       <div className="font-medium">ডিভাইস / ব্রাউজার লক</div>
                       <div className="text-xs text-muted-foreground">
@@ -825,7 +827,7 @@ export function CreateOnlineExamView() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3.5">
+                  <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3.5">
                     <div>
                       <div className="font-medium">পেছনে ফেরা বন্ধ</div>
                       <div className="text-xs text-muted-foreground">
@@ -847,10 +849,10 @@ export function CreateOnlineExamView() {
                 </div>
 
                 {/* অনুমোদিত রোল তালিকা */}
-                <div className="space-y-3 rounded-xl border border-slate-200/80 dark:border-white/[0.06] p-4 bg-muted/10">
+                <div className="space-y-2 md:space-y-3 rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] p-3 md:p-4 bg-muted/10">
                   <div className="flex items-center justify-between">
                     <div>
-                      <div className="font-medium text-sm">
+                      <div className="font-medium text-xs md:text-sm">
                         নির্দিষ্ট রোল / ফোন নম্বরে সীমাবদ্ধ রাখুন
                       </div>
                       <div className="text-xs text-muted-foreground">
@@ -868,32 +870,32 @@ export function CreateOnlineExamView() {
                       value={allowedIdentifiersRaw}
                       onChange={(e) => setAllowedIdentifiersRaw(e.target.value)}
                       placeholder="প্রতি লাইনে বা কমা (,) দিয়ে রোল নম্বর অথবা মোবাইল নম্বর লিখুন। যেমন:&#10;1001, 1002, 01711000000"
-                      className="rounded-xl min-h-[90px] text-sm"
+                      className="rounded-lg md:rounded-xl min-h-[72px] md:min-h-[90px] text-xs md:text-sm"
                     />
                   )}
                 </div>
 
                 {/* শিক্ষার্থীর অতিরিক্ত তথ্য */}
-                <div className="space-y-2.5">
-                  <Label className="text-sm">
+                <div className="space-y-2 md:space-y-2.5">
+                  <Label className="text-xs md:text-sm">
                     পরীক্ষা শুরুর আগে শিক্ষার্থীর অতিরিক্ত তথ্য (বাধ্যতামূলক)
                   </Label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                    <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-3 text-xs md:text-sm">
+                    <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3">
                       <span>ব্যাচের নাম</span>
                       <Switch
                         checked={reqBatchName}
                         onCheckedChange={setReqBatchName}
                       />
                     </div>
-                    <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3">
+                    <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3">
                       <span>প্রতিষ্ঠানের নাম</span>
                       <Switch
                         checked={reqInstitution}
                         onCheckedChange={setReqInstitution}
                       />
                     </div>
-                    <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3">
+                    <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3">
                       <span>অভিভাবকের ফোন</span>
                       <Switch
                         checked={reqGuardianPhone}
@@ -908,14 +910,14 @@ export function CreateOnlineExamView() {
         </div>
 
         {/* ডান পাশের স্টিকি কলাম: সারসংক্ষেপ ও প্রকাশনা */}
-        <aside className="lg:sticky lg:top-6 space-y-5">
-          <div className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-5 sm:p-6 shadow-xs space-y-5">
-            <div className="flex items-center gap-2 font-bold text-base pb-3 border-b border-slate-100 dark:border-white/[0.06]">
+        <aside className="lg:sticky lg:top-6 space-y-3.5 md:space-y-5">
+          <div className="bg-card rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-3.5 md:p-6 shadow-xs space-y-3 md:space-y-5">
+            <div className="flex items-center gap-2 font-bold text-sm md:text-base pb-2 md:pb-3 border-b border-slate-100 dark:border-white/[0.06]">
               <Sparkles className="w-4 h-4 text-primary" />
               <span>পরীক্ষার সারসংক্ষেপ</span>
             </div>
 
-            <div className="space-y-3 text-sm">
+            <div className="space-y-2 md:space-y-3 text-xs md:text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">উৎস</span>
                 <span className="font-semibold text-right max-w-[180px] truncate">
@@ -955,7 +957,7 @@ export function CreateOnlineExamView() {
                 </span>
               </div>
 
-              <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-800/40 p-3 space-y-1.5 text-xs">
+              <div className="rounded-lg md:rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-800/40 p-2.5 md:p-3 space-y-1 md:space-y-1.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-amber-800 dark:text-amber-300 font-medium">
                     বর্তমান ব্যালেন্স
@@ -977,8 +979,8 @@ export function CreateOnlineExamView() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-white/[0.06] space-y-3">
-              <div className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-3 text-sm">
+            <div className="pt-2.5 md:pt-3 border-t border-slate-100 dark:border-white/[0.06] space-y-2 md:space-y-3">
+              <div className="flex items-center justify-between rounded-lg md:rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-muted/20 p-2.5 md:p-3 text-xs md:text-sm">
                 <span className="font-medium">এখনই লাইভ প্রকাশ করুন</span>
                 <Switch
                   checked={publishImmediately}
@@ -989,7 +991,7 @@ export function CreateOnlineExamView() {
               <Button
                 type="submit"
                 disabled={createMutation.isPending}
-                className="w-full h-11 rounded-2xl bg-primary hover:bg-primary/95 text-white font-bold text-sm shadow-md shadow-primary/25 transition-all active:scale-95"
+                className="w-full h-9.5 md:h-11 rounded-xl md:rounded-2xl bg-primary hover:bg-primary/95 text-white font-bold text-xs md:text-sm shadow-md shadow-primary/25 transition-all active:scale-95"
               >
                 {createMutation.isPending ? (
                   <>
@@ -1010,7 +1012,7 @@ export function CreateOnlineExamView() {
                 type="button"
                 variant="outline"
                 asChild
-                className="w-full h-10 rounded-xl"
+                className="w-full h-9 md:h-10 rounded-lg md:rounded-xl text-xs md:text-sm"
               >
                 <Link href="/online-exam">বাতিল করুন</Link>
               </Button>

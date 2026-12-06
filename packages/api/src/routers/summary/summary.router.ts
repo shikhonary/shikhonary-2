@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createSummarySchema,
   deleteSummarySchema,
@@ -28,54 +29,56 @@ import {
   assignSummaryReport,
 } from "./summary.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const summaryRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listSummariesSchema)
     .query(({ ctx, input }) => listSummaries(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(summaryStatsSchema.optional())
     .query(({ ctx, input }) => getSummaryStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getSummarySchema)
     .query(({ ctx, input }) => getSummaryById(ctx.db, input)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(summaryBoardYearsSchema.optional())
     .query(({ ctx, input }) => getBoardYears(ctx.db, input ?? {})),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createSummarySchema)
     .mutation(({ ctx, input }) => createSummary(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateSummarySchema)
     .mutation(({ ctx, input }) => updateSummary(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteSummarySchema)
     .mutation(({ ctx, input }) => deleteSummary(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteSummariesSchema)
     .mutation(({ ctx, input }) => bulkDeleteSummaries(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleSummaryActiveSchema)
     .mutation(({ ctx, input }) => toggleSummaryActive(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importSummariesSchema)
     .mutation(({ ctx, input }) => importSummaries(ctx.db, input)),
 
-  resolveReport: superAdminProcedure
+  resolveReport: qRbac.report
     .input(resolveSummaryReportSchema)
     .mutation(({ ctx, input }) =>
       resolveSummaryReport(ctx.db, input, ctx.session?.user?.id)
     ),
 
-  assignReport: superAdminProcedure
+  assignReport: qRbac.report
     .input(assignSummaryReportSchema)
     .mutation(({ ctx, input }) =>
       assignSummaryReport(ctx.db, input, ctx.session?.user?.id)

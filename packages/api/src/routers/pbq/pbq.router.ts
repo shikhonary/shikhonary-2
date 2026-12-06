@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import { z } from "zod"
 import {
   createPbqSchema,
@@ -24,20 +25,22 @@ import {
   getBoardYears,
 } from "./pbq.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_CORE)
+
 export const pbqRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listPbqsSchema)
     .query(({ ctx, input }) => listPbqs(ctx.db, input, ctx)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(pbqStatsSchema.optional())
     .query(({ ctx, input }) => getPbqStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getPbqSchema)
     .query(({ ctx, input }) => getPbqById(ctx.db, input)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(
       z.object({
         subjectId: z.string(),
@@ -47,27 +50,27 @@ export const pbqRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => getBoardYears(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createPbqSchema)
     .mutation(({ ctx, input }) => createPbq(ctx.db, input, ctx)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updatePbqSchema)
     .mutation(({ ctx, input }) => updatePbq(ctx.db, input, ctx)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deletePbqSchema)
     .mutation(({ ctx, input }) => deletePbq(ctx.db, input, ctx)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeletePbqsSchema)
     .mutation(({ ctx, input }) => bulkDeletePbqs(ctx.db, input, ctx)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(togglePbqActiveSchema)
     .mutation(({ ctx, input }) => togglePbqActive(ctx.db, input, ctx)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importPbqsSchema)
     .mutation(({ ctx, input }) => importPbqs(ctx.db, input, ctx)),
 })

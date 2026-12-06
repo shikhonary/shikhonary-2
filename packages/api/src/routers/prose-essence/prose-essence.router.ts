@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createProseEssenceSchema,
   deleteProseEssenceSchema,
@@ -20,36 +21,38 @@ import {
   getProseEssenceStats,
 } from "./prose-essence.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const proseEssenceRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listProseEssenceSchema)
     .query(({ ctx, input }) => listProseEssence(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(proseEssenceStatsSchema.optional())
     .query(({ ctx, input }) => getProseEssenceStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getProseEssenceSchema)
     .query(({ ctx, input }) => getProseEssenceById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createProseEssenceSchema)
     .mutation(({ ctx, input }) => createProseEssence(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateProseEssenceSchema)
     .mutation(({ ctx, input }) => updateProseEssence(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteProseEssenceSchema)
     .mutation(({ ctx, input }) => deleteProseEssence(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteProseEssenceSchema)
     .mutation(({ ctx, input }) => bulkDeleteProseEssence(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importProseEssenceSchema)
     .mutation(({ ctx, input }) => importProseEssence(ctx.db, input, ctx.session?.user?.id)),
 })

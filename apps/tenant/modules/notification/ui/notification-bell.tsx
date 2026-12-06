@@ -69,6 +69,21 @@ function getCategoryIcon(category: string) {
 export function NotificationBell() {
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
+  const [mobileCollisionPadding, setMobileCollisionPadding] = useState<number | undefined>(undefined)
+
+  React.useEffect(() => {
+    const update = () => {
+      if (window.innerWidth < 768) {
+        const dropdownWidth = Math.min(Math.round(window.innerWidth * 0.84), 320)
+        setMobileCollisionPadding(Math.max(12, Math.floor((window.innerWidth - dropdownWidth) / 2)))
+      } else {
+        setMobileCollisionPadding(undefined)
+      }
+    }
+    update()
+    window.addEventListener("resize", update)
+    return () => window.removeEventListener("resize", update)
+  }, [])
   const {
     isAuthenticated,
     unreadCount,
@@ -117,9 +132,10 @@ export function NotificationBell() {
       </PopoverTrigger>
 
       <PopoverContent
-        align="end"
+        align={mobileCollisionPadding !== undefined ? "center" : "end"}
+        collisionPadding={mobileCollisionPadding ?? 8}
         sideOffset={8}
-        className="w-[340px] sm:w-[380px] p-0 rounded-2xl border border-slate-200 dark:border-white/[0.08] shadow-2xl bg-card text-foreground overflow-hidden font-solaiman"
+        className="w-[84vw] max-w-[320px] md:max-w-none md:w-[380px] p-0 rounded-2xl border border-slate-200 dark:border-white/[0.08] shadow-2xl bg-card text-foreground overflow-hidden font-solaiman"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-3.5 border-b border-slate-100 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.02]">

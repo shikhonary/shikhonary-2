@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createFillInTheBlanksWithCluesSchema,
   deleteFillInTheBlanksWithCluesSchema,
@@ -20,36 +21,38 @@ import {
   getFillInTheBlanksWithCluesStats,
 } from "./fill-in-the-blanks-with-clues.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const fillInTheBlanksWithCluesRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listFillInTheBlanksWithCluesSchema)
     .query(({ ctx, input }) => listFillInTheBlanksWithClues(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(fillInTheBlanksWithCluesStatsSchema.optional())
     .query(({ ctx, input }) => getFillInTheBlanksWithCluesStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getFillInTheBlanksWithCluesSchema)
     .query(({ ctx, input }) => getFillInTheBlanksWithCluesById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createFillInTheBlanksWithCluesSchema)
     .mutation(({ ctx, input }) => createFillInTheBlanksWithClues(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateFillInTheBlanksWithCluesSchema)
     .mutation(({ ctx, input }) => updateFillInTheBlanksWithClues(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteFillInTheBlanksWithCluesSchema)
     .mutation(({ ctx, input }) => deleteFillInTheBlanksWithClues(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteFillInTheBlanksWithCluesSchema)
     .mutation(({ ctx, input }) => bulkDeleteFillInTheBlanksWithClues(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importFillInTheBlanksWithCluesSchema)
     .mutation(({ ctx, input }) => importFillInTheBlanksWithClues(ctx.db, input)),
 })

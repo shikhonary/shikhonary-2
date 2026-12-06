@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createChangingSentenceSchema,
   deleteChangingSentenceSchema,
@@ -20,36 +21,38 @@ import {
   getChangingSentencesStats,
 } from "./changing-sentence.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const changingSentenceRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listChangingSentencesSchema)
     .query(({ ctx, input }) => listChangingSentences(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(changingSentencesStatsSchema.optional())
     .query(({ ctx, input }) => getChangingSentencesStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getChangingSentenceSchema)
     .query(({ ctx, input }) => getChangingSentenceById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createChangingSentenceSchema)
     .mutation(({ ctx, input }) => createChangingSentence(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateChangingSentenceSchema)
     .mutation(({ ctx, input }) => updateChangingSentence(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteChangingSentenceSchema)
     .mutation(({ ctx, input }) => deleteChangingSentence(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteChangingSentencesSchema)
     .mutation(({ ctx, input }) => bulkDeleteChangingSentences(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importChangingSentencesSchema)
     .mutation(({ ctx, input }) => importChangingSentences(ctx.db, input)),
 })

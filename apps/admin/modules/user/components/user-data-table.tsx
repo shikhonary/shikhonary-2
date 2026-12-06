@@ -1,6 +1,8 @@
 "use client"
 
 import Link from "next/link"
+import { MODULE_KEYS } from "@workspace/utils"
+import { PermissionGate } from "@/components/shared/permission-gate"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import {
@@ -183,29 +185,35 @@ export function UserDataTable({
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="bg-white border border-outline-variant shadow-md rounded-xl p-1.5 min-w-[140px]">
-                      <DropdownMenuItem
-                        onClick={() => onEdit?.(item)}
-                        className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
-                      >
-                        <Pen className="h-3.5 w-3.5" />
-                        <span>Edit User</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => onChangeRole?.(item)}
-                        className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
-                      >
-                        <Shield className="h-3.5 w-3.5" />
-                        <span>Change Role</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => onDelete(item.id, item.name || item.email || "User")}
-                        disabled={isDeleting}
-                        className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error hover:bg-error-container/20"
-                      >
-                        <Trash className="h-3.5 w-3.5" />
-                        <span>Delete</span>
-                      </DropdownMenuItem>
+                      <PermissionGate module={MODULE_KEYS.USER} action="update">
+                        <DropdownMenuItem
+                          onClick={() => onEdit?.(item)}
+                          className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+                        >
+                          <Pen className="h-3.5 w-3.5" />
+                          <span>Edit User</span>
+                        </DropdownMenuItem>
+                      </PermissionGate>
+                      <PermissionGate module={MODULE_KEYS.USER} action="manage">
+                        <DropdownMenuItem
+                          onClick={() => onChangeRole?.(item)}
+                          className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+                        >
+                          <Shield className="h-3.5 w-3.5" />
+                          <span>Change Role</span>
+                        </DropdownMenuItem>
+                      </PermissionGate>
+                      <PermissionGate module={MODULE_KEYS.USER} action="delete">
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => onDelete(item.id, item.name || item.email || "User")}
+                          disabled={isDeleting}
+                          className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error hover:bg-error-container/20"
+                        >
+                          <Trash className="h-3.5 w-3.5" />
+                          <span>Delete</span>
+                        </DropdownMenuItem>
+                      </PermissionGate>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -379,29 +387,35 @@ export function UserDataTable({
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="bg-white border border-outline-variant shadow-md rounded-xl p-1.5 min-w-[140px]">
-                          <DropdownMenuItem
-                            onClick={() => onEdit?.(item)}
-                            className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
-                          >
-                            <Pen className="h-3.5 w-3.5" />
-                            <span>Edit User</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => onChangeRole?.(item)}
-                            className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
-                          >
-                            <Shield className="h-3.5 w-3.5" />
-                            <span>Change Role</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            variant="destructive"
-                            onClick={() => onDelete(item.id, item.name || item.email || "User")}
-                            disabled={isDeleting}
-                            className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error hover:bg-error-container/20"
-                          >
-                            <Trash className="h-3.5 w-3.5" />
-                            <span>Delete</span>
-                          </DropdownMenuItem>
+                          <PermissionGate module={MODULE_KEYS.USER} action="update">
+                            <DropdownMenuItem
+                              onClick={() => onEdit?.(item)}
+                              className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+                            >
+                              <Pen className="h-3.5 w-3.5" />
+                              <span>Edit User</span>
+                            </DropdownMenuItem>
+                          </PermissionGate>
+                          <PermissionGate module={MODULE_KEYS.USER} action="manage">
+                            <DropdownMenuItem
+                              onClick={() => onChangeRole?.(item)}
+                              className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+                            >
+                              <Shield className="h-3.5 w-3.5" />
+                              <span>Change Role</span>
+                            </DropdownMenuItem>
+                          </PermissionGate>
+                          <PermissionGate module={MODULE_KEYS.USER} action="delete">
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onClick={() => onDelete(item.id, item.name || item.email || "User")}
+                              disabled={isDeleting}
+                              className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error hover:bg-error-container/20"
+                            >
+                              <Trash className="h-3.5 w-3.5" />
+                              <span>Delete</span>
+                            </DropdownMenuItem>
+                          </PermissionGate>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>

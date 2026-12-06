@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import { z } from "zod"
 import {
   createMathQuestionSchema,
@@ -24,20 +25,22 @@ import {
   toggleMathQuestionActive,
 } from "./math-question.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_MATH)
+
 export const mathQuestionRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listMathQuestionSchema)
     .query(({ ctx, input }) => listMathQuestion(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(mathQuestionStatsSchema.optional())
     .query(({ ctx, input }) => getMathQuestionStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getMathQuestionSchema)
     .query(({ ctx, input }) => getMathQuestionById(ctx.db, input)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(
       z.object({
         subjectId: z.string(),
@@ -47,27 +50,27 @@ export const mathQuestionRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => getBoardYears(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createMathQuestionSchema)
     .mutation(({ ctx, input }) => createMathQuestion(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateMathQuestionSchema)
     .mutation(({ ctx, input }) => updateMathQuestion(ctx.db, input, ctx.session?.user?.id)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleMathQuestionActiveSchema)
     .mutation(({ ctx, input }) => toggleMathQuestionActive(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteMathQuestionSchema)
     .mutation(({ ctx, input }) => deleteMathQuestion(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteMathQuestionSchema)
     .mutation(({ ctx, input }) => bulkDeleteMathQuestion(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importMathQuestionSchema)
     .mutation(({ ctx, input }) => importMathQuestion(ctx.db, input, ctx.session?.user?.id)),
 })

@@ -525,9 +525,9 @@ export function EditQuestionPaperView({ id }: EditQuestionPaperViewProps) {
   return (
     <div className="w-full max-w-4xl mx-auto font-display">
       {/* Header Section */}
-      <div className="mb-6 sm:mb-10 flex flex-col gap-4 md:flex-row md:items-end justify-between">
+      <div className="mb-3.5 md:mb-10 flex flex-col gap-2.5 md:gap-4 md:flex-row md:items-end justify-between">
         <div className="max-w-2xl">
-          <nav className="mb-3 flex items-center space-x-2 text-on-surface-variant font-body">
+          <nav className="mb-1.5 md:mb-3 flex items-center space-x-2 text-on-surface-variant font-body">
             <Link
               href="/question-papers"
               className="font-label-sm text-xs hover:text-primary transition-colors cursor-pointer"
@@ -537,10 +537,10 @@ export function EditQuestionPaperView({ id }: EditQuestionPaperViewProps) {
             <span className="material-symbols-outlined text-xs">chevron_right</span>
             <span className="font-label-sm text-xs font-bold text-primary">সম্পাদনা</span>
           </nav>
-          <h2 className="mb-1.5 font-headline-md text-2xl sm:text-3xl font-extrabold text-primary">
+          <h2 className="mb-1 md:mb-1.5 font-headline-md text-xl md:text-3xl font-extrabold text-primary">
             প্রশ্নপত্র সম্পাদনা
           </h2>
-          <p className="font-body-md text-xs sm:text-sm text-on-surface-variant leading-relaxed font-body">
+          <p className="font-body-md text-[11px] md:text-sm text-on-surface-variant leading-snug md:leading-relaxed font-body">
             ধাপগুলো অনুসরণ করে পরীক্ষার প্রাথমিক তথ্য, বিষয়ভিত্তিক নম্বর বণ্টন এবং প্রশ্ন সংযোগ সম্পন্ন করুন।
           </p>
         </div>
@@ -548,7 +548,7 @@ export function EditQuestionPaperView({ id }: EditQuestionPaperViewProps) {
           <Button
             variant="default"
             asChild
-            className="gap-2 rounded-lg bg-primary font-bold text-white shadow-sm hover:bg-primary/95 text-xs sm:text-sm h-10 px-4 cursor-pointer"
+            className="gap-1.5 md:gap-2 rounded-lg bg-primary font-bold text-white shadow-sm hover:bg-primary/95 text-xs md:text-sm h-9 md:h-10 px-3.5 md:px-4 cursor-pointer w-full md:w-auto"
           >
             <Link href={`/question-papers/${id}/builder`}>
               <Sparkles className="h-4 w-4" />
@@ -558,7 +558,7 @@ export function EditQuestionPaperView({ id }: EditQuestionPaperViewProps) {
         </div>
       </div>
 
-      <div className="space-y-6 sm:space-y-8">
+      <div className="space-y-3.5 md:space-y-8">
       {/* Step Indicator */}
       <div className="flex items-center justify-center">
         {EDIT_WIZARD_STEPS.map((step, index) => {
@@ -582,10 +582,10 @@ export function EditQuestionPaperView({ id }: EditQuestionPaperViewProps) {
                 <div
                   className={`flex items-center justify-center rounded-full text-xs font-bold transition-all ${
                     isCompleted
-                      ? "size-8 sm:size-10 bg-primary text-white"
+                      ? "size-7 md:size-10 bg-primary text-white"
                       : isActive
-                        ? "size-8 sm:size-10 bg-primary text-white ring-4 ring-primary/20"
-                        : "size-8 sm:size-10 border-2 border-outline-variant text-outline"
+                        ? "size-7 md:size-10 bg-primary text-white ring-4 ring-primary/20"
+                        : "size-7 md:size-10 border-2 border-outline-variant text-outline"
                   }`}
                 >
                   {isCompleted ? <Check className="h-4 w-4" /> : index + 1}
@@ -629,27 +629,27 @@ export function EditQuestionPaperView({ id }: EditQuestionPaperViewProps) {
       </div>
 
       {/* Stepper Footer Controls */}
-      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 font-display">
+      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2 md:gap-4 font-display">
         <div>
           {currentStep > 0 && (
             <Button
               type="button"
               variant="outline"
               onClick={handlePrevious}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg border border-outline px-6 py-2.5 font-bold text-primary transition-all active:scale-95 hover:bg-surface-container-low cursor-pointer h-auto normal-case tracking-normal text-sm bg-white"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg border border-outline px-4 md:px-6 py-2 md:py-2.5 font-bold text-primary transition-all active:scale-95 hover:bg-surface-container-low cursor-pointer h-9 md:h-auto normal-case tracking-normal text-xs md:text-sm bg-white"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>পূর্ববর্তী ধাপ</span>
             </Button>
           )}
         </div>
-        <div className="flex flex-col-reverse sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-3">
+        <div className="flex flex-col-reverse sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-2 md:gap-3">
           {currentStep === EDIT_WIZARD_STEPS.length - 1 ? (
             <Button
               type="button"
               onClick={handleFinalSave}
               disabled={updatePaperMutation.isPending || upsertSubjectMutation.isPending || upsertDistMutation.isPending}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-2.5 font-bold text-white shadow-md transition-all active:scale-95 hover:bg-primary/95 cursor-pointer h-auto normal-case tracking-normal text-sm"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg bg-primary px-6 md:px-8 py-2 md:py-2.5 font-bold text-white shadow-md transition-all active:scale-95 hover:bg-primary/95 cursor-pointer h-9 md:h-auto normal-case tracking-normal text-xs md:text-sm"
             >
               {updatePaperMutation.isPending || upsertSubjectMutation.isPending || upsertDistMutation.isPending ? (
                 <>
@@ -665,7 +665,7 @@ export function EditQuestionPaperView({ id }: EditQuestionPaperViewProps) {
             <Button
               type="button"
               onClick={handleNext}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg bg-primary-container px-8 py-2.5 font-bold text-on-primary-container shadow-md transition-all active:scale-95 hover:bg-primary hover:text-white cursor-pointer h-auto normal-case tracking-normal text-sm"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg bg-primary-container px-6 md:px-8 py-2 md:py-2.5 font-bold text-on-primary-container shadow-md transition-all active:scale-95 hover:bg-primary hover:text-white cursor-pointer h-9 md:h-auto normal-case tracking-normal text-xs md:text-sm"
             >
               <span>পরবর্তী ধাপ</span>
               <ArrowRight className="h-4 w-4" />

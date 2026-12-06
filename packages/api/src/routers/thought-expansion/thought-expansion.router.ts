@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createThoughtExpansionSchema,
   deleteThoughtExpansionSchema,
@@ -28,54 +29,56 @@ import {
   assignThoughtExpansionReport,
 } from "./thought-expansion.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const thoughtExpansionRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listThoughtExpansionsSchema)
     .query(({ ctx, input }) => listThoughtExpansions(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(thoughtExpansionStatsSchema.optional())
     .query(({ ctx, input }) => getThoughtExpansionStats(ctx.db, input ?? {})),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(thoughtExpansionBoardYearsSchema.optional())
     .query(({ ctx, input }) => getBoardYears(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getThoughtExpansionSchema)
     .query(({ ctx, input }) => getThoughtExpansionById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createThoughtExpansionSchema)
     .mutation(({ ctx, input }) => createThoughtExpansion(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateThoughtExpansionSchema)
     .mutation(({ ctx, input }) => updateThoughtExpansion(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteThoughtExpansionSchema)
     .mutation(({ ctx, input }) => deleteThoughtExpansion(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteThoughtExpansionsSchema)
     .mutation(({ ctx, input }) => bulkDeleteThoughtExpansions(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleThoughtExpansionActiveSchema)
     .mutation(({ ctx, input }) => toggleThoughtExpansionActive(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importThoughtExpansionsSchema)
     .mutation(({ ctx, input }) => importThoughtExpansions(ctx.db, input)),
 
-  resolveReport: superAdminProcedure
+  resolveReport: qRbac.report
     .input(resolveThoughtExpansionReportSchema)
     .mutation(({ ctx, input }) =>
       resolveThoughtExpansionReport(ctx.db, input, ctx.session?.user?.id)
     ),
 
-  assignReport: superAdminProcedure
+  assignReport: qRbac.report
     .input(assignThoughtExpansionReportSchema)
     .mutation(({ ctx, input }) =>
       assignThoughtExpansionReport(ctx.db, input, ctx.session?.user?.id)

@@ -235,3 +235,72 @@ export function createRateLimitJsonResponse(
     },
   );
 }
+
+const globalForState = globalThis as unknown as {
+  __shikhonaryMemoryJsonCache?: Map<string, { value: unknown; expiresAt: number }>;
+};
+
+function getMemoryJsonCache(): Map<string, { value: unknown; expiresAt: number }> {
+  if (!globalForState.__shikhonaryMemoryJsonCache) {
+    globalForState.__shikhonaryMemoryJsonCache = new Map();
+  }
+  return globalForState.__shikhonaryMemoryJsonCache;
+}
+
+/**
+ * Reads a short-lived JSON state object from Upstash Redis when configured,
+ * falling back to in-memory cache if Redis is unavailable.
+ */
+export async function getRateLimitStateJson<T>(key: string): Promise<T | null> {
+  const safeKey = `rl:state:${sanitizeKeyPart(key)}`;
+  const upstash = getUpstashStore();
+  if (upstash) {
+    try {
+      return await upstash.getJson<T>(safeKey);
+    } catch (err) {
+      warnUpstashFallback(err);
+    }
+  }
+
+  const cache = getMemoryJsonCache();
+  const entry = cache.get(safeKey);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    cache.delete(safeKey);
+    return null;
+  }
+  return entry.value as T;
+}
+
+/**
+ * Writes a short-lived JSON state object to Upstash Redis when configured,
+ * falling back to in-memory cache if Redis is unavailable.
+ */
+export async function setRateLimitStateJson<T>(
+  key: string,
+  value: T,
+  ttlSec: number,
+): Promise<void> {
+  const safeKey = `rl:state:${sanitizeKeyPart(key)}`;
+  const upstash = getUpstashStore();
+  if (upstash) {
+    try {
+      await upstash.setJson(safeKey, value, ttlSec);
+      return;
+    } catch (err) {
+      warnUpstashFallback(err);
+    }
+  }
+
+  const cache = getMemoryJsonCache();
+  cache.set(safeKey, {
+    value,
+    expiresAt: Date.now() + Math.max(1, ttlSec) * 1000,
+  });
+  if (cache.size > 3000) {
+    const now = Date.now();
+    for (const [k, v] of cache.entries()) {
+      if (v.expiresAt <= now) cache.delete(k);
+    }
+  }
+}

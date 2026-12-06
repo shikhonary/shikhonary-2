@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createShuddhoAshuddhoSchema,
   deleteShuddhoAshuddhoSchema,
@@ -20,36 +21,38 @@ import {
   getShuddhoAshuddhoStats,
 } from "./shuddho-ashuddho.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const shuddhoAshuddhoRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listShuddhoAshuddhoSchema)
     .query(({ ctx, input }) => listShuddhoAshuddho(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(shuddhoAshuddhoStatsSchema.optional())
     .query(({ ctx, input }) => getShuddhoAshuddhoStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getShuddhoAshuddhoSchema)
     .query(({ ctx, input }) => getShuddhoAshuddhoById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createShuddhoAshuddhoSchema)
     .mutation(({ ctx, input }) => createShuddhoAshuddho(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateShuddhoAshuddhoSchema)
     .mutation(({ ctx, input }) => updateShuddhoAshuddho(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteShuddhoAshuddhoSchema)
     .mutation(({ ctx, input }) => deleteShuddhoAshuddho(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteShuddhoAshuddhoSchema)
     .mutation(({ ctx, input }) => bulkDeleteShuddhoAshuddho(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importShuddhoAshuddhoSchema)
     .mutation(({ ctx, input }) => importShuddhoAshuddho(ctx.db, input, ctx.session?.user?.id)),
 })

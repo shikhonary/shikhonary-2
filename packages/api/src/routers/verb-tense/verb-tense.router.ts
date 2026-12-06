@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createVerbTenseSchema,
   deleteVerbTenseSchema,
@@ -20,36 +21,38 @@ import {
   getVerbTenseStats,
 } from "./verb-tense.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const verbTenseRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listVerbTenseSchema)
     .query(({ ctx, input }) => listVerbTense(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(verbTenseStatsSchema.optional())
     .query(({ ctx, input }) => getVerbTenseStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getVerbTenseSchema)
     .query(({ ctx, input }) => getVerbTenseById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createVerbTenseSchema)
     .mutation(({ ctx, input }) => createVerbTense(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateVerbTenseSchema)
     .mutation(({ ctx, input }) => updateVerbTense(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteVerbTenseSchema)
     .mutation(({ ctx, input }) => deleteVerbTense(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteVerbTenseSchema)
     .mutation(({ ctx, input }) => bulkDeleteVerbTense(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importVerbTenseSchema)
     .mutation(({ ctx, input }) => importVerbTense(ctx.db, input, ctx.session?.user?.id)),
 })

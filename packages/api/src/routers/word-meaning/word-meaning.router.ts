@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createWordMeaningSchema,
   deleteWordMeaningSchema,
@@ -24,44 +25,46 @@ import {
   getWordMeaningBoardYears,
 } from "./word-meaning.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const wordMeaningRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listWordMeaningSchema)
     .query(({ ctx, input }) => listWordMeaning(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(wordMeaningStatsSchema.optional())
     .query(({ ctx, input }) => getWordMeaningStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getWordMeaningSchema)
     .query(({ ctx, input }) => getWordMeaningById(ctx.db, input)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(wordMeaningBoardYearsSchema.optional())
     .query(({ ctx, input }) => getWordMeaningBoardYears(ctx.db, input ?? {})),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createWordMeaningSchema)
     .mutation(({ ctx, input }) => createWordMeaning(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateWordMeaningSchema)
     .mutation(({ ctx, input }) => updateWordMeaning(ctx.db, input, ctx.session?.user?.id)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleWordMeaningActiveSchema)
     .mutation(({ ctx, input }) => toggleWordMeaningActive(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteWordMeaningSchema)
     .mutation(({ ctx, input }) => deleteWordMeaning(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteWordMeaningSchema)
     .mutation(({ ctx, input }) => bulkDeleteWordMeaning(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importWordMeaningSchema)
     .mutation(({ ctx, input }) => importWordMeaning(ctx.db, input, ctx.session?.user?.id)),
 })

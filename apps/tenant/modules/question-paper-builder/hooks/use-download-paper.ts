@@ -434,6 +434,14 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
         }
       }
 
+      const paperId = useBuilderStore.getState().paperId;
+      pdf.setProperties({
+        title: paperTitle || settings.examName || "Shikhonary Question Paper",
+        subject: settings.institutionName || "Shikhonary Tenant Export",
+        creator: "Shikhonary Portal",
+        keywords: `shikhonary:${paperId || "paper"}:${Date.now()}`,
+      });
+
       const filename = paperTitle
         ? `${paperTitle.replace(/[<>:"/\\|?*]/g, "_")}.pdf`
         : "question-paper.pdf";

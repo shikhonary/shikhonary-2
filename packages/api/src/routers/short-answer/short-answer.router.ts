@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   listShortAnswersSchema,
   shortAnswerStatsSchema,
@@ -30,58 +31,60 @@ import {
   importShortAnswers,
 } from "./short-answer.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_CORE)
+
 export const shortAnswerRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listShortAnswersSchema)
     .query(({ ctx, input }) => listShortAnswers(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(shortAnswerStatsSchema.optional())
     .query(({ ctx, input }) => getShortAnswerStats(ctx.db, input ?? {})),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(shortAnswerBoardYearsSchema.optional())
     .query(({ ctx, input }) => getShortAnswerBoardYears(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getShortAnswerSchema)
     .query(({ ctx, input }) => getShortAnswerById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createShortAnswerSchema)
     .mutation(({ ctx, input }) => createShortAnswer(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateShortAnswerSchema)
     .mutation(({ ctx, input }) => updateShortAnswer(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteShortAnswerSchema)
     .mutation(({ ctx, input }) => deleteShortAnswer(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteShortAnswersSchema)
     .mutation(({ ctx, input }) => bulkDeleteShortAnswers(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleShortAnswerActiveSchema)
     .mutation(({ ctx, input }) => toggleShortAnswerActive(ctx.db, input)),
 
-  bulkToggleActive: superAdminProcedure
+  bulkToggleActive: qRbac.update
     .input(bulkToggleShortAnswersActiveSchema)
     .mutation(({ ctx, input }) => bulkToggleShortAnswersActive(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importShortAnswersSchema)
     .mutation(({ ctx, input }) => importShortAnswers(ctx.db, input)),
 
-  resolveReport: superAdminProcedure
+  resolveReport: qRbac.report
     .input(resolveShortAnswerReportSchema)
     .mutation(({ ctx, input }) =>
       resolveShortAnswerReport(ctx.db, input, ctx.session?.user?.id)
     ),
 
-  assignReport: superAdminProcedure
+  assignReport: qRbac.report
     .input(assignShortAnswerReportSchema)
     .mutation(({ ctx, input }) =>
       assignShortAnswerReport(ctx.db, input, ctx.session?.user?.id)

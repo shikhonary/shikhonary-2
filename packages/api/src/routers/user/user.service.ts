@@ -7,7 +7,12 @@
  */
 import type { PrismaClient } from "@workspace/db/main"
 import { auth } from "@workspace/auth/server"
-import { badRequest, conflict, notFound } from "../../utils/errors"
+import { badRequest, conflict, forbidden, notFound } from "../../utils/errors"
+import {
+  ensureNotDeletingLastSuperAdmin,
+  ensureNotRemovingLastSuperAdmin,
+  invalidateRbacCache,
+} from "../../utils/rbac"
 import type {
   CreateUserInput,
   DeleteUserInput,
@@ -408,23 +413,29 @@ export async function deleteUser(db: PrismaClient, input: DeleteUserInput) {
   })
   if (!existing) throw notFound("User")
 
+  await ensureNotDeletingLastSuperAdmin(db, input.id)
   await db.user.delete({ where: { id: input.id } })
+  await invalidateRbacCache()
   return { success: true }
 }
 
 export async function updateUserRoles(
   db: PrismaClient,
   input: UpdateUserRolesInput,
+  actor?: { isSuperAdmin: boolean },
 ) {
   const existingUser = await db.user.findUnique({
     where: { id: input.userId },
-    select: { id: true },
+    select: {
+      id: true,
+      roles: { select: { id: true, code: true, name: true } },
+    },
   })
   if (!existingUser) throw notFound("User")
 
   const existingRoles = await db.role.findMany({
     where: { id: { in: input.roleIds } },
-    select: { id: true, name: true },
+    select: { id: true, name: true, code: true },
   })
 
   if (existingRoles.length !== input.roleIds.length) {
@@ -434,7 +445,22 @@ export async function updateUserRoles(
     throw badRequest(`Role IDs not found: ${missing.join(", ")}`)
   }
 
-  return db.user.update({
+  // Only an existing Super Admin can grant or revoke the SUPER_ADMIN role
+  if (actor && !actor.isSuperAdmin) {
+    const prevHadSuper = existingUser.roles.some(
+      (r) => r.code === "SUPER_ADMIN" || r.name.toUpperCase() === "SUPER_ADMIN",
+    )
+    const nextHasSuper = existingRoles.some(
+      (r) => r.code === "SUPER_ADMIN" || r.name.toUpperCase() === "SUPER_ADMIN",
+    )
+    if (prevHadSuper !== nextHasSuper) {
+      throw forbidden("শুধুমাত্র সুপার অ্যাডমিন SUPER_ADMIN রোল প্রদান বা প্রত্যাহার করতে পারবেন।")
+    }
+  }
+
+  await ensureNotRemovingLastSuperAdmin(db, input.userId, input.roleIds)
+
+  const updated = await db.user.update({
     where: { id: input.userId },
     data: {
       roles: {
@@ -447,9 +473,15 @@ export async function updateUserRoles(
         select: {
           id: true,
           name: true,
+          code: true,
           description: true,
+          isSystem: true,
+          isAdminAccess: true,
         },
       },
     },
   })
+
+  await invalidateRbacCache()
+  return updated
 }

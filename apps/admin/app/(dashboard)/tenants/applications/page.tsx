@@ -1,4 +1,6 @@
 import { Metadata } from "next"
+import { MODULE_KEYS } from "@workspace/utils"
+import { requireModuleAccess } from "@/lib/rbac-guard"
 import { trpc, HydrateClient } from "@/trpc/server"
 import { getQueryClient } from "@/trpc/query-client"
 import { TenantApplicationsView } from "@/modules/tenant/ui/components/tenant-applications-view"
@@ -9,9 +11,9 @@ export const metadata: Metadata = {
 }
 
 export default async function TenantApplicationsPage() {
+  await requireModuleAccess(MODULE_KEYS.TENANT_APPLICATION, "read")
   const queryClient = getQueryClient()
 
-  // Prefetch initial applications list and stats
   void queryClient.prefetchQuery(trpc.tenantApplication.list.queryOptions({ limit: 10 }))
   void queryClient.prefetchQuery(trpc.tenantApplication.stats.queryOptions())
 

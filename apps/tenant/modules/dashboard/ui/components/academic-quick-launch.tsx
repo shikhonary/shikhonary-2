@@ -32,9 +32,9 @@ const subjects = [
 
 export const AcademicQuickLaunch: React.FC = () => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
       {/* ── 1. OMR Scanner & Fast Evaluation Launcher (/omr-verifier) ── */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-indigo-500/25 bg-gradient-to-br from-indigo-500/10 via-card to-card p-4 sm:p-5 shadow-2xs flex flex-col justify-between space-y-3 group hover:border-indigo-500/40 transition-colors">
+      <div className="relative overflow-hidden rounded-xl md:rounded-3xl border border-indigo-500/25 bg-gradient-to-br from-indigo-500/10 via-card to-card p-3.5 md:p-5 shadow-2xs flex flex-col justify-between space-y-2.5 md:space-y-3 group hover:border-indigo-500/40 transition-colors">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shadow-indigo-600/30">
@@ -47,7 +47,7 @@ export const AcademicQuickLaunch: React.FC = () => {
 
           <div>
             <h4 className="text-sm sm:text-base font-bold text-foreground font-solaiman">
-              ওএমআর শিট মূল্যায়ন ও ফলাফল
+              OMR শিট মূল্যায়ন ও ফলাফল
             </h4>
             <p className="text-xs text-muted-foreground font-body leading-relaxed mt-1">
               মোবাইল ক্যামেরা বা স্ক্যানার দিয়ে উত্তরপত্র স্ক্যান করে নিমেষেই স্বয়ংক্রিয় নম্বর ও মেরিট লিস্ট তৈরি করুন।
@@ -70,7 +70,7 @@ export const AcademicQuickLaunch: React.FC = () => {
       </div>
 
       {/* ── 2. Subject-wise Question Bank Shortcuts (/question-bank) ── */}
-      <div className="rounded-2xl sm:rounded-3xl border border-border/70 bg-card p-4 sm:p-5 shadow-2xs flex flex-col justify-between space-y-3">
+      <div className="rounded-xl md:rounded-3xl border border-border/70 bg-card p-3.5 md:p-5 shadow-2xs flex flex-col justify-between space-y-2.5 md:space-y-3">
         <div className="flex items-center justify-between pb-1.5 border-b border-border/50">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">

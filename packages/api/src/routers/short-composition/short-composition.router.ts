@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createShortCompositionSchema,
   deleteShortCompositionSchema,
@@ -20,36 +21,38 @@ import {
   getShortCompositionStats,
 } from "./short-composition.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const shortCompositionRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listShortCompositionSchema)
     .query(({ ctx, input }) => listShortCompositions(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(shortCompositionStatsSchema.optional())
     .query(({ ctx, input }) => getShortCompositionStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getShortCompositionSchema)
     .query(({ ctx, input }) => getShortCompositionById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createShortCompositionSchema)
     .mutation(({ ctx, input }) => createShortComposition(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateShortCompositionSchema)
     .mutation(({ ctx, input }) => updateShortComposition(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteShortCompositionSchema)
     .mutation(({ ctx, input }) => deleteShortComposition(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteShortCompositionSchema)
     .mutation(({ ctx, input }) => bulkDeleteShortCompositions(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importShortCompositionSchema)
     .mutation(({ ctx, input }) => bulkImportShortCompositions(ctx.db, input, ctx.session?.user?.id)),
 })

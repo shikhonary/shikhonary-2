@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
+import { createTRPCRouter, rbacProcedure } from "../../trpc"
 import {
   createAcademicYearSchema,
   deleteAcademicYearSchema,
@@ -18,31 +19,31 @@ import {
 } from "./academic-year.service"
 
 export const academicYearRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: rbacProcedure(MODULE_KEYS.ACADEMIC_YEAR, ACTIONS.READ)
     .input(listAcademicYearsSchema)
     .query(({ ctx, input }) => listAcademicYears(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: rbacProcedure(MODULE_KEYS.ACADEMIC_YEAR, ACTIONS.READ)
     .input(yearStatsSchema)
     .query(({ ctx, input }) => getAcademicYearStats(ctx.db, input)),
 
-  byId: superAdminProcedure
+  byId: rbacProcedure(MODULE_KEYS.ACADEMIC_YEAR, ACTIONS.READ)
     .input(getAcademicYearSchema)
     .query(({ ctx, input }) => getAcademicYearById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: rbacProcedure(MODULE_KEYS.ACADEMIC_YEAR, ACTIONS.CREATE)
     .input(createAcademicYearSchema)
     .mutation(({ ctx, input }) => createAcademicYear(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: rbacProcedure(MODULE_KEYS.ACADEMIC_YEAR, ACTIONS.UPDATE)
     .input(updateAcademicYearSchema)
     .mutation(({ ctx, input }) => updateAcademicYear(ctx.db, input)),
 
-  toggleStatus: superAdminProcedure
+  toggleStatus: rbacProcedure(MODULE_KEYS.ACADEMIC_YEAR, ACTIONS.UPDATE)
     .input(getAcademicYearSchema)
     .mutation(({ ctx, input }) => toggleAcademicYearStatus(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: rbacProcedure(MODULE_KEYS.ACADEMIC_YEAR, ACTIONS.DELETE)
     .input(deleteAcademicYearSchema)
     .mutation(({ ctx, input }) => deleteAcademicYear(ctx.db, input)),
 })

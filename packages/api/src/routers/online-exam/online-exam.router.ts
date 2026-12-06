@@ -1,4 +1,4 @@
-import { createTRPCRouter, tenantMemberProcedure } from "../../trpc"
+import { createTRPCRouter, rateLimitMiddleware, tenantMemberProcedure } from "../../trpc"
 import {
   browseMcqsSchema,
   createOnlineExamSchema,
@@ -90,8 +90,26 @@ export const onlineExamRouter = createTRPCRouter({
     .query(({ ctx, input }) => getExamResults(ctx.tenantDb, input.id)),
 
   browseMcqs: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware([
+        {
+          scope: "online-exam:browse-mcqs:user",
+          limit: 25,
+          windowMs: 60_000,
+          key: "tenant-user",
+        },
+        {
+          scope: "online-exam:browse-mcqs:tenant",
+          limit: 80,
+          windowMs: 60_000,
+          key: "tenant",
+        },
+      ]),
+    )
     .input(browseMcqsSchema)
-    .query(({ ctx, input }) => browseMcqs(ctx.db, ctx.tenant.id, input)),
+    .query(({ ctx, input }) =>
+      browseMcqs(ctx.db, ctx.tenant.id, input, ctx.session.user.id),
+    ),
 
   mcqFilterOptions: tenantMemberProcedure
     .input(getMcqFilterOptionsSchema)
@@ -112,6 +130,14 @@ export const onlineExamRouter = createTRPCRouter({
     ),
 
   randomMcqIds: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "online-exam:random-mcq-ids",
+        limit: 10,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(randomMcqIdsSchema)
     .mutation(({ ctx, input }) =>
       pickRandomMcqIds(ctx.db, ctx.tenant.id, input),

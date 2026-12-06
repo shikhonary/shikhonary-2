@@ -58,25 +58,25 @@ export function StepBasicInfo({ data, onChange, errors, classes, isClassesLoadin
   }
 
   return (
-    <Card className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-0 shadow-xs ring-0">
-      <CardHeader className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-5 sm:p-6 flex flex-row items-center gap-3 sm:gap-4">
-        <div className="flex size-11 items-center justify-center rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary shrink-0">
-          <GraduationCap className="h-5 w-5 sm:h-6 sm:w-6" />
+    <Card className="overflow-hidden rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-0 shadow-xs ring-0">
+      <CardHeader className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-3.5 md:p-6 flex flex-row items-center gap-2.5 md:gap-4">
+        <div className="flex size-9 md:size-11 items-center justify-center rounded-lg md:rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary shrink-0">
+          <GraduationCap className="h-4 w-4 md:h-6 md:w-6" />
         </div>
         <div>
-          <CardTitle className="font-headline text-base sm:text-lg font-bold text-foreground normal-case tracking-normal">
+          <CardTitle className="font-headline text-sm md:text-lg font-bold text-foreground normal-case tracking-normal">
             প্রাথমিক তথ্য
           </CardTitle>
-          <p className="text-xs text-muted-foreground mt-0.5 font-body">
+          <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5 font-body">
             পরীক্ষার নাম, শ্রেণি ও সময় নির্ধারণ করুন
           </p>
         </div>
       </CardHeader>
-      <CardContent className="p-5 sm:p-6 font-body">
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
+      <CardContent className="p-3.5 md:p-6 font-body">
+        <div className="space-y-3.5 md:space-y-6">
+          <div className="grid grid-cols-1 gap-3 md:gap-6 md:grid-cols-2">
             {/* Exam Name with Template Selector */}
-            <div className="space-y-2 md:col-span-2">
+            <div className="space-y-1.5 md:space-y-2 md:col-span-2">
               <div className="flex items-center justify-between">
                 <Label className="block font-headline text-xs font-semibold text-foreground">
                   পরীক্ষার নাম *
@@ -95,22 +95,22 @@ export function StepBasicInfo({ data, onChange, errors, classes, isClassesLoadin
                     value={data.examName}
                     onChange={(e) => onChange({ examName: e.target.value })}
                     placeholder="উদা: অর্ধ বার্ষিক পরীক্ষা"
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2.5 pl-9 pr-3 font-body text-xs sm:text-sm text-foreground transition-all focus:border-indigo-500/50 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-11"
+                    className="w-full rounded-lg md:rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2 pl-9 pr-3 font-body text-xs sm:text-sm text-foreground transition-all focus:border-indigo-500/50 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-9 md:h-11"
                   />
                 </div>
 
                 {/* Template Select Dropdown */}
-                <div className="w-[105px] sm:w-56 shrink-0">
+                <div className="w-auto sm:w-56 shrink-0">
                   <Select
                     value=""
                     onValueChange={(val) => {
                       if (val) handleSelectQuickExam(val)
                     }}
                   >
-                    <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2.5 px-2.5 sm:px-3 font-body text-xs sm:text-sm text-foreground transition-all focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 h-11 justify-between">
-                      <div className="flex items-center gap-1.5 truncate text-muted-foreground">
+                    <SelectTrigger className="w-full rounded-lg md:rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2 px-2.5 sm:px-3 font-body text-xs sm:text-sm text-foreground transition-all focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 h-9 md:h-11 justify-between">
+                      <div className="flex items-center gap-1.5 text-muted-foreground min-w-0">
                         <Sparkles className="size-3.5 text-indigo-500 shrink-0" />
-                        <span className="truncate sm:hidden text-xs">টেমপ্লেট</span>
+                        <span className="sm:hidden text-xs whitespace-nowrap">টেমপ্লেট</span>
                         <span className="truncate hidden sm:inline text-xs sm:text-sm">টেমপ্লেট বাছাই</span>
                       </div>
                     </SelectTrigger>
@@ -131,19 +131,19 @@ export function StepBasicInfo({ data, onChange, errors, classes, isClassesLoadin
             </div>
 
             {/* Academic Class */}
-            <div className="space-y-2">
+            <div className="space-y-1.5 md:space-y-2">
               <Label className="block font-headline text-xs font-semibold text-foreground">
                 শ্রেণি *
               </Label>
               <div className="group relative">
                 <BookOpen className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-indigo-400 transition-colors h-4 w-4 z-10 pointer-events-none" />
                 {isClassesLoading ? (
-                  <div className="h-11 border border-slate-200 dark:border-white/[0.08] rounded-xl flex items-center pl-10 bg-muted/20 text-xs text-muted-foreground font-body">
+                  <div className="h-9 md:h-11 border border-slate-200 dark:border-white/[0.08] rounded-lg md:rounded-xl flex items-center pl-10 bg-muted/20 text-xs text-muted-foreground font-body">
                     <Loader2 className="h-4 w-4 animate-spin text-indigo-600 mr-2" /> শ্রেণি তালিকা লোড হচ্ছে...
                   </div>
                 ) : (
                   <Select value={data.classId} onValueChange={handleClassChange}>
-                    <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2.5 pl-10 pr-4 font-body text-xs sm:text-sm transition-all focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 h-11 justify-between">
+                    <SelectTrigger className="w-full rounded-lg md:rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2 pl-10 pr-4 font-body text-xs sm:text-sm transition-all focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 h-9 md:h-11 justify-between">
                       <SelectValue placeholder="শ্রেণি নির্বাচন করুন" />
                     </SelectTrigger>
                     <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl font-body">
@@ -170,7 +170,7 @@ export function StepBasicInfo({ data, onChange, errors, classes, isClassesLoadin
             </div>
 
             {/* Time In Minutes with Presets */}
-            <div className="space-y-2">
+            <div className="space-y-1.5 md:space-y-2">
               <div className="flex items-center justify-between">
                 <Label className="block font-headline text-xs font-semibold text-foreground">
                   পরীক্ষার সময় (মিনিট) *
@@ -193,7 +193,7 @@ export function StepBasicInfo({ data, onChange, errors, classes, isClassesLoadin
                     value={data.timeInMinutes || ""}
                     onChange={(e) => onChange({ timeInMinutes: parseInt(e.target.value, 10) || 0 })}
                     placeholder="উদা: ৯০"
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2.5 pl-9 pr-14 font-body text-xs sm:text-sm text-foreground transition-all focus:border-indigo-500/50 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-11"
+                    className="w-full rounded-lg md:rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2 pl-9 pr-14 font-body text-xs sm:text-sm text-foreground transition-all focus:border-indigo-500/50 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-9 md:h-11"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] sm:text-xs font-semibold text-muted-foreground pointer-events-none select-none font-body">
                     মিনিট
@@ -201,17 +201,17 @@ export function StepBasicInfo({ data, onChange, errors, classes, isClassesLoadin
                 </div>
 
                 {/* Duration Presets Dropdown */}
-                <div className="w-[105px] sm:w-44 shrink-0">
+                <div className="w-auto sm:w-44 shrink-0">
                   <Select
                     value=""
                     onValueChange={(val) => {
                       if (val) onChange({ timeInMinutes: parseInt(val, 10) || 0 })
                     }}
                   >
-                    <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2.5 px-2.5 sm:px-3 font-body text-xs sm:text-sm text-foreground transition-all focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 h-11 justify-between">
-                      <div className="flex items-center gap-1.5 truncate text-muted-foreground">
+                    <SelectTrigger className="w-full rounded-lg md:rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2 px-2.5 sm:px-3 font-body text-xs sm:text-sm text-foreground transition-all focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 h-9 md:h-11 justify-between">
+                      <div className="flex items-center gap-1.5 text-muted-foreground min-w-0">
                         <Clock className="size-3.5 text-indigo-500 shrink-0" />
-                        <span className="truncate sm:hidden text-xs">প্রিসেট</span>
+                        <span className="sm:hidden text-xs whitespace-nowrap">প্রিসেট</span>
                         <span className="truncate hidden sm:inline text-xs sm:text-sm">সময় প্রিসেট</span>
                       </div>
                     </SelectTrigger>

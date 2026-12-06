@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createSadhuToCholitoSchema,
   deleteSadhuToCholitoSchema,
@@ -20,36 +21,38 @@ import {
   getSadhuToCholitoStats,
 } from "./sadhu-to-cholito.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const sadhuToCholitoRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listSadhuToCholitoSchema)
     .query(({ ctx, input }) => listSadhuToCholito(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(sadhuToCholitoStatsSchema.optional())
     .query(({ ctx, input }) => getSadhuToCholitoStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getSadhuToCholitoSchema)
     .query(({ ctx, input }) => getSadhuToCholitoById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createSadhuToCholitoSchema)
     .mutation(({ ctx, input }) => createSadhuToCholito(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateSadhuToCholitoSchema)
     .mutation(({ ctx, input }) => updateSadhuToCholito(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteSadhuToCholitoSchema)
     .mutation(({ ctx, input }) => deleteSadhuToCholito(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteSadhuToCholitoSchema)
     .mutation(({ ctx, input }) => bulkDeleteSadhuToCholito(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importSadhuToCholitoSchema)
     .mutation(({ ctx, input }) => importSadhuToCholito(ctx.db, input, ctx.session?.user?.id)),
 })

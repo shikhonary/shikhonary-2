@@ -7,7 +7,7 @@ import { ClassesGrid } from "../components/classes/classes-grid"
 import { MobileClassesList } from "../components/classes/mobile-classes-list"
 import { ClassDetailModal } from "../components/classes/class-detail-modal"
 import { CurriculumGuideBanner } from "../components/classes/curriculum-guide-banner"
-import { useQuestionBankClasses } from "../../services/use-question-bank"
+import { useQuestionBankClasses, useQuestionBankStats } from "../../services/use-question-bank"
 import type { AcademicClassItem } from "../../types"
 
 export const QuestionBankView: React.FC = () => {
@@ -15,10 +15,12 @@ export const QuestionBankView: React.FC = () => {
   const [selectedClass, setSelectedClass] = useState<AcademicClassItem | null>(null)
 
   const { data: classesData, isLoading } = useQuestionBankClasses()
+  const { data: statsData, isLoading: isStatsLoading } = useQuestionBankStats()
 
   const allClasses = (classesData?.classes as AcademicClassItem[]) ?? []
   const totalClasses = classesData?.totalClasses ?? allClasses.length
   const totalSubjects = classesData?.totalSubjects ?? 0
+  const totalQuestions = statsData?.totalQuestions ?? 0
 
   // Filter classes by search query
   const filteredClasses = useMemo(() => {
@@ -72,6 +74,8 @@ export const QuestionBankView: React.FC = () => {
           onSelectClass={(cls) => setSelectedClass(cls)}
           totalClasses={totalClasses}
           totalSubjects={totalSubjects}
+          totalQuestions={totalQuestions}
+          isQuestionsLoading={isStatsLoading}
         />
       </div>
 

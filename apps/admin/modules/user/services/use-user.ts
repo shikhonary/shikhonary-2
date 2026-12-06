@@ -26,13 +26,28 @@ export function useCurrentUser() {
   })
 
   const isSuperAdmin =
-    meQuery.data?.roles?.some((role) => role.name === "SUPER_ADMIN") ?? false
+    Boolean((meQuery.data as { isSuperAdmin?: boolean } | undefined)?.isSuperAdmin) ||
+    (meQuery.data?.roles?.some(
+      (role) =>
+        (role as { code?: string }).code === "SUPER_ADMIN" ||
+        role.name?.toUpperCase() === "SUPER_ADMIN",
+    ) ??
+      false)
+
+  const permissions =
+    (meQuery.data as { permissions?: unknown[] } | undefined)?.permissions ?? []
+
+  const hasAdminAccess =
+    isSuperAdmin ||
+    Boolean((meQuery.data as { hasAdminAccess?: boolean } | undefined)?.hasAdminAccess)
 
   return {
     session,
     isSessionPending,
     user: session?.user ?? null,
     roles: meQuery.data?.roles ?? [],
+    permissions,
+    hasAdminAccess,
     isSuperAdmin,
     isLoading: isSessionPending || (!!session && meQuery.isLoading),
     isError: meQuery.isError,

@@ -24,7 +24,16 @@ import { tenantDb, getTenantDb } from "@workspace/db/tenant"
 import type { TenantPrismaClient } from "@workspace/db/tenant"
 import superjson from "superjson"
 import { ZodError } from "zod"
-import { ROLES, parseTenantHost } from "@workspace/utils"
+import {
+  ROLES,
+  MODULE_KEYS,
+  parseTenantHost,
+  hasModulePermission,
+  type ActionKey,
+  type ModuleKey,
+  type UserPermissionSummary,
+} from "@workspace/utils"
+import { getUserRbacContext, type RbacRoleSummary } from "./utils/rbac"
 import {
   enforceTrpcRateLimit,
   type TrpcRateLimitRule,
@@ -55,6 +64,17 @@ export type AuthedTRPCContext = TRPCContext & {
  */
 export type SuperAdminTRPCContext = AuthedTRPCContext & {
   db: PrismaClient
+}
+
+/**
+ * Context available inside `adminPanelProcedure` and `rbacProcedure`.
+ */
+export type AdminRbacTRPCContext = AuthedTRPCContext & {
+  db: PrismaClient
+  rbacRoles: RbacRoleSummary[]
+  permissions: UserPermissionSummary[]
+  isSuperAdmin: boolean
+  hasAdminAccess: boolean
 }
 
 /**
@@ -216,7 +236,7 @@ const baselineAuthedRateLimit = t.middleware(async ({ ctx, path, getRawInput, ne
     {
       scope: "trpc:authed",
       key: "user",
-      limit: 240,
+      limit: 150,
       windowMs: 60_000,
     },
     {
@@ -276,12 +296,109 @@ export const protectedProcedure = t.procedure
   .use(baselineAuthedRateLimit)
 
 export const superAdminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  const hasSuperAdminRole = ctx.roles.some((r) => {
+    const code = r.code?.toUpperCase()
+    const upper = r.name?.toUpperCase()
+    return (
+      code === "SUPER_ADMIN" ||
+      code === "SUPERADMIN" ||
+      r.name === ROLES.SUPER_ADMIN ||
+      upper === "SUPER_ADMIN" ||
+      upper === "SUPERADMIN" ||
+      upper === "SUPER ADMIN"
+    )
+  })
+
+  if (!hasSuperAdminRole) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Super admin access required.",
+    })
+  }
+
   return next({
     ctx: {
       ...ctx,
       db: db as PrismaClient,
     },
   })
+})
+
+/**
+ * `adminPanelProcedure` — Admin app authorization gate.
+ * Allows SUPER_ADMIN or any role with `isAdminAccess = true` or active module permissions.
+ * Uses the Redis/in-memory cached RBAC resolver so `apps/tenant` pays zero permission join cost.
+ */
+export const adminPanelProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  const rbac = await getUserRbacContext(db as PrismaClient, ctx.session.user.id)
+
+  if (!rbac.isSuperAdmin && !rbac.hasAdminAccess) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "অ্যাডমিন প্যানেল অ্যাক্সেস করার অনুমতি আপনার নেই।",
+    })
+  }
+
+  return next({
+    ctx: {
+      ...ctx,
+      db: db as PrismaClient,
+      rbacRoles: rbac.roles,
+      permissions: rbac.permissions,
+      isSuperAdmin: rbac.isSuperAdmin,
+      hasAdminAccess: rbac.hasAdminAccess,
+    },
+  })
+})
+
+/**
+ * `rbacProcedure(moduleKey, action)` — Granular RBAC procedure builder.
+ */
+export const rbacProcedure = (moduleKey: ModuleKey, action: ActionKey = "read") =>
+  adminPanelProcedure.use(({ ctx, next }) => {
+    if (!hasModulePermission(ctx.permissions, ctx.isSuperAdmin, moduleKey, action)) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: `এই কাজটি (${moduleKey}:${action}) করার অনুমতি আপনার নেই।`,
+      })
+    }
+    return next({ ctx })
+  })
+
+/**
+ * `rbacAnyProcedure(requirements)` — Passes if user satisfies ANY listed (moduleKey, action) requirement.
+ */
+export const rbacAnyProcedure = (
+  requirements: ReadonlyArray<{ moduleKey: ModuleKey; action?: ActionKey }>,
+) =>
+  adminPanelProcedure.use(({ ctx, next }) => {
+    const allowed = requirements.some((req) =>
+      hasModulePermission(ctx.permissions, ctx.isSuperAdmin, req.moduleKey, req.action ?? "read"),
+    )
+    if (!allowed) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "এই কাজটি করার পর্যাপ্ত অনুমতি আপনার নেই।",
+      })
+    }
+    return next({ ctx })
+  })
+
+/**
+ * Shared RBAC procedure bundle for question-bank routers.
+ * Avoids repeating identical read/write/manage/report middleware definitions across 40+ question routers.
+ */
+export const createQuestionRbacProcedures = (moduleKey: ModuleKey) => ({
+  read: rbacProcedure(moduleKey, "read"),
+  create: rbacProcedure(moduleKey, "create"),
+  update: rbacProcedure(moduleKey, "update"),
+  delete: rbacProcedure(moduleKey, "delete"),
+  manage: rbacProcedure(moduleKey, "manage"),
+  report: rbacAnyProcedure([
+    { moduleKey, action: "update" },
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: "update" },
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: "manage" },
+  ]),
 })
 
 export const tenantProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -302,31 +419,7 @@ export const tenantProcedure = protectedProcedure.use(({ ctx, next }) => {
   })
 })
 
-export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
-  const hasAdminRole = ctx.roles.some(
-    (r) =>
-      r.name === ROLES.SUPER_ADMIN ||
-      r.name === ROLES.ADMIN ||
-      r.name?.toUpperCase() === "SUPER_ADMIN" ||
-      r.name?.toUpperCase() === "ADMIN" ||
-      r.name === "Admin" ||
-      r.name === "Super Admin",
-  )
-
-  if (!hasAdminRole) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "You must have an Admin or Super Admin role to perform this action.",
-    })
-  }
-
-  return next({
-    ctx: {
-      ...ctx,
-      db: db as PrismaClient,
-    },
-  })
-})
+export const adminProcedure = adminPanelProcedure
 
 /**
  * `tenantMemberProcedure` — Tenant app authorization gate.

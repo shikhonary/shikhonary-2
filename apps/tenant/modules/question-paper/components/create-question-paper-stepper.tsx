@@ -212,9 +212,9 @@ export function CreateQuestionPaperStepper() {
   // ── Render ─────────────────────────────────────────────────────
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-24 sm:pb-8">
+    <div className="space-y-3.5 md:space-y-8 pb-4 md:pb-8">
       {/* Step Indicator */}
-      <div className="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-card border border-slate-200/80 dark:border-white/[0.08] shadow-xs gap-3">
+      <div className="flex flex-col items-center justify-center p-2.5 md:p-5 rounded-xl md:rounded-2xl bg-card border border-slate-200/80 dark:border-white/[0.08] shadow-xs gap-2 md:gap-3">
         <div className="flex items-center justify-center w-full">
           {WIZARD_STEPS.map((step, index) => {
             const isCompleted = index < currentStep
@@ -237,13 +237,13 @@ export function CreateQuestionPaperStepper() {
                   <div
                     className={`flex items-center justify-center rounded-xl text-xs font-bold transition-all ${
                       isCompleted
-                        ? "size-8 sm:size-9 bg-emerald-600 text-white shadow-xs"
+                        ? "size-7 md:size-9 bg-emerald-600 text-white shadow-xs"
                         : isActive
-                          ? "size-8 sm:size-9 bg-indigo-600 text-white ring-4 ring-indigo-500/20 shadow-xs"
-                          : "size-8 sm:size-9 border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-muted-foreground group-hover:border-slate-300"
+                          ? "size-7 md:size-9 bg-indigo-600 text-white ring-4 ring-indigo-500/20 shadow-xs"
+                          : "size-7 md:size-9 border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-muted-foreground group-hover:border-slate-300"
                     }`}
                   >
-                    {isCompleted ? <Check className="h-4 w-4" /> : toBengaliNumber(index + 1)}
+                    {isCompleted ? <Check className="h-3.5 w-3.5 md:h-4 md:w-4" /> : toBengaliNumber(index + 1)}
                   </div>
                   <div className="hidden sm:flex flex-col text-left">
                     <span
@@ -263,7 +263,7 @@ export function CreateQuestionPaperStepper() {
           })}
         </div>
         {/* Mobile active step pill */}
-        <div className="flex sm:hidden items-center justify-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 font-headline">
+        <div className="flex sm:hidden items-center justify-center gap-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 font-headline">
           <span>ধাপ {toBengaliNumber(currentStep + 1)}:</span>
           <span className="text-foreground">{WIZARD_STEPS[currentStep]?.label}</span>
         </div>
@@ -295,7 +295,7 @@ export function CreateQuestionPaperStepper() {
       </div>
 
       {/* Desktop Navigation Action Buttons */}
-      <div className="hidden sm:flex items-center justify-between gap-4 pt-2 font-headline">
+      <div className="hidden md:flex items-center justify-between gap-4 pt-2 font-headline">
         <div>
           {currentStep > 0 && (
             <Button
@@ -339,15 +339,15 @@ export function CreateQuestionPaperStepper() {
         </div>
       </div>
 
-      {/* Mobile Sticky Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-card/95 backdrop-blur-md border-t border-slate-200/80 dark:border-white/[0.08] shadow-lg flex items-center justify-between gap-2.5 sm:hidden font-headline">
+      {/* Mobile Inline Action Bar (kept inline so MobileBottomNav never covers it) */}
+      <div className="flex md:hidden items-center justify-between gap-2 p-2.5 rounded-xl bg-card border border-slate-200/80 dark:border-white/[0.08] shadow-xs font-headline">
         {currentStep > 0 ? (
           <Button
             type="button"
             variant="outline"
             onClick={handlePrev}
             disabled={isSubmitting}
-            className="h-10 px-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] font-bold text-foreground hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-all cursor-pointer text-xs shrink-0"
+            className="h-9 px-3 rounded-lg border border-slate-200 dark:border-white/[0.08] font-bold text-foreground hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-all cursor-pointer text-xs shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5 mr-1" />
             <span>পূর্ববর্তী</span>
@@ -360,7 +360,7 @@ export function CreateQuestionPaperStepper() {
 
         {grandTotalMarks > 0 && currentStep > 0 && (
           <div className="text-center">
-            <span className="text-[10px] text-muted-foreground block font-body">মোট মানবণ্টন</span>
+            <span className="text-[10px] text-muted-foreground block font-body leading-none">মোট মানবণ্টন</span>
             <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 font-solaiman">
               {toBengaliNumber(grandTotalMarks)} নম্বর
             </span>
@@ -372,12 +372,12 @@ export function CreateQuestionPaperStepper() {
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs active:scale-95 transition-all cursor-pointer text-xs shrink-0"
+            className="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs active:scale-95 transition-all cursor-pointer text-xs shrink-0"
           >
             {isSubmitting ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
             ) : (
-              <FileText className="h-4 w-4 mr-1.5" />
+              <FileText className="h-3.5 w-3.5 mr-1.5" />
             )}
             <span>{isSubmitting ? "তৈরি হচ্ছে..." : "সম্পন্ন করুন"}</span>
           </Button>
@@ -386,7 +386,7 @@ export function CreateQuestionPaperStepper() {
             type="button"
             onClick={handleNext}
             disabled={isSubmitting}
-            className="h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs active:scale-95 transition-all cursor-pointer text-xs shrink-0"
+            className="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs active:scale-95 transition-all cursor-pointer text-xs shrink-0"
           >
             <span>পরবর্তী ধাপ</span>
             <ArrowRight className="h-3.5 w-3.5 ml-1" />

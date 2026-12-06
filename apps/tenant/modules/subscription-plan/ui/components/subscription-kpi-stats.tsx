@@ -52,7 +52,7 @@ export const SubscriptionKpiStats: React.FC<SubscriptionKpiStatsProps> = ({
       border: "border-indigo-500/20",
     },
     {
-      title: "এআই ও প্রশ্ন ক্রেডিট ওয়ালেট",
+      title: "AI ও প্রশ্ন ক্রেডিট ওয়ালেট",
       value: `${toBengaliDigits(creditBalance)} ক্রেডিট`,
       subValue: `মাসিক অটো রিফ্রেশ: ${toBengaliDigits(quotas?.credits?.monthlyRefresh ?? plan?.defaultCreditLimit ?? 500)}টি`,
       icon: Coins,
@@ -70,9 +70,9 @@ export const SubscriptionKpiStats: React.FC<SubscriptionKpiStatsProps> = ({
       border: "border-emerald-500/20",
     },
     {
-      title: "অনলাইন পরীক্ষা ও ওএমআর কোটা",
+      title: "অনলাইন পরীক্ষা ও OMR কোটা",
       value: `${toBengaliDigits(onlineExamLimit)}টি অনলাইন পরীক্ষা`,
-      subValue: `ওএমআর মূল্যায়ন: ${toBengaliDigits(omrLimit)}টি খাতা`,
+      subValue: `OMR মূল্যায়ন: ${toBengaliDigits(omrLimit)}টি খাতা`,
       icon: Zap,
       color: "text-purple-600 dark:text-purple-400",
       bg: "bg-purple-500/10 dark:bg-purple-500/20",

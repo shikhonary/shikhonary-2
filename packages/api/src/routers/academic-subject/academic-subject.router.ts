@@ -1,4 +1,6 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
+import { db } from "@workspace/db/main"
+import { createTRPCRouter, protectedProcedure, rbacProcedure } from "../../trpc"
 import {
   createAcademicSubjectSchema,
   deleteAcademicSubjectSchema,
@@ -20,35 +22,35 @@ import {
 } from "./academic-subject.service"
 
 export const academicSubjectRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: protectedProcedure
     .input(listAcademicSubjectsSchema)
-    .query(({ ctx, input }) => listAcademicSubjects(ctx.db, input)),
+    .query(({ input }) => listAcademicSubjects(db, input)),
 
-  stats: superAdminProcedure
+  stats: protectedProcedure
     .input(subjectStatsSchema.optional())
-    .query(({ ctx, input }) => getAcademicSubjectStats(ctx.db, input)),
+    .query(({ input }) => getAcademicSubjectStats(db, input)),
 
-  byId: superAdminProcedure
+  byId: protectedProcedure
     .input(getAcademicSubjectSchema)
-    .query(({ ctx, input }) => getAcademicSubjectById(ctx.db, input)),
+    .query(({ input }) => getAcademicSubjectById(db, input)),
 
-  create: superAdminProcedure
+  create: rbacProcedure(MODULE_KEYS.ACADEMIC_SUBJECT, ACTIONS.CREATE)
     .input(createAcademicSubjectSchema)
     .mutation(({ ctx, input }) => createAcademicSubject(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: rbacProcedure(MODULE_KEYS.ACADEMIC_SUBJECT, ACTIONS.UPDATE)
     .input(updateAcademicSubjectSchema)
     .mutation(({ ctx, input }) => updateAcademicSubject(ctx.db, input)),
 
-  toggleStatus: superAdminProcedure
+  toggleStatus: rbacProcedure(MODULE_KEYS.ACADEMIC_SUBJECT, ACTIONS.UPDATE)
     .input(getAcademicSubjectSchema)
     .mutation(({ ctx, input }) => toggleAcademicSubjectStatus(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: rbacProcedure(MODULE_KEYS.ACADEMIC_SUBJECT, ACTIONS.DELETE)
     .input(deleteAcademicSubjectSchema)
     .mutation(({ ctx, input }) => deleteAcademicSubject(ctx.db, input)),
 
-  saveQuestionTypes: superAdminProcedure
+  saveQuestionTypes: rbacProcedure(MODULE_KEYS.ACADEMIC_SUBJECT, ACTIONS.MANAGE)
     .input(saveSubjectQuestionTypesSchema)
     .mutation(({ ctx, input }) => saveSubjectQuestionTypes(ctx.db, input)),
 })

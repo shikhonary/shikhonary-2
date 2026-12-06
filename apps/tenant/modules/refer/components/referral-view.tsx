@@ -205,36 +205,36 @@ export function ReferralView() {
                 <span>আপনি পাবেন ৩০০ ক্রেডিট, আমন্ত্রিত প্রতিষ্ঠান পাবে ১০০ ক্রেডিট</span>
               </span>
             </div>
-            <p className="mt-1.5 text-xs sm:text-[13px] text-muted-foreground font-body line-clamp-1 max-w-2xl">
+            <p className="mt-1.5 text-xs sm:text-[13px] text-muted-foreground font-body md:line-clamp-1 max-w-2xl">
               অন্যান্য প্রতিষ্ঠানকে শিখনারী রেফার করুন। আমন্ত্রিত প্রতিষ্ঠান প্রথম সাবস্ক্রিপশন সম্পন্ন করলেই তারা পাবে ১০০ বোনাস ক্রেডিট এবং আপনার অ্যাকাউন্টে যোগ হবে ৩০০ ক্রেডিট।
             </p>
           </div>
         </div>
 
         {/* Action Buttons Toolbar */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2 md:gap-3 shrink-0 w-full md:w-auto flex-nowrap md:flex-wrap">
           <Button
             variant="outline"
             asChild
-            className="h-11 px-4 rounded-2xl border-border bg-card hover:bg-muted text-xs sm:text-sm font-bold font-headline text-foreground cursor-pointer flex items-center gap-2"
+            className="flex-1 md:flex-none h-10 md:h-11 px-2.5 md:px-4 rounded-xl md:rounded-2xl border-border bg-card hover:bg-muted text-xs md:text-sm font-bold font-headline text-foreground cursor-pointer flex items-center justify-center gap-1.5 md:gap-2 min-w-0"
           >
             <Link href="/resource-pricing" title="প্রশ্ন প্রকারভিত্তিক ক্রেডিট রেট চার্ট">
-              <Coins className="w-4 h-4 text-amber-500" />
-              <span>ক্রেডিট রেট চার্ট</span>
+              <Coins className="w-3.5 h-3.5 md:w-4 md:h-4 text-amber-500 shrink-0" />
+              <span className="truncate">ক্রেডিট রেট চার্ট</span>
             </Link>
           </Button>
 
           <Button
             onClick={handleCopyLink}
             disabled={isCodeLoading}
-            className="group relative h-11 px-5 rounded-2xl bg-primary hover:bg-primary/95 text-white font-bold text-sm shadow-md shadow-primary/25 transition-all active:scale-95 cursor-pointer flex items-center gap-2"
+            className="flex-1 md:flex-none group relative h-10 md:h-11 px-2.5 md:px-5 rounded-xl md:rounded-2xl bg-primary hover:bg-primary/95 text-white font-bold text-xs md:text-sm shadow-md shadow-primary/25 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 md:gap-2 min-w-0"
           >
             {copiedLink ? (
-              <Check className="w-4 h-4 text-emerald-300" />
+              <Check className="w-3.5 h-3.5 md:w-4 md:h-4 text-emerald-300 shrink-0" />
             ) : (
-              <Copy className="w-4 h-4" />
+              <Copy className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
             )}
-            <span>{copiedLink ? "লিংক কপি হয়েছে!" : "রেফারেল লিংক কপি"}</span>
+            <span className="truncate">{copiedLink ? "লিংক কপি হয়েছে!" : "রেফারেল লিংক কপি"}</span>
           </Button>
         </div>
       </header>

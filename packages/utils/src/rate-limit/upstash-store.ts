@@ -179,4 +179,19 @@ export class UpstashRateLimitStore implements RateLimitStore {
     if (!token) return;
     await this.exec(["ZREM", `rl:cc:${key}`, token]);
   }
+
+  async getJson<T>(key: string): Promise<T | null> {
+    const raw = await this.exec<string | null>(["GET", key]);
+    if (!raw || typeof raw !== "string") return null;
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  }
+
+  async setJson<T>(key: string, value: T, ttlSec: number): Promise<void> {
+    const safeTtl = Math.max(1, Math.ceil(ttlSec));
+    await this.exec(["SET", key, JSON.stringify(value), "EX", String(safeTtl)]);
+  }
 }

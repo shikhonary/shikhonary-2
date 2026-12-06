@@ -7,17 +7,28 @@ export {
   tenantOwnerProcedure,
   tenantAdminProcedure,
   tenantTeacherProcedure,
+  adminPanelProcedure,
+  rbacProcedure,
+  rbacAnyProcedure,
 } from "./trpc"
+export { getUserRbacContext, invalidateRbacCache } from "./utils/rbac"
+export type { RbacRoleSummary, UserRbacContext } from "./utils/rbac"
 export { TenantRole } from "@workspace/db/main"
 export type {
   TRPCContext,
   AuthedTRPCContext,
   SuperAdminTRPCContext,
+  AdminRbacTRPCContext,
   TenantTRPCContext,
   TenantMemberTRPCContext,
 } from "./trpc"
-export { appRouter, createCaller } from "./root"
-export type { AppRouter } from "./root"
+export {
+  appRouter,
+  createCaller,
+  tenantAppRouter,
+  createTenantCaller,
+} from "./root"
+export type { AppRouter, TenantAppRouter } from "./root"
 
 export type {
   ListUsersInput,
@@ -36,7 +47,17 @@ export type {
   CreateRoleInput,
   UpdateRoleInput,
   DeleteRoleInput,
+  UpdateRolePermissionsInput,
 } from "./routers/role/role.schema"
+
+export type {
+  ListModulesInput,
+  GetModuleInput,
+  CreateModuleInput,
+  UpdateModuleInput,
+  ToggleModuleActiveInput,
+  DeleteModuleInput,
+} from "./routers/module/module.schema"
 
 export type {
   ListTenantsInput,

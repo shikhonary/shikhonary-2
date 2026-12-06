@@ -8,6 +8,7 @@ import {
   formatBengaliPrice,
   naturalizePlanName,
   naturalizePlanDescription,
+  normalizeTenantAcronyms,
 } from "@/modules/subscription-plan/utils"
 import type { SubscriptionPlanItem, BillingCycle } from "@/modules/subscription-plan/types"
 
@@ -29,12 +30,14 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
   const periodLabel = billingCycle === "YEARLY" ? "/ বছর" : "/ মাস"
 
   const qbFeatures = (plan.features as any)?.questionPaperBuilder || {}
-  const bullets: string[] = qbFeatures.bulletPointsBn || [
-    "সকল শ্রেণি ও বিষয়ের সম্পূর্ণ প্রশ্নভাণ্ডার অ্যাক্সেস",
-    "প্রশ্নপত্র তৈরি ও লেআউট নিয়ন্ত্রণ",
-    "এআই চ্যাটবট অ্যাসিস্ট্যান্ট দিয়ে প্রশ্ন সম্পাদনা",
-    "ওএমআর খাতা মূল্যায়ন ও অনলাইন পরীক্ষা",
-  ]
+  const bullets: string[] = (
+    qbFeatures.bulletPointsBn || [
+      "সকল শ্রেণি ও বিষয়ের সম্পূর্ণ প্রশ্নভাণ্ডার অ্যাক্সেস",
+      "প্রশ্নপত্র তৈরি ও লেআউট নিয়ন্ত্রণ",
+      "AI চ্যাটবট অ্যাসিস্ট্যান্ট দিয়ে প্রশ্ন সম্পাদনা",
+      "OMR খাতা মূল্যায়ন ও অনলাইন পরীক্ষা",
+    ]
+  ).map(normalizeTenantAcronyms)
 
   const creditsIncluded =
     billingCycle === "YEARLY"
@@ -76,7 +79,8 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
         {isCurrentPlan && (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold shadow-md">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>বর্তমান প্ল্যান সক্রিয়</span>
+            <span className="md:hidden">বর্তমান প্ল্যান অ্যাক্টিভ</span>
+            <span className="hidden md:inline">বর্তমান প্ল্যান সক্রিয়</span>
           </span>
         )}
         {isPopular && !isCurrentPlan && (
@@ -154,7 +158,7 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
             </div>
 
             <div className="p-2.5 rounded-xl bg-muted/40 border border-border/40">
-              <span className="text-[10px] text-muted-foreground block">এআই চ্যাটবট পেপার</span>
+              <span className="text-[10px] text-muted-foreground block">AI চ্যাটবট পেপার</span>
               <strong
                 className="text-sm font-bold text-foreground font-solaiman"
                 style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
@@ -164,7 +168,7 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
             </div>
 
             <div className="p-2.5 rounded-xl bg-muted/40 border border-border/40">
-              <span className="text-[10px] text-muted-foreground block">ওএমআর খাতা মূল্যায়ন</span>
+              <span className="text-[10px] text-muted-foreground block">OMR খাতা মূল্যায়ন</span>
               <strong
                 className="text-sm font-bold text-foreground font-solaiman"
                 style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
@@ -212,7 +216,8 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
             className="w-full h-11 rounded-2xl font-bold border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400 cursor-default"
           >
             <CheckCircle2 className="w-4 h-4 mr-2" />
-            <span>বর্তমান প্ল্যান সক্রিয়</span>
+            <span className="md:hidden">বর্তমান প্ল্যান অ্যাক্টিভ</span>
+            <span className="hidden md:inline">বর্তমান প্ল্যান সক্রিয়</span>
           </Button>
         ) : (
           <Button

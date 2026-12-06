@@ -1097,7 +1097,8 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
                 disabled={isSubmitting}
                 className="rounded-xl font-headline h-10 sm:h-9 shrink-0"
               >
-                সব মুছুন
+                <span className="md:hidden">সব ডিলিট</span>
+                <span className="hidden md:inline">সব মুছুন</span>
               </Button>
               <Button
                 type="button"

@@ -66,20 +66,20 @@ const ROLE_OPTIONS: {
     capabilities: [
       "সকল শিক্ষকের প্রশ্ন রিভিউ ও ডিলিট",
       "অন্যান্য শিক্ষক ও অপারেটর আমন্ত্রণ",
-      "ব্র্যান্ডিং, ওএমআর ও ওয়ান-স্টপ নিয়ন্ত্রণ",
+      "ব্র্যান্ডিং, OMR ও ওয়ান-স্টপ নিয়ন্ত্রণ",
     ],
   },
   {
     id: "OPERATOR",
     title: "কম্পিউটার অপারেটর (Operator)",
-    subtitle: "ফাইনাল প্রশ্নপত্র প্রিন্ট ও ওএমআর স্ক্যানিং সহায়তা",
+    subtitle: "ফাইনাল প্রশ্নপত্র প্রিন্ট ও OMR স্ক্যানিং সহায়তা",
     icon: Printer,
     colorClass: "text-blue-600 dark:text-blue-400",
     borderClass: "border-blue-500/30",
     bgClass: "bg-blue-50/60 dark:bg-blue-950/20",
     capabilities: [
       "ফাইনাল প্রশ্নপত্র প্রিন্ট (DOCX/PDF)",
-      "ওএমআর ভেরিফিকেশন ও রেজাল্ট আপলোড",
+      "OMR ভেরিফিকেশন ও রেজাল্ট আপলোড",
       "প্রশ্নপত্র এডিট বা পরিবর্তন ব্লক",
     ],
   },
@@ -126,20 +126,20 @@ export function InviteMemberView() {
   }
 
   return (
-    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-6 sm:space-y-8 font-solaiman">
+    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-3.5 md:space-y-8 font-solaiman">
       {/* ── 1. Page Header (Matching Refer Hub Concept) ── */}
-      <header className="w-full min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-border/50">
-        <div className="flex items-center gap-3.5 min-w-0 max-w-full">
+      <header className="w-full min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 md:gap-4 pb-2 border-b border-border/50">
+        <div className="flex items-center gap-2.5 md:gap-3.5 min-w-0 max-w-full">
           <Link
             href="/team"
-            className="shrink-0 size-10 rounded-2xl bg-muted/50 hover:bg-muted border border-border/60 flex items-center justify-center text-foreground transition-all cursor-pointer shadow-2xs active:scale-95"
+            className="shrink-0 size-9 md:size-10 rounded-xl md:rounded-2xl bg-muted/50 hover:bg-muted border border-border/60 flex items-center justify-center text-foreground transition-all cursor-pointer shadow-2xs active:scale-95"
             title="টিম তালিকায় ফিরুন"
           >
-            <ArrowLeft className="size-4.5" />
+            <ArrowLeft className="size-4 md:size-4.5" />
           </Link>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold font-headline tracking-tight text-foreground leading-none">
+              <h1 className="text-lg md:text-2xl font-bold font-headline tracking-tight text-foreground leading-none">
                 নতুন শিক্ষক বা কর্মকর্তা আমন্ত্রণ
               </h1>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40 shrink-0 font-headline">
@@ -153,7 +153,7 @@ export function InviteMemberView() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
           <Button
             variant="outline"
             asChild
@@ -165,9 +165,9 @@ export function InviteMemberView() {
       </header>
 
       {/* ── 2. Dual Studio Layout (Matching Refer Studio Hub) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 md:gap-6">
         {/* Left Column (7 Cols): The Dedicated Invitation Form */}
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-5 sm:p-6 shadow-xs space-y-5">
+        <div className="lg:col-span-7 rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-3.5 md:p-6 shadow-xs space-y-3.5 md:space-y-5">
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40 font-headline">
               <UserPlus className="size-3" />
@@ -181,7 +181,7 @@ export function InviteMemberView() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4 pt-1">
+          <form onSubmit={handleSubmit} className="space-y-3 md:space-y-4 pt-1">
             {/* Email Address */}
             <div className="space-y-1.5">
               <Label className="text-xs font-bold text-slate-700 dark:text-slate-300 font-headline flex items-center gap-1.5">
@@ -194,13 +194,13 @@ export function InviteMemberView() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={inviteMutation.isPending}
-                className="h-10.5 rounded-xl bg-muted/30 border-border text-xs sm:text-sm font-body"
+                className="h-9 md:h-10.5 rounded-lg md:rounded-xl bg-muted/30 border-border text-xs sm:text-sm font-body"
                 required
               />
             </div>
 
             {/* Full Name & Phone Number */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 md:gap-3.5">
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold text-slate-700 dark:text-slate-300 font-headline flex items-center gap-1.5">
                   <User className="size-3.5 text-muted-foreground" />
@@ -211,7 +211,7 @@ export function InviteMemberView() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   disabled={inviteMutation.isPending}
-                  className="h-10.5 rounded-xl bg-muted/30 border-border text-xs sm:text-sm font-body"
+                  className="h-9 md:h-10.5 rounded-lg md:rounded-xl bg-muted/30 border-border text-xs sm:text-sm font-body"
                 />
               </div>
 
@@ -225,7 +225,7 @@ export function InviteMemberView() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   disabled={inviteMutation.isPending}
-                  className="h-10.5 rounded-xl bg-muted/30 border-border text-xs sm:text-sm font-body"
+                  className="h-9 md:h-10.5 rounded-lg md:rounded-xl bg-muted/30 border-border text-xs sm:text-sm font-body"
                 />
               </div>
             </div>
@@ -248,7 +248,7 @@ export function InviteMemberView() {
                       type="button"
                       onClick={() => setSelectedRole(opt.id)}
                       className={cn(
-                        "p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3.5 relative select-none",
+                        "p-3 md:p-4 rounded-xl md:rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 md:gap-3.5 relative select-none",
                         isSelected
                           ? `${opt.bgClass} ${opt.borderClass} ring-2 ring-primary/30 shadow-xs`
                           : "bg-card border-border/70 hover:bg-muted/40"
@@ -343,7 +343,7 @@ export function InviteMemberView() {
         {/* Right Column (5 Cols): Guidance & Security Explanations */}
         <div className="lg:col-span-5 space-y-4">
           {/* Policy Card */}
-          <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-3.5 md:p-6 shadow-xs space-y-3 md:space-y-4">
             <div className="space-y-1">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.08] font-headline">
                 <Info className="size-3" />

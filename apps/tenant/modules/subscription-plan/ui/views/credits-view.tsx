@@ -58,7 +58,7 @@ export const CreditsView: React.FC = () => {
             <div className="space-y-3 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold text-amber-100">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>এআই ক্রেডিট ও টপ-আপ ওয়ালেট</span>
+                <span>AI ক্রেডিট ও টপ-আপ ওয়ালেট</span>
               </div>
 
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-headline tracking-tight">
@@ -66,7 +66,7 @@ export const CreditsView: React.FC = () => {
               </h1>
 
               <p className="text-sm sm:text-base text-amber-100/90 leading-relaxed font-body">
-                আপনার প্রতিষ্ঠানের প্রশ্নব্যাংক থেকে স্বয়ংক্রিয় এআই প্রশ্ন তৈরিতে প্রয়োজন ক্রেডিট। নির্ধারিত সাবস্ক্রিপশন কোটা শেষ হলে যেকোনো সময় সাশ্রয়ী মূল্যে ক্রেডিট টপ-আপ করুন।
+                আপনার প্রতিষ্ঠানের প্রশ্নব্যাংক থেকে স্বয়ংক্রিয় AI প্রশ্ন তৈরিতে প্রয়োজন ক্রেডিট। নির্ধারিত সাবস্ক্রিপশন কোটা শেষ হলে যেকোনো সময় সাশ্রয়ী মূল্যে ক্রেডিট টপ-আপ করুন।
               </p>
             </div>
 
@@ -256,7 +256,7 @@ export const CreditsView: React.FC = () => {
                         </li>
                         <li className="flex items-center gap-2">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span>সব এআই মডেলের সাথে ব্যবহারযোগ্য</span>
+                          <span>সব AI মডেলের সাথে ব্যবহারযোগ্য</span>
                         </li>
                       </ul>
                     </div>

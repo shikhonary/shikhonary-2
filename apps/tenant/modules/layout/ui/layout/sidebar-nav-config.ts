@@ -67,7 +67,7 @@ export function getDashboardNavGroups({
             { href: "/question-papers/create", label: "নতুন প্রশ্নপত্র" },
           ],
         },
-        { href: "/omr-verifier", label: "ওএমআর ভেরিফায়ার", icon: ScanLine },
+        { href: "/omr-verifier", label: "OMR ভেরিফায়ার", icon: ScanLine },
         { href: "/online-exam", label: "অনলাইন পরীক্ষা", icon: Globe },
       ],
     },

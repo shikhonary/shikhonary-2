@@ -1,8 +1,10 @@
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
 import {
   createTRPCRouter,
   publicProcedure,
   tenantMemberProcedure,
-  adminProcedure,
+  rbacProcedure,
+  rbacAnyProcedure,
   rateLimitMiddleware,
 } from "../../trpc"
 import { db } from "@workspace/db/main"
@@ -173,21 +175,25 @@ export const supportRouter = createTRPCRouter({
 
   // ── Admin Procedures ────────────────────────────────────────────────────
 
-  adminList: adminProcedure
+  adminList: rbacProcedure(MODULE_KEYS.SUPPORT, ACTIONS.READ)
     .input(adminListSupportConversationsSchema)
     .query(({ ctx, input }) => adminListSupportConversations(ctx.db, input)),
 
-  adminUnreadCount: adminProcedure.query(({ ctx }) =>
+  adminUnreadCount: rbacProcedure(MODULE_KEYS.SUPPORT, ACTIONS.READ).query(({ ctx }) =>
     adminGetSupportUnreadCount(ctx.db)
   ),
 
-  adminMessages: adminProcedure
+  adminMessages: rbacProcedure(MODULE_KEYS.SUPPORT, ACTIONS.READ)
     .input(conversationIdSchema)
     .query(({ ctx, input }) =>
       adminGetSupportConversationMessages(ctx.db, input.conversationId)
     ),
 
-  adminSendMessage: adminProcedure
+  adminSendMessage: rbacAnyProcedure([
+    { moduleKey: MODULE_KEYS.SUPPORT, action: ACTIONS.UPDATE },
+    { moduleKey: MODULE_KEYS.SUPPORT, action: ACTIONS.CREATE },
+    { moduleKey: MODULE_KEYS.SUPPORT, action: ACTIONS.MANAGE },
+  ])
     .input(adminSendSupportMessageSchema)
     .mutation(({ ctx, input }) =>
       adminSendSupportMessage(ctx.db, {
@@ -197,7 +203,10 @@ export const supportRouter = createTRPCRouter({
       })
     ),
 
-  adminUpdateStatus: adminProcedure
+  adminUpdateStatus: rbacAnyProcedure([
+    { moduleKey: MODULE_KEYS.SUPPORT, action: ACTIONS.UPDATE },
+    { moduleKey: MODULE_KEYS.SUPPORT, action: ACTIONS.MANAGE },
+  ])
     .input(adminUpdateSupportStatusSchema)
     .mutation(({ ctx, input }) =>
       adminUpdateSupportConversationStatus(

@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createOppositeWordSchema,
   deleteOppositeWordSchema,
@@ -24,40 +25,42 @@ import {
   getOppositeWordStats,
 } from "./opposite-word.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const oppositeWordRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listOppositeWordSchema)
     .query(({ ctx, input }) => listOppositeWord(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(oppositeWordStatsSchema.optional())
     .query(({ ctx, input }) => getOppositeWordStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getOppositeWordSchema)
     .query(({ ctx, input }) => getOppositeWordById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createOppositeWordSchema)
     .mutation(({ ctx, input }) => createOppositeWord(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateOppositeWordSchema)
     .mutation(({ ctx, input }) => updateOppositeWord(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteOppositeWordSchema)
     .mutation(({ ctx, input }) => deleteOppositeWord(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteOppositeWordSchema)
     .mutation(({ ctx, input }) => bulkDeleteOppositeWord(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleOppositeWordActiveSchema)
     .mutation(({ ctx, input }) => toggleOppositeWordActive(ctx.db, input, ctx.session?.user?.id)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(
       z.object({
         subjectId: z.string(),
@@ -67,7 +70,7 @@ export const oppositeWordRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => getBoardYears(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importOppositeWordSchema)
     .mutation(({ ctx, input }) => importOppositeWord(ctx.db, input, ctx.session?.user?.id)),
 })

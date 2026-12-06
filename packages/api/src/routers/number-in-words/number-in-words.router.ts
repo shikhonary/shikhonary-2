@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createNumberInWordsSchema,
   deleteNumberInWordsSchema,
@@ -23,44 +24,46 @@ import {
   toggleNumberInWordsActive,
 } from "./number-in-words.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_MATH)
+
 export const numberInWordsRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listNumberInWordsSchema)
     .query(({ ctx, input }) => listNumberInWords(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(numberInWordsStatsSchema.optional())
     .query(({ ctx, input }) => getNumberInWordsStats(ctx.db, input ?? {})),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(numberInWordsStatsSchema.optional())
     .query(({ ctx, input }) => getNumberInWordsBoardYears(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getNumberInWordsSchema)
     .query(({ ctx, input }) => getNumberInWordsById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createNumberInWordsSchema)
     .mutation(({ ctx, input }) => createNumberInWords(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateNumberInWordsSchema)
     .mutation(({ ctx, input }) => updateNumberInWords(ctx.db, input, ctx.session?.user?.id)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleNumberInWordsActiveSchema)
     .mutation(({ ctx, input }) => toggleNumberInWordsActive(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteNumberInWordsSchema)
     .mutation(({ ctx, input }) => deleteNumberInWords(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteNumberInWordsSchema)
     .mutation(({ ctx, input }) => bulkDeleteNumberInWords(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importNumberInWordsSchema)
     .mutation(({ ctx, input }) => importNumberInWords(ctx.db, input, ctx.session?.user?.id)),
 })

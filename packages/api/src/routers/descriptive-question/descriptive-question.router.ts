@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createDescriptiveQuestionSchema,
   deleteDescriptiveQuestionSchema,
@@ -22,40 +23,42 @@ import {
   getDescriptiveQuestionBoardYears,
 } from "./descriptive-question.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_CORE)
+
 export const descriptiveQuestionRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listDescriptiveQuestionsSchema)
     .query(({ ctx, input }) => listDescriptiveQuestions(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(descriptiveQuestionStatsSchema.optional())
     .query(({ ctx, input }) => getDescriptiveQuestionStats(ctx.db, input ?? {})),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(descriptiveQuestionBoardYearsSchema)
     .query(({ ctx, input }) => getDescriptiveQuestionBoardYears(ctx.db, input)),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getDescriptiveQuestionSchema)
     .query(({ ctx, input }) => getDescriptiveQuestionById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createDescriptiveQuestionSchema)
     .mutation(({ ctx, input }) => createDescriptiveQuestion(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateDescriptiveQuestionSchema)
     .mutation(({ ctx, input }) => updateDescriptiveQuestion(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteDescriptiveQuestionSchema)
     .mutation(({ ctx, input }) => deleteDescriptiveQuestion(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteDescriptiveQuestionsSchema)
     .mutation(({ ctx, input }) => bulkDeleteDescriptiveQuestions(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importDescriptiveQuestionsSchema)
     .mutation(({ ctx, input }) => importDescriptiveQuestions(ctx.db, input)),
 })

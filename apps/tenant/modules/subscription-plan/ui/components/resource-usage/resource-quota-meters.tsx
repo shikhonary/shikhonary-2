@@ -65,8 +65,8 @@ export const ResourceQuotaMeters: React.FC<ResourceQuotaMetersProps> = ({
       textColor: "text-indigo-600 dark:text-indigo-400",
     },
     {
-      title: "এআই চ্যাটবট পেপার কোটা",
-      subtitle: "এআই চ্যাটবট দিয়ে তৈরি ও বিন্যাস",
+      title: "AI চ্যাটবট পেপার কোটা",
+      subtitle: "AI চ্যাটবট দিয়ে তৈরি ও বিন্যাস",
       icon: Sparkles,
       used: aiChatbot.used,
       remaining: aiChatbot.remaining,
@@ -77,7 +77,7 @@ export const ResourceQuotaMeters: React.FC<ResourceQuotaMetersProps> = ({
       textColor: "text-purple-600 dark:text-purple-400",
     },
     {
-      title: "ওএমআর শিট খাতা মূল্যায়ন",
+      title: "OMR শিট খাতা মূল্যায়ন",
       subtitle: "মোবাইল স্ক্যান ও অটো মার্কিং কোটা",
       icon: Layers,
       used: omr.used,

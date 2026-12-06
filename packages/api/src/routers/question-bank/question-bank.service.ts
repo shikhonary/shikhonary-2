@@ -1,6 +1,12 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { QUESTION_TYPE_CODES, QUESTION_TYPE_MAP, normalizeQuestionTypeName, type QuestionTypeCode } from "@workspace/utils"
 import { CATEGORY_QUERY_CONFIG, NORMALIZED_TO_CATEGORY } from "../question-paper/services/paper-available.service"
+import {
+  enforcePaginationDepth,
+  hasActivePaidSubscription,
+  sanitizeQuestionForTenant,
+  trackQuestionAccessAnomaly,
+} from "../../utils/anti-scrape"
 import type {
   ListQuestionBankInput,
   GetQuestionDetailsInput,
@@ -42,7 +48,8 @@ export interface NormalizedQuestionItem {
 
 export async function listQuestions(
   db: PrismaClient,
-  input: ListQuestionBankInput
+  input: ListQuestionBankInput,
+  actor?: { tenantId?: string | null; userId?: string | null }
 ) {
   const {
     classId,
@@ -56,9 +63,24 @@ export async function listQuestions(
     page = 1,
     limit = 12,
   } = input
+  const safeLimit = Math.min(Math.max(1, limit), 30)
 
   const sortOrder: "asc" | "desc" = sort === "oldest" ? "asc" : "desc"
   const resolvedCategory = (category || "MCQ").toUpperCase()
+  const hasNarrowingFilter = Boolean(
+    (chapterId && chapterId !== "all" && chapterId !== "All") ||
+      (board && board !== "all" && board !== "All") ||
+      (search && search.trim().length > 0),
+  )
+
+  enforcePaginationDepth({ page, hasNarrowingFilter })
+  await trackQuestionAccessAnomaly(db, {
+    tenantId: actor?.tenantId,
+    userId: actor?.userId,
+    page,
+    category: resolvedCategory,
+    hasSearchFilter: hasNarrowingFilter,
+  })
   const config = CATEGORY_QUERY_CONFIG[resolvedCategory] || CATEGORY_QUERY_CONFIG.MCQ!
 
   // Build subject filtering: if classId is given without subjectId, find all subject IDs in this class
@@ -151,7 +173,7 @@ export async function listQuestions(
     }
   }
 
-  const skip = (page - 1) * limit
+  const skip = (page - 1) * safeLimit
 
   // Ensure includes contains subject and attachments
   const queryIncludes = {
@@ -170,7 +192,7 @@ export async function listQuestions(
       .findMany({
         where,
         skip,
-        take: limit,
+        take: safeLimit,
         include: queryIncludes,
         orderBy: { createdAt: sortOrder },
       })
@@ -186,7 +208,7 @@ export async function listQuestions(
         .findMany({
           where,
           skip,
-          take: limit,
+          take: safeLimit,
           include: queryIncludes,
           orderBy: { createdAt: sortOrder },
         })
@@ -200,6 +222,10 @@ export async function listQuestions(
   )
   const categoryLabelEn = typeDef?.nameEn || resolvedCategory
   const categoryLabelBn = typeDef?.nameBn || resolvedCategory
+
+  const hasPaidSubscription = actor?.tenantId
+    ? await hasActivePaidSubscription(db, actor.tenantId)
+    : false
 
   const items: NormalizedQuestionItem[] = rawItems.map((item: any) => {
     const ch = item.academicChapter || item.chapter
@@ -239,8 +265,9 @@ export async function listQuestions(
       item.prompt ||
       (resolvedCategory === "CQ" ? "সৃজনশীল উদ্দীপক ও প্রশ্নমালা" : "প্রশ্ন বিবরণ")
 
-    return {
+    const normalized = {
       id: item.id,
+      isGlobal: item.isGlobal !== false,
       category: resolvedCategory,
       categoryLabelEn,
       categoryLabelBn,
@@ -267,15 +294,21 @@ export async function listQuestions(
       columnC: Array.isArray(item.columnC) ? item.columnC : undefined,
       createdAt: item.createdAt || new Date(),
     }
+
+    return sanitizeQuestionForTenant(normalized, {
+      hasPaidSubscription,
+      tenantId: actor?.tenantId,
+      userId: actor?.userId,
+    })
   })
 
-  const totalPages = Math.max(1, Math.ceil(totalItems / limit))
+  const totalPages = Math.max(1, Math.ceil(totalItems / safeLimit))
 
   return {
     items,
     totalItems,
     page,
-    limit,
+    limit: safeLimit,
     totalPages,
     hasNextPage: page < totalPages,
     hasPrevPage: page > 1,
@@ -328,7 +361,8 @@ export async function getQuestionStats(
 
 export async function getQuestionDetails(
   db: PrismaClient,
-  input: GetQuestionDetailsInput
+  input: GetQuestionDetailsInput,
+  actor?: { tenantId?: string | null; userId?: string | null }
 ) {
   const { id, category } = input
   const resolvedCategory = (category || "MCQ").toUpperCase()
@@ -353,7 +387,11 @@ export async function getQuestionDetails(
     },
   })
 
-  if (!item) return null
+  if (!item || item.deletedAt) return null
+  // Prevent cross-tenant access to another tenant's private custom question
+  if (item.isGlobal === false && actor?.tenantId && item.tenantId !== actor.tenantId) {
+    return null
+  }
 
   const ch = item.academicChapter || item.chapter
   const subject = item.subject || {}
@@ -393,19 +431,30 @@ export async function getQuestionDetails(
     item.prompt ||
     ""
 
-  return {
-    ...item,
-    id: item.id,
-    category: resolvedCategory,
-    categoryLabelEn: typeDef?.nameEn || resolvedCategory,
-    categoryLabelBn: typeDef?.nameBn || resolvedCategory,
-    subjectNameEn: subject.nameEn || "",
-    subjectNameBn: subject.nameBn || "",
-    chapterNameEn: ch?.nameEn || null,
-    chapterNameBn: ch?.nameBn || null,
-    questionText,
-    subQuestions,
-  }
+  const hasPaidSubscription = actor?.tenantId
+    ? await hasActivePaidSubscription(db, actor.tenantId)
+    : false
+
+  return sanitizeQuestionForTenant(
+    {
+      ...item,
+      id: item.id,
+      category: resolvedCategory,
+      categoryLabelEn: typeDef?.nameEn || resolvedCategory,
+      categoryLabelBn: typeDef?.nameBn || resolvedCategory,
+      subjectNameEn: subject.nameEn || "",
+      subjectNameBn: subject.nameBn || "",
+      chapterNameEn: ch?.nameEn || null,
+      chapterNameBn: ch?.nameBn || null,
+      questionText,
+      subQuestions,
+    },
+    {
+      hasPaidSubscription,
+      tenantId: actor?.tenantId,
+      userId: actor?.userId,
+    },
+  )
 }
 
 export async function getFilterOptions(

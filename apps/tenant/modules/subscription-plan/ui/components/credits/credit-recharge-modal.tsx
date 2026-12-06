@@ -85,10 +85,10 @@ export const CreditRechargeModal: React.FC<CreditRechargeModalProps> = ({
               </div>
               <div>
                 <DialogTitle className="text-xl font-bold font-headline text-foreground">
-                  এআই ও প্রশ্ন ক্রেডিট রিচার্জ
+                  AI ও প্রশ্ন ক্রেডিট রিচার্জ
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground font-body mt-0.5">
-                  জরুরি প্রশ্নপত্র তৈরি ও এআই অ্যাসিস্ট্যান্ট ব্যবহারের জন্য অতিরিক্ত ক্রেডিট টপ-আপ করুন
+                  জরুরি প্রশ্নপত্র তৈরি ও AI অ্যাসিস্ট্যান্ট ব্যবহারের জন্য অতিরিক্ত ক্রেডিট টপ-আপ করুন
                 </DialogDescription>
               </div>
             </div>

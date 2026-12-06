@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createEssaySchema,
   deleteEssaySchema,
@@ -28,54 +29,56 @@ import {
   assignEssayReport,
 } from "./essay.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const essayRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listEssaysSchema)
     .query(({ ctx, input }) => listEssays(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(essayStatsSchema.optional())
     .query(({ ctx, input }) => getEssayStats(ctx.db, input ?? {})),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(essayBoardYearsSchema.optional())
     .query(({ ctx, input }) => getBoardYears(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getEssaySchema)
     .query(({ ctx, input }) => getEssayById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createEssaySchema)
     .mutation(({ ctx, input }) => createEssay(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateEssaySchema)
     .mutation(({ ctx, input }) => updateEssay(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteEssaySchema)
     .mutation(({ ctx, input }) => deleteEssay(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteEssaysSchema)
     .mutation(({ ctx, input }) => bulkDeleteEssays(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleEssayActiveSchema)
     .mutation(({ ctx, input }) => toggleEssayActive(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importEssaysSchema)
     .mutation(({ ctx, input }) => importEssays(ctx.db, input)),
 
-  resolveReport: superAdminProcedure
+  resolveReport: qRbac.report
     .input(resolveEssayReportSchema)
     .mutation(({ ctx, input }) =>
       resolveEssayReport(ctx.db, input, ctx.session?.user?.id)
     ),
 
-  assignReport: superAdminProcedure
+  assignReport: qRbac.report
     .input(assignEssayReportSchema)
     .mutation(({ ctx, input }) =>
       assignEssayReport(ctx.db, input, ctx.session?.user?.id)

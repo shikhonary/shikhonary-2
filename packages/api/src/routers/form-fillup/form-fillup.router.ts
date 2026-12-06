@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createFormFillupSchema,
   deleteFormFillupSchema,
@@ -20,36 +21,38 @@ import {
   getFormFillupStats,
 } from "./form-fillup.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const formFillupRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listFormFillupSchema)
     .query(({ ctx, input }) => listFormFillup(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(formFillupStatsSchema.optional())
     .query(({ ctx, input }) => getFormFillupStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getFormFillupSchema)
     .query(({ ctx, input }) => getFormFillupById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createFormFillupSchema)
     .mutation(({ ctx, input }) => createFormFillup(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateFormFillupSchema)
     .mutation(({ ctx, input }) => updateFormFillup(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteFormFillupSchema)
     .mutation(({ ctx, input }) => deleteFormFillup(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteFormFillupSchema)
     .mutation(({ ctx, input }) => bulkDeleteFormFillup(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importFormFillupSchema)
     .mutation(({ ctx, input }) => importFormFillup(ctx.db, input, ctx.session?.user?.id)),
 })

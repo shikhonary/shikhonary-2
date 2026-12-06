@@ -1079,7 +1079,6 @@ export function McqPickerPanel({
                       <SelectItem value="10">১০টি / পেজ</SelectItem>
                       <SelectItem value="20">২০টি / পেজ</SelectItem>
                       <SelectItem value="30">৩০টি / পেজ</SelectItem>
-                      <SelectItem value="50">৫০টি / পেজ</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

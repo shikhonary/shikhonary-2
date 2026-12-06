@@ -144,22 +144,22 @@ export function QuestionPaperTemplatesTab() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5 md:space-y-6">
       {/* Search and Filter Row */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div className="flex flex-col sm:flex-row gap-3 flex-1 max-w-xl">
+      <div className="flex flex-col sm:flex-row gap-2 md:gap-3 items-stretch sm:items-center justify-between">
+        <div className="flex flex-col sm:flex-row gap-2 md:gap-3 flex-1 max-w-xl">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Search className="absolute left-3 md:left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 md:w-4 md:h-4 text-muted-foreground" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="টেমপ্লেটের নাম দিয়ে খুঁজুন..."
-              className="pl-10 h-10 rounded-xl bg-card border-slate-200 dark:border-white/10 text-xs sm:text-sm font-body"
+              className="pl-9 md:pl-10 h-9 md:h-10 rounded-lg md:rounded-xl bg-card border-slate-200 dark:border-white/10 text-xs sm:text-sm font-body"
             />
           </div>
 
           <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-            <SelectTrigger className="w-full sm:w-[180px] h-10 rounded-xl bg-card border-slate-200 dark:border-white/10 text-xs sm:text-sm font-headline">
+            <SelectTrigger className="w-full sm:w-[180px] h-9 md:h-10 rounded-lg md:rounded-xl bg-card border-slate-200 dark:border-white/10 text-xs sm:text-sm font-headline">
               <SelectValue placeholder="সব শ্রেণি" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -180,11 +180,11 @@ export function QuestionPaperTemplatesTab() {
 
       {/* Templates Content */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-6 space-y-4 animate-pulse select-none"
+              className="bg-card rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-3.5 md:p-6 space-y-3 md:space-y-4 animate-pulse select-none"
             >
               <div className="h-5 w-3/4 bg-slate-200 dark:bg-white/10 rounded-md" />
               <div className="h-4 w-1/2 bg-slate-100 dark:bg-white/[0.06] rounded" />
@@ -213,7 +213,7 @@ export function QuestionPaperTemplatesTab() {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
           {templates.map((tpl: any) => {
             const isGeneric = isTemplateGeneric(tpl)
             const subjectLabel = isGeneric
@@ -226,14 +226,14 @@ export function QuestionPaperTemplatesTab() {
             return (
               <div
                 key={tpl.id}
-                className="group relative rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card hover:border-indigo-300 dark:hover:border-indigo-700/60 transition-all p-5 shadow-xs hover:shadow-md flex flex-col justify-between gap-4"
+                className="group relative rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card hover:border-indigo-300 dark:hover:border-indigo-700/60 transition-all p-3.5 md:p-5 shadow-xs hover:shadow-md flex flex-col justify-between gap-3 md:gap-4"
               >
                 {/* Header & Badges */}
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <div className="size-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-200/50 dark:border-indigo-800/30">
-                        <Bookmark className="w-5 h-5" />
+                <div className="space-y-2 md:space-y-3">
+                  <div className="flex items-start justify-between gap-2.5 md:gap-3">
+                    <div className="flex items-start gap-2.5 md:gap-3 min-w-0 flex-1">
+                      <div className="size-9 md:size-10 rounded-lg md:rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-200/50 dark:border-indigo-800/30">
+                        <Bookmark className="w-4 h-4 md:w-5 md:h-5" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <h4 className="font-headline font-bold text-sm text-foreground group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
@@ -404,7 +404,7 @@ export function QuestionPaperTemplatesTab() {
             <div className="flex items-start gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-primary font-body">
               <Info className="h-4 w-4 shrink-0 text-primary mt-0.5" />
               <p className="leading-snug">
-                বিষয় নির্ধারণের পর সম্পূর্ণ প্রশ্নহীন লেআউট ও মানবন্টন প্রস্তুত হয়ে যাবে এবং আপনি সরাসরি এআই বিল্ডারে প্রশ্ন পিক করতে পারবেন।
+                বিষয় নির্ধারণের পর সম্পূর্ণ প্রশ্নহীন লেআউট ও মানবন্টন প্রস্তুত হয়ে যাবে এবং আপনি সরাসরি AI বিল্ডারে প্রশ্ন পিক করতে পারবেন।
               </p>
             </div>
 

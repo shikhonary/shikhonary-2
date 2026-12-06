@@ -69,7 +69,7 @@ const ROLES: {
   {
     id: "OPERATOR",
     title: "কম্পিউটার অপারেটর (Operator)",
-    subtitle: "ফাইনাল প্রশ্নপত্র প্রিন্ট ও ওএমআর স্ক্যানিং সহায়তা",
+    subtitle: "ফাইনাল প্রশ্নপত্র প্রিন্ট ও OMR স্ক্যানিং সহায়তা",
     icon: Printer,
     colorClass: "text-blue-600 dark:text-blue-400",
     borderClass: "border-blue-500/30",

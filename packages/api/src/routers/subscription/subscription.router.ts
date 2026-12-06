@@ -1,6 +1,7 @@
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
 import {
   createTRPCRouter,
-  superAdminProcedure,
+  rbacProcedure,
   tenantMemberProcedure,
   tenantAdminProcedure,
   tenantOwnerProcedure,
@@ -61,39 +62,39 @@ export const subscriptionRouter = createTRPCRouter({
       tenantChangeSubscriptionPlan(ctx.db, ctx.tenant.id, ctx.session.user.id, input)
     ),
 
-  // ── Super Admin Procedures ──
-  list: superAdminProcedure
+  // ── Admin Procedures ──
+  list: rbacProcedure(MODULE_KEYS.SUBSCRIPTION, ACTIONS.READ)
     .input(listSubscriptionsSchema)
     .query(({ ctx, input }) => listSubscriptions(ctx.db, input)),
 
-  byId: superAdminProcedure
+  byId: rbacProcedure(MODULE_KEYS.SUBSCRIPTION, ACTIONS.READ)
     .input(getSubscriptionSchema)
     .query(({ ctx, input }) => getSubscriptionById(ctx.db, input)),
 
-  byTenantId: superAdminProcedure
+  byTenantId: rbacProcedure(MODULE_KEYS.SUBSCRIPTION, ACTIONS.READ)
     .input(getSubscriptionByTenantSchema)
     .query(({ ctx, input }) => getSubscriptionByTenantId(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: rbacProcedure(MODULE_KEYS.SUBSCRIPTION, ACTIONS.READ)
     .query(({ ctx }) => getSubscriptionStats(ctx.db)),
 
-  create: superAdminProcedure
+  create: rbacProcedure(MODULE_KEYS.SUBSCRIPTION, ACTIONS.CREATE)
     .input(createSubscriptionSchema)
     .mutation(({ ctx, input }) => createSubscription(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: rbacProcedure(MODULE_KEYS.SUBSCRIPTION, ACTIONS.UPDATE)
     .input(updateSubscriptionSchema)
     .mutation(({ ctx, input }) => updateSubscription(ctx.db, input)),
 
-  changePlan: superAdminProcedure
+  changePlan: rbacProcedure(MODULE_KEYS.SUBSCRIPTION, ACTIONS.MANAGE)
     .input(changeSubscriptionPlanSchema)
     .mutation(({ ctx, input }) => changeSubscriptionPlan(ctx.db, input)),
 
-  cancel: superAdminProcedure
+  cancel: rbacProcedure(MODULE_KEYS.SUBSCRIPTION, ACTIONS.MANAGE)
     .input(cancelSubscriptionSchema)
     .mutation(({ ctx, input }) => cancelSubscription(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: rbacProcedure(MODULE_KEYS.SUBSCRIPTION, ACTIONS.DELETE)
     .input(deleteSubscriptionSchema)
     .mutation(({ ctx, input }) => deleteSubscription(ctx.db, input)),
 })

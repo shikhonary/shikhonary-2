@@ -15,22 +15,43 @@ async function main() {
   console.log("Seeding main database...")
 
   const roles = [
-    { name: "SUPER_ADMIN", description: "Super administrator role" },
-    { name: "Admin", description: "Union Parishad Secretary / Admin" },
-    { name: "Chairman", description: "Union Parishad Chairman" },
-    { name: "Member", description: "Union Parishad Ward Member" },
-    { name: "User", description: "General Citizen / User" },
+    {
+      name: "SUPER_ADMIN",
+      code: "SUPER_ADMIN",
+      description: "Super administrator role with full system access",
+      isSystem: true,
+      isAdminAccess: true,
+    },
+    {
+      name: "ADMIN",
+      code: "ADMIN",
+      description: "Platform administrator role",
+      isSystem: false,
+      isAdminAccess: true,
+    },
+    {
+      name: "USER",
+      code: "USER",
+      description: "Default standard user role",
+      isSystem: true,
+      isAdminAccess: false,
+    },
   ]
 
   for (const r of roles) {
     await prisma.role.upsert({
       where: { name: r.name },
-      update: { description: r.description },
+      update: {
+        code: r.code,
+        description: r.description,
+        isSystem: r.isSystem,
+        isAdminAccess: r.isAdminAccess,
+      },
       create: r,
     })
   }
 
-  console.log("Main database seeded successfully with UP roles.")
+  console.log("Main database seeded successfully with core roles.")
 }
 
 main()

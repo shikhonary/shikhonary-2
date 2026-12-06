@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@workspace/ui/lib/utils";
 import { useAvailableQuestions } from "@/modules/question-paper/services/use-question-paper";
 import type { QuestionTypeCode } from "@workspace/utils";
+import { ProtectedQuestionSurface } from "@/modules/question-bank/ui/components/shared/protected-question-surface";
 import { PickerContext } from "./picker-card-wrapper";
 import { McqPickerCard } from "./mcq-picker-card";
 import { CqPickerCard } from "./cq-picker-card";
@@ -595,18 +596,20 @@ export const QuestionGrid: React.FC<QuestionGridProps> = ({
           getQuestion: (id: string) => questionMap.get(id),
         }}
       >
-        <div
-          className={`grid gap-4 ${
-            category === "CQ" || category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2"
-              ? "grid-cols-1 md:grid-cols-2"
-              : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-          }`}
-        >
-          {questions.map((q: any, idx: number) => {
-            const globalIndex = (page - 1) * limit + idx + 1;
-            return renderCard(q, globalIndex);
-          })}
-        </div>
+        <ProtectedQuestionSurface showWatermark={false}>
+          <div
+            className={`grid gap-4 ${
+              category === "CQ" || category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2"
+                ? "grid-cols-1 md:grid-cols-2"
+                : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+            }`}
+          >
+            {questions.map((q: any, idx: number) => {
+              const globalIndex = (page - 1) * limit + idx + 1;
+              return renderCard(q, globalIndex);
+            })}
+          </div>
+        </ProtectedQuestionSurface>
       </PickerContext.Provider>
 
       {totalItems > 0 && (
@@ -635,7 +638,6 @@ export const QuestionGrid: React.FC<QuestionGridProps> = ({
                     <SelectItem value="10">১০টি / পেজ</SelectItem>
                     <SelectItem value="20">২০টি / পেজ</SelectItem>
                     <SelectItem value="30">৩০টি / পেজ</SelectItem>
-                    <SelectItem value="50">৫০টি / পেজ</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

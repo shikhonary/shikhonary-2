@@ -1,5 +1,6 @@
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
 import { db } from "@workspace/db/main"
-import { createTRPCRouter, publicProcedure, superAdminProcedure } from "../../trpc"
+import { createTRPCRouter, publicProcedure, rbacProcedure } from "../../trpc"
 import {
   createSubscriptionPlanSchema,
   deleteSubscriptionPlanSchema,
@@ -26,8 +27,8 @@ export const subscriptionPlanRouter = createTRPCRouter({
   forSelection: publicProcedure
     .query(() => listSelectionSubscriptionPlans(db)),
 
-  /** SuperAdmin list endpoint */
-  list: superAdminProcedure
+  /** Admin list endpoint */
+  list: rbacProcedure(MODULE_KEYS.SUBSCRIPTION_PLAN, ACTIONS.READ)
     .input(listSubscriptionPlansSchema)
     .query(({ ctx, input }) => listSubscriptionPlans(ctx.db, input)),
 
@@ -37,17 +38,17 @@ export const subscriptionPlanRouter = createTRPCRouter({
     .query(({ input }) => getSubscriptionPlanById(db, input)),
 
   /** Create subscription plan */
-  create: superAdminProcedure
+  create: rbacProcedure(MODULE_KEYS.SUBSCRIPTION_PLAN, ACTIONS.CREATE)
     .input(createSubscriptionPlanSchema)
     .mutation(({ ctx, input }) => createSubscriptionPlan(ctx.db, input)),
 
   /** Update subscription plan */
-  update: superAdminProcedure
+  update: rbacProcedure(MODULE_KEYS.SUBSCRIPTION_PLAN, ACTIONS.UPDATE)
     .input(updateSubscriptionPlanSchema)
     .mutation(({ ctx, input }) => updateSubscriptionPlan(ctx.db, input)),
 
   /** Delete subscription plan */
-  delete: superAdminProcedure
+  delete: rbacProcedure(MODULE_KEYS.SUBSCRIPTION_PLAN, ACTIONS.DELETE)
     .input(deleteSubscriptionPlanSchema)
     .mutation(({ ctx, input }) => deleteSubscriptionPlan(ctx.db, input)),
 })

@@ -17,6 +17,7 @@
     "fetch:question-types": "npx -y tsx prisma/seed/fetch-question-types.ts",
 
     "assign-super-admin": "npx -y tsx prisma/seed/assign-super-admin.ts",
+    "seed:rbac": "npx -y tsx prisma/seed/seed-rbac.ts",
     "seed:subscriptions": "npx -y tsx prisma/seed/seed-subscriptions.ts",
     "seed:bd-geo": "npx -y tsx prisma/seed/seed-bd-geo.ts",
     "tenants:migrate": "npx -y tsx prisma/seed/migrate-tenants.ts",

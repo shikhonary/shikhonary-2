@@ -319,17 +319,17 @@ export function ProfileView() {
   const institutionDisplayName = nameBn || name || "আপনার শিক্ষা প্রতিষ্ঠান"
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 font-body">
+    <form onSubmit={handleSubmit} className="space-y-4 md:space-y-8 font-body">
       
       {/* ── 1. Hero Banner: Institution Profile Overview ──────────────── */}
-      <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-indigo-900 via-indigo-800 to-slate-900 text-white p-6 sm:p-10 shadow-xl border border-indigo-700/30">
+      <section className="relative overflow-hidden rounded-2xl md:rounded-3xl bg-linear-to-br from-indigo-900 via-indigo-800 to-slate-900 text-white p-4 md:p-10 shadow-xl border border-indigo-700/30">
         <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-purple-500/20 blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 md:gap-6">
+          <div className="flex items-center gap-3 md:gap-5">
             {/* Logo Avatar Box */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-2 flex items-center justify-center shrink-0 shadow-inner">
+            <div className="w-14 h-14 md:w-24 md:h-24 rounded-2xl md:rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-1.5 md:p-2 flex items-center justify-center shrink-0 shadow-inner">
               {logo ? (
                 <img
                   src={logo}
@@ -392,57 +392,57 @@ export function ProfileView() {
       </section>
 
       {/* ── 2. Tab Navigation & Form Panels ─────────────────────────── */}
-      <Tabs defaultValue="basic" className="w-full space-y-6">
+      <Tabs defaultValue="basic" className="w-full gap-4 md:gap-6">
         {/* Navigation Tabs Pill Bar */}
-        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 max-w-4xl bg-muted/40 rounded-2xl p-1 border border-border/60 h-auto gap-1">
+        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 max-w-4xl bg-muted/40 rounded-xl md:rounded-2xl p-1 border border-border/60 h-auto! group-data-[orientation=horizontal]/tabs:h-auto! gap-1">
           <TabsTrigger
             value="basic"
-            className="rounded-xl flex items-center justify-center gap-2 py-3 data-[state=active]:bg-card data-[state=active]:shadow-xs transition-all cursor-pointer"
+            className="h-auto! rounded-lg md:rounded-xl flex items-center justify-center gap-1.5 md:gap-2 py-2 md:py-3 data-[state=active]:bg-card data-[state=active]:shadow-xs transition-all cursor-pointer"
           >
-            <GraduationCap className="w-4 h-4 text-primary" />
-            <span className="font-headline text-xs sm:text-sm font-bold">মৌলিক ও অ্যাকাডেমিক</span>
+            <GraduationCap className="w-3.5 h-3.5 md:w-4 md:h-4 text-primary shrink-0" />
+            <span className="font-headline text-[11px] sm:text-xs md:text-sm font-bold truncate">মৌলিক ও অ্যাকাডেমিক</span>
           </TabsTrigger>
 
           <TabsTrigger
             value="location"
-            className="rounded-xl flex items-center justify-center gap-2 py-3 data-[state=active]:bg-card data-[state=active]:shadow-xs transition-all cursor-pointer"
+            className="h-auto! rounded-lg md:rounded-xl flex items-center justify-center gap-1.5 md:gap-2 py-2 md:py-3 data-[state=active]:bg-card data-[state=active]:shadow-xs transition-all cursor-pointer"
           >
-            <MapPin className="w-4 h-4 text-emerald-600" />
-            <span className="font-headline text-xs sm:text-sm font-bold">ঠিকানা ও যোগাযোগ</span>
+            <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 text-emerald-600 shrink-0" />
+            <span className="font-headline text-[11px] sm:text-xs md:text-sm font-bold truncate">ঠিকানা ও যোগাযোগ</span>
           </TabsTrigger>
 
           <TabsTrigger
             value="officials"
-            className="rounded-xl flex items-center justify-center gap-2 py-3 data-[state=active]:bg-card data-[state=active]:shadow-xs transition-all cursor-pointer"
+            className="h-auto! rounded-lg md:rounded-xl flex items-center justify-center gap-1.5 md:gap-2 py-2 md:py-3 data-[state=active]:bg-card data-[state=active]:shadow-xs transition-all cursor-pointer"
           >
-            <User className="w-4 h-4 text-amber-600" />
-            <span className="font-headline text-xs sm:text-sm font-bold">কর্মকর্তা ও স্বাক্ষর</span>
+            <User className="w-3.5 h-3.5 md:w-4 md:h-4 text-amber-600 shrink-0" />
+            <span className="font-headline text-[11px] sm:text-xs md:text-sm font-bold truncate">কর্মকর্তা ও স্বাক্ষর</span>
           </TabsTrigger>
 
           <TabsTrigger
             value="branding"
-            className="rounded-xl flex items-center justify-center gap-2 py-3 data-[state=active]:bg-card data-[state=active]:shadow-xs transition-all cursor-pointer"
+            className="h-auto! rounded-lg md:rounded-xl flex items-center justify-center gap-1.5 md:gap-2 py-2 md:py-3 data-[state=active]:bg-card data-[state=active]:shadow-xs transition-all cursor-pointer"
           >
-            <ImageIcon className="w-4 h-4 text-indigo-600" />
-            <span className="font-headline text-xs sm:text-sm font-bold">লোগো ও ব্র্যান্ডিং</span>
+            <ImageIcon className="w-3.5 h-3.5 md:w-4 md:h-4 text-indigo-600 shrink-0" />
+            <span className="font-headline text-[11px] sm:text-xs md:text-sm font-bold truncate">লোগো ও ব্র্যান্ডিং</span>
           </TabsTrigger>
         </TabsList>
 
         {/* ── Tab 1: Basic & Academic Details ───────────────────────── */}
-        <TabsContent value="basic" className="space-y-6">
-          <Card className="rounded-3xl border border-border/60 bg-card p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="border-b border-border/50 pb-4">
-              <h3 className="text-lg font-bold font-headline text-foreground flex items-center gap-2">
-                <GraduationCap className="w-5 h-5 text-primary" />
+        <TabsContent value="basic" className="space-y-3.5 md:space-y-6">
+          <Card className="rounded-2xl md:rounded-3xl border border-border/60 bg-card p-3.5 md:p-8 shadow-xs space-y-3.5 md:space-y-6">
+            <div className="border-b border-border/50 pb-2.5 md:pb-4">
+              <h3 className="text-sm md:text-lg font-bold font-headline text-foreground flex items-center gap-2">
+                <GraduationCap className="w-4 h-4 md:w-5 md:h-5 text-primary shrink-0" />
                 <span>অ্যাকাডেমিক পরিচিতি ও প্রতিষ্ঠানের তথ্য</span>
               </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5">
                 শিক্ষা বোর্ড, EIIN, পাঠ্যক্রম ও মাধ্যমের বিবরণ যা প্রশ্নপত্রের হেডারে স্বয়ংক্রিয়ভাবে ব্যবহৃত হবে
               </p>
             </div>
 
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="space-y-3.5 md:space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5">
                 {/* Institution Name (English) */}
                 <div className="space-y-1.5">
                   <Label className="block text-xs font-bold text-foreground">
@@ -516,20 +516,20 @@ export function ProfileView() {
         </TabsContent>
 
         {/* ── Tab 2: Location & Contact ─────────────────────────────── */}
-        <TabsContent value="location" className="space-y-6">
-          <Card className="rounded-3xl border border-border/60 bg-card p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="border-b border-border/50 pb-4">
-              <h3 className="text-lg font-bold font-headline text-foreground flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-emerald-600" />
+        <TabsContent value="location" className="space-y-3.5 md:space-y-6">
+          <Card className="rounded-2xl md:rounded-3xl border border-border/60 bg-card p-3.5 md:p-8 shadow-xs space-y-3.5 md:space-y-6">
+            <div className="border-b border-border/50 pb-2.5 md:pb-4">
+              <h3 className="text-sm md:text-lg font-bold font-headline text-foreground flex items-center gap-2">
+                <MapPin className="w-4 h-4 md:w-5 md:h-5 text-emerald-600 shrink-0" />
                 <span>ক্যাম্পাস ঠিকানা ও অফিসিয়াল যোগাযোগ</span>
               </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5">
                 অভিভাবক ও শিক্ষার্থীদের সাথে যোগাযোগের অফিসিয়াল ইমেইল, ফোন এবং ভৌগোলিক অবস্থান
               </p>
             </div>
 
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="space-y-3.5 md:space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5">
                 {/* Official Email */}
                 <div className="space-y-1.5">
                   <Label className="block text-xs font-bold text-foreground">
@@ -706,21 +706,21 @@ export function ProfileView() {
         </TabsContent>
 
         {/* ── Tab 3: Officials & Signatures ─────────────────────────── */}
-        <TabsContent value="officials" className="space-y-6">
-          <Card className="rounded-3xl border border-border/60 bg-card p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="border-b border-border/50 pb-4">
-              <h3 className="text-lg font-bold font-headline text-foreground flex items-center gap-2">
-                <User className="w-5 h-5 text-amber-600" />
+        <TabsContent value="officials" className="space-y-3.5 md:space-y-6">
+          <Card className="rounded-2xl md:rounded-3xl border border-border/60 bg-card p-3.5 md:p-8 shadow-xs space-y-3.5 md:space-y-6">
+            <div className="border-b border-border/50 pb-2.5 md:pb-4">
+              <h3 className="text-sm md:text-lg font-bold font-headline text-foreground flex items-center gap-2">
+                <User className="w-4 h-4 md:w-5 md:h-5 text-amber-600 shrink-0" />
                 <span>প্রতিষ্ঠান প্রধান ও ডিজিটাল স্বাক্ষর</span>
               </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5">
                 প্রশ্নপত্র প্রিন্ট করার সময় ফুটারে স্বয়ংক্রিয়ভাবে অধ্যক্ষের নাম ও স্বাক্ষর সংযুক্ত করার জন্য ব্যবহার হয়
               </p>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-3.5 md:space-y-6">
               {/* Principal Box */}
-              <div className="p-6 rounded-2xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/20 space-y-4">
+              <div className="p-3.5 md:p-6 rounded-xl md:rounded-2xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/20 space-y-3 md:space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                     অধ্যক্ষ / প্রধান শিক্ষক
@@ -780,7 +780,7 @@ export function ProfileView() {
               </div>
 
               {/* Vice Principal Box */}
-              <div className="p-6 rounded-2xl bg-muted/20 border border-border/50 space-y-4">
+              <div className="p-3.5 md:p-6 rounded-xl md:rounded-2xl bg-muted/20 border border-border/50 space-y-3 md:space-y-4">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground block">
                   উপাধ্যক্ষ / সহকারী প্রধান শিক্ষক
                 </span>
@@ -838,19 +838,19 @@ export function ProfileView() {
         </TabsContent>
 
         {/* ── Tab 4: Branding & Logo ─────────────────────────────────── */}
-        <TabsContent value="branding" className="space-y-6">
-          <Card className="rounded-3xl border border-border/60 bg-card p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="border-b border-border/50 pb-4">
-              <h3 className="text-lg font-bold font-headline text-foreground flex items-center gap-2">
-                <ImageIcon className="w-5 h-5 text-indigo-600" />
+        <TabsContent value="branding" className="space-y-3.5 md:space-y-6">
+          <Card className="rounded-2xl md:rounded-3xl border border-border/60 bg-card p-3.5 md:p-8 shadow-xs space-y-3.5 md:space-y-6">
+            <div className="border-b border-border/50 pb-2.5 md:pb-4">
+              <h3 className="text-sm md:text-lg font-bold font-headline text-foreground flex items-center gap-2">
+                <ImageIcon className="w-4 h-4 md:w-5 md:h-5 text-indigo-600 shrink-0" />
                 <span>লোগো ও প্রাতিষ্ঠানিক পরিচয়</span>
               </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5">
                 প্রশ্নপত্রের হেডারে এবং পোর্টালে প্রদর্শিত লোগো ও ব্র্যান্ডিং প্রিভিউ
               </p>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-3.5 md:space-y-6">
               <div className="space-y-1.5">
                 <Label className="block text-xs font-bold text-foreground">
                   লোগোর ছবির লিংক (URL)
@@ -902,7 +902,7 @@ export function ProfileView() {
       </Tabs>
 
       {/* ── 3. Bottom Sticky / Save Bar ─────────────────────────────── */}
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-card border border-border/60 shadow-xs">
+      <div className="flex items-center justify-between p-3 md:p-4 rounded-xl md:rounded-2xl bg-card border border-border/60 shadow-xs">
         <div className="text-xs text-muted-foreground hidden sm:block">
           যেকোনো পরিবর্তন সম্পন্ন করার পর নিচে সংরক্ষণ করুন বোতামে ক্লিক করুন।
         </div>

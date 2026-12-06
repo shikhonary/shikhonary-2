@@ -1,6 +1,8 @@
 "use client"
 
+import Link from "next/link"
 import { Button } from "@workspace/ui/components/button"
+import { Badge } from "@workspace/ui/components/badge"
 import {
   Table,
   TableHeader,
@@ -15,15 +17,24 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-import { MoreVertical, Pen, Trash, Shield, ArrowUpDown, Calendar } from "lucide-react"
+import { MoreVertical, Pen, Trash, Shield, KeyRound, Calendar, Users, Layers } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
+import { MODULE_KEYS } from "@workspace/utils"
+import { PermissionGate } from "@/components/shared/permission-gate"
 import { useCreateRoleModalStore } from "../store/use-create-role-modal-store"
 import { useEditRoleModalStore } from "../store/use-edit-role-modal-store"
 
 export interface RoleItem {
   id: string
   name: string
+  code: string
   description: string | null
+  isSystem: boolean
+  isAdminAccess: boolean
+  _count?: {
+    users: number
+    permissions: number
+  }
   createdAt: string | Date
   updatedAt: string | Date
 }
@@ -33,7 +44,6 @@ interface RoleTableProps {
   isLoading: boolean
   isError: boolean
   isDeleting: boolean
-  onEdit?: (item: RoleItem) => void
   onDelete: (id: string, name: string) => void
   currentPage: number
   itemsPerPage: number
@@ -48,7 +58,6 @@ export function RoleTable({
   isLoading,
   isError,
   isDeleting,
-  onEdit,
   onDelete,
   currentPage,
   itemsPerPage,
@@ -93,15 +102,17 @@ export function RoleTable({
           <p className="mt-1 font-body-md text-sm text-on-surface-variant">
             Get started by creating your first system role.
           </p>
-          <div className="mt-6">
-            <Button
-              onClick={openCreateModal}
-              className="inline-flex items-center space-x-2 rounded-lg bg-primary-container px-6 py-2.5 font-bold text-on-primary-container hover:bg-primary hover:text-white h-auto normal-case tracking-normal cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-base">add</span>
-              <span>Create Role</span>
-            </Button>
-          </div>
+          <PermissionGate module={MODULE_KEYS.ROLE} action="create">
+            <div className="mt-6">
+              <Button
+                onClick={openCreateModal}
+                className="inline-flex items-center space-x-2 rounded-lg bg-primary-container px-6 py-2.5 font-bold text-on-primary-container hover:bg-primary hover:text-white h-auto cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-base">add</span>
+                <span>Create Role</span>
+              </Button>
+            </div>
+          </PermissionGate>
         </div>
       ) : (
         <div>
@@ -112,23 +123,26 @@ export function RoleTable({
                 key={item.id}
                 className="group relative flex flex-col gap-3 rounded-xl border border-outline-variant/30 bg-surface-container-low p-4 transition-all duration-200 hover:border-primary/30 hover:shadow-sm"
               >
-                {/* Header Row: Icon + Name + Description + Actions */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
                       <Shield className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="font-headline-md text-base font-extrabold text-on-surface truncate">
-                        {item.name}
-                      </h4>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="font-headline-md text-base font-extrabold text-on-surface truncate">
+                          {item.name}
+                        </h4>
+                        <Badge variant="outline" className="font-mono text-[10px]">
+                          {item.code}
+                        </Badge>
+                      </div>
                       <p className="font-body-md text-xs leading-relaxed text-on-surface-variant mt-0.5 truncate">
                         {item.description || "No description provided."}
                       </p>
                     </div>
                   </div>
 
-                  {/* Actions Dropdown */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
@@ -140,28 +154,65 @@ export function RoleTable({
                         <MoreVertical className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="bg-white border border-outline-variant shadow-md rounded-xl p-1.5 min-w-[140px]">
-                      <DropdownMenuItem
-                        onClick={() => openEditModal(item.id)}
-                        className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
-                      >
-                        <Pen className="h-3.5 w-3.5" />
-                        <span>Edit</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => onDelete(item.id, item.name)}
-                        disabled={isDeleting}
-                        className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error hover:bg-error-container/20"
-                      >
-                        <Trash className="h-3.5 w-3.5" />
-                        <span>Delete</span>
-                      </DropdownMenuItem>
+                    <DropdownMenuContent align="end" className="bg-white border border-outline-variant shadow-md rounded-xl p-1.5 min-w-[165px]">
+                      {item.code !== "SUPER_ADMIN" && (
+                        <PermissionGate module={MODULE_KEYS.ROLE} action="read">
+                          <DropdownMenuItem asChild className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high">
+                            <Link href={`/roles/${item.id}/permissions`}>
+                              <KeyRound className="h-3.5 w-3.5 text-primary" />
+                              <span>Manage Permissions</span>
+                            </Link>
+                          </DropdownMenuItem>
+                        </PermissionGate>
+                      )}
+                      <PermissionGate module={MODULE_KEYS.ROLE} action="update">
+                        <DropdownMenuItem
+                          onClick={() => openEditModal(item.id)}
+                          className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+                        >
+                          <Pen className="h-3.5 w-3.5" />
+                          <span>Edit</span>
+                        </DropdownMenuItem>
+                      </PermissionGate>
+                      {!item.isSystem && (
+                        <PermissionGate module={MODULE_KEYS.ROLE} action="delete">
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onClick={() => onDelete(item.id, item.name)}
+                            disabled={isDeleting}
+                            className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error hover:bg-error-container/20"
+                          >
+                            <Trash className="h-3.5 w-3.5" />
+                            <span>Delete</span>
+                          </DropdownMenuItem>
+                        </PermissionGate>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
 
-                {/* Card Footer Info */}
+                <div className="flex flex-wrap items-center gap-2">
+                  {item.isSystem && (
+                    <Badge variant="secondary" className="text-[10px]">System</Badge>
+                  )}
+                  {item.isAdminAccess && (
+                    <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]">
+                      Admin Access
+                    </Badge>
+                  )}
+                  {item._count && (
+                    <span className="text-[11px] text-on-surface-variant flex items-center gap-2 ml-auto">
+                      <span>{item._count.users} users</span>
+                      <span>•</span>
+                      <span>
+                        {item.code === "SUPER_ADMIN"
+                          ? "All modules"
+                          : `${item._count.permissions} modules`}
+                      </span>
+                    </span>
+                  )}
+                </div>
+
                 <div className="flex items-center justify-between border-t border-outline-variant/20 pt-2.5 text-[11px] text-outline">
                   <div className="flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5 text-outline" />
@@ -173,9 +224,6 @@ export function RoleTable({
                       })}
                     </span>
                   </div>
-                  <span className="text-[10px] text-outline/80">
-                    ID: {item.id.slice(0, 8)}...
-                  </span>
                 </div>
               </div>
             ))}
@@ -187,13 +235,13 @@ export function RoleTable({
               <TableHeader className="bg-surface-container-low border-b border-outline-variant">
                 <TableRow className="border-b border-outline-variant bg-surface-container-low hover:bg-surface-container-low">
                   <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-                    Role Name
+                    Role
+                  </TableHead>
+                  <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
+                    Access & Coverage
                   </TableHead>
                   <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
                     Description
-                  </TableHead>
-                  <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-                    Added Date
                   </TableHead>
                   <TableHead className="px-6 py-4 text-right font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
                     Actions
@@ -206,68 +254,112 @@ export function RoleTable({
                     key={item.id}
                     className="hover:bg-surface-container-low transition-all duration-200 ease-in-out group border-b border-outline-variant/30"
                   >
-                    {/* Role Name */}
-                    <TableCell className="py-5 group-hover:py-6 px-6 transition-all duration-200 ease-in-out">
-                      <span className="font-headline-md text-base font-bold text-on-surface">
-                        {item.name}
-                      </span>
+                    <TableCell className="py-4 px-6">
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-headline-md text-base font-bold text-on-surface">
+                            {item.name}
+                          </span>
+                          {item.isSystem && (
+                            <Badge variant="secondary" className="text-[10px]">
+                              SYSTEM
+                            </Badge>
+                          )}
+                        </div>
+                        <span className="font-mono text-xs text-outline">{item.code}</span>
+                      </div>
                     </TableCell>
 
-                    {/* Description */}
-                    <TableCell className="py-5 group-hover:py-6 px-6 transition-all duration-200 ease-in-out">
+                    <TableCell className="py-4 px-6">
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex items-center gap-1.5">
+                          {item.isAdminAccess ? (
+                            <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]">
+                              Admin Access
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-[10px] text-outline">
+                              Non-Admin
+                            </Badge>
+                          )}
+                        </div>
+                        {item._count && (
+                          <div className="flex items-center gap-3 text-xs text-on-surface-variant">
+                            <span className="inline-flex items-center gap-1">
+                              <Users className="h-3.5 w-3.5" />
+                              {item._count.users}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Layers className="h-3.5 w-3.5" />
+                              {item.code === "SUPER_ADMIN"
+                                ? "All"
+                                : item._count.permissions}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="py-4 px-6">
                       <span className="font-body-md text-sm text-on-surface-variant max-w-sm block truncate">
                         {item.description || <span className="italic text-outline">No description</span>}
                       </span>
                     </TableCell>
 
-                    {/* Added Date */}
-                    <TableCell className="py-5 group-hover:py-6 px-6 transition-all duration-200 ease-in-out">
-                      <div className="flex flex-col">
-                        <span className="font-body-md text-sm text-on-surface">
-                          {new Date(item.createdAt).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          })}
-                        </span>
-                        <span className="text-[12px] text-outline">
-                          Updated {new Date(item.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                        </span>
+                    <TableCell className="py-4 px-6 text-right">
+                      <div className="inline-flex items-center gap-1.5 justify-end">
+                        {item.code !== "SUPER_ADMIN" && (
+                          <PermissionGate module={MODULE_KEYS.ROLE} action="read">
+                            <Button
+                              asChild
+                              variant="outline"
+                              size="sm"
+                              className="rounded-lg border-outline-variant text-xs font-semibold gap-1.5 hover:border-primary hover:text-primary"
+                            >
+                              <Link href={`/roles/${item.id}/permissions`}>
+                                <KeyRound className="h-3.5 w-3.5" />
+                                <span>Permissions</span>
+                              </Link>
+                            </Button>
+                          </PermissionGate>
+                        )}
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              className="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container-high cursor-pointer h-8 w-8"
+                              title="Actions"
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="bg-white border border-outline-variant shadow-md rounded-xl p-1.5 min-w-[160px]">
+                            <PermissionGate module={MODULE_KEYS.ROLE} action="update">
+                              <DropdownMenuItem
+                                onClick={() => openEditModal(item.id)}
+                                className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+                              >
+                                <Pen className="h-3.5 w-3.5" />
+                                <span>Edit Role</span>
+                              </DropdownMenuItem>
+                            </PermissionGate>
+                            {!item.isSystem && (
+                              <PermissionGate module={MODULE_KEYS.ROLE} action="delete">
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  onClick={() => onDelete(item.id, item.name)}
+                                  disabled={isDeleting}
+                                  className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error hover:bg-error-container/20"
+                                >
+                                  <Trash className="h-3.5 w-3.5" />
+                                  <span>Delete</span>
+                                </DropdownMenuItem>
+                              </PermissionGate>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
-                    </TableCell>
-
-                    {/* Actions Dropdown */}
-                    <TableCell className="py-5 group-hover:py-6 px-6 text-right transition-all duration-200 ease-in-out">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            className="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container-high cursor-pointer h-auto w-auto"
-                            title="Actions"
-                          >
-                            <MoreVertical />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-white border border-outline-variant shadow-md rounded-xl p-1.5 min-w-[140px]">
-                          <DropdownMenuItem
-                            onClick={() => openEditModal(item.id)}
-                            className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
-                          >
-                            <Pen className="h-3.5 w-3.5" />
-                            <span>Edit</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            variant="destructive"
-                            onClick={() => onDelete(item.id, item.name)}
-                            disabled={isDeleting}
-                            className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error hover:bg-error-container/20"
-                          >
-                            <Trash className="h-3.5 w-3.5" />
-                            <span>Delete</span>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -275,7 +367,7 @@ export function RoleTable({
             </Table>
           </div>
 
-          {/* Table Footer / Pagination */}
+          {/* Pagination Footer */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-outline-variant bg-surface-container-low px-4 sm:px-6 py-4">
             <div className="flex items-center gap-4 flex-wrap justify-center sm:justify-start">
               <p className="font-body-md text-xs sm:text-sm text-on-surface-variant">
@@ -288,7 +380,7 @@ export function RoleTable({
                     value={String(itemsPerPage)}
                     onValueChange={(val) => onLimitChange(Number(val) || 10)}
                   >
-                    <SelectTrigger className="h-8 rounded-lg border border-outline-variant bg-white px-2.5 font-body-md text-xs outline-hidden focus:ring-2 focus:ring-primary/10 w-auto gap-1">
+                    <SelectTrigger className="h-8 rounded-lg border border-outline-variant bg-white px-2.5 font-body-md text-xs w-auto gap-1">
                       <SelectValue placeholder="Per Page" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border border-outline-variant shadow-md rounded-lg min-w-[80px]">
@@ -317,10 +409,11 @@ export function RoleTable({
                   key={pageNum}
                   variant={currentPage === pageNum ? "default" : "ghost"}
                   onClick={() => onPageChange(pageNum)}
-                  className={`size-8 sm:size-10 rounded-lg font-body-md text-xs sm:text-sm transition-colors ${currentPage === pageNum
-                    ? "bg-primary font-bold text-on-primary hover:bg-primary"
-                    : "hover:bg-surface-container-high text-on-surface"
-                    }`}
+                  className={`size-8 sm:size-10 rounded-lg font-body-md text-xs sm:text-sm transition-colors ${
+                    currentPage === pageNum
+                      ? "bg-primary font-bold text-on-primary hover:bg-primary"
+                      : "hover:bg-surface-container-high text-on-surface"
+                  }`}
                 >
                   {pageNum}
                 </Button>

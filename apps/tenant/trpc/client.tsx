@@ -2,7 +2,7 @@
 
 import "client-only";
 
-import type { AppRouter } from "@workspace/api";
+import type { TenantAppRouter } from "@workspace/api";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import {
   createTRPCContext,
@@ -20,7 +20,7 @@ function getBaseUrl() {
 }
 
 function makeTRPCClient() {
-  return createTRPCClient<AppRouter>({
+  return createTRPCClient<TenantAppRouter>({
     links: [
       httpBatchLink({
         url: `${getBaseUrl()}/api/trpc`,
@@ -30,9 +30,9 @@ function makeTRPCClient() {
   });
 }
 
-const { TRPCProvider } = createTRPCContext<AppRouter>();
+const { TRPCProvider } = createTRPCContext<TenantAppRouter>();
 
-export const trpc = createTRPCOptionsProxy<AppRouter>({
+export const trpc = createTRPCOptionsProxy<TenantAppRouter>({
   client: makeTRPCClient(),
   queryClient: getQueryClient,
 });

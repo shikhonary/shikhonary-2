@@ -8,6 +8,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import type { QuestionBankItem } from "@/modules/question-bank/types"
 import { useQuestionPreviewStore } from "@/modules/question-bank/store/use-question-preview-store"
 import { useQuestionReportStore } from "@/modules/question-bank/store/use-question-report-store"
+import { ProtectedQuestionSurface } from "../../shared/protected-question-surface"
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return ""
@@ -61,7 +62,8 @@ export const DesktopQuestionTable: React.FC<DesktopQuestionTableProps> = ({
   }
 
   return (
-    <div className="overflow-x-auto">
+    <ProtectedQuestionSurface>
+      <div className="overflow-x-auto">
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="border-b border-white/[0.06] bg-white/[0.02] text-[11px] font-semibold text-muted-foreground uppercase tracking-wider font-body">
@@ -190,6 +192,7 @@ export const DesktopQuestionTable: React.FC<DesktopQuestionTableProps> = ({
           })}
         </tbody>
       </table>
-    </div>
+      </div>
+    </ProtectedQuestionSurface>
   )
 }

@@ -24,7 +24,7 @@ export const CreditPlanCard: React.FC<CreditPlanCardProps> = ({
   subscription,
 }) => {
   return (
-    <div className="rounded-2xl sm:rounded-3xl border border-border/70 bg-card p-4 sm:p-5 shadow-2xs space-y-3">
+    <div className="rounded-xl md:rounded-3xl border border-border/70 bg-card p-3.5 md:p-5 shadow-2xs space-y-2.5 md:space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between pb-2 border-b border-border/50">
         <div className="flex items-center gap-2">
@@ -36,17 +36,17 @@ export const CreditPlanCard: React.FC<CreditPlanCardProps> = ({
               প্ল্যান ও ক্রেডিট ওয়ালেট
             </h3>
             <p className="text-[11px] text-muted-foreground font-body">
-              এআই ফিচার ও ব্যালেন্স স্থিতি
+              AI ফিচার ও ব্যালেন্স স্থিতি
             </p>
           </div>
         </div>
       </div>
 
       {/* Credit Balance Box */}
-      <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 dark:bg-amber-500/10 p-3 space-y-1.5">
+      <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 dark:bg-amber-500/10 p-2.5 md:p-3 space-y-1 md:space-y-1.5">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold text-muted-foreground font-solaiman">
-            উপলব্ধ এআই ক্রেডিট
+            উপলব্ধ AI ক্রেডিট
           </span>
           <Button
             asChild
@@ -74,7 +74,7 @@ export const CreditPlanCard: React.FC<CreditPlanCardProps> = ({
       </div>
 
       {/* Subscription Tier Info */}
-      <div className="rounded-xl border border-border/60 p-3 space-y-2 bg-muted/20 text-xs">
+      <div className="rounded-xl border border-border/60 p-2.5 md:p-3 space-y-1.5 md:space-y-2 bg-muted/20 text-xs">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold text-muted-foreground font-solaiman">
             বর্তমান প্যাকেজ

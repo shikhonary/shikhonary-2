@@ -6,11 +6,11 @@ export const listQuestionBankSchema = z.object({
   chapterId: z.string().optional(),
   category: z.string().optional(),
   difficulty: z.string().optional(),
-  search: z.string().optional(),
+  search: z.string().max(120).optional(),
   board: z.string().optional(),
   sort: z.enum(["newest", "oldest"]).optional(),
   page: z.number().int().min(1).optional(),
-  limit: z.number().int().min(1).max(100).optional(),
+  limit: z.number().int().min(1).max(30).optional(),
 })
 
 export type ListQuestionBankInput = z.infer<typeof listQuestionBankSchema>

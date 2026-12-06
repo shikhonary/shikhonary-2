@@ -155,7 +155,7 @@ export const OmrVerifierView: React.FC = () => {
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-bold font-headline tracking-normal text-foreground leading-none">
-                ওএমআর শিট ভেরিফায়ার
+                OMR শিট ভেরিফায়ার
               </h1>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 shrink-0 font-headline">
                 <Sparkles className="w-3 h-3 text-emerald-500" />
@@ -169,7 +169,7 @@ export const OmrVerifierView: React.FC = () => {
               </span>
             </div>
             <p className="mt-1.5 text-xs sm:text-[13px] text-muted-foreground font-body line-clamp-2 sm:line-clamp-1 max-w-2xl">
-              CamScanner PDF/ছবি বা সরাসরি স্মার্ট ক্যামেরা দিয়ে ওএমআর উত্তরপত্র স্ক্যান ও স্বয়ংক্রিয় মূল্যায়ন করুন
+              CamScanner PDF/ছবি বা সরাসরি স্মার্ট ক্যামেরা দিয়ে OMR উত্তরপত্র স্ক্যান ও স্বয়ংক্রিয় মূল্যায়ন করুন
             </p>
           </div>
         </div>
@@ -182,7 +182,7 @@ export const OmrVerifierView: React.FC = () => {
             className="h-10 sm:h-11 px-3 sm:px-4 rounded-xl sm:rounded-2xl border-border bg-card hover:bg-muted text-xs sm:text-sm font-bold font-headline text-foreground cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-w-0"
           >
             <Printer className="w-4 h-4 text-muted-foreground shrink-0" />
-            <span className="truncate">ফাঁকা ওএমআর প্রিন্ট</span>
+            <span className="truncate">ফাঁকা OMR প্রিন্ট</span>
           </Button>
           <Button
             type="button"
@@ -264,7 +264,7 @@ export const OmrVerifierView: React.FC = () => {
         <>
           {/* ── KPI Stats Cards (Matching QuestionPaperStatsCards) ── */}
       {activeSession && (
-        <section aria-label="ওএমআর পরিসংখ্যান" className="print:hidden">
+        <section aria-label="OMR পরিসংখ্যান" className="print:hidden">
           <div className="grid grid-cols-2 gap-2 sm:hidden">
             {kpiCards.map((card, idx) => {
               const Icon = card.icon;
@@ -374,7 +374,8 @@ export const OmrVerifierView: React.FC = () => {
               className="h-9 px-3 rounded-xl text-destructive hover:text-destructive hover:bg-destructive/10 text-xs font-headline gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>সেশন মুছুন</span>
+              <span className="md:hidden">সেশন ডিলিট</span>
+              <span className="hidden md:inline">সেশন মুছুন</span>
             </Button>
           </div>
         )}

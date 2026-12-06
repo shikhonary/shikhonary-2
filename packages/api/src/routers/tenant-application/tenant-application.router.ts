@@ -1,8 +1,9 @@
 import { z } from "zod"
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
 import {
   createTRPCRouter,
   protectedProcedure,
-  superAdminProcedure,
+  rbacProcedure,
   rateLimitMiddleware,
 } from "../../trpc"
 import { db } from "@workspace/db/main"
@@ -39,21 +40,23 @@ export const tenantApplicationRouter = createTRPCRouter({
     getMyTenantApplication(db, ctx.session.user.id)
   ),
 
-  /** Super Admin: List all tenant onboarding applications */
-  list: superAdminProcedure
+  /** Admin: List all tenant onboarding applications */
+  list: rbacProcedure(MODULE_KEYS.TENANT_APPLICATION, ACTIONS.READ)
     .input(listTenantApplicationsSchema)
     .query(({ ctx, input }) => listTenantApplications(ctx.db, input)),
 
-  /** Super Admin: Get stats (total, pending, approved, rejected) */
-  stats: superAdminProcedure.query(({ ctx }) => getTenantApplicationStats(ctx.db)),
+  /** Admin: Get stats (total, pending, approved, rejected) */
+  stats: rbacProcedure(MODULE_KEYS.TENANT_APPLICATION, ACTIONS.READ).query(({ ctx }) =>
+    getTenantApplicationStats(ctx.db),
+  ),
 
-  /** Super Admin: Get single application details */
-  byId: superAdminProcedure
+  /** Admin: Get single application details */
+  byId: rbacProcedure(MODULE_KEYS.TENANT_APPLICATION, ACTIONS.READ)
     .input(z.object({ id: z.string().min(1) }))
     .query(({ ctx, input }) => getTenantApplicationById(ctx.db, input.id)),
 
-  /** Super Admin: Reject application with reason */
-  reject: superAdminProcedure
+  /** Admin: Reject application with reason */
+  reject: rbacProcedure(MODULE_KEYS.TENANT_APPLICATION, ACTIONS.MANAGE)
     .input(rejectTenantApplicationSchema)
     .mutation(({ ctx, input }) =>
       rejectTenantApplication(ctx.db, ctx.session.user.id, input)

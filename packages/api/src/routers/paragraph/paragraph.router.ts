@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createParagraphSchema,
   deleteParagraphSchema,
@@ -28,52 +29,54 @@ import {
   assignParagraphReport,
 } from "./paragraph.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const paragraphRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listParagraphsSchema)
     .query(({ ctx, input }) => listParagraphs(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(paragraphStatsSchema.optional())
     .query(({ ctx, input }) => getParagraphStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getParagraphSchema)
     .query(({ ctx, input }) => getParagraphById(ctx.db, input)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(paragraphBoardYearsSchema.optional())
     .query(({ ctx, input }) => getBoardYears(ctx.db, input ?? {})),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createParagraphSchema)
     .mutation(({ ctx, input }) => createParagraph(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateParagraphSchema)
     .mutation(({ ctx, input }) => updateParagraph(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteParagraphSchema)
     .mutation(({ ctx, input }) => deleteParagraph(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteParagraphsSchema)
     .mutation(({ ctx, input }) => bulkDeleteParagraphs(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleParagraphActiveSchema)
     .mutation(({ ctx, input }) => toggleParagraphActive(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importParagraphsSchema)
     .mutation(({ ctx, input }) => importParagraphs(ctx.db, input)),
 
-  resolveReport: superAdminProcedure
+  resolveReport: qRbac.report
     .input(resolveParagraphReportSchema)
     .mutation(({ ctx, input }) => resolveParagraphReport(ctx.db, input, ctx.session?.user?.id)),
 
-  assignReport: superAdminProcedure
+  assignReport: qRbac.report
     .input(assignParagraphReportSchema)
     .mutation(({ ctx, input }) => assignParagraphReport(ctx.db, input, ctx.session?.user?.id)),
 })

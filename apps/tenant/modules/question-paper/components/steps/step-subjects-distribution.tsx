@@ -45,6 +45,7 @@ export function StepSubjectsDistribution({
   const [selectedSubjectId, setSelectedSubjectId] = useState("")
   const [expandedSubject, setExpandedSubject] = useState<string | null>(null)
   const [showAutoFillToast, setShowAutoFillToast] = useState(false)
+  const [isAttemptEdited, setIsAttemptEdited] = useState(false)
 
   // Distribution form state per subject
   const [distForm, setDistForm] = useState<{
@@ -61,6 +62,7 @@ export function StepSubjectsDistribution({
 
   const resetDistForm = () => {
     setDistForm({ questionTypeId: "", marksPerQuestion: "", questionCount: "", questionsToAttempt: "" })
+    setIsAttemptEdited(false)
   }
 
   // Auto-expand first subject if none is expanded
@@ -448,6 +450,7 @@ export function StepSubjectsDistribution({
       questionCount: isSingle ? "1" : "",
       questionsToAttempt: isSingle ? "1" : "",
     })
+    setIsAttemptEdited(false)
 
     if (preset?.mark) {
       setShowAutoFillToast(true)
@@ -611,29 +614,29 @@ export function StepSubjectsDistribution({
   }
 
   return (
-    <Card className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-0 shadow-xs ring-0">
-      <CardHeader className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-5 sm:p-6 flex flex-row items-center gap-3 sm:gap-4">
-        <div className="flex size-11 items-center justify-center rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary shrink-0">
-          <BookOpen className="h-5 w-5 sm:h-6 sm:w-6" />
+    <Card className="overflow-hidden rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-0 shadow-xs ring-0">
+      <CardHeader className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-3.5 md:p-6 flex flex-row items-center gap-2.5 md:gap-4">
+        <div className="flex size-9 md:size-11 items-center justify-center rounded-lg md:rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary shrink-0">
+          <BookOpen className="h-4 w-4 md:h-6 md:w-6" />
         </div>
-        <div className="flex-1">
-          <CardTitle className="font-headline text-base sm:text-lg font-bold text-foreground normal-case tracking-normal">
+        <div className="flex-1 min-w-0">
+          <CardTitle className="font-headline text-sm md:text-lg font-bold text-foreground normal-case tracking-normal">
             বিষয় ও নম্বর বণ্টন
           </CardTitle>
-          <p className="text-xs text-muted-foreground mt-0.5 font-body">
+          <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5 font-body">
             বিষয় যোগ করুন এবং প্রতিটি বিষয়ে প্রশ্নের ধরণ অনুযায়ী নম্বর বণ্টন নির্ধারণ করুন
           </p>
         </div>
         {grandTotal > 0 && (
-          <Badge className="bg-indigo-600 text-white px-3 py-1.5 text-xs sm:text-sm font-bold rounded-xl shrink-0 font-solaiman shadow-xs">
+          <Badge className="bg-indigo-600 text-white px-2.5 md:px-3 py-1 md:py-1.5 text-xs sm:text-sm font-bold rounded-lg md:rounded-xl shrink-0 font-solaiman shadow-xs">
             মোট: {grandTotal} নম্বর
           </Badge>
         )}
       </CardHeader>
-      <CardContent className="p-5 sm:p-6 space-y-6 font-body">
-        <div className="flex items-start gap-2.5 rounded-xl border border-indigo-200/60 dark:border-indigo-800/40 bg-indigo-50/50 dark:bg-indigo-950/20 p-3.5 text-foreground font-body">
-          <Info className="h-4 w-4 text-indigo-600 dark:text-indigo-400 mt-0.5 shrink-0" />
-          <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+      <CardContent className="p-3.5 md:p-6 space-y-3.5 md:space-y-6 font-body">
+        <div className="flex items-start gap-2 md:gap-2.5 rounded-lg md:rounded-xl border border-indigo-200/60 dark:border-indigo-800/40 bg-indigo-50/50 dark:bg-indigo-950/20 p-2.5 md:p-3.5 text-foreground font-body">
+          <Info className="h-3.5 w-3.5 md:h-4 md:w-4 text-indigo-600 dark:text-indigo-400 mt-0.5 shrink-0" />
+          <p className="text-[11px] md:text-xs leading-relaxed text-slate-700 dark:text-slate-300">
             এই ধাপে পরীক্ষার জন্য এক বা একাধিক বিষয় যোগ করতে পারবেন। বিষয় যোগ করার পর তার কার্ডটি উন্মুক্ত করে নির্দিষ্ট প্রশ্নের ধরণ সিলেক্ট করলে পূর্বনির্ধারিত নম্বর ও সংখ্যা ফর্মে বসে যাবে।
           </p>
         </div>
@@ -644,10 +647,10 @@ export function StepSubjectsDistribution({
         )}
 
         {/* Add Subject */}
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-2 md:gap-3">
           <div className="flex-1">
             <Select value={selectedSubjectId} onValueChange={setSelectedSubjectId}>
-              <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2.5 px-4 font-body text-xs sm:text-sm transition-all focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 h-11 justify-between">
+              <SelectTrigger className="w-full rounded-lg md:rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] py-2 px-3 md:px-4 font-body text-xs sm:text-sm transition-all focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 h-9 md:h-11 justify-between">
                 <SelectValue placeholder={data.classId ? "বিষয় নির্বাচন করুন" : "প্রথমে শ্রেণী নির্বাচন করুন"} />
               </SelectTrigger>
               <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl font-body">
@@ -674,7 +677,7 @@ export function StepSubjectsDistribution({
             type="button"
             onClick={handleAddSubject}
             disabled={!selectedSubjectId}
-            className="flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-5 h-11 transition-all active:scale-95 disabled:opacity-50 cursor-pointer shadow-xs font-headline shrink-0"
+            className="flex items-center gap-1.5 md:gap-2 rounded-lg md:rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-4 md:px-5 h-9 md:h-11 transition-all active:scale-95 disabled:opacity-50 cursor-pointer shadow-xs font-headline shrink-0"
           >
             <Plus className="h-4 w-4" />
             <span>বিষয় যোগ করুন</span>
@@ -693,7 +696,7 @@ export function StepSubjectsDistribution({
 
         {/* Subject Cards */}
         {data.subjects.length > 0 && (
-          <div className="space-y-4 border-t border-slate-200/80 dark:border-white/[0.08] pt-6">
+          <div className="space-y-2.5 md:space-y-4 border-t border-slate-200/80 dark:border-white/[0.08] pt-3.5 md:pt-6">
             {data.subjects.map((subject, sIdx) => {
               const subjectTotal = getSubjectTotal(subject)
               const isExpanded = expandedSubject === subject.tempId
@@ -702,7 +705,7 @@ export function StepSubjectsDistribution({
               return (
                 <div
                   key={subject.tempId}
-                  className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card overflow-hidden shadow-2xs"
+                  className="rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card overflow-hidden shadow-2xs"
                 >
                   {/* Subject header */}
                   <button
@@ -711,9 +714,9 @@ export function StepSubjectsDistribution({
                       setExpandedSubject(isExpanded ? null : subject.tempId)
                       resetDistForm()
                     }}
-                    className="w-full flex items-center gap-3 p-4 hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 md:gap-3 p-3 md:p-4 hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer"
                   >
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-50 dark:bg-primary/10 text-indigo-600 dark:text-primary text-xs font-bold shrink-0 font-solaiman">
+                    <span className="flex size-7 md:size-8 items-center justify-center rounded-lg md:rounded-xl bg-indigo-50 dark:bg-primary/10 text-indigo-600 dark:text-primary text-xs font-bold shrink-0 font-solaiman">
                       {toBengaliNumber(sIdx + 1)}
                     </span>
                     <span className="flex-1 text-left font-bold text-sm text-foreground font-headline">
@@ -730,7 +733,7 @@ export function StepSubjectsDistribution({
                   </button>
 
                   {isExpanded && (
-                    <div className="border-t border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 space-y-4 bg-slate-50/30 dark:bg-white/[0.01]">
+                    <div className="border-t border-slate-200/80 dark:border-white/[0.08] p-3 md:p-5 space-y-3 md:space-y-4 bg-slate-50/30 dark:bg-white/[0.01]">
                       {/* Distribution error */}
                       {distError && (
                         <p className="text-xs text-rose-600 dark:text-rose-400 font-body">{distError}</p>
@@ -788,7 +791,7 @@ export function StepSubjectsDistribution({
                                 return (
                                   <div
                                     key={dist.tempId}
-                                    className="p-3 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-card shadow-2xs space-y-2"
+                                    className="p-2.5 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-card shadow-2xs space-y-1.5"
                                   >
                                     <div className="flex items-start justify-between gap-2">
                                       <div>
@@ -887,7 +890,7 @@ export function StepSubjectsDistribution({
                       })()}
 
                       {/* Add distribution form */}
-                      <div className="rounded-xl border border-dashed border-indigo-200 dark:border-indigo-800/50 p-3.5 sm:p-4 space-y-3 bg-indigo-50/30 dark:bg-indigo-950/10">
+                      <div className="rounded-xl border border-dashed border-indigo-200 dark:border-indigo-800/50 p-2.5 md:p-4 space-y-2 md:space-y-3 bg-indigo-50/30 dark:bg-indigo-950/10">
                         <div className="flex items-center gap-2">
                           <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300 font-headline">
                             {isExpandedSubjectEnglish ? "Add New Question Type & Marks Distribution" : "নতুন প্রশ্নের ধরন ও মানবণ্টন যোগ করুন"}
@@ -919,13 +922,13 @@ export function StepSubjectsDistribution({
                           </div>
                         )}
 
-                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 md:gap-3">
                           <div className="sm:col-span-1">
                             <label className="text-[11px] font-semibold text-muted-foreground font-body mb-1 block">
                               {isExpandedSubjectEnglish ? "Question Type *" : "প্রশ্নের ধরন *"}
                             </label>
                             <Select value={distForm.questionTypeId} onValueChange={handleQuestionTypeChange}>
-                              <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card py-2 px-3 font-body text-xs h-10 justify-between">
+                              <SelectTrigger className="w-full rounded-lg md:rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card py-1.5 md:py-2 px-3 font-body text-xs h-9 md:h-10 justify-between">
                                 <SelectValue placeholder={isExpandedSubjectEnglish ? "Select Type" : "ধরন নির্বাচন করুন"} />
                               </SelectTrigger>
                               <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl font-body">
@@ -985,7 +988,7 @@ export function StepSubjectsDistribution({
                                 placeholder={isExpandedSubjectEnglish ? "1" : "১"}
                                 min={0.5}
                                 step={0.5}
-                                className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] py-2 px-3 font-body text-xs text-foreground bg-card focus:border-indigo-500/50 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-10"
+                                className="w-full rounded-lg md:rounded-xl border border-slate-200 dark:border-white/[0.08] py-1.5 md:py-2 px-2.5 md:px-3 font-body text-xs text-foreground bg-card focus:border-indigo-500/50 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-9 md:h-10"
                               />
                             </div>
                             {(() => {
@@ -1003,11 +1006,18 @@ export function StepSubjectsDistribution({
                                       inputMode="numeric"
                                       disabled={isCurrentSingle}
                                       value={isCurrentSingle ? "1" : distForm.questionCount}
-                                      onChange={(e) => setDistForm((p) => ({ ...p, questionCount: e.target.value }))}
+                                      onChange={(e) => {
+                                        const nextCount = e.target.value
+                                        setDistForm((p) => ({
+                                          ...p,
+                                          questionCount: nextCount,
+                                          questionsToAttempt: !isAttemptEdited ? nextCount : p.questionsToAttempt,
+                                        }))
+                                      }}
                                       onBlur={handleQuestionCountBlur}
                                       placeholder={isCurrentSingle ? "1" : (isExpandedSubjectEnglish ? "e.g. 10" : "উদা: ১০")}
                                       min={1}
-                                      className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] py-2 px-3 font-body text-xs text-foreground bg-card focus:border-indigo-500/50 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-10 disabled:opacity-80 disabled:bg-slate-100 dark:disabled:bg-slate-900"
+                                      className="w-full rounded-lg md:rounded-xl border border-slate-200 dark:border-white/[0.08] py-1.5 md:py-2 px-2.5 md:px-3 font-body text-xs text-foreground bg-card focus:border-indigo-500/50 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-9 md:h-10 disabled:opacity-80 disabled:bg-slate-100 dark:disabled:bg-slate-900"
                                     />
                                     {isCurrentSingle && (
                                       <span className="text-[10px] text-amber-600 dark:text-amber-400 font-body mt-1 block">
@@ -1034,11 +1044,15 @@ export function StepSubjectsDistribution({
                                       inputMode="numeric"
                                       disabled={isCurrentSingle}
                                       value={isCurrentSingle ? "1" : distForm.questionsToAttempt}
-                                      onChange={(e) => setDistForm((p) => ({ ...p, questionsToAttempt: e.target.value }))}
+                                      onChange={(e) => {
+                                        const nextAttempt = e.target.value
+                                        setIsAttemptEdited(true)
+                                        setDistForm((p) => ({ ...p, questionsToAttempt: nextAttempt }))
+                                      }}
                                       onBlur={handleQuestionsToAttemptBlur}
                                       placeholder={isCurrentSingle ? "1" : (isExpandedSubjectEnglish ? "All" : "সকল")}
                                       min={1}
-                                      className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] py-2 px-3 font-body text-xs text-foreground bg-card focus:border-indigo-500/50 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-10 disabled:opacity-80 disabled:bg-slate-100 dark:disabled:bg-slate-900"
+                                      className="w-full rounded-lg md:rounded-xl border border-slate-200 dark:border-white/[0.08] py-1.5 md:py-2 px-2.5 md:px-3 font-body text-xs text-foreground bg-card focus:border-indigo-500/50 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-9 md:h-10 disabled:opacity-80 disabled:bg-slate-100 dark:disabled:bg-slate-900"
                                     />
                                     {isCurrentSingle && (
                                       <span className="text-[10px] text-amber-600 dark:text-amber-400 font-body mt-1 block">
@@ -1153,15 +1167,15 @@ export function StepSubjectsDistribution({
                       </div>
 
                       {/* Subject actions */}
-                      <div className="flex items-center justify-between pt-1">
+                      <div className="flex items-center justify-between gap-2 pt-1">
                         {filteredQuestionTypes.length > 0 ? (
                           <Button
                             type="button"
                             variant="outline"
                             onClick={() => handleLoadStructureDistributions(subject.tempId)}
-                            className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800/40 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 rounded-xl px-3 py-1.5 cursor-pointer h-auto font-headline font-semibold"
+                            className="flex items-center gap-1 md:gap-1.5 text-[11px] md:text-xs text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800/40 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 rounded-xl px-2.5 md:px-3 py-1.5 cursor-pointer h-auto font-headline font-semibold whitespace-nowrap"
                           >
-                            <Sparkles className="h-3.5 w-3.5" />
+                            <Sparkles className="h-3.5 w-3.5 shrink-0" />
                             <span>{isExpandedSubjectEnglish ? "Reload Subject Structure" : "প্রমিত মানবণ্টন রিলোড"}</span>
                           </Button>
                         ) : <div />}
@@ -1169,10 +1183,19 @@ export function StepSubjectsDistribution({
                           type="button"
                           variant="ghost"
                           onClick={() => handleRemoveSubject(subject.tempId)}
-                          className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs rounded-xl px-3 py-1.5 cursor-pointer h-auto font-headline font-semibold"
+                          className="flex items-center gap-1 md:gap-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-[11px] md:text-xs rounded-xl px-2.5 md:px-3 py-1.5 cursor-pointer h-auto font-headline font-semibold whitespace-nowrap"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          <span>{isExpandedSubjectEnglish ? "Delete Subject" : "বিষয় ডিলিট করুন"}</span>
+                          <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                          <span>
+                            {isExpandedSubjectEnglish ? (
+                              "Delete Subject"
+                            ) : (
+                              <>
+                                <span className="md:hidden">বিষয় ডিলিট</span>
+                                <span className="hidden md:inline">বিষয় ডিলিট করুন</span>
+                              </>
+                            )}
+                          </span>
                         </Button>
                       </div>
                     </div>
@@ -1185,7 +1208,7 @@ export function StepSubjectsDistribution({
 
         {/* Grand Total with Marks Balance */}
         {data.subjects.length > 0 && (
-          <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-800/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 sm:p-5 font-headline shadow-2xs space-y-2">
+          <div className="rounded-xl md:rounded-2xl border border-indigo-200/80 dark:border-indigo-800/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 md:p-5 font-headline shadow-2xs space-y-1.5 md:space-y-2">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-sm font-bold text-foreground">সর্বমোট পরীক্ষার নম্বর</span>

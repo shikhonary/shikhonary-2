@@ -2,6 +2,15 @@ import type { PrismaClient } from "@workspace/db/main"
 import type { TenantPrismaClient } from "@workspace/db/tenant"
 import { QUESTION_TYPES, QUESTION_TYPE_CODES, normalizeQuestionTypeName } from "@workspace/utils"
 import type { GetAvailableQuestionsInput } from "../question-paper.schema"
+import {
+  enforcePaginationDepth,
+  hasActivePaidSubscription,
+  sanitizeQuestionForTenant,
+  trackQuestionAccessAnomaly,
+} from "../../../utils/anti-scrape"
+
+const FILTER_CACHE_TTL_MS = 5 * 60_000
+const filterFacetCache = new Map<string, { data: any[]; expiresAt: number }>()
 
 export type CategoryQueryConfig = {
   model: string
@@ -462,6 +471,22 @@ export async function getAvailableQuestions(
   const ownership = input.ownership || "ALL"
 
   const sortOrder: "asc" | "desc" = sort === "oldest" ? "asc" : "desc"
+  const resolvedPage = page && page > 0 ? page : 1
+  const hasNarrowingFilter = Boolean(
+    (chapterId && chapterId !== "all" && chapterId !== "All") ||
+      (board && board !== "all" && board !== "All") ||
+      (source && source !== "all" && source !== "All") ||
+      (search && search.trim().length > 0),
+  )
+
+  enforcePaginationDepth({ page: resolvedPage, hasNarrowingFilter })
+  await trackQuestionAccessAnomaly(db, {
+    tenantId,
+    userId: actorId,
+    page: resolvedPage,
+    category: category || "MCQ",
+    hasSearchFilter: hasNarrowingFilter,
+  })
 
   // 1. Build exclusion set and resolve category in parallel
   const exclusionPromise = excludePaperId
@@ -706,8 +731,7 @@ export async function getAvailableQuestions(
   where.AND = andClauses
 
   // 5. Execute query using the config model
-  const resolvedPage = page && page > 0 ? page : 1
-  const resolvedLimit = limit && limit > 0 ? limit : 20
+  const resolvedLimit = Math.min(limit && limit > 0 ? limit : 20, 30)
   const skip = (resolvedPage - 1) * resolvedLimit
 
   const model = (db as any)[config.model]
@@ -761,21 +785,31 @@ export async function getAvailableQuestions(
     })
   }
 
-  // 6. Enrich with isAssigned flag and return pagination metadata
+  // 6. Enrich with isAssigned flag, strip unsubscribed answers, and return pagination metadata
+  const hasPaidSubscription = await hasActivePaidSubscription(db, tenantId)
   const excludedSet = excludedIds.get(config.excludedIdField) || new Set()
   const totalPages = Math.max(1, Math.ceil(totalItems / resolvedLimit))
 
   return {
     category: effectiveCategory,
-    items: items.map((item: any) => ({
-      ...item,
-      chapter: item.academicChapter || item.chapter,
-      chapterId: item.academicChapterId || item.chapterId,
-      isAssigned: excludedSet.has(item.id),
-      assignedSubQuestionIds: seenCompAssignedSubQuestions.has(item.id)
-        ? Array.from(seenCompAssignedSubQuestions.get(item.id)!)
-        : [],
-    })),
+    items: items.map((item: any) =>
+      sanitizeQuestionForTenant(
+        {
+          ...item,
+          chapter: item.academicChapter || item.chapter,
+          chapterId: item.academicChapterId || item.chapterId,
+          isAssigned: excludedSet.has(item.id),
+          assignedSubQuestionIds: seenCompAssignedSubQuestions.has(item.id)
+            ? Array.from(seenCompAssignedSubQuestions.get(item.id)!)
+            : [],
+        },
+        {
+          hasPaidSubscription,
+          tenantId,
+          userId: actorId,
+        },
+      ),
+    ),
     totalItems,
     page: resolvedPage,
     limit: resolvedLimit,
@@ -832,6 +866,12 @@ export async function getAvailableBoardYears(
   const modelDelegate = (db as any)[modelName]
   if (!modelDelegate) return []
 
+  const cacheKey = `board:${tenantId ?? "global"}:${input.subjectId}:${input.chapterId ?? "all"}:${input.questionTypeId ?? "all"}:${effectiveCategory}`
+  const cached = filterFacetCache.get(cacheKey)
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data
+  }
+
   try {
     const records = await modelDelegate.findMany({
       where,
@@ -850,12 +890,17 @@ export async function getAvailableBoardYears(
       }
     }
 
-    return Array.from(countMap.entries())
+    const result = Array.from(countMap.entries())
       .sort((a, b) => b[1] - a[1])
       .map(([rawRef, count]) => ({
         rawRef,
         count,
       }))
+    filterFacetCache.set(cacheKey, {
+      data: result,
+      expiresAt: Date.now() + FILTER_CACHE_TTL_MS,
+    })
+    return result
   } catch {
     return []
   }
@@ -909,6 +954,12 @@ export async function getAvailableSources(
   const modelDelegate = (db as any)[modelName]
   if (!modelDelegate) return []
 
+  const cacheKey = `source:${tenantId ?? "global"}:${input.subjectId}:${input.chapterId ?? "all"}:${input.questionTypeId ?? "all"}:${effectiveCategory}`
+  const cached = filterFacetCache.get(cacheKey)
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data
+  }
+
   try {
     const records = await modelDelegate.findMany({
       where,
@@ -922,12 +973,17 @@ export async function getAvailableSources(
       countMap.set(trimmed, (countMap.get(trimmed) || 0) + 1)
     }
 
-    return Array.from(countMap.entries())
+    const result = Array.from(countMap.entries())
       .sort((a, b) => b[1] - a[1])
       .map(([rawSource, count]) => ({
         rawSource,
         count,
       }))
+    filterFacetCache.set(cacheKey, {
+      data: result,
+      expiresAt: Date.now() + FILTER_CACHE_TTL_MS,
+    })
+    return result
   } catch {
     return []
   }

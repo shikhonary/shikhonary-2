@@ -201,7 +201,7 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
             <button
               type="button"
               onClick={handleOpenReport}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium font-headline transition-all cursor-pointer text-muted-foreground/75 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-transparent hover:border-rose-200 dark:hover:border-rose-900/40 active:scale-95"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium font-headline transition-all cursor-pointer bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/40 text-rose-600 dark:text-rose-400 md:bg-transparent md:border-transparent md:text-muted-foreground/75 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-200 dark:hover:border-rose-900/40 active:scale-95"
               title="প্রশ্নে ত্রুটি রিপোর্ট করুন"
             >
               <Flag className="w-3.5 h-3.5 text-rose-500/80" />

@@ -237,31 +237,31 @@ export const ResourcePricingView: React.FC = () => {
                 <span>স্বচ্ছ ইউনিট ক্রেডিট রেট • কোনো লুকানো চার্জ নেই</span>
               </span>
             </div>
-            <p className="mt-1.5 text-xs sm:text-[13px] text-muted-foreground font-body line-clamp-1 max-w-2xl">
-              প্রশ্নব্যাংক ও এআই প্রশ্ন তৈরির প্রতিটি প্রশ্ন প্রকারের জন্য নির্ধারিত ইউনিট ক্রেডিট রেট এবং প্রশ্নপত্রের আনুমানিক ক্রেডিট খরচ হিসাব করুন।
+            <p className="mt-1.5 text-xs sm:text-[13px] text-muted-foreground font-body md:line-clamp-1 max-w-2xl">
+              প্রশ্নব্যাংক ও AI প্রশ্ন তৈরির প্রতিটি প্রশ্ন প্রকারের জন্য নির্ধারিত ইউনিট ক্রেডিট রেট এবং প্রশ্নপত্রের আনুমানিক ক্রেডিট খরচ হিসাব করুন।
             </p>
           </div>
         </div>
 
         {/* Action Buttons Toolbar */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2 md:gap-3 shrink-0 w-full md:w-auto flex-nowrap md:flex-wrap">
           <Button
             variant="outline"
             asChild
-            className="h-11 px-4 rounded-2xl border-border bg-card hover:bg-muted text-xs sm:text-sm font-bold font-headline text-foreground cursor-pointer flex items-center gap-2"
+            className="flex-1 md:flex-none h-10 md:h-11 px-2.5 md:px-4 rounded-xl md:rounded-2xl border-border bg-card hover:bg-muted text-xs md:text-sm font-bold font-headline text-foreground cursor-pointer flex items-center justify-center gap-1.5 md:gap-2 min-w-0"
           >
             <Link href="/credits" title="ক্রেডিট হিস্ট্রি ও বিস্তারিত">
-              <TrendingUp className="w-4 h-4 text-primary" />
-              <span>ক্রেডিট হিস্ট্রি</span>
+              <TrendingUp className="w-3.5 h-3.5 md:w-4 md:h-4 text-primary shrink-0" />
+              <span className="truncate">ক্রেডিট হিস্ট্রি</span>
             </Link>
           </Button>
 
           <Button
             onClick={() => setIsRechargeModalOpen(true)}
-            className="group relative h-11 px-5 rounded-2xl bg-primary hover:bg-primary/95 text-white font-bold text-sm shadow-md shadow-primary/25 transition-all active:scale-95 cursor-pointer flex items-center gap-2"
+            className="flex-1 md:flex-none group relative h-10 md:h-11 px-2.5 md:px-5 rounded-xl md:rounded-2xl bg-primary hover:bg-primary/95 text-white font-bold text-xs md:text-sm shadow-md shadow-primary/25 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 md:gap-2 min-w-0"
           >
-            <Coins className="w-4 h-4" />
-            <span>ক্রেডিট রিচার্জ করুন</span>
+            <Coins className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
+            <span className="truncate">ক্রেডিট রিচার্জ করুন</span>
           </Button>
         </div>
       </header>
@@ -856,14 +856,14 @@ export const ResourcePricingView: React.FC = () => {
               <div className="flex items-start gap-2.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <span className="text-muted-foreground">
-                  <strong className="text-foreground font-headline">বোনাস ক্রেডিট:</strong> বড় রিচার্জ প্যাকেজ ক্রয়ে সর্বোচ্চ ৩৫% পর্যন্ত বোনাস ক্রেডিট যুক্ত থাকে।
+                  <strong className="text-foreground font-headline">বোনাস ক্রেডিট:</strong> বড় রিচার্জ প্যাকেজ ক্রয়ে সর্বোচ্চ ২৪% পর্যন্ত বোনাস ক্রেডিট যুক্ত থাকে।
                 </span>
               </div>
 
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
                 <span className="text-muted-foreground">
-                  <strong className="text-foreground font-headline">কোনো লুকানো চার্জ নেই:</strong> প্রশ্নপত্র তৈরি, সমাধানপত্র বা ওএমআর ডাউনলোডে কোনো অতিরিক্ত ফি নেই।
+                  <strong className="text-foreground font-headline">কোনো লুকানো চার্জ নেই:</strong> প্রশ্নপত্র, সমাধানপত্র বা OMR ডাউনলোড ও রিস্ক্যানে কোনো লুকানো বা অতিরিক্ত চার্জ নেই।
                 </span>
               </div>
             </div>

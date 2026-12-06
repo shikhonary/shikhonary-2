@@ -304,4 +304,5 @@ export const MCQ_TYPE_OPTIONS = [
 ] as const
 
 export * from "./question-type"
+export * from "./rbac"
 

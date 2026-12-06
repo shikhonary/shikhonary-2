@@ -156,7 +156,7 @@ export const BUILDER_TIPS: BuilderTipItem[] = [
     categoryBadgeClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
     icon: ScanLine,
     title: "স্বয়ংক্রিয় OMR শিট জেনারেশন",
-    advice: "নৈর্ব্যক্তিক পরীক্ষার জন্য আলাদা ওএমআর তৈরির প্রয়োজন নেই; প্রশ্নপত্রের সাথেই স্বয়ংক্রিয়ভাবে ২, ৩ বা ৪ কলামের ওএমআর শিট যুক্ত করা যায়।",
+    advice: "নৈর্ব্যক্তিক পরীক্ষার জন্য আলাদা OMR তৈরির প্রয়োজন নেই; প্রশ্নপত্রের সাথেই স্বয়ংক্রিয়ভাবে ২, ৩ বা ৪ কলামের OMR শিট যুক্ত করা যায়।",
     actionPath: "সাইডবার 'প্রশ্ন/OMR' > 'OMR শিট যুক্ত করুন' টগল অন করুন",
   },
   {

@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createDanBamMilkoronSchema,
   deleteDanBamMilkoronSchema,
@@ -20,36 +21,38 @@ import {
   getDanBamMilkoronStats,
 } from "./dan-bam-milkoron.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const danBamMilkoronRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listDanBamMilkoronSchema)
     .query(({ ctx, input }) => listDanBamMilkoron(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(danBamMilkoronStatsSchema.optional())
     .query(({ ctx, input }) => getDanBamMilkoronStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getDanBamMilkoronSchema)
     .query(({ ctx, input }) => getDanBamMilkoronById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createDanBamMilkoronSchema)
     .mutation(({ ctx, input }) => createDanBamMilkoron(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateDanBamMilkoronSchema)
     .mutation(({ ctx, input }) => updateDanBamMilkoron(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteDanBamMilkoronSchema)
     .mutation(({ ctx, input }) => deleteDanBamMilkoron(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteDanBamMilkoronSchema)
     .mutation(({ ctx, input }) => bulkDeleteDanBamMilkoron(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importDanBamMilkoronSchema)
     .mutation(({ ctx, input }) => importDanBamMilkoron(ctx.db, input, ctx.session?.user?.id)),
 })

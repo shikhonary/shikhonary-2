@@ -49,33 +49,33 @@ export function StepReview({ data, onGoToStep }: StepReviewProps) {
   const grandTotal = data.subjects.reduce((sum, s) => sum + getSubjectTotal(s), 0)
 
   return (
-    <Card className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-0 shadow-xs ring-0">
-      <CardHeader className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-5 sm:p-6 flex flex-row items-center gap-3 sm:gap-4">
-        <div className="flex size-11 items-center justify-center rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary shrink-0">
-          <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6" />
+    <Card className="overflow-hidden rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-0 shadow-xs ring-0">
+      <CardHeader className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-3.5 md:p-6 flex flex-row items-center gap-2.5 md:gap-4">
+        <div className="flex size-9 md:size-11 items-center justify-center rounded-lg md:rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary shrink-0">
+          <CheckCircle2 className="h-4 w-4 md:h-6 md:w-6" />
         </div>
-        <div className="flex-1">
-          <CardTitle className="font-headline text-base sm:text-lg font-bold text-foreground normal-case tracking-normal">
+        <div className="flex-1 min-w-0">
+          <CardTitle className="font-headline text-sm md:text-lg font-bold text-foreground normal-case tracking-normal">
             চূড়ান্ত পর্যালোচনা
           </CardTitle>
-          <p className="text-xs text-muted-foreground mt-0.5 font-body">
+          <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5 font-body">
             সকল তথ্য ও নম্বর বণ্টন যাচাই করে প্রশ্নপত্র তৈরি সম্পন্ন করুন
           </p>
         </div>
         {grandTotal > 0 && (
-          <Badge className="bg-indigo-600 text-white px-3 py-1.5 text-xs sm:text-sm font-bold rounded-xl shrink-0 font-solaiman shadow-xs">
+          <Badge className="bg-indigo-600 text-white px-2.5 md:px-3 py-1 md:py-1.5 text-xs sm:text-sm font-bold rounded-lg md:rounded-xl shrink-0 font-solaiman shadow-xs">
             মোট: {toBengaliNumber(grandTotal)} নম্বর
           </Badge>
         )}
       </CardHeader>
-      <CardContent className="p-5 sm:p-6 space-y-6 font-body">
+      <CardContent className="p-3.5 md:p-6 space-y-3.5 md:space-y-6 font-body">
         {/* Basic Info */}
         <ReviewSection
           icon={<FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />}
           title="প্রাথমিক তথ্য"
           onEdit={() => onGoToStep(0)}
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 md:gap-y-3">
             <ReviewField label="পরীক্ষার নাম" value={data.examName} />
             <ReviewField label="শ্রেণি" value={data.className} />
             <ReviewField label="পরীক্ষার সময়" value={formatDurationBn(data.timeInMinutes)} />
@@ -88,7 +88,7 @@ export function StepReview({ data, onGoToStep }: StepReviewProps) {
           title={`বিষয় ও মানবণ্টন (${toBengaliNumber(data.subjects.length)}টি বিষয়)`}
           onEdit={() => onGoToStep(1)}
         >
-          <div className="space-y-4">
+          <div className="space-y-2.5 md:space-y-4">
             {data.subjects.map((subject) => {
               const subTotal = getSubjectTotal(subject)
               const isSubEng = isResourceEnglish({
@@ -96,7 +96,7 @@ export function StepReview({ data, onGoToStep }: StepReviewProps) {
               })
 
               return (
-                <div key={subject.tempId} className="space-y-2 p-3.5 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/40 dark:bg-white/[0.02]">
+                <div key={subject.tempId} className="space-y-2 p-2.5 md:p-3.5 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/40 dark:bg-white/[0.02]">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-foreground font-headline">{subject.subjectName}</span>
                     <Badge className="bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 px-2 py-0.5 text-xs font-bold rounded-md font-solaiman">
@@ -120,7 +120,7 @@ export function StepReview({ data, onGoToStep }: StepReviewProps) {
                           return (
                             <div
                               key={d.tempId}
-                              className="p-3 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-card shadow-2xs space-y-2"
+                              className="p-2.5 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-card shadow-2xs space-y-1.5"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div>
@@ -193,9 +193,9 @@ export function StepReview({ data, onGoToStep }: StepReviewProps) {
         </ReviewSection>
 
         {/* Grand Total */}
-        <div className="flex items-center justify-between rounded-2xl border border-indigo-200/80 dark:border-indigo-800/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-5 font-headline shadow-2xs">
-          <span className="text-base font-bold text-foreground">সর্বমোট নম্বর</span>
-          <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-solaiman">{grandTotal}</span>
+        <div className="flex items-center justify-between rounded-xl md:rounded-2xl border border-indigo-200/80 dark:border-indigo-800/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-3.5 md:p-5 font-headline shadow-2xs">
+          <span className="text-sm md:text-base font-bold text-foreground">সর্বমোট নম্বর</span>
+          <span className="text-xl md:text-2xl font-black text-indigo-600 dark:text-indigo-400 font-solaiman">{grandTotal}</span>
         </div>
       </CardContent>
     </Card>
@@ -216,7 +216,7 @@ function ReviewSection({
   children: React.ReactNode
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-5 space-y-3.5 bg-card shadow-2xs">
+    <div className="rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-3 md:p-5 space-y-2.5 md:space-y-3.5 bg-card shadow-2xs">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span>{icon}</span>

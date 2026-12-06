@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createPodNirnoySchema,
   deletePodNirnoySchema,
@@ -20,36 +21,38 @@ import {
   getPodNirnoyStats,
 } from "./pod-nirnoy.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const podNirnoyRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listPodNirnoySchema)
     .query(({ ctx, input }) => listPodNirnoy(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(podNirnoyStatsSchema.optional())
     .query(({ ctx, input }) => getPodNirnoyStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getPodNirnoySchema)
     .query(({ ctx, input }) => getPodNirnoyById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createPodNirnoySchema)
     .mutation(({ ctx, input }) => createPodNirnoy(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updatePodNirnoySchema)
     .mutation(({ ctx, input }) => updatePodNirnoy(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deletePodNirnoySchema)
     .mutation(({ ctx, input }) => deletePodNirnoy(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeletePodNirnoySchema)
     .mutation(({ ctx, input }) => bulkDeletePodNirnoy(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importPodNirnoySchema)
     .mutation(({ ctx, input }) => importPodNirnoy(ctx.db, input, ctx.session?.user?.id)),
 })

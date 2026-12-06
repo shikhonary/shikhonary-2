@@ -17,12 +17,12 @@ import {
   X,
   ChevronRight,
   Calculator,
-  GraduationCap,
   Users,
   Plus,
 } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTenant, useTenantRole } from "@/modules/layout/ui/components/tenant-provider";
+import { TenantLogo } from "@/modules/layout/ui/components/tenant-logo";
 
 interface NavItem {
   title: string;
@@ -55,7 +55,7 @@ const MORE_SPEED_DIAL_ITEMS = [
   {
     href: "/omr-verifier",
     icon: ScanLine,
-    title: "ওএমআর ভেরিফায়ার",
+    title: "OMR ভেরিফায়ার",
     subtitle: "ক্যামেরা বা স্ক্যানার দিয়ে খাতা মূল্যায়ন ও রেজাল্ট",
     iconBg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
   },
@@ -63,14 +63,14 @@ const MORE_SPEED_DIAL_ITEMS = [
     href: "/subscription",
     icon: Sparkles,
     title: "সাবস্ক্রিপশন ও প্ল্যান",
-    subtitle: "প্যাকেজের মেয়াদ, এআই কোটা ও আপগ্রেড বিবরণ",
+    subtitle: "প্যাকেজের মেয়াদ, AI কোটা ও আপগ্রেড বিবরণ",
     iconBg: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
   },
   {
     href: "/credits",
     icon: Coins,
     title: "ক্রেডিট ও রিচার্জ",
-    subtitle: "এআই প্রশ্ন তৈরির ক্রেডিট ওয়ালেট ও ব্যালেন্স টপ-আপ",
+    subtitle: "AI প্রশ্ন তৈরির ক্রেডিট ওয়ালেট ও ব্যালেন্স টপ-আপ",
     iconBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
   },
   {
@@ -166,11 +166,7 @@ export const MobileBottomNav: React.FC = () => {
             <div className="flex items-center justify-between py-3 px-5 border-b border-border/50 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0 border border-indigo-500/20 flex items-center justify-center bg-indigo-500/10 shadow-2xs">
-                  {tenant.logo ? (
-                    <img src={tenant.logo} alt={tenant.name} className="w-full h-full object-cover" />
-                  ) : (
-                    <GraduationCap className="w-4.5 h-4.5 text-indigo-600 dark:text-indigo-400" />
-                  )}
+                  <TenantLogo src={tenant.logo} alt={tenant.name} />
                 </div>
                 <div className="min-w-0 text-left">
                   <h3 className="font-headline text-sm font-bold text-foreground truncate max-w-[210px]">

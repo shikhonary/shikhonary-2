@@ -193,16 +193,63 @@ model Verification {
 }
 
 model Role {
-  id          String  @id @default(cuid())
-  name        String  @unique
-  description String?
+  id            String  @id @default(cuid())
+  name          String  @unique
+  code          String  @unique
+  description   String?
+  isSystem      Boolean @default(false)
+  isAdminAccess Boolean @default(false)
 
-  users User[]
+  users       User[]
+  permissions RolePermission[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("role")
+}
+
+model Module {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  name        String
+  nameEn      String?
+  description String?
+  group       String
+  sortOrder   Int     @default(0)
+  isActive    Boolean @default(true)
+
+  permissions RolePermission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([group])
+  @@index([isActive])
+  @@map("module")
+}
+
+model RolePermission {
+  id       String @id @default(cuid())
+  roleId   String
+  moduleId String
+
+  canCreate Boolean @default(false)
+  canRead   Boolean @default(false)
+  canUpdate Boolean @default(false)
+  canDelete Boolean @default(false)
+  canManage Boolean @default(false)
+
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([roleId, moduleId])
+  @@index([roleId])
+  @@index([moduleId])
+  @@map("role_permission")
 }
 
 model Tenant {

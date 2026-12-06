@@ -9,13 +9,13 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronDown,
-  GraduationCap,
   Plus,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar";
 import { Button } from "@workspace/ui/components/button";
 import { authClient } from "@workspace/auth/client";
 import { useTenant, useTenantRole } from "@/modules/layout/ui/components/tenant-provider";
+import { TenantLogo } from "@/modules/layout/ui/components/tenant-logo";
 import { useNotifications } from "@/modules/notification/hooks/use-notifications";
 import {
   Tooltip,
@@ -130,11 +130,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="w-10 h-10 rounded-2xl overflow-hidden shrink-0 border border-indigo-500/20 flex items-center justify-center bg-indigo-500/10 shadow-2xs cursor-pointer">
-                  {tenant.logo ? (
-                    <img src={tenant.logo} alt={tenant.name} className="w-full h-full object-cover" />
-                  ) : (
-                    <GraduationCap className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                  )}
+                  <TenantLogo src={tenant.logo} alt={tenant.name} />
                 </div>
               </TooltipTrigger>
               <TooltipContent side="right" className="font-headline text-xs font-bold">
@@ -147,11 +143,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           ) : (
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="w-10 h-10 rounded-2xl overflow-hidden shrink-0 border border-indigo-500/20 flex items-center justify-center bg-indigo-500/10 shadow-2xs">
-                {tenant.logo ? (
-                  <img src={tenant.logo} alt={tenant.name} className="w-full h-full object-cover" />
-                ) : (
-                  <GraduationCap className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                )}
+                <TenantLogo src={tenant.logo} alt={tenant.name} />
               </div>
               <div className="min-w-0 flex-1">
                 <h1

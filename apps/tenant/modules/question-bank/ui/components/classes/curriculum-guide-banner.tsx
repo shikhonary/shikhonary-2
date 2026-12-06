@@ -63,13 +63,13 @@ export const CurriculumGuideBanner: React.FC<CurriculumGuideBannerProps> = ({
       aria-label="প্রশ্ন প্রণয়ন ও মূল্যায়ন টিপস"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className={`relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-5 sm:p-6 md:p-7 shadow-xs group transition-all select-none ${className}`}
+      className={`relative overflow-hidden rounded-2xl md:rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-3.5 md:p-7 shadow-xs group transition-all select-none ${className}`}
     >
       {/* Decorative ambient background glows */}
       <div className="absolute -right-16 -bottom-16 w-56 h-56 bg-indigo-500/10 dark:bg-primary/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute left-1/4 -top-16 w-48 h-48 bg-sky-500/10 dark:bg-sky-500/5 rounded-full blur-2xl pointer-events-none" />
 
-      <div className="relative z-10 flex flex-col justify-between gap-4 sm:gap-5">
+      <div className="relative z-10 flex flex-col justify-between gap-3 md:gap-5">
         {/* Top bar: Badge, counter & Prev/Next buttons */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-wrap">
@@ -109,7 +109,7 @@ export const CurriculumGuideBanner: React.FC<CurriculumGuideBannerProps> = ({
         </div>
 
         {/* Animated Slide Content */}
-        <div className="relative min-h-[120px] sm:min-h-[105px] flex items-center overflow-hidden">
+        <div className="relative min-h-[96px] md:min-h-[105px] flex items-center overflow-hidden">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={tip.id}
@@ -118,16 +118,16 @@ export const CurriculumGuideBanner: React.FC<CurriculumGuideBannerProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -direction * 24 }}
               transition={{ duration: 0.28, ease: "easeOut" }}
-              className="flex items-start gap-3.5 sm:gap-4 w-full"
+              className="flex items-start gap-2.5 md:gap-4 w-full"
             >
               {/* Animated Icon badge */}
               <motion.div
                 initial={{ scale: 0.65, rotate: -12 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: "spring", stiffness: 260, damping: 14 }}
-                className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary flex items-center justify-center shrink-0 shadow-2xs mt-0.5"
+                className="w-9 h-9 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary flex items-center justify-center shrink-0 shadow-2xs mt-0.5"
               >
-                <Icon className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.8]" />
+                <Icon className="w-4.5 h-4.5 md:w-6 md:h-6 stroke-[1.8]" />
               </motion.div>
 
               {/* Text Information */}
@@ -139,7 +139,7 @@ export const CurriculumGuideBanner: React.FC<CurriculumGuideBannerProps> = ({
                     {tip.categoryLabelBn}
                   </span>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold font-headline text-slate-900 dark:text-foreground mt-1 leading-snug">
+                <h3 className="text-sm md:text-lg font-bold font-headline text-slate-900 dark:text-foreground mt-1 leading-snug">
                   {tip.title}
                 </h3>
                 <p className="text-xs sm:text-[13px] text-slate-600 dark:text-muted-foreground font-body leading-relaxed mt-1 max-w-4xl">

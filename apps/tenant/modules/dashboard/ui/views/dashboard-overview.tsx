@@ -19,28 +19,28 @@ export function DashboardOverview() {
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-5 sm:space-y-6">
+      <div className="w-full space-y-3.5 md:space-y-6">
         {/* Hero skeleton */}
-        <Skeleton className="h-28 sm:h-32 w-full rounded-2xl sm:rounded-3xl" />
+        <Skeleton className="h-24 md:h-32 w-full rounded-xl md:rounded-3xl" />
 
         {/* Stat cards skeleton */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <Skeleton className="h-24 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-4">
+          <Skeleton className="h-20 md:h-24 rounded-xl md:rounded-2xl" />
+          <Skeleton className="h-20 md:h-24 rounded-xl md:rounded-2xl" />
+          <Skeleton className="h-20 md:h-24 rounded-xl md:rounded-2xl" />
+          <Skeleton className="h-20 md:h-24 rounded-xl md:rounded-2xl" />
         </div>
 
         {/* Content grid skeleton */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
-          <div className="lg:col-span-2 space-y-5">
-            <Skeleton className="h-72 rounded-2xl sm:rounded-3xl" />
-            <Skeleton className="h-44 rounded-2xl sm:rounded-3xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 md:gap-6">
+          <div className="lg:col-span-2 space-y-3.5 md:space-y-5">
+            <Skeleton className="h-64 md:h-72 rounded-xl md:rounded-3xl" />
+            <Skeleton className="h-40 md:h-44 rounded-xl md:rounded-3xl" />
           </div>
-          <div className="space-y-5">
-            <Skeleton className="h-44 rounded-2xl sm:rounded-3xl" />
-            <Skeleton className="h-44 rounded-2xl sm:rounded-3xl" />
-            <Skeleton className="h-48 rounded-2xl sm:rounded-3xl" />
+          <div className="space-y-3.5 md:space-y-5">
+            <Skeleton className="h-40 md:h-44 rounded-xl md:rounded-3xl" />
+            <Skeleton className="h-40 md:h-44 rounded-xl md:rounded-3xl" />
+            <Skeleton className="h-44 md:h-48 rounded-xl md:rounded-3xl" />
           </div>
         </div>
       </div>
@@ -62,7 +62,7 @@ export function DashboardOverview() {
   const subscription = data?.subscription || null;
 
   return (
-    <div className="w-full space-y-5 sm:space-y-6 animate-in fade-in duration-200">
+    <div className="w-full space-y-3.5 md:space-y-6 animate-in fade-in duration-200">
       {/* 1. Slim Modern Hero & Quick Launch Strip */}
       <DashboardHero />
 
@@ -70,15 +70,15 @@ export function DashboardOverview() {
       <DashboardStatCards metrics={metrics} />
 
       {/* 3. Main Operational Workspace (2/3 Hub + 1/3 Intelligence Rail) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 md:gap-6 items-start">
         {/* Left Column (2/3 width on desktop): Recent Papers Hub + Academic Launch */}
-        <div className="lg:col-span-2 space-y-5">
+        <div className="lg:col-span-2 space-y-3.5 md:space-y-5">
           <RecentQuestionPapers papers={recentPapers} />
           <AcademicQuickLaunch />
         </div>
 
         {/* Right Column (1/3 width on desktop): Insights, Wallet & Timeline */}
-        <div className="space-y-5">
+        <div className="space-y-3.5 md:space-y-5">
           {/* AI Credits & Subscription Tier */}
           <CreditPlanCard
             creditBalance={metrics.creditBalance}

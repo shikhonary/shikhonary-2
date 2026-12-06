@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createRightFormOfVerbSchema,
   deleteRightFormOfVerbSchema,
@@ -20,36 +21,38 @@ import {
   getRightFormOfVerbsStats,
 } from "./right-form-of-verb.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const rightFormOfVerbRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
   .input(listRightFormOfVerbsSchema)
   .query(({ ctx, input }) => listRightFormOfVerbs(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(rightFormOfVerbsStatsSchema.optional())
     .query(({ ctx, input }) => getRightFormOfVerbsStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getRightFormOfVerbSchema)
     .query(({ ctx, input }) => getRightFormOfVerbById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createRightFormOfVerbSchema)
     .mutation(({ ctx, input }) => createRightFormOfVerb(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateRightFormOfVerbSchema)
     .mutation(({ ctx, input }) => updateRightFormOfVerb(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteRightFormOfVerbSchema)
     .mutation(({ ctx, input }) => deleteRightFormOfVerb(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteRightFormOfVerbsSchema)
     .mutation(({ ctx, input }) => bulkDeleteRightFormOfVerbs(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importRightFormOfVerbsSchema)
     .mutation(({ ctx, input }) => importRightFormOfVerbs(ctx.db, input)),
 })

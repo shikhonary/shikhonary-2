@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createSubstitutionTableSchema,
   deleteSubstitutionTableSchema,
@@ -20,36 +21,38 @@ import {
   getSubstitutionTableStats,
 } from "./substitution-table.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const substitutionTableRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listSubstitutionTablesSchema)
     .query(({ ctx, input }) => listSubstitutionTables(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(substitutionTableStatsSchema.optional())
     .query(({ ctx, input }) => getSubstitutionTableStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getSubstitutionTableSchema)
     .query(({ ctx, input }) => getSubstitutionTableById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createSubstitutionTableSchema)
     .mutation(({ ctx, input }) => createSubstitutionTable(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateSubstitutionTableSchema)
     .mutation(({ ctx, input }) => updateSubstitutionTable(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteSubstitutionTableSchema)
     .mutation(({ ctx, input }) => deleteSubstitutionTable(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteSubstitutionTablesSchema)
     .mutation(({ ctx, input }) => bulkDeleteSubstitutionTables(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importSubstitutionTablesSchema)
     .mutation(({ ctx, input }) => importSubstitutionTables(ctx.db, input)),
 })

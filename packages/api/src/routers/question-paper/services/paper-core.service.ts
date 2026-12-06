@@ -23,6 +23,10 @@ import { logHistory } from "./helpers/history-logger"
 import { syncMarkDistribution } from "./helpers/totals-calculator"
 import { freezeQuestionSnapshots } from "./helpers/snapshot-freezer"
 import { syncQuestionPaperAnswerKey } from "../../omr/omr-paper-key.helper"
+import {
+  hasActivePaidSubscription,
+  sanitizeQuestionForTenant,
+} from "../../../utils/anti-scrape"
 
 export async function listQuestionPapers(
   tenantDb: TenantPrismaClient,
@@ -110,10 +114,90 @@ export async function getQuestionPaperStats(tenantDb: TenantPrismaClient) {
   }
 }
 
+export async function getPublicQuestionPaperSummaryById(
+  tenantDb: TenantPrismaClient,
+  input: GetQuestionPaperInput
+) {
+  const paper = await tenantDb.questionPaper.findUnique({
+    where: { id: input.id },
+    select: {
+      id: true,
+      title: true,
+      examName: true,
+      description: true,
+      classId: true,
+      className: true,
+      status: true,
+      total: true,
+      timeInMinutes: true,
+      isTemplate: true,
+      createdAt: true,
+      updatedAt: true,
+      deletedAt: true,
+      settings: true,
+      subjects: {
+        orderBy: { orderIndex: "asc" },
+        select: {
+          id: true,
+          subjectId: true,
+          subjectName: true,
+          subjectTotal: true,
+          orderIndex: true,
+        },
+      },
+      _count: {
+        select: {
+          questions: {
+            where: { parentQuestionId: null },
+          },
+        },
+      },
+    },
+  })
+
+  if (!paper || paper.deletedAt) {
+    throw notFound("QuestionPaper")
+  }
+
+  const rawSettings = (paper.settings as Record<string, any> | null) ?? {}
+
+  return {
+    id: paper.id,
+    title: paper.title,
+    examName: paper.examName,
+    description: paper.description,
+    classId: paper.classId,
+    className: paper.className,
+    status: paper.status,
+    total: paper.total,
+    timeInMinutes: paper.timeInMinutes,
+    isTemplate: paper.isTemplate,
+    createdAt: paper.createdAt,
+    updatedAt: paper.updatedAt,
+    isPublicLimited: true,
+    questionCount: paper._count.questions,
+    settings: {
+      institutionName: rawSettings.institutionName ?? null,
+      examName: rawSettings.examName ?? paper.examName,
+      className: rawSettings.className ?? paper.className,
+    },
+    subjects: paper.subjects.map((sub) => ({
+      ...sub,
+      subject: null,
+      distributions: [],
+    })),
+    academicClass: null,
+    sections: [],
+    questions: [],
+    history: [],
+  }
+}
+
 export async function getQuestionPaperById(
   db: PrismaClient,
   tenantDb: TenantPrismaClient,
-  input: GetQuestionPaperInput
+  input: GetQuestionPaperInput,
+  actor?: { tenantId?: string | null; userId?: string | null }
 ) {
   const paper = await tenantDb.questionPaper.findUnique({
     where: { id: input.id },
@@ -751,6 +835,18 @@ export async function getQuestionPaperById(
     enrichedSubjects.flatMap((s) => s.distributions.map((d: any) => [d.id, d]))
   )
 
+  const hasPaidSubscription = actor?.tenantId
+    ? await hasActivePaidSubscription(db, actor.tenantId)
+    : false
+  const sanitizeEntity = <T extends Record<string, any> | null>(entity: T): T =>
+    entity
+      ? sanitizeQuestionForTenant(entity, {
+          hasPaidSubscription,
+          tenantId: actor?.tenantId,
+          userId: actor?.userId,
+        })
+      : entity
+
   const enrichSingleQuestion = (q: any): any => {
     let resolvedMcq = q.mcqId ? mcqMap.get(q.mcqId) || null : null
     let resolvedCq = q.cqId ? cqMap.get(q.cqId) || null : null
@@ -1047,51 +1143,51 @@ export async function getQuestionPaperById(
       ...q,
       distribution: resolvedDist,
       distributionId: resolvedDist?.id || q.distributionId,
-      mcq: resolvedMcq,
-      cq: resolvedCq,
-      cs: resolvedCs,
-      shortAnswer: resolvedShort,
-      pbq: resolvedPbq,
-      paragraph: resolvedParagraph,
-      thoughtExpansion: resolvedThoughtExpansion,
-      letter: resolvedLetter,
-      application: resolvedApplication,
-      summary: resolvedSummary,
-      essence: resolvedEssence,
-      poemEssence: resolvedPoemEssence,
-      proseEssence: resolvedProseEssence,
-      poem: resolvedPoem,
-      newsReport: resolvedNewsReport,
-      essay: resolvedEssay,
-      partsOfSpeech: resolvedPartsOfSpeech,
-      rightFormOfVerb: resolvedRightFormOfVerb,
-      changingSentence: resolvedChangingSentence,
-      fillInTheBlanksWithClues: resolvedFillInTheBlanksWithClues,
-      fillInTheBlanksWithoutClues: resolvedFillInTheBlanksWithoutClues,
-      substitutionTable: resolvedSubstitutionTable,
-      punctuation: resolvedPunctuation,
-      shortComposition: resolvedShortComposition,
-      descriptiveQuestion: resolvedDescriptiveQuestion,
-      shortQuestion: resolvedShortQuestion,
-      makeQuestion: resolvedMakeQuestion,
-      wordMeaning: resolvedWordMeaning,
-      numberInWords: resolvedNumberInWords,
-      makeSentences: resolvedMakeSentences,
-      oppositeWord: resolvedOppositeWord,
-      genderChange: resolvedGenderChange,
-      juktoborno: resolvedJuktoborno,
-      ekKothayProkash: resolvedEkKothayProkash,
-      synonym: resolvedSynonym,
-      sadhuToCholito: resolvedSadhuToCholito,
-      podNirnoy: resolvedPodNirnoy,
-      verbTense: resolvedVerbTense,
-      formFillup: resolvedFormFillup,
-      shuddhoAshuddho: resolvedShuddhoAshuddho,
-      danBamMilkoron: resolvedDanBamMilkoron,
-      mathQuestion: resolvedMathQuestion,
-      grammarQuestion: resolvedGrammarQuestion,
-      rearrange: resolvedRearrange,
-      seenComprehension: resolvedSeenComprehension,
+      mcq: sanitizeEntity(resolvedMcq),
+      cq: sanitizeEntity(resolvedCq),
+      cs: sanitizeEntity(resolvedCs),
+      shortAnswer: sanitizeEntity(resolvedShort),
+      pbq: sanitizeEntity(resolvedPbq),
+      paragraph: sanitizeEntity(resolvedParagraph),
+      thoughtExpansion: sanitizeEntity(resolvedThoughtExpansion),
+      letter: sanitizeEntity(resolvedLetter),
+      application: sanitizeEntity(resolvedApplication),
+      summary: sanitizeEntity(resolvedSummary),
+      essence: sanitizeEntity(resolvedEssence),
+      poemEssence: sanitizeEntity(resolvedPoemEssence),
+      proseEssence: sanitizeEntity(resolvedProseEssence),
+      poem: sanitizeEntity(resolvedPoem),
+      newsReport: sanitizeEntity(resolvedNewsReport),
+      essay: sanitizeEntity(resolvedEssay),
+      partsOfSpeech: sanitizeEntity(resolvedPartsOfSpeech),
+      rightFormOfVerb: sanitizeEntity(resolvedRightFormOfVerb),
+      changingSentence: sanitizeEntity(resolvedChangingSentence),
+      fillInTheBlanksWithClues: sanitizeEntity(resolvedFillInTheBlanksWithClues),
+      fillInTheBlanksWithoutClues: sanitizeEntity(resolvedFillInTheBlanksWithoutClues),
+      substitutionTable: sanitizeEntity(resolvedSubstitutionTable),
+      punctuation: sanitizeEntity(resolvedPunctuation),
+      shortComposition: sanitizeEntity(resolvedShortComposition),
+      descriptiveQuestion: sanitizeEntity(resolvedDescriptiveQuestion),
+      shortQuestion: sanitizeEntity(resolvedShortQuestion),
+      makeQuestion: sanitizeEntity(resolvedMakeQuestion),
+      wordMeaning: sanitizeEntity(resolvedWordMeaning),
+      numberInWords: sanitizeEntity(resolvedNumberInWords),
+      makeSentences: sanitizeEntity(resolvedMakeSentences),
+      oppositeWord: sanitizeEntity(resolvedOppositeWord),
+      genderChange: sanitizeEntity(resolvedGenderChange),
+      juktoborno: sanitizeEntity(resolvedJuktoborno),
+      ekKothayProkash: sanitizeEntity(resolvedEkKothayProkash),
+      synonym: sanitizeEntity(resolvedSynonym),
+      sadhuToCholito: sanitizeEntity(resolvedSadhuToCholito),
+      podNirnoy: sanitizeEntity(resolvedPodNirnoy),
+      verbTense: sanitizeEntity(resolvedVerbTense),
+      formFillup: sanitizeEntity(resolvedFormFillup),
+      shuddhoAshuddho: sanitizeEntity(resolvedShuddhoAshuddho),
+      danBamMilkoron: sanitizeEntity(resolvedDanBamMilkoron),
+      mathQuestion: sanitizeEntity(resolvedMathQuestion),
+      grammarQuestion: sanitizeEntity(resolvedGrammarQuestion),
+      rearrange: sanitizeEntity(resolvedRearrange),
+      seenComprehension: sanitizeEntity(resolvedSeenComprehension),
       selectedSubQuestionIds: q.selectedSubQuestionIds ?? [],
       alternatives: (q.alternatives || []).map(enrichSingleQuestion),
     }

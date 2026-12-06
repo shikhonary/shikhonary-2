@@ -11,6 +11,7 @@ import { createTRPCRouter, createCallerFactory } from "./trpc"
 import { healthRouter } from "./routers/health"
 import { userRouter } from "./routers/user/user.router"
 import { roleRouter } from "./routers/role/role.router"
+import { moduleRouter } from "./routers/module/module.router"
 import { tenantRouter } from "./routers/tenant/tenant.router"
 import { subscriptionRouter } from "./routers/subscription/subscription.router"
 import { subscriptionPlanRouter } from "./routers/subscription-plan/subscription-plan.router"
@@ -96,6 +97,7 @@ export const appRouter = createTRPCRouter({
   health: healthRouter,
   user: userRouter,
   role: roleRouter,
+  module: moduleRouter,
   tenant: tenantRouter,
   subscription: subscriptionRouter,
   subscriptionPlan: subscriptionPlanRouter,
@@ -164,6 +166,43 @@ export const appRouter = createTRPCRouter({
   notification: notificationRouter,
   support: supportRouter,
 })
+
+/**
+ * Tenant-only application router.
+ *
+ * Exposes ONLY the procedures required by `apps/tenant`. Admin CRUD routers
+ * for the global question bank (mcq, cq, pbq, etc.) are intentionally omitted
+ * so they cannot even be addressed through the tenant app's `/api/trpc` route.
+ */
+export const tenantAppRouter = createTRPCRouter({
+  health: healthRouter,
+  omr: omrRouter,
+  onlineExam: onlineExamRouter,
+  examRunner: examRunnerRouter,
+  team: teamRouter,
+  referral: referralRouter,
+  tenantApplication: tenantApplicationRouter,
+  questionReport: questionReportRouter,
+  questionPaper: questionPaperRouter,
+  questionBank: questionBankRouter,
+  invitation: invitationRouter,
+  tenantDashboard: tenantDashboardRouter,
+  location: locationRouter,
+  academicClass: academicClassRouter,
+  academicSubject: academicSubjectRouter,
+  academicChapter: academicChapterRouter,
+  questionType: questionTypeRouter,
+  subscription: subscriptionRouter,
+  credit: creditRouter,
+  notification: notificationRouter,
+  support: supportRouter,
+  tenant: tenantRouter,
+  user: userRouter,
+})
+
+export type TenantAppRouter = typeof tenantAppRouter
+
+export const createTenantCaller = createCallerFactory(tenantAppRouter)
 
 /** Type used by the client to infer procedure types end-to-end. */
 export type AppRouter = typeof appRouter

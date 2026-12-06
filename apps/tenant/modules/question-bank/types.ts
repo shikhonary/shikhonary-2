@@ -4,6 +4,7 @@ export type QuestionCategory = string
 
 export interface QuestionBankItem {
   id: string
+  isGlobal?: boolean
   category: string
   categoryLabelEn: string
   categoryLabelBn: string

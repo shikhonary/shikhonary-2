@@ -1,5 +1,6 @@
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
 import { z } from "zod"
-import { createTRPCRouter, publicProcedure, protectedProcedure, superAdminProcedure } from "../../trpc"
+import { createTRPCRouter, publicProcedure, protectedProcedure, rbacProcedure } from "../../trpc"
 import { db } from "@workspace/db/main"
 import {
   listNotificationsSchema,
@@ -62,8 +63,8 @@ export const notificationRouter = createTRPCRouter({
       unregisterDeviceToken(db, undefined, input)
     ),
 
-  /** Super Admin: Send a test notification (useful for verifying real-time and push delivery) */
-  sendTest: superAdminProcedure
+  /** Admin: Send a test notification (useful for verifying real-time and push delivery) */
+  sendTest: rbacProcedure(MODULE_KEYS.NOTIFICATION, ACTIONS.MANAGE)
     .input(
       z.object({
         userId: z.string().optional(),

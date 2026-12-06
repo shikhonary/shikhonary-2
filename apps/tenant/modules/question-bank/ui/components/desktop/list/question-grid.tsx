@@ -9,6 +9,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import type { QuestionBankItem } from "@/modules/question-bank/types"
 import { useQuestionPreviewStore } from "@/modules/question-bank/store/use-question-preview-store"
 import { useQuestionReportStore } from "@/modules/question-bank/store/use-question-report-store"
+import { ProtectedQuestionSurface } from "../../shared/protected-question-surface"
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return ""
@@ -76,7 +77,8 @@ export const DesktopQuestionGrid: React.FC<DesktopQuestionGridProps> = ({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <ProtectedQuestionSurface>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {questions.map((q) => {
         const isMcq = q.category === "MCQ"
         const hasOptions = Array.isArray(q.options) && q.options.length > 0
@@ -245,6 +247,7 @@ export const DesktopQuestionGrid: React.FC<DesktopQuestionGridProps> = ({
           </div>
         )
       })}
-    </div>
+      </div>
+    </ProtectedQuestionSurface>
   )
 }

@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createMakeSentencesSchema,
   deleteMakeSentencesSchema,
@@ -24,40 +25,42 @@ import {
   getMakeSentencesStats,
 } from "./make-sentences.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const makeSentencesRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listMakeSentencesSchema)
     .query(({ ctx, input }) => listMakeSentences(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(makeSentencesStatsSchema.optional())
     .query(({ ctx, input }) => getMakeSentencesStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getMakeSentencesSchema)
     .query(({ ctx, input }) => getMakeSentencesById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createMakeSentencesSchema)
     .mutation(({ ctx, input }) => createMakeSentences(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateMakeSentencesSchema)
     .mutation(({ ctx, input }) => updateMakeSentences(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteMakeSentencesSchema)
     .mutation(({ ctx, input }) => deleteMakeSentences(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteMakeSentencesSchema)
     .mutation(({ ctx, input }) => bulkDeleteMakeSentences(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleMakeSentencesActiveSchema)
     .mutation(({ ctx, input }) => toggleMakeSentencesActive(ctx.db, input, ctx.session?.user?.id)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(
       z.object({
         subjectId: z.string(),
@@ -67,7 +70,7 @@ export const makeSentencesRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => getBoardYears(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importMakeSentencesSchema)
     .mutation(({ ctx, input }) => importMakeSentences(ctx.db, input, ctx.session?.user?.id)),
 })

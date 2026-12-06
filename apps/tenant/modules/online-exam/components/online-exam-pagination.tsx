@@ -68,7 +68,7 @@ export const OnlineExamPagination: React.FC<OnlineExamPaginationProps> = ({
   const endItem = Math.min(currentPage * limit, totalItems)
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 sm:pt-6 border-t border-slate-200/80 dark:border-white/[0.08] w-full">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 md:gap-4 px-3 md:px-0 pt-3 md:pt-6 border-t border-slate-200/80 dark:border-white/[0.08] w-full">
       {/* Left Item Counter & Items Per Page Dropdown */}
       <div className="flex items-center gap-3.5 flex-wrap justify-center sm:justify-start">
         <div className="text-xs text-slate-500 dark:text-muted-foreground font-body">
@@ -111,7 +111,7 @@ export const OnlineExamPagination: React.FC<OnlineExamPaginationProps> = ({
       </div>
 
       {/* Right Page Controls */}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center flex-wrap justify-center md:flex-nowrap gap-1">
         <Button
           variant="outline"
           size="sm"

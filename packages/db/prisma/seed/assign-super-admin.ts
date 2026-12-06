@@ -15,10 +15,17 @@ async function main() {
   console.log("Ensuring SUPER_ADMIN role exists...")
   const superAdminRole = await prisma.role.upsert({
     where: { name: "SUPER_ADMIN" },
-    update: {},
+    update: {
+      code: "SUPER_ADMIN",
+      isSystem: true,
+      isAdminAccess: true,
+    },
     create: {
       name: "SUPER_ADMIN",
+      code: "SUPER_ADMIN",
       description: "Super administrator role",
+      isSystem: true,
+      isAdminAccess: true,
     },
   })
 

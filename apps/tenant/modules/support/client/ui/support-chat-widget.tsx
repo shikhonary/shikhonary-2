@@ -136,7 +136,7 @@ export const SupportChatWidget: React.FC = () => {
       {/* ── FLOATING SUPPORT CHAT CARD ───────────────────────────────────── */}
       <aside
         className={cn(
-          "fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 w-[92vw] sm:w-[410px] h-[580px] max-h-[82vh]",
+          "fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 w-[84vw] max-w-[330px] md:max-w-none md:w-[410px] h-[580px] max-h-[82vh]",
           "backdrop-blur-xl bg-card/98 border border-border/80",
           "shadow-2xl rounded-3xl flex flex-col overflow-hidden font-sans origin-bottom-right",
           "transition-all duration-300 ease-out",

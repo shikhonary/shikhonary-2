@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import { z } from "zod"
 import {
   createSeenComprehensionSchema,
@@ -24,20 +25,22 @@ import {
   getBoardYears,
 } from "./seen-comprehension.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_CORE)
+
 export const seenComprehensionRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listSeenComprehensionsSchema)
     .query(({ ctx, input }) => listSeenComprehensions(ctx.db, input, ctx)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(seenComprehensionStatsSchema.optional())
     .query(({ ctx, input }) => getSeenComprehensionStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getSeenComprehensionSchema)
     .query(({ ctx, input }) => getSeenComprehensionById(ctx.db, input)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(
       z.object({
         subjectId: z.string(),
@@ -48,27 +51,27 @@ export const seenComprehensionRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => getBoardYears(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createSeenComprehensionSchema)
     .mutation(({ ctx, input }) => createSeenComprehension(ctx.db, input, ctx)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateSeenComprehensionSchema)
     .mutation(({ ctx, input }) => updateSeenComprehension(ctx.db, input, ctx)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteSeenComprehensionSchema)
     .mutation(({ ctx, input }) => deleteSeenComprehension(ctx.db, input, ctx)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteSeenComprehensionsSchema)
     .mutation(({ ctx, input }) => bulkDeleteSeenComprehensions(ctx.db, input, ctx)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleSeenComprehensionActiveSchema)
     .mutation(({ ctx, input }) => toggleSeenComprehensionActive(ctx.db, input, ctx)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importSeenComprehensionsSchema)
     .mutation(({ ctx, input }) => importSeenComprehensions(ctx.db, input, ctx)),
 })

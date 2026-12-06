@@ -503,7 +503,8 @@ export const OmrReviewQueue: React.FC<OmrReviewQueueProps> = ({
                   className="text-destructive h-8 px-2 gap-1 text-xs shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  মুছুন
+                  <span className="md:hidden">ডিলিট</span>
+                  <span className="hidden md:inline">মুছুন</span>
                 </Button>
               </div>
 

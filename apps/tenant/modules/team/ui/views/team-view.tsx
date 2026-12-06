@@ -150,6 +150,7 @@ export function TeamView() {
     },
     {
       title: "অ্যাকাডেমিক প্রশাসক",
+      mobileTitle: "অ্যাকাডেমিক অ্যাডমিন",
       value: `${toBengaliDigits(adminCount)} জন`,
       subtitle: "প্রধান ও কোঅর্ডিনেটর",
       icon: Shield,
@@ -244,7 +245,7 @@ export function TeamView() {
                 <span>অ্যাক্সেস কন্ট্রোল ও দায়িত্ব বণ্টন</span>
               </span>
             </div>
-            <p className="mt-1.5 text-xs sm:text-[13px] text-muted-foreground font-body leading-relaxed line-clamp-1 max-w-2xl">
+            <p className="mt-1.5 text-xs sm:text-[13px] text-muted-foreground font-body leading-relaxed md:line-clamp-1 max-w-2xl">
               প্রতিষ্ঠানের সহকারী শিক্ষক, কোঅর্ডিনেটর ও স্টাফদের দায়িত্ব বণ্টন করুন এবং তাদের প্রয়োজনীয় এক্সেস পারমিশন নিয়ন্ত্রণ করুন।
             </p>
           </div>
@@ -280,7 +281,14 @@ export function TeamView() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
                     <p className="text-xs font-bold text-muted-foreground font-solaiman">
-                      {s.title}
+                      {s.mobileTitle ? (
+                        <>
+                          <span className="md:hidden">{s.mobileTitle}</span>
+                          <span className="hidden md:inline">{s.title}</span>
+                        </>
+                      ) : (
+                        s.title
+                      )}
                     </p>
                     <h3 className="text-xl sm:text-2xl font-bold font-solaiman text-foreground tracking-tight">
                       {s.value}
@@ -368,7 +376,8 @@ export function TeamView() {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              প্রশাসক ({toBengaliDigits(adminCount)})
+              <span className="md:hidden">অ্যাডমিন ({toBengaliDigits(adminCount)})</span>
+              <span className="hidden md:inline">প্রশাসক ({toBengaliDigits(adminCount)})</span>
             </button>
             <button
               onClick={() => setActiveTab("TEACHER")}

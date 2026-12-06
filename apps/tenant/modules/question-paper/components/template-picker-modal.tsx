@@ -165,7 +165,7 @@ export function TemplatePickerModal() {
           maxWidth: selectedTemplate ? "480px" : "680px",
           width: "calc(100vw - 2rem)",
         }}
-        className="overflow-hidden rounded-2xl border border-outline-variant/40 bg-white p-5 sm:p-6 shadow-xl text-left gap-4 font-display transition-all duration-200"
+        className="overflow-hidden rounded-xl md:rounded-2xl border border-outline-variant/40 bg-white p-3.5 md:p-6 shadow-xl text-left gap-3 md:gap-4 font-display transition-all duration-200"
       >
         {selectedTemplate ? (
           /* ── Step 2: Generic Subject Selection (Matches Duplicate Modal Style 100%) ── */
@@ -229,7 +229,7 @@ export function TemplatePickerModal() {
             <div className="flex items-start gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-primary font-body">
               <Info className="h-4 w-4 shrink-0 text-primary mt-0.5" />
               <p className="leading-snug">
-                বিষয় নির্ধারণের পর সম্পূর্ণ প্রশ্নহীন লেআউট ও মানবন্টন প্রস্তুত হয়ে যাবে এবং আপনি সরাসরি এআই বিল্ডারে প্রশ্ন পিক করতে পারবেন।
+                বিষয় নির্ধারণের পর সম্পূর্ণ প্রশ্নহীন লেআউট ও মানবন্টন প্রস্তুত হয়ে যাবে এবং আপনি সরাসরি AI বিল্ডারে প্রশ্ন পিক করতে পারবেন।
               </p>
             </div>
 
@@ -265,14 +265,14 @@ export function TemplatePickerModal() {
           </div>
         ) : (
           /* ── Step 1: Browse Templates Gallery ── */
-          <div className="space-y-4">
+          <div className="space-y-3 md:space-y-4">
             {/* Header Icon + Title */}
-            <div className="flex items-center gap-3">
-              <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
-                <Bookmark className="h-5 w-5" />
+            <div className="flex items-center gap-2.5 md:gap-3">
+              <div className="flex size-9 md:size-11 items-center justify-center rounded-lg md:rounded-xl bg-primary/10 text-primary shrink-0">
+                <Bookmark className="h-4 w-4 md:h-5 md:w-5" />
               </div>
               <div>
-                <DialogTitle className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
+                <DialogTitle className="text-base md:text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
                   <span>সংরক্ষিত ব্লুপ্রিন্ট টেমপ্লেট</span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-headline">
                     {toBengaliNumber(templates.length)}টি টেমপ্লেট
@@ -285,18 +285,18 @@ export function TemplatePickerModal() {
             </div>
 
             {/* Search and Class Filter Bar */}
-            <div className="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
+            <div className="flex flex-col sm:flex-row items-center gap-2 md:gap-2.5 pt-1">
               <div className="relative flex-1 w-full">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Search className="w-3.5 h-3.5 md:w-4 md:h-4 absolute left-3 md:left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="টেমপ্লেটের নাম দিয়ে খুঁজুন..."
-                  className="pl-10 h-10 text-xs sm:text-sm rounded-xl bg-background border-border font-body"
+                  className="pl-9 md:pl-10 h-9 md:h-10 text-xs sm:text-sm rounded-lg md:rounded-xl bg-background border-border font-body"
                 />
               </div>
               <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-                <SelectTrigger className="w-full sm:w-48 h-10 rounded-xl bg-background border-border text-xs sm:text-sm font-headline">
+                <SelectTrigger className="w-full sm:w-48 h-9 md:h-10 rounded-lg md:rounded-xl bg-background border-border text-xs sm:text-sm font-headline">
                   <SelectValue placeholder="সকল শ্রেণি" />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl font-headline">
@@ -311,7 +311,7 @@ export function TemplatePickerModal() {
             </div>
 
             {/* Templates List */}
-            <div className="space-y-3 pt-1 max-h-[55vh] overflow-y-auto">
+            <div className="space-y-2.5 md:space-y-3 pt-1 max-h-[55vh] overflow-y-auto">
               {isLoading ? (
                 <div className="p-8 text-center text-xs text-muted-foreground flex flex-col items-center gap-2">
                   <Loader2 className="w-6 h-6 animate-spin text-primary" />
@@ -342,7 +342,7 @@ export function TemplatePickerModal() {
                   return (
                     <div
                       key={template.id}
-                      className="p-4 rounded-2xl border border-border/80 bg-card hover:border-primary/40 hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 group"
+                      className="p-3 md:p-4 rounded-xl md:rounded-2xl border border-border/80 bg-card hover:border-primary/40 hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 md:gap-3.5 group"
                     >
                       <div className="space-y-1.5 flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">

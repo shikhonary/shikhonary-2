@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createJuktobornoSchema,
   deleteJuktobornoSchema,
@@ -24,40 +25,42 @@ import {
   getJuktobornoStats,
 } from "./juktoborno.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const juktobornoRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listJuktobornoSchema)
     .query(({ ctx, input }) => listJuktoborno(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(juktobornoStatsSchema.optional())
     .query(({ ctx, input }) => getJuktobornoStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getJuktobornoSchema)
     .query(({ ctx, input }) => getJuktobornoById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createJuktobornoSchema)
     .mutation(({ ctx, input }) => createJuktoborno(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateJuktobornoSchema)
     .mutation(({ ctx, input }) => updateJuktoborno(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteJuktobornoSchema)
     .mutation(({ ctx, input }) => deleteJuktoborno(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteJuktobornoSchema)
     .mutation(({ ctx, input }) => bulkDeleteJuktoborno(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleJuktobornoActiveSchema)
     .mutation(({ ctx, input }) => toggleJuktobornoActive(ctx.db, input, ctx.session?.user?.id)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(
       z.object({
         subjectId: z.string(),
@@ -67,7 +70,7 @@ export const juktobornoRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => getBoardYears(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importJuktobornoSchema)
     .mutation(({ ctx, input }) => importJuktoborno(ctx.db, input, ctx.session?.user?.id)),
 })

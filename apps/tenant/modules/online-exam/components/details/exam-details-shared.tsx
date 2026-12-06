@@ -50,7 +50,14 @@ export function getExamStatusBadge(status?: string) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground border border-border/60 font-headline shrink-0">
         <StopCircle className="h-3 w-3 shrink-0" />
-        <span>{status === "ARCHIVED" ? "সংরক্ষিত" : "সমাপ্ত"}</span>
+        {status === "ARCHIVED" ? (
+          <span>সংরক্ষিত</span>
+        ) : (
+          <>
+            <span className="md:hidden">পরীক্ষা শেষ</span>
+            <span className="hidden md:inline">সমাপ্ত</span>
+          </>
+        )}
       </span>
     )
   }

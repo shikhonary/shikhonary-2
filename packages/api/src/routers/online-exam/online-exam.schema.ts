@@ -122,9 +122,9 @@ export const browseMcqsSchema = z.object({
   ownership: z.enum(["ALL", "OWN", "GLOBAL"]).default("ALL"),
   difficulty: z.enum(["EASY", "MEDIUM", "HARD"]).optional(),
   sort: z.enum(["newest", "oldest", "popular"]).default("newest"),
-  search: z.string().trim().optional(),
+  search: z.string().trim().max(120).optional(),
   page: z.number().int().min(1).default(1),
-  limit: z.number().int().min(1).max(50).default(20),
+  limit: z.number().int().min(1).max(30).default(20),
 })
 
 export const getMcqFilterOptionsSchema = z.object({
@@ -139,7 +139,7 @@ export const replaceExamMcqsSchema = z.object({
 
 export const randomMcqIdsSchema = z.object({
   subjectId: z.string().min(1).optional(),
-  count: z.number().int().min(1).max(200).default(20),
+  count: z.number().int().min(1).max(100).default(20),
 })
 
 export const removeExamQuestionSchema = z.object({

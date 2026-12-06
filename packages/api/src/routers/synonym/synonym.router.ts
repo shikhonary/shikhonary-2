@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createSynonymSchema,
   deleteSynonymSchema,
@@ -20,36 +21,38 @@ import {
   getSynonymStats,
 } from "./synonym.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const synonymRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listSynonymSchema)
     .query(({ ctx, input }) => listSynonym(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(synonymStatsSchema.optional())
     .query(({ ctx, input }) => getSynonymStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getSynonymSchema)
     .query(({ ctx, input }) => getSynonymById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createSynonymSchema)
     .mutation(({ ctx, input }) => createSynonym(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateSynonymSchema)
     .mutation(({ ctx, input }) => updateSynonym(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteSynonymSchema)
     .mutation(({ ctx, input }) => deleteSynonym(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteSynonymSchema)
     .mutation(({ ctx, input }) => bulkDeleteSynonym(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importSynonymSchema)
     .mutation(({ ctx, input }) => importSynonym(ctx.db, input)),
 })

@@ -27,6 +27,7 @@ import { useBookmarkedQuestionsStore } from "@/modules/question-bank/store/use-b
 import { useQuestionPreviewStore } from "@/modules/question-bank/store/use-question-preview-store"
 import type { QuestionTypeCode } from "@workspace/utils"
 import { McqBankCard } from "../cards"
+import { ProtectedQuestionSurface } from "../shared/protected-question-surface"
 import { PickerContext } from "@/modules/question-paper-builder/ui/components/distribution-picker/picker-card-wrapper"
 
 // Import all Question Picker Cards
@@ -184,6 +185,10 @@ export const SubjectExplorerGrid: React.FC<SubjectExplorerGridProps> = ({
   }, [questions])
 
   const handleCopyQuestion = (q: any) => {
+    if (q?.isGlobal !== false) {
+      toast.error("গ্লোবাল প্রশ্নভাণ্ডারের প্রশ্ন সরাসরি কপি করা নিষিদ্ধ")
+      return
+    }
     let text = q.number
       ? `${formatNumberInWords(q).numberText} - ${formatNumberInWords(q).inWordsText || q.inWords}`
       : q.word
@@ -205,6 +210,7 @@ export const SubjectExplorerGrid: React.FC<SubjectExplorerGridProps> = ({
   const handlePreviewQuestion = (q: any) => {
     openPreview({
       id: q.id,
+      isGlobal: q.isGlobal !== false,
       category: effectiveCategory as string,
       categoryLabelEn: effectiveCategory as string,
       categoryLabelBn: effectiveCategory as string,
@@ -635,6 +641,7 @@ export const SubjectExplorerGrid: React.FC<SubjectExplorerGridProps> = ({
           },
         }}
       >
+        <ProtectedQuestionSurface enabled={ownership !== "OWN"}>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {questions.map((q: any, idx: number) => {
             const isMcq =
@@ -669,18 +676,19 @@ export const SubjectExplorerGrid: React.FC<SubjectExplorerGridProps> = ({
             )
           })}
         </div>
+        </ProtectedQuestionSurface>
       </PickerContext.Provider>
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200/80 dark:border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 md:gap-4 px-3 md:px-0 pt-3 md:pt-4 border-t border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-muted-foreground font-body">
             মোট {toBengaliDigits(totalItems)}টি প্রশ্নের মধ্যে{" "}
             {toBengaliDigits((currentPage - 1) * limit + 1)}-
             {toBengaliDigits(Math.min(currentPage * limit, totalItems))} প্রদর্শিত হচ্ছে
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap justify-center md:flex-nowrap items-center gap-1">
             <Button
               variant="outline"
               size="sm"

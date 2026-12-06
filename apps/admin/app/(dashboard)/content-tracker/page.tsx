@@ -1,3 +1,5 @@
+import { MODULE_KEYS } from "@workspace/utils"
+import { requireModuleAccess } from "@/lib/rbac-guard"
 import { trpc, HydrateClient } from "@/trpc/server"
 import { getQueryClient } from "@/trpc/query-client"
 import { ContentTrackerPage } from "@/modules/content-tracker"
@@ -8,9 +10,9 @@ export const metadata = {
 }
 
 export default async function Page() {
+  await requireModuleAccess(MODULE_KEYS.CONTENT_TRACKER, "read")
   const queryClient = getQueryClient()
 
-  // Prefetch initial academic classes for selection
   void queryClient.prefetchQuery(
     trpc.academicClass.list.queryOptions({ limit: 100 }),
   )

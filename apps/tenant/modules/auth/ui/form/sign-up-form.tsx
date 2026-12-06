@@ -43,6 +43,23 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
   const [registeredEmail, setRegisteredEmail] = useState("");
   const [isResending, setIsResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [honeypot, setHoneypot] = useState("");
+  const [challenge, setChallenge] = useState<{ ts: number; token: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/challenge", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.ts && data?.token) {
+          setChallenge({ ts: Number(data.ts), token: String(data.token) });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const isDev = process.env.NODE_ENV !== "production";
 
@@ -91,12 +108,20 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
             process.env.NEXT_PUBLIC_APP_URL ||
             "http://localhost:3001";
 
-      const result = await authClient.signUp.email({
-        name: data.name,
-        email: data.email,
-        password: data.password,
-        callbackURL: `${appUrl.replace(/\/$/, "")}/auth/sign-in?verified=true`,
-      });
+      const result = await authClient.signUp.email(
+        {
+          name: data.name,
+          email: data.email,
+          password: data.password,
+          callbackURL: `${appUrl.replace(/\/$/, "")}/auth/sign-in?verified=true`,
+        },
+        {
+          headers: {
+            ...(challenge ? { "x-signup-challenge": `${challenge.ts}.${challenge.token}` } : {}),
+            ...(honeypot ? { "x-signup-hp": honeypot } : {}),
+          },
+        },
+      );
 
       if (result.error) {
         console.error("Sign up error:", result.error);
@@ -241,6 +266,17 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
   return (
     <div className="animate-fade-in">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* Hidden Anti-Bot Honeypot */}
+        <input
+          type="text"
+          name="website"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="sr-only absolute -left-[9999px] h-0 w-0 opacity-0 pointer-events-none"
+        />
         {/* Full Name */}
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block font-body">

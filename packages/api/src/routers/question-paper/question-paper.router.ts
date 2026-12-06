@@ -1,3 +1,4 @@
+import { auth } from "@workspace/auth/server"
 import {
   createTRPCRouter,
   tenantMemberProcedure,
@@ -50,6 +51,7 @@ import {
 import {
   listQuestionPapers,
   getQuestionPaperStats,
+  getPublicQuestionPaperSummaryById,
   getQuestionPaperById,
   createQuestionPaper,
   createQuestionPaperFull,
@@ -106,13 +108,36 @@ export const questionPaperRouter = createTRPCRouter({
     .use(
       rateLimitMiddleware({
         scope: "question-paper:public-by-id",
-        limit: 60,
+        limit: 30,
         windowMs: 60_000,
         key: "user-or-ip",
       }),
     )
     .input(getQuestionPaperSchema)
-    .query(({ ctx, input }) => getQuestionPaperById(ctx.db, ctx.tenantDb, input)),
+    .query(async ({ ctx, input }) => {
+      const session = await auth.api
+        .getSession({ headers: ctx.headers })
+        .catch(() => null)
+
+      if (session?.user?.id) {
+        const membership = await ctx.db.tenantMember.findFirst({
+          where: {
+            userId: session.user.id,
+            tenantId: ctx.tenant.id,
+            isActive: true,
+          },
+          select: { id: true },
+        })
+        if (membership) {
+          return getQuestionPaperById(ctx.db, ctx.tenantDb, input, {
+            tenantId: ctx.tenant.id,
+            userId: session.user.id,
+          })
+        }
+      }
+
+      return getPublicQuestionPaperSummaryById(ctx.tenantDb, input)
+    }),
 
   getCostBreakdown: tenantMemberProcedure
     .input(getQuestionPaperCostBreakdownSchema)
@@ -136,18 +161,50 @@ export const questionPaperRouter = createTRPCRouter({
     ),
 
   getAvailableQuestions: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware([
+        {
+          scope: "question-paper:available:user",
+          limit: 25,
+          windowMs: 60_000,
+          key: "tenant-user",
+        },
+        {
+          scope: "question-paper:available:tenant",
+          limit: 80,
+          windowMs: 60_000,
+          key: "tenant",
+        },
+      ]),
+    )
     .input(getAvailableQuestionsSchema)
     .query(({ ctx, input }) =>
       getAvailableQuestions(ctx.db, ctx.tenantDb, input, ctx.session?.user?.id, ctx.tenant?.id)
     ),
 
   getAvailableBoardYears: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "question-paper:facets",
+        limit: 30,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(getAvailableBoardYearsSchema)
     .query(({ ctx, input }) =>
       getAvailableBoardYears(ctx.db, input, ctx.session?.user?.id, ctx.tenant?.id)
     ),
 
   getAvailableSources: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "question-paper:facets",
+        limit: 30,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(getAvailableSourcesSchema)
     .query(({ ctx, input }) =>
       getAvailableSources(ctx.db, input, ctx.session?.user?.id, ctx.tenant?.id)

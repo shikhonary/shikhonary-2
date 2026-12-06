@@ -1,4 +1,6 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
+import { db } from "@workspace/db/main"
+import { createTRPCRouter, protectedProcedure, rbacProcedure } from "../../trpc"
 import {
   createAcademicChapterSchema,
   deleteAcademicChapterSchema,
@@ -20,35 +22,35 @@ import {
 } from "./academic-chapter.service"
 
 export const academicChapterRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: protectedProcedure
     .input(listAcademicChaptersSchema)
-    .query(({ ctx, input }) => listAcademicChapters(ctx.db, input)),
+    .query(({ input }) => listAcademicChapters(db, input)),
 
-  stats: superAdminProcedure
+  stats: protectedProcedure
     .input(chapterStatsSchema)
-    .query(({ ctx, input }) => getAcademicChapterStats(ctx.db, input)),
+    .query(({ input }) => getAcademicChapterStats(db, input)),
 
-  byId: superAdminProcedure
+  byId: protectedProcedure
     .input(getAcademicChapterSchema)
-    .query(({ ctx, input }) => getAcademicChapterById(ctx.db, input)),
+    .query(({ input }) => getAcademicChapterById(db, input)),
 
-  create: superAdminProcedure
+  create: rbacProcedure(MODULE_KEYS.ACADEMIC_CHAPTER, ACTIONS.CREATE)
     .input(createAcademicChapterSchema)
     .mutation(({ ctx, input }) => createAcademicChapter(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: rbacProcedure(MODULE_KEYS.ACADEMIC_CHAPTER, ACTIONS.UPDATE)
     .input(updateAcademicChapterSchema)
     .mutation(({ ctx, input }) => updateAcademicChapter(ctx.db, input)),
 
-  toggleStatus: superAdminProcedure
+  toggleStatus: rbacProcedure(MODULE_KEYS.ACADEMIC_CHAPTER, ACTIONS.UPDATE)
     .input(getAcademicChapterSchema)
     .mutation(({ ctx, input }) => toggleAcademicChapterStatus(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: rbacProcedure(MODULE_KEYS.ACADEMIC_CHAPTER, ACTIONS.DELETE)
     .input(deleteAcademicChapterSchema)
     .mutation(({ ctx, input }) => deleteAcademicChapter(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: rbacProcedure(MODULE_KEYS.ACADEMIC_CHAPTER, ACTIONS.MANAGE)
     .input(bulkDeleteAcademicChaptersSchema)
     .mutation(({ ctx, input }) => bulkDeleteAcademicChapters(ctx.db, input)),
 })

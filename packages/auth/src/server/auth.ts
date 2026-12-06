@@ -1,3 +1,4 @@
+import crypto from "node:crypto"
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
 import { phoneNumber } from "better-auth/plugins"
@@ -14,6 +15,37 @@ import { checkRateLimit, getRateLimitMode } from "@workspace/utils/rate-limit"
  * to the user and is purely an implementation detail.
  */
 export const PHONE_EMAIL_DOMAIN = "phone.bec.local"
+
+const MAX_CONCURRENT_SESSIONS_PER_USER = 2
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  "mailinator.com",
+  "tempmail.com",
+  "temp-mail.org",
+  "10minutemail.com",
+  "guerrillamail.com",
+  "guerrillamailblock.com",
+  "sharklasers.com",
+  "yopmail.com",
+  "trashmail.com",
+  "throwawaymail.com",
+  "getnada.com",
+  "maildrop.cc",
+  "fakeinbox.com",
+  "dispostable.com",
+  "mintemail.com",
+  "mohmal.com",
+  "emailondeck.com",
+  "burnermail.io",
+])
+
+const ALIAS_RESTRICTED_DOMAINS = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "yahoo.com",
+])
 
 /**
  * Server-side Better Auth instance.
@@ -148,6 +180,27 @@ export const auth = betterAuth({
     },
     user: {
       create: {
+        before: async (user) => {
+          const email = user.email?.toLowerCase().trim()
+          if (email && !email.endsWith(`@${PHONE_EMAIL_DOMAIN}`)) {
+            const parts = email.split("@")
+            const localPart = parts[0] ?? ""
+            const domain = parts[1] ?? ""
+
+            if (DISPOSABLE_EMAIL_DOMAINS.has(domain)) {
+              throw new Error(
+                "অস্থায়ী বা ডিসপোজেবল ইমেইল ঠিকানা দিয়ে নিবন্ধন অনুমোদিত নয়। অনুগ্রহ করে প্রকৃত ইমেইল ব্যবহার করুন।",
+              )
+            }
+
+            if (ALIAS_RESTRICTED_DOMAINS.has(domain) && localPart.includes("+")) {
+              throw new Error(
+                "ইমেইল ঠিকানায় '+' অ্যালিয়াস ব্যবহার করে একাধিক অ্যাকাউন্ট খোলা অনুমোদিত নয়।",
+              )
+            }
+          }
+          return { data: user }
+        },
         after: async (user) => {
           try {
             // Check if this is a phone-based registration
@@ -169,7 +222,10 @@ export const auth = betterAuth({
                       where: { name: "USER" },
                       create: {
                         name: "USER",
+                        code: "USER",
                         description: "Default standard user role",
+                        isSystem: true,
+                        isAdminAccess: false,
                       },
                     },
                   },
@@ -196,7 +252,10 @@ export const auth = betterAuth({
                       where: { name: "USER" },
                       create: {
                         name: "USER",
+                        code: "USER",
                         description: "Default standard user role",
+                        isSystem: true,
+                        isAdminAccess: false,
                       },
                     },
                   },
@@ -230,6 +289,29 @@ export const auth = betterAuth({
           }
 
           return { data: session }
+        },
+        after: async (session) => {
+          try {
+            const activeSessions = await db.session.findMany({
+              where: {
+                userId: session.userId,
+                expiresAt: { gt: new Date() },
+              },
+              orderBy: { createdAt: "desc" },
+              select: { id: true },
+            })
+
+            if (activeSessions.length > MAX_CONCURRENT_SESSIONS_PER_USER) {
+              const staleIds = activeSessions
+                .slice(MAX_CONCURRENT_SESSIONS_PER_USER)
+                .map((s) => s.id)
+              await db.session.deleteMany({
+                where: { id: { in: staleIds } },
+              })
+            }
+          } catch (err) {
+            console.error("[Better Auth/Session] Concurrent session cleanup failed:", err)
+          }
         },
       },
     },

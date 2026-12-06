@@ -14,8 +14,8 @@ import {
   FileText,
   GraduationCap,
   SlidersHorizontal,
-  HelpCircle,
-  Headphones,
+  Bookmark,
+  PlusCircle,
   ArrowRight,
   Plus,
   LayoutGrid,
@@ -32,6 +32,22 @@ const toBengaliDigits = (num?: number | string | null): string => {
     .split("")
     .map((char) => (/\d/.test(char) ? bengaliDigits[parseInt(char)] : char))
     .join("")
+}
+
+const getGroupLabel = (group?: string | null): string => {
+  switch (group?.trim()) {
+    case "General":
+      return "সাধারণ"
+    case "Science":
+      return "বিজ্ঞান"
+    case "Humanities":
+      return "মানবিক"
+    case "Commerce":
+    case "Business Studies":
+      return "ব্যবসায় শিক্ষা"
+    default:
+      return group?.trim() || "সাধারণ"
+  }
 }
 
 interface MobileClassDetailProps {
@@ -81,24 +97,24 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
   }, [subjects, selectedGroup])
 
   return (
-    <div className="bg-background text-foreground min-h-screen flex flex-col pb-28 relative w-full min-w-0 max-w-full overflow-x-hidden">
-      {/* ── Top Header Section ─────────────────────────────────────── */}
-      <header className="sticky top-0 bg-background/90 backdrop-blur-xl z-40 border-b border-border/40 p-4 space-y-3.5 shadow-xs w-full min-w-0">
+    <div className="bg-background text-foreground min-h-screen flex flex-col pb-24 relative w-full min-w-0 max-w-full overflow-x-clip">
+      {/* ── Sticky Top Header Section (matching Subject Explorer sticky header) ── */}
+      <header className="sticky top-0 bg-background/95 backdrop-blur-xl z-40 border-b border-border/40 px-3 pt-3 pb-2.5 space-y-2.5 shadow-2xs w-full min-w-0">
         <div className="flex items-center justify-between gap-2 min-w-0 w-full">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <Link
               href="/question-bank"
-              className="w-9 h-9 rounded-full bg-muted/60 border border-border/40 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors shrink-0"
+              className="w-9 h-9 rounded-xl bg-muted/50 hover:bg-muted border border-border/40 flex items-center justify-center text-foreground transition-all shrink-0 shadow-2xs active:scale-95"
               title="সকল শ্রেণি"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 {isLoading ? (
-                  <div className="h-5 w-20 bg-muted/70 dark:bg-white/10 rounded-md animate-pulse" />
+                  <div className="h-4.5 w-20 bg-muted/70 dark:bg-white/10 rounded-md animate-pulse" />
                 ) : (
-                  <h1 className="text-lg font-bold font-headline text-foreground leading-tight truncate">
+                  <h1 className="text-sm font-bold font-headline text-foreground leading-tight truncate">
                     {classNameBn}
                   </h1>
                 )}
@@ -109,8 +125,8 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
               {isLoading ? (
                 <div className="h-3 w-40 bg-muted/40 dark:bg-white/5 rounded-md animate-pulse mt-1" />
               ) : (
-                <p className="text-[11px] text-muted-foreground font-body truncate">
-                  Class {classNameEn} • {toBengaliDigits(totalSubjects)} বিষয় • {toBengaliDigits(totalChapters)} অধ্যায়
+                <p className="text-[11px] text-muted-foreground font-body truncate mt-0.5">
+                  {toBengaliDigits(totalSubjects)}টি বিষয় • {toBengaliDigits(totalChapters)}টি অধ্যায় • {toBengaliDigits(totalQuestions)}টি প্রশ্ন
                 </p>
               )}
             </div>
@@ -118,23 +134,24 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
 
           <Link
             href={`/question-papers/create?classId=${encodeURIComponent(classId)}`}
-            className="h-8 px-2.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 flex items-center gap-1 shrink-0 cursor-pointer"
+            className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs h-8.5 px-2.5 rounded-xl shadow-xs shrink-0 active:scale-95 transition-all flex items-center gap-1 cursor-pointer"
+            title="নতুন প্রশ্নপত্র তৈরি করুন"
           >
-            <FileText className="w-3.5 h-3.5" />
+            <PlusCircle className="w-3.5 h-3.5 stroke-[2]" />
             <span>প্রশ্নপত্র</span>
           </Link>
         </div>
 
-        {/* Pill Search Input Bar */}
+        {/* Search Input Bar */}
         <div className="relative w-full min-w-0">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-foreground">
             <Search className="w-4 h-4" />
           </div>
           <Input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="বিষয় বা অধ্যায় খুঁজুন..."
-            className="w-full h-11 pl-10 pr-9 bg-card border-border/60 text-foreground rounded-full shadow-xs placeholder:text-muted-foreground text-xs font-body focus:bg-card focus:border-primary/60 transition-all"
+            className="w-full h-10 pl-9 pr-9 bg-card border-border/60 text-foreground rounded-xl shadow-2xs placeholder:text-muted-foreground text-xs font-body focus:bg-card focus:border-primary/60 transition-all"
           />
           {search && (
             <button
@@ -149,36 +166,44 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
       </header>
 
       {/* ── Main Stream Content ────────────────────────────────────── */}
-      <main className="p-4 space-y-4">
-        {/* Interactive Quick Action Banner */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/95 to-primary/80 p-4 text-primary-foreground shadow-md">
-          <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none" />
+      <main className="p-3.5 space-y-3.5">
+        {/* Bookmark Feature Banner */}
+        <div className="relative overflow-hidden rounded-2xl border border-rose-500/25 bg-gradient-to-br from-rose-500/12 via-indigo-500/5 to-card p-3.5 shadow-xs">
+          <div className="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-rose-500/15 blur-2xl pointer-events-none" />
 
-          <div className="relative z-10 flex flex-col gap-2">
-            <div className="inline-flex items-center gap-1.5 self-start px-2 py-0.5 rounded-full bg-white/15 text-primary-foreground text-[11px] font-bold backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{classNameBn} প্রশ্নপত্র জেনারেটর</span>
+          <div className="relative z-10 flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/25 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+              <Bookmark className="w-4.5 h-4.5 fill-rose-500/20" />
             </div>
 
-            <h3 className="text-base font-bold font-headline leading-tight">
-              এই শ্রেণির কাস্টম প্রশ্নপত্র সাজান
-            </h3>
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/20 text-[10px] font-bold font-headline">
+                <Bookmark className="w-3 h-3 fill-current" />
+                <span>স্মার্ট বুকমার্ক সুবিধা</span>
+              </div>
 
-            <p className="text-xs text-primary-foreground/90 font-body max-w-[280px]">
-              সৃজনশীল, বহুনির্বাচনি ও সংক্ষিপ্ত প্রশ্ন নির্বাচন করে ঝটপট প্রিন্ট রেডি করুন
-            </p>
+              <h3 className="text-sm font-bold font-headline text-foreground leading-snug">
+                পছন্দের প্রশ্ন বুকমার্ক করে সংরক্ষণ করুন
+              </h3>
 
-            <div className="pt-1">
-              <Link
-                href={`/question-papers/create?classId=${encodeURIComponent(classId)}`}
-                className="inline-flex items-center gap-1.5 h-8 px-4 rounded-full bg-card text-foreground font-bold text-xs shadow-xs active:scale-95 transition-transform hover:bg-card/90"
-              >
-                <span>শুরু করুন</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              <p className="text-[11px] text-muted-foreground font-body leading-relaxed">
+                এখান থেকে যেকোনো প্রশ্ন বুকমার্ক করে রাখলে, প্রশ্নপত্র বিল্ডারের প্রশ্ন পিকারে থাকা বুকমার্ক তালিকা থেকে সহজেই খুঁজে ব্যবহার করতে পারবেন।
+              </p>
             </div>
           </div>
         </div>
+
+        {/* Separate Create Question Paper Action Button */}
+        <Link
+          href={`/question-papers/create?classId=${encodeURIComponent(classId)}`}
+          className="w-full h-10 px-4 rounded-xl bg-primary hover:bg-primary/95 text-primary-foreground font-bold text-xs font-headline shadow-xs flex items-center justify-between gap-2 active:scale-[0.99] transition-all"
+        >
+          <span className="flex items-center gap-2">
+            <PlusCircle className="w-4 h-4 shrink-0" />
+            <span>নতুন প্রশ্নপত্র তৈরি করুন</span>
+          </span>
+          <ArrowRight className="w-4 h-4 shrink-0" />
+        </Link>
 
         {/* Key Statistics Metrics (2x2 Grid) */}
         <div className="space-y-2">
@@ -193,7 +218,7 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
 
           <div className="grid grid-cols-2 gap-2.5">
             {/* Metric 1: মোট বিষয় */}
-            <div className="bg-card rounded-2xl p-3.5 border border-border/50 shadow-xs flex flex-col justify-between">
+            <div className="bg-card rounded-xl p-3 border border-border/50 shadow-xs flex flex-col justify-between">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs text-muted-foreground font-body">
                   পাঠ্য বিষয়
@@ -215,7 +240,7 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
             </div>
 
             {/* Metric 2: মোট অধ্যায় */}
-            <div className="bg-card rounded-2xl p-3.5 border border-border/50 shadow-xs flex flex-col justify-between">
+            <div className="bg-card rounded-xl p-3 border border-border/50 shadow-xs flex flex-col justify-between">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs text-muted-foreground font-body">
                   মোট অধ্যায়
@@ -237,7 +262,7 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
             </div>
 
             {/* Metric 3: সংরক্ষিত প্রশ্ন */}
-            <div className="bg-card rounded-2xl p-3.5 border border-border/50 shadow-xs flex flex-col justify-between">
+            <div className="bg-card rounded-xl p-3 border border-border/50 shadow-xs flex flex-col justify-between">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs text-muted-foreground font-body">
                   সংরক্ষিত প্রশ্ন
@@ -259,7 +284,7 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
             </div>
 
             {/* Metric 4: শিক্ষাক্রম মান */}
-            <div className="bg-card rounded-2xl p-3.5 border border-border/50 shadow-xs flex flex-col justify-between">
+            <div className="bg-card rounded-xl p-3 border border-border/50 shadow-xs flex flex-col justify-between">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs text-muted-foreground font-body">
                   কারিকুলাম মান
@@ -289,7 +314,7 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
                 <div className="h-4 w-14 bg-muted/60 dark:bg-white/10 rounded-full animate-pulse" />
               ) : (
                 <span className="text-xs font-bold text-primary font-body">
-                  {toBengaliDigits(filteredSubjects.length)}টি উপলব্ধ
+                  মোট {toBengaliDigits(filteredSubjects.length)}টি বিষয়
                 </span>
               )}
             </div>
@@ -320,7 +345,7 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
                         : "bg-card text-muted-foreground hover:text-foreground border border-border/50"
                     }`}
                   >
-                    <span>{grp}</span>
+                    <span>{getGroupLabel(grp)}</span>
                   </button>
                 )
               })}
@@ -406,7 +431,7 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
                   className="block outline-hidden group"
                 >
                   <article
-                    className="bg-card rounded-2xl p-4 border border-border/50 shadow-xs flex flex-col gap-3 transition-all hover:shadow-md active:border-primary/50 cursor-pointer select-none"
+                    className="bg-card rounded-xl p-3.5 border border-border/50 shadow-xs flex flex-col gap-2.5 transition-all hover:shadow-md active:border-primary/50 cursor-pointer select-none"
                   >
                     {/* Card Header */}
                     <div className="flex items-start justify-between">
@@ -425,10 +450,11 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
                               </span>
                             )}
                           </div>
-                          <span className="text-xs text-muted-foreground font-body leading-none truncate block mt-0.5">
-                            {sub.nameEn}
-                            {sub.group ? ` • ${sub.group}` : ""}
-                          </span>
+                          {sub.group && (
+                            <span className="text-xs text-muted-foreground font-body leading-none truncate block mt-1">
+                              {getGroupLabel(sub.group)}
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -470,7 +496,7 @@ export const MobileClassDetail: React.FC<MobileClassDetailProps> = ({
                       <div
                         className="inline-flex items-center gap-1 text-primary text-xs font-bold group cursor-pointer"
                       >
-                        <span>প্রশ্ন ভাণ্ডার অন্বেষণ করুন</span>
+                        <span>প্রশ্নসমূহ দেখুন</span>
                         <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </div>

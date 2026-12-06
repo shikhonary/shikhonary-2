@@ -1,6 +1,8 @@
 "use client"
 
 import type { User } from "../types"
+import { MODULE_KEYS } from "@workspace/utils"
+import { PermissionGate } from "@/components/shared/permission-gate"
 import { TableCell, TableRow } from "@workspace/ui/components/table"
 import { Badge } from "@workspace/ui/components/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar"
@@ -124,26 +126,30 @@ export function UserTableRow({ user, onEdit, onDelete }: UserTableRowProps) {
       <TableCell className="py-5 group-hover:py-6 px-6 text-right transition-all duration-200 ease-in-out">
         <div className="relative inline-flex items-center justify-end h-9 min-w-[72px]">
           <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Button
-              onClick={() => onEdit?.(user)}
-              type="button"
-              className="p-2 h-9 w-9 hover:bg-surface-container-high rounded-lg text-primary transition-colors cursor-pointer bg-transparent border-0 normal-case shadow-none"
-              title="Edit User"
-            >
-              <span className="material-symbols-outlined text-[20px]" data-icon="edit">
-                edit
-              </span>
-            </Button>
-            <Button
-              onClick={() => onDelete?.(user)}
-              type="button"
-              className="p-2 h-9 w-9 hover:bg-error-container rounded-lg text-error transition-colors cursor-pointer bg-transparent border-0 normal-case shadow-none"
-              title="Delete User"
-            >
-              <span className="material-symbols-outlined text-[20px]" data-icon="delete">
-                delete
-              </span>
-            </Button>
+            <PermissionGate module={MODULE_KEYS.USER} action="update">
+              <Button
+                onClick={() => onEdit?.(user)}
+                type="button"
+                className="p-2 h-9 w-9 hover:bg-surface-container-high rounded-lg text-primary transition-colors cursor-pointer bg-transparent border-0 normal-case shadow-none"
+                title="Edit User"
+              >
+                <span className="material-symbols-outlined text-[20px]" data-icon="edit">
+                  edit
+                </span>
+              </Button>
+            </PermissionGate>
+            <PermissionGate module={MODULE_KEYS.USER} action="delete">
+              <Button
+                onClick={() => onDelete?.(user)}
+                type="button"
+                className="p-2 h-9 w-9 hover:bg-error-container rounded-lg text-error transition-colors cursor-pointer bg-transparent border-0 normal-case shadow-none"
+                title="Delete User"
+              >
+                <span className="material-symbols-outlined text-[20px]" data-icon="delete">
+                  delete
+                </span>
+              </Button>
+            </PermissionGate>
           </div>
           <div className="absolute inset-0 flex items-center justify-end pointer-events-none group-hover:opacity-0 transition-opacity">
             <span className="material-symbols-outlined p-2 text-outline" data-icon="more_horiz">

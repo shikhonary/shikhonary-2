@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createEkKothayProkashSchema,
   deleteEkKothayProkashSchema,
@@ -20,36 +21,38 @@ import {
   getEkKothayProkashStats,
 } from "./ek-kothay-prokash.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const ekKothayProkashRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listEkKothayProkashSchema)
     .query(({ ctx, input }) => listEkKothayProkash(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(ekKothayProkashStatsSchema.optional())
     .query(({ ctx, input }) => getEkKothayProkashStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getEkKothayProkashSchema)
     .query(({ ctx, input }) => getEkKothayProkashById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createEkKothayProkashSchema)
     .mutation(({ ctx, input }) => createEkKothayProkash(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateEkKothayProkashSchema)
     .mutation(({ ctx, input }) => updateEkKothayProkash(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteEkKothayProkashSchema)
     .mutation(({ ctx, input }) => deleteEkKothayProkash(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteEkKothayProkashSchema)
     .mutation(({ ctx, input }) => bulkDeleteEkKothayProkash(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importEkKothayProkashSchema)
     .mutation(({ ctx, input }) => importEkKothayProkash(ctx.db, input, ctx.session?.user?.id)),
 })

@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import { z } from "zod"
 import {
   createCqSchema,
@@ -30,20 +31,22 @@ import {
   assignCqReport,
 } from "./cq.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_CORE)
+
 export const cqRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listCqsSchema)
     .query(({ ctx, input }) => listCqs(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(cqStatsSchema.optional())
     .query(({ ctx, input }) => getCqStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getCqSchema)
     .query(({ ctx, input }) => getCqById(ctx.db, input)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(
       z.object({
         subjectId: z.string().optional(),
@@ -52,41 +55,41 @@ export const cqRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => getBoardYears(ctx.db, input ?? {})),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createCqSchema)
     .mutation(({ ctx, input }) => createCq(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateCqSchema)
     .mutation(({ ctx, input }) => updateCq(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteCqSchema)
     .mutation(({ ctx, input }) => deleteCq(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteCqsSchema)
     .mutation(({ ctx, input }) => bulkDeleteCqs(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleCqActiveSchema)
     .mutation(({ ctx, input }) => toggleCqActive(ctx.db, input)),
 
-  bulkToggleActive: superAdminProcedure
+  bulkToggleActive: qRbac.update
     .input(bulkToggleCqsActiveSchema)
     .mutation(({ ctx, input }) => bulkToggleCqsActive(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importCqsSchema)
     .mutation(({ ctx, input }) => importCqs(ctx.db, input)),
 
-  resolveReport: superAdminProcedure
+  resolveReport: qRbac.report
     .input(resolveCqReportSchema)
     .mutation(({ ctx, input }) =>
       resolveCqReport(ctx.db, input, ctx.session?.user?.id)
     ),
 
-  assignReport: superAdminProcedure
+  assignReport: qRbac.report
     .input(assignCqReportSchema)
     .mutation(({ ctx, input }) =>
       assignCqReport(ctx.db, input, ctx.session?.user?.id)

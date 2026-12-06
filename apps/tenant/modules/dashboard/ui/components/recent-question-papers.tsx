@@ -56,11 +56,11 @@ export const RecentQuestionPapers: React.FC<RecentQuestionPapersProps> = ({ pape
   const latestDraftPaper = papers.find((p) => p.status !== "Published");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 md:space-y-4">
       {/* ── 1. Continue Where You Left Off (Quick Resume Card if draft exists) ── */}
       {latestDraftPaper && statusFilter !== "PUBLISHED" && (
-        <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent p-4 shadow-2xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative overflow-hidden rounded-xl md:rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent p-3 md:p-4 shadow-2xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 md:gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/25">
                 <FileEdit className="w-5 h-5" />
@@ -95,9 +95,9 @@ export const RecentQuestionPapers: React.FC<RecentQuestionPapersProps> = ({ pape
       )}
 
       {/* ── 2. Main Card Section ── */}
-      <div className="rounded-2xl sm:rounded-3xl border border-border/70 bg-card p-4 sm:p-5 shadow-2xs space-y-4">
+      <div className="rounded-xl md:rounded-3xl border border-border/70 bg-card p-3.5 md:p-5 shadow-2xs space-y-3 md:space-y-4">
         {/* Header & Filter Pill Tabs */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/50">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 md:gap-3 pb-2.5 md:pb-3 border-b border-border/50">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <FileText className="h-4 w-4" />
@@ -149,7 +149,8 @@ export const RecentQuestionPapers: React.FC<RecentQuestionPapersProps> = ({ pape
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                প্রকাশিত ({toBengaliDigits(publishedCount)})
+                <span className="md:hidden">পাবলিশ ({toBengaliDigits(publishedCount)})</span>
+                <span className="hidden md:inline">প্রকাশিত ({toBengaliDigits(publishedCount)})</span>
               </button>
             </div>
 
@@ -179,10 +180,15 @@ export const RecentQuestionPapers: React.FC<RecentQuestionPapersProps> = ({ pape
                   ? "কোনো প্রশ্নপত্র পাওয়া যায়নি"
                   : statusFilter === "DRAFT"
                   ? "কোনো চলমান খসড়া নেই"
-                  : "কোনো প্রকাশিত প্রশ্নপত্র নেই"}
+                  : (
+                    <>
+                      <span className="md:hidden">কোনো পাবলিশ প্রশ্নপত্র নেই</span>
+                      <span className="hidden md:inline">কোনো প্রকাশিত প্রশ্নপত্র নেই</span>
+                    </>
+                  )}
               </p>
               <p className="text-xs text-muted-foreground font-body max-w-xs">
-                স্বয়ংক্রিয় এআই ইঞ্জিন দিয়ে সহজে সম্পূর্ণ সিলেবাসের প্রশ্নপত্র তৈরি করুন।
+                স্বয়ংক্রিয় AI ইঞ্জিন দিয়ে সহজে সম্পূর্ণ সিলেবাসের প্রশ্নপত্র তৈরি করুন।
               </p>
             </div>
             <Button asChild size="sm" className="rounded-xl bg-primary text-primary-foreground text-xs font-bold font-solaiman h-8.5 px-3.5 cursor-pointer mt-1">
@@ -192,7 +198,7 @@ export const RecentQuestionPapers: React.FC<RecentQuestionPapersProps> = ({ pape
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 md:gap-3.5">
             {filteredPapers.map((paper) => {
               const isPublished = paper.status === "Published";
               const subjectNames = paper.subjects.map((s) => s.subjectName).join(", ");
@@ -200,10 +206,10 @@ export const RecentQuestionPapers: React.FC<RecentQuestionPapersProps> = ({ pape
               return (
                 <div
                   key={paper.id}
-                  className="group relative flex flex-col justify-between p-4 rounded-2xl border border-border/70 bg-card hover:bg-muted/20 hover:border-border transition-all duration-200 hover:shadow-xs"
+                  className="group relative flex flex-col justify-between p-3 md:p-4 rounded-xl md:rounded-2xl border border-border/70 bg-card hover:bg-muted/20 hover:border-border transition-all duration-200 hover:shadow-xs"
                 >
                   {/* Top: Class Badge + Status Badge */}
-                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <div className="flex items-center justify-between gap-2 mb-2 md:mb-2.5">
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-primary/10 text-primary text-[11px] font-bold font-solaiman border border-primary/20">
                       <GraduationCap className="w-3 h-3" />
                       <span>{paper.className}</span>
@@ -216,12 +222,19 @@ export const RecentQuestionPapers: React.FC<RecentQuestionPapersProps> = ({ pape
                           : "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-500/25"
                       }`}
                     >
-                      {isPublished ? "প্রকাশিত" : "খসড়া"}
+                      {isPublished ? (
+                        <>
+                          <span className="md:hidden">পাবলিশ</span>
+                          <span className="hidden md:inline">প্রকাশিত</span>
+                        </>
+                      ) : (
+                        "খসড়া"
+                      )}
                     </Badge>
                   </div>
 
                   {/* Middle: Title & Subject Summary */}
-                  <div className="space-y-1 mb-3">
+                  <div className="space-y-0.5 md:space-y-1 mb-2.5 md:mb-3">
                     <Link
                       href={`/question-papers/${paper.id}/builder`}
                       className="text-sm font-bold text-foreground group-hover:text-primary transition-colors font-solaiman line-clamp-1 block leading-snug"
@@ -234,7 +247,7 @@ export const RecentQuestionPapers: React.FC<RecentQuestionPapersProps> = ({ pape
                   </div>
 
                   {/* Bottom Metadata & Action Row */}
-                  <div className="pt-2.5 border-t border-border/50 flex items-center justify-between gap-2 mt-auto text-xs font-solaiman">
+                  <div className="pt-2 md:pt-2.5 border-t border-border/50 flex items-center justify-between gap-2 mt-auto text-xs font-solaiman">
                     <div className="flex items-center gap-2 text-muted-foreground text-[11px]">
                       <span>
                         <strong className="text-foreground">{toBengaliDigits(paper.questionCount)}</strong>টি প্রশ্ন
@@ -252,7 +265,8 @@ export const RecentQuestionPapers: React.FC<RecentQuestionPapersProps> = ({ pape
                       className="h-7 rounded-xl px-2.5 text-xs font-bold text-foreground border-border hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-all cursor-pointer font-solaiman shrink-0"
                     >
                       <Link href={`/question-papers/${paper.id}/builder`} className="flex items-center gap-1">
-                        <span>{isPublished ? "বিল্ডার" : "এডিট"}</span>
+                        <span className="md:hidden">বিল্ডার</span>
+                        <span className="hidden md:inline">{isPublished ? "বিল্ডার" : "এডিট"}</span>
                         <ChevronRight className="w-3 h-3" />
                       </Link>
                     </Button>

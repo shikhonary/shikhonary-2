@@ -136,7 +136,7 @@ export const StandaloneOmrPrintDialog: React.FC<StandaloneOmrPrintDialogProps> =
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-7">
             <div className="min-w-0">
               <DialogTitle className="font-headline text-sm sm:text-base">
-                প্রিন্টেবল ওএমআর উত্তরপত্র ({toBengaliDigits(effectiveQuestions)}টি প্রশ্ন •{" "}
+                প্রিন্টেবল OMR উত্তরপত্র ({toBengaliDigits(effectiveQuestions)}টি প্রশ্ন •{" "}
                 {toBengaliDigits(expectedPages)} পাতা)
               </DialogTitle>
               <DialogDescription className="text-xs font-body mt-0.5">

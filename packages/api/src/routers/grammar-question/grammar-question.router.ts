@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createGrammarQuestionSchema,
   deleteGrammarQuestionSchema,
@@ -24,40 +25,42 @@ import {
   getBoardYears,
 } from "./grammar-question.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const grammarQuestionRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listGrammarQuestionSchema)
     .query(({ ctx, input }) => listGrammarQuestion(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(grammarQuestionStatsSchema.optional())
     .query(({ ctx, input }) => getGrammarQuestionStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getGrammarQuestionSchema)
     .query(({ ctx, input }) => getGrammarQuestionById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createGrammarQuestionSchema)
     .mutation(({ ctx, input }) => createGrammarQuestion(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateGrammarQuestionSchema)
     .mutation(({ ctx, input }) => updateGrammarQuestion(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteGrammarQuestionSchema)
     .mutation(({ ctx, input }) => deleteGrammarQuestion(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteGrammarQuestionSchema)
     .mutation(({ ctx, input }) => bulkDeleteGrammarQuestion(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleGrammarQuestionActiveSchema)
     .mutation(({ ctx, input }) => toggleGrammarQuestionActive(ctx.db, input)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(
       z.object({
         subjectId: z.string(),
@@ -67,7 +70,7 @@ export const grammarQuestionRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => getBoardYears(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importGrammarQuestionSchema)
     .mutation(({ ctx, input }) => importGrammarQuestion(ctx.db, input, ctx.session?.user?.id)),
 })

@@ -1,9 +1,10 @@
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
 import { db } from "@workspace/db/main"
 import {
   createTRPCRouter,
   publicProcedure,
   tenantAdminProcedure,
-  superAdminProcedure,
+  rbacProcedure,
   rateLimitMiddleware,
 } from "../../trpc"
 import {
@@ -64,8 +65,8 @@ export const referralRouter = createTRPCRouter({
     .input(validateReferralCodeSchema)
     .query(({ input }) => validateReferralCode(db, input)),
 
-  /** Super admin platform-wide referral metrics and overview */
-  getAdminOverview: superAdminProcedure.query(async ({ ctx }) => {
+  /** Admin platform-wide referral metrics and overview */
+  getAdminOverview: rbacProcedure(MODULE_KEYS.REFERRAL, ACTIONS.READ).query(async ({ ctx }) => {
     const [totalReferrals, activeReferrals, pendingReferrals, totalCodes, recentReferrals] =
       await Promise.all([
         ctx.db.referral.count(),

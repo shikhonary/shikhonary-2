@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createRearrangeSchema,
   deleteRearrangeSchema,
@@ -23,44 +24,46 @@ import {
   getRearrangeBoardYears,
 } from "./rearrange.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const rearrangeRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listRearrangeSchema)
     .query(({ ctx, input }) => listRearrange(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(rearrangeStatsSchema.optional())
     .query(({ ctx, input }) => getRearrangeStats(ctx.db, input ?? {})),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(rearrangeBoardYearsSchema.optional())
     .query(({ ctx, input }) => getRearrangeBoardYears(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getRearrangeSchema)
     .query(({ ctx, input }) => getRearrangeById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createRearrangeSchema)
     .mutation(({ ctx, input }) => createRearrange(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateRearrangeSchema)
     .mutation(({ ctx, input }) => updateRearrange(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteRearrangeSchema)
     .mutation(({ ctx, input }) => deleteRearrange(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteRearrangeSchema)
     .mutation(({ ctx, input }) => bulkDeleteRearrange(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importRearrangeSchema)
     .mutation(({ ctx, input }) => importRearrange(ctx.db, input, ctx.session?.user?.id)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(z.object({ id: z.string(), isActive: z.boolean() }))
     .mutation(async ({ ctx, input }) => {
       return ctx.db.rearrange.update({

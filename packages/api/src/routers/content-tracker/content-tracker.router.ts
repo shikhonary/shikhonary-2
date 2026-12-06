@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
+import { createTRPCRouter, rbacAnyProcedure } from "../../trpc"
 import {
   getGlobalSummarySchema,
   getSubjectPipelineSchema,
@@ -21,39 +22,65 @@ import {
 } from "./content-tracker.service"
 
 export const contentTrackerRouter = createTRPCRouter({
-  getGlobalSummary: superAdminProcedure
+  getGlobalSummary: rbacAnyProcedure([
+    { moduleKey: MODULE_KEYS.CONTENT_TRACKER, action: ACTIONS.READ },
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: ACTIONS.READ },
+  ])
     .input(getGlobalSummarySchema.optional())
     .query(({ ctx, input }) => getGlobalSummary(ctx.db, input ?? {})),
 
-  getSubjectPipeline: superAdminProcedure
+  getSubjectPipeline: rbacAnyProcedure([
+    { moduleKey: MODULE_KEYS.CONTENT_TRACKER, action: ACTIONS.READ },
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: ACTIONS.READ },
+  ])
     .input(getSubjectPipelineSchema)
     .query(({ ctx, input }) => getSubjectPipeline(ctx.db, input)),
 
-  getMissingAttachments: superAdminProcedure
+  getMissingAttachments: rbacAnyProcedure([
+    { moduleKey: MODULE_KEYS.CONTENT_TRACKER, action: ACTIONS.READ },
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: ACTIONS.READ },
+  ])
     .input(getMissingAttachmentsSchema)
     .query(({ ctx, input }) => getMissingAttachments(ctx.db, input)),
 
-  updateAttachmentUrl: superAdminProcedure
+  updateAttachmentUrl: rbacAnyProcedure([
+    { moduleKey: MODULE_KEYS.CONTENT_TRACKER, action: ACTIONS.UPDATE },
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: ACTIONS.UPDATE },
+  ])
     .input(updateAttachmentUrlSchema)
     .mutation(({ ctx, input }) => updateAttachmentUrl(ctx.db, input)),
 
-  toggleQuestionActive: superAdminProcedure
+  toggleQuestionActive: rbacAnyProcedure([
+    { moduleKey: MODULE_KEYS.CONTENT_TRACKER, action: ACTIONS.UPDATE },
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: ACTIONS.UPDATE },
+  ])
     .input(toggleQuestionActiveSchema)
     .mutation(({ ctx, input }) =>
       toggleQuestionActive(ctx.db, input, ctx.session?.user?.id),
     ),
 
-  getQualityQueue: superAdminProcedure
+  getQualityQueue: rbacAnyProcedure([
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: ACTIONS.READ },
+    { moduleKey: MODULE_KEYS.CONTENT_TRACKER, action: ACTIONS.READ },
+  ])
     .input(getQualityQueueSchema)
     .query(({ ctx, input }) => getQualityQueue(ctx.db, input)),
 
-  resolveReport: superAdminProcedure
+  resolveReport: rbacAnyProcedure([
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: ACTIONS.UPDATE },
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: ACTIONS.MANAGE },
+    { moduleKey: MODULE_KEYS.CONTENT_TRACKER, action: ACTIONS.UPDATE },
+  ])
     .input(resolveReportSchema)
     .mutation(({ ctx, input }) =>
       resolveReport(ctx.db, input, ctx.session?.user?.id),
     ),
 
-  applySpellingSuggestion: superAdminProcedure
+  applySpellingSuggestion: rbacAnyProcedure([
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: ACTIONS.UPDATE },
+    { moduleKey: MODULE_KEYS.QUESTION_REPORT, action: ACTIONS.MANAGE },
+    { moduleKey: MODULE_KEYS.CONTENT_TRACKER, action: ACTIONS.UPDATE },
+  ])
     .input(applySpellingSuggestionSchema)
     .mutation(({ ctx, input }) =>
       applySpellingSuggestion(ctx.db, input, ctx.session?.user?.id),

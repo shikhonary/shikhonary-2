@@ -1,4 +1,6 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
+import { db } from "@workspace/db/main"
+import { createTRPCRouter, protectedProcedure, rbacProcedure } from "../../trpc"
 import {
   createQuestionTypeSchema,
   deleteQuestionTypeSchema,
@@ -18,31 +20,31 @@ import {
 } from "./question-type.service"
 
 export const questionTypeRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: protectedProcedure
     .input(listQuestionTypesSchema)
-    .query(({ ctx, input }) => listQuestionTypes(ctx.db, input)),
+    .query(({ input }) => listQuestionTypes(db, input)),
 
-  byId: superAdminProcedure
+  byId: protectedProcedure
     .input(getQuestionTypeSchema)
-    .query(({ ctx, input }) => getQuestionTypeById(ctx.db, input)),
+    .query(({ input }) => getQuestionTypeById(db, input)),
 
-  create: superAdminProcedure
+  create: rbacProcedure(MODULE_KEYS.QUESTION_TYPE, ACTIONS.CREATE)
     .input(createQuestionTypeSchema)
     .mutation(({ ctx, input }) => createQuestionType(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: rbacProcedure(MODULE_KEYS.QUESTION_TYPE, ACTIONS.UPDATE)
     .input(updateQuestionTypeSchema)
     .mutation(({ ctx, input }) => updateQuestionType(ctx.db, input)),
 
-  batchUpdateCreditCosts: superAdminProcedure
+  batchUpdateCreditCosts: rbacProcedure(MODULE_KEYS.QUESTION_TYPE, ACTIONS.MANAGE)
     .input(batchUpdateCreditCostsSchema)
     .mutation(({ ctx, input }) => batchUpdateCreditCosts(ctx.db, input)),
 
-  toggleStatus: superAdminProcedure
+  toggleStatus: rbacProcedure(MODULE_KEYS.QUESTION_TYPE, ACTIONS.UPDATE)
     .input(getQuestionTypeSchema)
     .mutation(({ ctx, input }) => toggleQuestionTypeStatus(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: rbacProcedure(MODULE_KEYS.QUESTION_TYPE, ACTIONS.DELETE)
     .input(deleteQuestionTypeSchema)
     .mutation(({ ctx, input }) => deleteQuestionType(ctx.db, input)),
 })

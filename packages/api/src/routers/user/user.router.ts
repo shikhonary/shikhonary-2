@@ -3,17 +3,17 @@
  *
  * Thin tRPC layer — validates input with Zod schemas, then delegates
  * business logic to `user.service.ts`. No raw DB calls here.
- *
- * All procedures require super-admin access (platform-level user management).
  */
+import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
 import {
   createTRPCRouter,
   protectedProcedure,
   publicProcedure,
-  superAdminProcedure,
+  rbacProcedure,
 } from "../../trpc"
 import { TRPCError } from "@trpc/server"
 import { db } from "@workspace/db/main"
+import { getUserRbacContext } from "../../utils/rbac"
 import {
   createUserSchema,
   deleteUserSchema,
@@ -39,12 +39,19 @@ import {
 
 export const userRouter = createTRPCRouter({
   /**
-   * Fetch current user's profile and bound roles.
+   * Fetch current user's profile, bound roles, and aggregated RBAC permissions.
    */
-  me: protectedProcedure.query(({ ctx }) => {
+  me: protectedProcedure.query(async ({ ctx }) => {
+    const rbac = ctx.session.user?.id
+      ? await getUserRbacContext(db, ctx.session.user.id)
+      : { roles: [], permissions: [], isSuperAdmin: false, hasAdminAccess: false }
+
     return {
       user: ctx.session.user,
       roles: ctx.roles,
+      permissions: rbac.permissions,
+      isSuperAdmin: rbac.isSuperAdmin,
+      hasAdminAccess: rbac.hasAdminAccess,
     }
   }),
 
@@ -83,55 +90,58 @@ export const userRouter = createTRPCRouter({
   /**
    * Fetch summary statistics for users (total count, delta, verified, pending).
    */
-  stats: superAdminProcedure.query(({ ctx }) => getUserStats(ctx.db)),
+  stats: rbacProcedure(MODULE_KEYS.USER, ACTIONS.READ).query(({ ctx }) =>
+    getUserStats(ctx.db),
+  ),
 
   /**
    * Fetch users formatted for selection dropdowns.
    */
-  forSelection: superAdminProcedure
+  forSelection: rbacProcedure(MODULE_KEYS.USER, ACTIONS.READ)
     .input(usersForSelectionSchema)
     .query(({ ctx, input }) => getUsersForSelection(ctx.db, input)),
 
   /**
    * Create a new user record.
    */
-  create: superAdminProcedure
+  create: rbacProcedure(MODULE_KEYS.USER, ACTIONS.CREATE)
     .input(createUserSchema)
     .mutation(({ ctx, input }) => createUser(ctx.db, input)),
 
   /**
    * List all users with cursor-based or page-offset pagination.
-   * Returns only safe fields (no passwords, tokens, etc.) with roles.
    */
-  list: superAdminProcedure
+  list: rbacProcedure(MODULE_KEYS.USER, ACTIONS.READ)
     .input(listUsersSchema)
     .query(({ ctx, input }) => listUsers(ctx.db, input)),
 
   /**
    * Fetch a single user by id.
    */
-  byId: superAdminProcedure
+  byId: rbacProcedure(MODULE_KEYS.USER, ACTIONS.READ)
     .input(getUserSchema)
     .query(({ ctx, input }) => getUserById(ctx.db, input)),
 
   /**
    * Update a user's profile fields.
    */
-  update: superAdminProcedure
+  update: rbacProcedure(MODULE_KEYS.USER, ACTIONS.UPDATE)
     .input(updateUserSchema)
     .mutation(({ ctx, input }) => updateUser(ctx.db, input)),
 
   /**
-   * Update a user's assigned roles by role IDs (Super Admin only).
+   * Update a user's assigned roles by role IDs.
    */
-  updateRoles: superAdminProcedure
+  updateRoles: rbacProcedure(MODULE_KEYS.USER, ACTIONS.MANAGE)
     .input(updateUserRolesSchema)
-    .mutation(({ ctx, input }) => updateUserRoles(ctx.db, input)),
+    .mutation(({ ctx, input }) =>
+      updateUserRoles(ctx.db, input, { isSuperAdmin: ctx.isSuperAdmin }),
+    ),
 
   /**
    * Permanently delete a user and cascade their sessions/accounts.
    */
-  delete: superAdminProcedure
+  delete: rbacProcedure(MODULE_KEYS.USER, ACTIONS.DELETE)
     .input(deleteUserSchema)
     .mutation(({ ctx, input }) => deleteUser(ctx.db, input)),
 })

@@ -243,14 +243,14 @@ export function OnlineExamFilterBar({
             className="rounded-t-3xl max-h-[88vh] flex flex-col p-0 border-t border-border/50 bg-card text-foreground shadow-2xl focus:outline-hidden overflow-hidden font-solaiman"
           >
             {/* Grab Handle */}
-            <div className="w-12 h-1.5 rounded-full bg-muted-foreground/25 mx-auto mt-3 mb-1 shrink-0" />
+            <div className="w-10 h-1 rounded-full bg-muted-foreground/25 mx-auto mt-2 mb-0.5 shrink-0" />
 
             {/* Sheet Header */}
-            <SheetHeader className="px-4 py-3 border-b border-border/40 text-left shrink-0">
-              <SheetTitle className="text-base font-bold font-headline flex items-center justify-between">
+            <SheetHeader className="px-3.5 py-2.5 border-b border-border/40 text-left shrink-0">
+              <SheetTitle className="text-sm font-bold font-headline flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                    <SlidersHorizontal className="w-4 h-4" />
+                  <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
@@ -261,7 +261,7 @@ export function OnlineExamFilterBar({
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] font-normal text-muted-foreground font-body leading-none mt-0.5">
+                    <p className="text-[10px] font-normal text-muted-foreground font-body leading-none mt-0.5">
                       {activeFilterCount > 0
                         ? `${toBengaliDigits(activeFilterCount)}টি ফিল্টার সক্রিয় রয়েছে`
                         : "পছন্দমতো ফিল্টার নির্বাচন করুন"}
@@ -273,7 +273,7 @@ export function OnlineExamFilterBar({
                   <button
                     type="button"
                     onClick={handleResetAll}
-                    className="text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 font-body cursor-pointer transition-all active:scale-95"
+                    className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 px-2 py-1 rounded-lg flex items-center gap-1 font-body cursor-pointer transition-all active:scale-95"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>রিসেট করুন</span>
@@ -283,10 +283,10 @@ export function OnlineExamFilterBar({
             </SheetHeader>
 
             {/* Sheet Body */}
-            <div className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3.5 font-body text-xs">
+            <div className="flex-1 overflow-y-auto px-3 py-2.5 space-y-2.5 font-body text-xs">
               {/* Active Filter Chips Strip inside Drawer */}
               {activeFilterCount > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap pb-2 border-b border-border/40">
+                <div className="flex items-center gap-1 flex-wrap pb-1.5 border-b border-border/40">
                   <span className="text-[10px] font-semibold text-muted-foreground">
                     সক্রিয়:
                   </span>
@@ -304,7 +304,17 @@ export function OnlineExamFilterBar({
                   )}
                   {hasActiveStatus && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-medium text-[11px] border border-indigo-200 dark:border-indigo-800/60">
-                      <span>অবস্থা: {getStatusLabel(selectedStatus)}</span>
+                      <span>
+                  অবস্থা:{" "}
+                  {selectedStatus === "ENDED" ? (
+                    <>
+                      <span className="md:hidden">পরীক্ষা শেষ</span>
+                      <span className="hidden md:inline">সমাপ্ত</span>
+                    </>
+                  ) : (
+                    getStatusLabel(selectedStatus)
+                  )}
+                </span>
                       <button
                         type="button"
                         onClick={() => onStatusChange("All")}
@@ -330,9 +340,9 @@ export function OnlineExamFilterBar({
               )}
 
               {/* Section: Class Selection */}
-              <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 space-y-2">
+              <div className="p-2.5 rounded-xl bg-muted/20 border border-border/40 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="font-bold text-foreground flex items-center gap-2">
+                  <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span>শ্রেণি নির্বাচন</span>
                   </label>
@@ -346,7 +356,7 @@ export function OnlineExamFilterBar({
                   value={selectedClassId}
                   onValueChange={(val) => onClassChange(val ?? "All")}
                 >
-                  <SelectTrigger className="w-full h-11 px-3.5 rounded-xl bg-background border border-border/60 text-xs shadow-2xs focus:ring-1 focus:ring-indigo-500">
+                  <SelectTrigger className="w-full h-9 px-3 rounded-lg bg-background border border-border/60 text-xs shadow-2xs focus:ring-1 focus:ring-indigo-500">
                     <div className="flex items-center gap-2 truncate pl-1">
                       <BookOpen className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                       <SelectValue placeholder="সকল শ্রেণি" />
@@ -367,9 +377,9 @@ export function OnlineExamFilterBar({
               </div>
 
               {/* Section: Status Selection (Pill Buttons) */}
-              <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 space-y-2.5">
+              <div className="p-2.5 rounded-xl bg-muted/20 border border-border/40 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="font-bold text-foreground flex items-center gap-2">
+                  <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
                     <Filter className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span>অবস্থা</span>
                   </label>
@@ -379,19 +389,19 @@ export function OnlineExamFilterBar({
                     </span>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1.5">
                   {[
                     { value: "All", label: "সকল" },
                     { value: "LIVE", label: "চলমান" },
                     { value: "SCHEDULED", label: "সময় নির্ধারিত" },
                     { value: "DRAFT", label: "খসড়া" },
-                    { value: "ENDED", label: "সমাপ্ত" },
+                    { value: "ENDED", label: "পরীক্ষা শেষ" },
                   ].map((st) => (
                     <button
                       key={st.value}
                       type="button"
                       onClick={() => onStatusChange(st.value)}
-                      className={`py-2.5 rounded-xl text-xs font-bold text-center transition-all cursor-pointer active:scale-95 ${
+                      className={`py-1.5 rounded-lg text-[11px] font-bold text-center transition-all cursor-pointer active:scale-95 ${
                         selectedStatus === st.value
                           ? "bg-indigo-600 text-white shadow-xs"
                           : "bg-background text-foreground border border-border/60 hover:bg-muted/60"
@@ -404,9 +414,9 @@ export function OnlineExamFilterBar({
               </div>
 
               {/* Section: Sort Order Toggle */}
-              <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 space-y-2.5">
+              <div className="p-2.5 rounded-xl bg-muted/20 border border-border/40 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="font-bold text-foreground flex items-center gap-2">
+                  <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
                     <ArrowUpDown className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span>ক্রমবিন্যাস</span>
                   </label>
@@ -416,7 +426,7 @@ export function OnlineExamFilterBar({
                     </span>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1.5">
                   {[
                     { value: "newest", label: "নতুন তৈরি আগে" },
                     { value: "oldest", label: "পুরাতন তৈরি আগে" },
@@ -427,7 +437,7 @@ export function OnlineExamFilterBar({
                       key={opt.value}
                       type="button"
                       onClick={() => onSortChange(opt.value)}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-bold text-center transition-all cursor-pointer active:scale-95 ${
+                      className={`py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-center transition-all cursor-pointer active:scale-95 ${
                         selectedSort === opt.value
                           ? "bg-indigo-600 text-white shadow-xs"
                           : "bg-background text-muted-foreground border border-border/60 hover:bg-muted/60"
@@ -441,13 +451,13 @@ export function OnlineExamFilterBar({
             </div>
 
             {/* Sticky Action Footer */}
-            <div className="px-3.5 py-3 bg-background/95 backdrop-blur-md border-t border-border/50 flex items-center gap-2.5 shrink-0">
+            <div className="px-3 py-2.5 bg-background/95 backdrop-blur-md border-t border-border/50 flex items-center gap-2 shrink-0">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleResetAll}
                 disabled={activeFilterCount === 0}
-                className="h-11 px-4 rounded-xl font-bold flex items-center gap-1.5 border-border text-foreground shrink-0 disabled:opacity-40 cursor-pointer"
+                className="h-9 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 border-border text-foreground shrink-0 disabled:opacity-40 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>রিসেট</span>
@@ -456,7 +466,7 @@ export function OnlineExamFilterBar({
               <Button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
-                className="flex-1 h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center justify-center gap-2 shadow-xs active:scale-[0.99] transition-transform cursor-pointer"
+                className="flex-1 h-9 rounded-lg text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-transform cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 <span>ফলাফল দেখুন</span>
@@ -548,7 +558,17 @@ export function OnlineExamFilterBar({
                 variant="secondary"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-card px-2.5 py-1 text-xs font-medium text-foreground hover:bg-slate-100 dark:hover:bg-white/[0.04] cursor-default normal-case tracking-normal shrink-0 font-body"
               >
-                <span>অবস্থা: {getStatusLabel(selectedStatus)}</span>
+                <span>
+                  অবস্থা:{" "}
+                  {selectedStatus === "ENDED" ? (
+                    <>
+                      <span className="md:hidden">পরীক্ষা শেষ</span>
+                      <span className="hidden md:inline">সমাপ্ত</span>
+                    </>
+                  ) : (
+                    getStatusLabel(selectedStatus)
+                  )}
+                </span>
                 <button
                   type="button"
                   onClick={() => onStatusChange("All")}

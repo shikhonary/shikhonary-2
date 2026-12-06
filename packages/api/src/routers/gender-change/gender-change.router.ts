@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createGenderChangeSchema,
   deleteGenderChangeSchema,
@@ -20,36 +21,38 @@ import {
   getGenderChangeStats,
 } from "./gender-change.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const genderChangeRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listGenderChangeSchema)
     .query(({ ctx, input }) => listGenderChange(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(genderChangeStatsSchema.optional())
     .query(({ ctx, input }) => getGenderChangeStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getGenderChangeSchema)
     .query(({ ctx, input }) => getGenderChangeById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createGenderChangeSchema)
     .mutation(({ ctx, input }) => createGenderChange(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateGenderChangeSchema)
     .mutation(({ ctx, input }) => updateGenderChange(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteGenderChangeSchema)
     .mutation(({ ctx, input }) => deleteGenderChange(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteGenderChangeSchema)
     .mutation(({ ctx, input }) => bulkDeleteGenderChange(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importGenderChangeSchema)
     .mutation(({ ctx, input }) => importGenderChange(ctx.db, input)),
 })

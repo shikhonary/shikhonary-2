@@ -5,9 +5,7 @@ import type { ListRolesInput } from "@workspace/api"
 /**
  * Hook to list all roles with filtering & pagination.
  */
-export function useRolesList(
-  input: ListRolesInput = { limit: 50 }
-) {
+export function useRolesList(input: ListRolesInput = { limit: 50 }) {
   return useQuery(trpc.role.list.queryOptions(input))
 }
 
@@ -18,6 +16,16 @@ export function useRoleById(id: string, enabled = true) {
   return useQuery({
     ...trpc.role.byId.queryOptions({ id }),
     enabled: Boolean(id) && enabled,
+  })
+}
+
+/**
+ * Hook to fetch a role's full module permission matrix.
+ */
+export function useRolePermissions(roleId: string, enabled = true) {
+  return useQuery({
+    ...trpc.role.permissions.queryOptions({ id: roleId }),
+    enabled: Boolean(roleId) && enabled,
   })
 }
 
@@ -45,6 +53,22 @@ export function useUpdateRole() {
     ...trpc.role.update.mutationOptions(),
     onSuccess: () => {
       queryClient.invalidateQueries(trpc.role.pathFilter())
+      queryClient.invalidateQueries(trpc.user.me.queryFilter())
+    },
+  })
+}
+
+/**
+ * Hook to replace a role's permission matrix.
+ */
+export function useUpdateRolePermissions() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.role.updatePermissions.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.role.pathFilter())
+      queryClient.invalidateQueries(trpc.user.me.queryFilter())
     },
   })
 }
@@ -59,6 +83,7 @@ export function useDeleteRole() {
     ...trpc.role.delete.mutationOptions(),
     onSuccess: () => {
       queryClient.invalidateQueries(trpc.role.pathFilter())
+      queryClient.invalidateQueries(trpc.user.me.queryFilter())
     },
   })
 }

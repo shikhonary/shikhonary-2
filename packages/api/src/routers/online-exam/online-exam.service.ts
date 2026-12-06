@@ -8,6 +8,10 @@ import {
   ONLINE_EXAM_MCQ_CREDIT_COST,
   refundOnlineExamMcqs,
 } from "./online-exam-credits.helper"
+import {
+  enforcePaginationDepth,
+  trackQuestionAccessAnomaly,
+} from "../../utils/anti-scrape"
 import type { z } from "zod"
 import type {
   createOnlineExamSchema,
@@ -686,6 +690,7 @@ export async function browseMcqs(
     page: number
     limit: number
   },
+  userId?: string,
 ) {
   const {
     subjectId,
@@ -700,6 +705,18 @@ export async function browseMcqs(
     page,
     limit,
   } = input
+
+  const hasNarrowingFilter = Boolean(
+    chapterId || board || source || (search && search.trim().length > 0),
+  )
+  enforcePaginationDepth({ page, hasNarrowingFilter })
+  await trackQuestionAccessAnomaly(mainDb, {
+    tenantId,
+    userId,
+    page,
+    category: "ONLINE_EXAM_MCQ",
+    hasSearchFilter: hasNarrowingFilter,
+  })
 
   const ownershipClause =
     ownership === "OWN"

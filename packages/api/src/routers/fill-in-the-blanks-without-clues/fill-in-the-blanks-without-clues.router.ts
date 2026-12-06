@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createFillInTheBlanksWithoutCluesSchema,
   deleteFillInTheBlanksWithoutCluesSchema,
@@ -20,36 +21,38 @@ import {
   getFillInTheBlanksWithoutCluesStats,
 } from "./fill-in-the-blanks-without-clues.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const fillInTheBlanksWithoutCluesRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listFillInTheBlanksWithoutCluesSchema)
     .query(({ ctx, input }) => listFillInTheBlanksWithoutClues(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(fillInTheBlanksWithoutCluesStatsSchema.optional())
     .query(({ ctx, input }) => getFillInTheBlanksWithoutCluesStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getFillInTheBlanksWithoutCluesSchema)
     .query(({ ctx, input }) => getFillInTheBlanksWithoutCluesById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createFillInTheBlanksWithoutCluesSchema)
     .mutation(({ ctx, input }) => createFillInTheBlanksWithoutClues(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateFillInTheBlanksWithoutCluesSchema)
     .mutation(({ ctx, input }) => updateFillInTheBlanksWithoutClues(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteFillInTheBlanksWithoutCluesSchema)
     .mutation(({ ctx, input }) => deleteFillInTheBlanksWithoutClues(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteFillInTheBlanksWithoutCluesSchema)
     .mutation(({ ctx, input }) => bulkDeleteFillInTheBlanksWithoutClues(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importFillInTheBlanksWithoutCluesSchema)
     .mutation(({ ctx, input }) => importFillInTheBlanksWithoutClues(ctx.db, input, ctx.session?.user?.id)),
 })

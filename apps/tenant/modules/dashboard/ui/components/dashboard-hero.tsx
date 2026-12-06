@@ -35,12 +35,12 @@ export const DashboardHero: React.FC = () => {
   const institutionName = tenant.nameBn || tenant.name;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-border/70 bg-card p-4 sm:p-5 md:p-6 shadow-xs">
+    <div className="relative overflow-hidden rounded-xl md:rounded-3xl border border-border/70 bg-card p-3.5 md:p-6 shadow-xs">
       {/* Ambient background glow */}
       <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-indigo-500/10 blur-3xl" />
 
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
         {/* Left: Greeting & Quick Institution Identity */}
         <div className="space-y-1 sm:space-y-1.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -55,31 +55,32 @@ export const DashboardHero: React.FC = () => {
           </div>
 
           <div className="pt-0.5">
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground font-solaiman flex items-baseline gap-2">
+            <h1 className="text-lg md:text-2xl font-black tracking-tight text-foreground font-solaiman flex items-baseline gap-2">
               <span>{greeting}, {displayName}!</span>
             </h1>
-            <p className="text-xs text-muted-foreground font-body leading-relaxed mt-0.5 max-w-xl">
+            <p className="text-[11px] md:text-xs text-muted-foreground font-body leading-snug md:leading-relaxed mt-0.5 max-w-xl">
               প্রশ্নপত্র প্রণয়ন, ডিজিটাল প্রশ্নব্যাংক অনুসন্ধান ও পরীক্ষা মূল্যায়ন পরিচালনা করুন।
             </p>
           </div>
         </div>
 
         {/* Right: Primary Fast Action Buttons */}
-        <div className="flex items-center gap-2.5 shrink-0 pt-1 md:pt-0">
+        <div className="flex items-center gap-2 md:gap-2.5 shrink-0 pt-0.5 md:pt-0">
           <Button
             asChild
             variant="outline"
-            className="rounded-xl border border-border hover:bg-muted/70 text-foreground font-bold text-xs sm:text-sm px-3.5 h-9 sm:h-10 transition-all cursor-pointer font-solaiman"
+            className="rounded-xl border border-border hover:bg-muted/70 text-foreground font-bold text-xs sm:text-sm px-3 md:px-3.5 h-9 sm:h-10 transition-all cursor-pointer font-solaiman"
           >
             <Link href="/question-bank" className="flex items-center gap-1.5">
               <BookOpen className="h-4 w-4 text-primary shrink-0" />
-              <span>প্রশ্নব্যাংক অনুসন্ধান</span>
+              <span className="md:hidden">প্রশ্নব্যাংক</span>
+              <span className="hidden md:inline">প্রশ্নব্যাংক অনুসন্ধান</span>
             </Link>
           </Button>
 
           <Button
             asChild
-            className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs sm:text-sm px-4 h-9 sm:h-10 transition-all active:scale-95 shadow-xs shadow-primary/25 cursor-pointer font-solaiman"
+            className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs sm:text-sm px-3.5 md:px-4 h-9 sm:h-10 transition-all active:scale-95 shadow-xs shadow-primary/25 cursor-pointer font-solaiman"
           >
             <Link href="/question-papers/create" className="flex items-center gap-1.5">
               <Plus className="h-4 w-4 stroke-[2.5] shrink-0" />

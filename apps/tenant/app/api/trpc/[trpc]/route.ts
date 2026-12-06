@@ -1,5 +1,5 @@
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
-import { appRouter, createTRPCContext } from "@workspace/api";
+import { tenantAppRouter, createTRPCContext } from "@workspace/api";
 import type { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ const handler = (req: NextRequest) =>
   fetchRequestHandler({
     endpoint: "/api/trpc",
     req,
-    router: appRouter,
+    router: tenantAppRouter,
     createContext: () => createTRPCContext({ headers: req.headers }),
     responseMeta: ({ errors }) => {
       const rateLimitErr = errors.find((e) => e.code === "TOO_MANY_REQUESTS");

@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createMakeQuestionSchema,
   deleteMakeQuestionSchema,
@@ -24,40 +25,42 @@ import {
   getMakeQuestionStats,
 } from "./make-question.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const makeQuestionRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listMakeQuestionSchema)
     .query(({ ctx, input }) => listMakeQuestion(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(makeQuestionStatsSchema.optional())
     .query(({ ctx, input }) => getMakeQuestionStats(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getMakeQuestionSchema)
     .query(({ ctx, input }) => getMakeQuestionById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createMakeQuestionSchema)
     .mutation(({ ctx, input }) => createMakeQuestion(ctx.db, input, ctx.session?.user?.id)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateMakeQuestionSchema)
     .mutation(({ ctx, input }) => updateMakeQuestion(ctx.db, input, ctx.session?.user?.id)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteMakeQuestionSchema)
     .mutation(({ ctx, input }) => deleteMakeQuestion(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteMakeQuestionSchema)
     .mutation(({ ctx, input }) => bulkDeleteMakeQuestion(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleMakeQuestionActiveSchema)
     .mutation(({ ctx, input }) => toggleMakeQuestionActive(ctx.db, input, ctx.session?.user?.id)),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(
       z.object({
         subjectId: z.string(),
@@ -67,7 +70,7 @@ export const makeQuestionRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => getBoardYears(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importMakeQuestionSchema)
     .mutation(({ ctx, input }) => importMakeQuestion(ctx.db, input, ctx.session?.user?.id)),
 })

@@ -28,7 +28,7 @@ export const CreditTransactionsSection: React.FC<CreditTransactionsSectionProps>
         <div>
           <h3 className="text-lg font-bold font-headline text-foreground flex items-center gap-2">
             <Coins className="w-5 h-5 text-amber-500" />
-            <span>এআই ক্রেডিট ও লেনদেনের ইতিহাস</span>
+            <span>AI ক্রেডিট ও লেনদেনের ইতিহাস</span>
           </h3>
           <p className="text-xs text-muted-foreground font-body mt-0.5">
             সর্বশেষ ৫টি ক্রেডিট রিচার্জ ও প্রশ্ন তৈরির হিসাব

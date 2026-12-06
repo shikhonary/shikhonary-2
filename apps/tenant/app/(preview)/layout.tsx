@@ -53,8 +53,8 @@ const PreviewLayout = async ({ children }: { children: React.ReactNode }) => {
     });
   }
 
-  if (!tenant) {
-    // Bare localhost / fallback — fall back to the first active tenant.
+  if (!tenant && process.env.NODE_ENV !== "production") {
+    // Bare localhost dev fallback — never expose random tenant in production.
     tenant = await db.tenant.findFirst({
       where: { isActive: true, isSuspended: false },
       select: {

@@ -7,28 +7,16 @@ import { authClient } from "@workspace/auth/client"
 import { useCurrentUser } from "@/modules/user/services/use-user"
 import { NotificationBell } from "@/modules/notification/ui/notification-bell"
 import { useNotifications } from "@/modules/notification/hooks/use-notifications"
+import { MODULE_KEYS } from "@workspace/utils"
+import { usePermissions } from "@/hooks/use-permissions"
+import { PermissionGate } from "@/components/shared/permission-gate"
 import {
   Menu,
-  LayoutDashboard,
-  Building2,
-  Calendar,
-  CreditCard,
-  Layers,
-  Users,
-  Shield,
   Settings,
   LogOut,
   GraduationCap,
-  BookOpen,
-  HelpCircle,
-  Newspaper,
-  ScrollText,
-  TableProperties,
-  Quote,
-  PenTool,
-  Shuffle,
-  Inbox,
 } from "lucide-react"
+import { adminNavGroups } from "./nav-config"
 import {
   Sheet,
   SheetTrigger,
@@ -47,80 +35,20 @@ import {
   DropdownMenuItem,
 } from "@workspace/ui/components/dropdown-menu"
 
-const navGroups = [
-  {
-    groupLabel: "General",
-    items: [
-      { href: "/", label: "Overview", icon: LayoutDashboard },
-    ],
-  },
-  {
-    groupLabel: "Institutions",
-    items: [
-      { href: "/tenants", label: "Schools & Colleges", icon: GraduationCap },
-      { href: "/tenants/applications", label: "Onboarding Requests", icon: Inbox },
-    ],
-  },
-  {
-    groupLabel: "Academic Setup",
-    items: [
-      { href: "/academic-years", label: "Academic Years", icon: Calendar },
-      { href: "/academic-classes", label: "Classes", icon: GraduationCap },
-      { href: "/subjects", label: "Subjects", icon: BookOpen },
-      { href: "/chapters", label: "Chapters", icon: Layers },
-    ],
-  },
-  {
-    groupLabel: "Question Bank",
-    items: [
-      { href: "/short-answers", label: "Short Answers", icon: HelpCircle },
-      { href: "/mcqs", label: "MCQs", icon: HelpCircle },
-      { href: "/cqs", label: "CQs", icon: HelpCircle },
-      { href: "/pbqs", label: "PBQs", icon: HelpCircle },
-      { href: "/cs", label: "CS", icon: HelpCircle },
-      { href: "/paragraphs", label: "Paragraphs", icon: HelpCircle },
-      { href: "/letters", label: "Letters", icon: HelpCircle },
-      { href: "/applications", label: "Applications", icon: HelpCircle },
-      { href: "/summaries", label: "Summaries", icon: HelpCircle },
-      { href: "/essences", label: "Essences", icon: HelpCircle },
-      { href: "/poems", label: "Poems", icon: HelpCircle },
-      { href: "/thought-expansions", label: "Thought Expansions", icon: HelpCircle },
-      { href: "/news-reports", label: "News Reports", icon: Newspaper },
-      { href: "/essays", label: "Essays", icon: ScrollText },
-      { href: "/parts-of-speech", label: "Parts of Speech", icon: HelpCircle },
-      { href: "/fill-in-the-blanks-with-clues", label: "Fill in Blanks (Clues)", icon: HelpCircle },
-      { href: "/fill-in-the-blanks-without-clues", label: "Fill in Blanks (No Clues)", icon: HelpCircle },
-      { href: "/substitution-tables", label: "Substitution Tables", icon: TableProperties },
-      { href: "/rearranges", label: "Rearrange", icon: Shuffle },
-      { href: "/punctuation", label: "Punctuation", icon: Quote },
-      { href: "/short-composition", label: "Short Composition", icon: PenTool },
-      { href: "/question-types", label: "Question Types", icon: HelpCircle },
-    ],
-  },
-  {
-    groupLabel: "SaaS & Finance",
-    items: [
-      { href: "/fiscal-years", label: "Fiscal Years", icon: Calendar },
-      { href: "/subscriptions", label: "Subscriptions", icon: CreditCard },
-      { href: "/subscription-plans", label: "Subscription Plans", icon: Layers },
-    ],
-  },
-  {
-    groupLabel: "Administration",
-    items: [
-      { href: "/users", label: "Users", icon: Users },
-      { href: "/roles", label: "Roles", icon: Shield },
-      { href: "/settings", label: "Settings", icon: Settings },
-    ],
-  },
-]
-
 export function TopNav() {
-  const { session, user, roles, isLoading } = useCurrentUser()
+  const { user, roles, isLoading } = useCurrentUser()
+  const { can } = usePermissions()
   const pathname = usePathname()
   const router = useRouter()
   const queryClient = useQueryClient()
   const { unregisterDeviceToken } = useNotifications()
+
+  const visibleGroups = adminNavGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => can(item.module, "read")),
+    }))
+    .filter((group) => group.items.length > 0)
 
   const handleSignOut = async () => {
     if (typeof window !== "undefined") {
@@ -180,13 +108,16 @@ export function TopNav() {
 
             {/* Navigation Lists */}
             <div className="flex-grow overflow-y-auto px-2 py-4 select-none flex flex-col gap-4">
-              {navGroups.map((group, groupIdx) => (
-                <div key={groupIdx} className="flex flex-col gap-1">
+              {visibleGroups.map((group) => (
+                <div key={group.groupLabel} className="flex flex-col gap-1">
                   <span className="px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-outline block">
                     {group.groupLabel}
                   </span>
                   {group.items.map((item) => {
-                    const isActive = pathname === item.href
+                    const isActive =
+                      item.href === "/"
+                        ? pathname === "/"
+                        : pathname === item.href || pathname.startsWith(`${item.href}/`)
                     const Icon = item.icon
                     return (
                       <SheetClose asChild key={item.href}>
@@ -291,14 +222,15 @@ export function TopNav() {
 
             <DropdownMenuSeparator />
 
-            <DropdownMenuItem asChild>
-              <Link href="/settings" className="flex items-center gap-2 w-full cursor-pointer">
-                <Settings className="h-3.5 w-3.5" />
-                <span>Account Settings</span>
-              </Link>
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
+            <PermissionGate module={MODULE_KEYS.SETTINGS} action="read">
+              <DropdownMenuItem asChild>
+                <Link href="/settings" className="flex items-center gap-2 w-full cursor-pointer">
+                  <Settings className="h-3.5 w-3.5" />
+                  <span>Account Settings</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </PermissionGate>
 
             <DropdownMenuItem
               onClick={handleSignOut}

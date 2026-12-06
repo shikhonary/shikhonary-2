@@ -1,4 +1,5 @@
-import { createTRPCRouter, superAdminProcedure } from "../../trpc"
+import { MODULE_KEYS } from "@workspace/utils"
+import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
   createNewsReportSchema,
   deleteNewsReportSchema,
@@ -28,54 +29,56 @@ import {
   assignNewsReportReport,
 } from "./news-report.service"
 
+const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
+
 export const newsReportRouter = createTRPCRouter({
-  list: superAdminProcedure
+  list: qRbac.read
     .input(listNewsReportsSchema)
     .query(({ ctx, input }) => listNewsReports(ctx.db, input)),
 
-  stats: superAdminProcedure
+  stats: qRbac.read
     .input(newsReportStatsSchema.optional())
     .query(({ ctx, input }) => getNewsReportStats(ctx.db, input ?? {})),
 
-  boardYears: superAdminProcedure
+  boardYears: qRbac.read
     .input(newsReportBoardYearsSchema.optional())
     .query(({ ctx, input }) => getBoardYears(ctx.db, input ?? {})),
 
-  byId: superAdminProcedure
+  byId: qRbac.read
     .input(getNewsReportSchema)
     .query(({ ctx, input }) => getNewsReportById(ctx.db, input)),
 
-  create: superAdminProcedure
+  create: qRbac.create
     .input(createNewsReportSchema)
     .mutation(({ ctx, input }) => createNewsReport(ctx.db, input)),
 
-  update: superAdminProcedure
+  update: qRbac.update
     .input(updateNewsReportSchema)
     .mutation(({ ctx, input }) => updateNewsReport(ctx.db, input)),
 
-  delete: superAdminProcedure
+  delete: qRbac.delete
     .input(deleteNewsReportSchema)
     .mutation(({ ctx, input }) => deleteNewsReport(ctx.db, input)),
 
-  bulkDelete: superAdminProcedure
+  bulkDelete: qRbac.manage
     .input(bulkDeleteNewsReportsSchema)
     .mutation(({ ctx, input }) => bulkDeleteNewsReports(ctx.db, input)),
 
-  toggleActive: superAdminProcedure
+  toggleActive: qRbac.update
     .input(toggleNewsReportActiveSchema)
     .mutation(({ ctx, input }) => toggleNewsReportActive(ctx.db, input)),
 
-  import: superAdminProcedure
+  import: qRbac.manage
     .input(importNewsReportsSchema)
     .mutation(({ ctx, input }) => importNewsReports(ctx.db, input)),
 
-  resolveReport: superAdminProcedure
+  resolveReport: qRbac.report
     .input(resolveNewsReportReportSchema)
     .mutation(({ ctx, input }) =>
       resolveNewsReportReport(ctx.db, input, ctx.session?.user?.id)
     ),
 
-  assignReport: superAdminProcedure
+  assignReport: qRbac.report
     .input(assignNewsReportReportSchema)
     .mutation(({ ctx, input }) =>
       assignNewsReportReport(ctx.db, input, ctx.session?.user?.id)

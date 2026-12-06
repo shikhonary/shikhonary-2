@@ -1,10 +1,22 @@
-import { toBengaliDigits as _toBengaliDigits } from "@workspace/utils"
+import {
+  toBengaliDigits as _toBengaliDigits,
+  naturalizePlanDescription as _naturalizePlanDescription,
+} from "@workspace/utils"
 
 export {
   formatBengaliPrice,
   naturalizePlanName,
-  naturalizePlanDescription,
 } from "@workspace/utils"
+
+// Normalize Bengali OMR and AI acronyms to English for the tenant UI
+export const normalizeTenantAcronyms = (text: string): string =>
+  text.replace(/\u0993\u098f\u09ae\u0986\u09b0/g, "OMR").replace(/\u098f\u0986\u0987/g, "AI")
+
+export const naturalizePlanDescription = (
+  planName?: string | null,
+  description?: string | null
+): string =>
+  normalizeTenantAcronyms(_naturalizePlanDescription(planName, description))
 
 export const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "০"

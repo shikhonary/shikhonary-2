@@ -87,7 +87,7 @@ export function QuestionPaperManagementView() {
   const averageMarks = statsData?.averageMarks ?? 0
 
   return (
-    <div className="w-full space-y-6 sm:space-y-8">
+    <div className="w-full space-y-3.5 md:space-y-8">
       {/* Header */}
       <QuestionPaperPageHeader />
 
@@ -101,22 +101,22 @@ export function QuestionPaperManagementView() {
       />
 
       {/* View Tabs: All Question Papers vs Saved Blueprint Templates */}
-      <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+      <div className="flex items-center gap-2 border-b border-border/60 pb-2 md:pb-3 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => setActiveMainTab("papers")}
           className={cn(
-            "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold font-headline transition-all cursor-pointer flex items-center gap-2 border",
+            "px-3 md:px-4 py-1.5 md:py-2 rounded-lg md:rounded-xl text-xs sm:text-sm font-bold font-headline transition-all cursor-pointer flex items-center gap-1.5 md:gap-2 border whitespace-nowrap shrink-0",
             activeMainTab === "papers"
               ? "bg-primary text-primary-foreground border-primary shadow-xs"
               : "bg-transparent text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/50"
           )}
         >
-          <FileText className="w-4 h-4" />
+          <FileText className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
           <span>সকল প্রশ্নপত্র</span>
           <span
             className={cn(
-              "px-2 py-0.5 rounded-full text-[11px] font-headline",
+              "px-1.5 md:px-2 py-0.5 rounded-full text-[11px] font-headline",
               activeMainTab === "papers" ? "bg-primary-foreground/20 text-inherit" : "bg-muted text-muted-foreground"
             )}
           >
@@ -128,17 +128,18 @@ export function QuestionPaperManagementView() {
           type="button"
           onClick={() => setActiveMainTab("templates")}
           className={cn(
-            "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold font-headline transition-all cursor-pointer flex items-center gap-2 border",
+            "px-3 md:px-4 py-1.5 md:py-2 rounded-lg md:rounded-xl text-xs sm:text-sm font-bold font-headline transition-all cursor-pointer flex items-center gap-1.5 md:gap-2 border whitespace-nowrap shrink-0",
             activeMainTab === "templates"
               ? "bg-primary text-primary-foreground border-primary shadow-xs"
               : "bg-transparent text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/50"
           )}
         >
-          <Bookmark className="w-4 h-4" />
-          <span>ব্লুপ্রিন্ট টেমপ্লেটসমূহ</span>
+          <Bookmark className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
+          <span className="md:hidden">টেমপ্লেটসমূহ</span>
+          <span className="hidden md:inline">ব্লুপ্রিন্ট টেমপ্লেটসমূহ</span>
           <span
             className={cn(
-              "px-2 py-0.5 rounded-full text-[11px] font-headline",
+              "px-1.5 md:px-2 py-0.5 rounded-full text-[11px] font-headline",
               activeMainTab === "templates" ? "bg-primary-foreground/20 text-inherit" : "bg-muted text-muted-foreground"
             )}
           >

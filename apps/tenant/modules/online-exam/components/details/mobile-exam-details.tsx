@@ -62,29 +62,32 @@ function StatPill({
   label,
   value,
   accent,
+  className,
 }: {
   label: string
   value: string
   accent?: boolean
+  className?: string
 }) {
   return (
     <div
       className={cn(
-        "flex-shrink-0 flex flex-col items-center px-3.5 py-2 rounded-xl min-w-[82px] bg-card border shadow-2xs",
+        "w-full min-w-0 flex flex-col items-center justify-center px-2 py-2 rounded-xl bg-card border shadow-2xs text-center",
         accent
           ? "border-primary/25 bg-primary/[0.06]"
           : "border-slate-200/80 dark:border-white/[0.06]",
+        className,
       )}
     >
       <p
         className={cn(
-          "text-sm font-bold font-headline",
+          "text-xs sm:text-sm font-bold font-headline truncate max-w-full",
           accent ? "text-primary" : "text-foreground",
         )}
       >
         {value}
       </p>
-      <p className="text-[10px] text-muted-foreground font-medium mt-0.5 font-body whitespace-nowrap">
+      <p className="text-[10px] text-muted-foreground font-medium mt-0.5 font-body truncate max-w-full">
         {label}
       </p>
     </div>
@@ -206,28 +209,28 @@ export function MobileExamDetails({
                 className="h-7 px-2.5 rounded-lg text-[11px] font-bold gap-1 font-headline cursor-pointer"
               >
                 <StopCircle className="w-3 h-3" />
-                <span>সমাপ্ত করুন</span>
+                <span>পরীক্ষা শেষ করুন</span>
               </Button>
             )}
           </div>
         )}
 
-        {/* Horizontal Scrollable Tab Pills */}
-        <div className="flex gap-1.5 px-4 pb-3 overflow-x-auto scrollbar-none">
+        {/* Responsive Tab Pills */}
+        <div className="grid grid-cols-4 gap-1 px-3 pb-2.5">
           {[
             {
               key: "questions" as const,
-              label: `প্রশ্নসমূহ (${toBengaliDigits(questions.length)})`,
+              label: `প্রশ্ন (${toBengaliDigits(questions.length)})`,
               icon: HelpCircle,
             },
             {
               key: "monitor" as const,
-              label: "সরাসরি পর্যবেক্ষণ",
+              label: "পর্যবেক্ষণ",
               icon: Users,
             },
             {
               key: "results" as const,
-              label: "ফলাফল ও মেধাতালিকা",
+              label: "ফলাফল",
               icon: Trophy,
             },
             {
@@ -244,42 +247,47 @@ export function MobileExamDetails({
                 type="button"
                 onClick={() => onTabChange(item.key)}
                 className={cn(
-                  "flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold font-headline border transition-all cursor-pointer",
+                  "min-w-0 inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-full text-[11px] font-bold font-headline border transition-all cursor-pointer",
                   active
                     ? "bg-primary text-white border-primary shadow-xs"
                     : "bg-card text-muted-foreground border-border/60 hover:text-foreground",
                 )}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{item.label}</span>
+                <Icon className="w-3 h-3 shrink-0" />
+                <span className="truncate">{item.label}</span>
               </button>
             )
           })}
         </div>
       </header>
 
-      {/* Mobile Horizontal Scroll Stats Pills */}
-      <div className="flex gap-2 px-4 pt-4 overflow-x-auto scrollbar-none">
+      {/* Mobile Responsive Stats Cards */}
+      <div className="grid grid-cols-6 sm:grid-cols-5 gap-1.5 px-4 pt-3.5">
         <StatPill
           label="মোট প্রশ্ন"
           value={`${toBengaliDigits(questions.length)}টি`}
           accent
+          className="col-span-2 sm:col-span-1"
         />
         <StatPill
           label="পূর্ণমান"
           value={`${toBengaliDigits(examData?.totalMarks ?? 0)}`}
+          className="col-span-2 sm:col-span-1"
         />
         <StatPill
           label="পাস নম্বর"
           value={`${toBengaliDigits(examData?.passMarks ?? 0)}`}
+          className="col-span-2 sm:col-span-1"
         />
         <StatPill
           label="সময়"
           value={formatDurationBn(examData?.durationMinutes ?? 0)}
+          className="col-span-3 sm:col-span-1"
         />
         <StatPill
           label="অংশগ্রহণ"
           value={`${toBengaliDigits(attemptsCount)} জন`}
+          className="col-span-3 sm:col-span-1"
         />
       </div>
 
@@ -302,7 +310,7 @@ export function MobileExamDetails({
             ) : (
               <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/40 flex items-center gap-2 text-xs text-amber-800 dark:text-amber-300">
                 <Lock className="w-3.5 h-3.5 shrink-0" />
-                <span>পরীক্ষা চলমান বা সমাপ্ত হওয়ায় প্রশ্ন পরিবর্তন বন্ধ</span>
+                <span>পরীক্ষা চলমান বা শেষ হওয়ায় প্রশ্ন পরিবর্তন বন্ধ</span>
               </div>
             )}
 
@@ -522,7 +530,7 @@ export function MobileExamDetails({
         {tab === "results" && (
           <>
             {resultsData && (
-              <div className="flex gap-2 overflow-x-auto scrollbar-none pb-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pb-1">
                 <StatPill
                   label="সম্পন্ন"
                   value={`${toBengaliDigits(resultsData.summary.totalCompleted)} জন`}

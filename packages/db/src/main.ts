@@ -4,6 +4,8 @@ import { PrismaClient } from "../generated/main/client"
 export type {
   PrismaClient,
   Role,
+  Module,
+  RolePermission,
   User,
   Tenant,
   TenantMember,
@@ -42,7 +44,12 @@ function createMainDb() {
 }
 
 function getMainDb(): PrismaClient {
-  if (!globalForPrisma.mainDb || !(globalForPrisma.mainDb as any).onboardingApplication) {
+  if (
+    !globalForPrisma.mainDb ||
+    !(globalForPrisma.mainDb as any).onboardingApplication ||
+    !(globalForPrisma.mainDb as any).rolePermission ||
+    !(globalForPrisma.mainDb as any).module
+  ) {
     globalForPrisma.mainDb = createMainDb()
   }
   return globalForPrisma.mainDb

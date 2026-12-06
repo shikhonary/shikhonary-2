@@ -68,13 +68,13 @@ export function GlobalCommandPalette({
       onOpenChange={onOpenChange}
       title="শিখনারী গ্লোবাল কমান্ড সার্চ"
       description="যেকোনো পেজে যেতে বা অ্যাকশন সম্পন্ন করতে সার্চ করুন"
-      className="max-w-xl font-solaiman rounded-2xl border border-border shadow-2xl overflow-hidden"
+      className="top-1/2 -translate-y-1/2 md:top-1/3 md:translate-y-0 max-w-xl font-solaiman rounded-2xl border border-border shadow-2xl overflow-hidden"
     >
       <CommandInput
         placeholder="পেজ, প্রশ্নপত্র বা তাৎক্ষণিক অ্যাকশন খুঁজুন..."
-        className="font-solaiman text-sm h-12"
+        className="font-solaiman text-xs md:text-sm h-10 md:h-12"
       />
-      <CommandList className="max-h-[380px] p-2 no-scrollbar">
+      <CommandList className="max-h-[280px] md:max-h-[380px] p-1.5 md:p-2 no-scrollbar">
         <CommandEmpty className="py-8 text-center text-xs text-muted-foreground font-solaiman">
           কোনো পেজ বা অ্যাকশন খুঁজে পাওয়া যায়নি।
         </CommandEmpty>
@@ -95,7 +95,7 @@ export function GlobalCommandPalette({
                   নতুন প্রশ্নপত্র তৈরি করুন
                 </span>
                 <span className="text-[10px] text-muted-foreground block font-body">
-                  স্বয়ংক্রিয় এআই ইঞ্জিন ও প্রশ্নব্যাংক বিল্ডার
+                  স্বয়ংক্রিয় AI ইঞ্জিন ও প্রশ্নব্যাংক বিল্ডার
                 </span>
               </div>
             </div>
@@ -213,11 +213,11 @@ export function GlobalCommandPalette({
           <CommandItem
             onSelect={() => handleNavigate("/omr-verifier")}
             className="flex items-center justify-between p-2 rounded-xl cursor-pointer hover:bg-muted font-solaiman text-xs text-foreground"
-            keywords={["omr", "verifier", "scan", "scanner", "ওএমআর", "স্ক্যান"]}
+            keywords={["omr", "verifier", "scan", "scanner", "স্ক্যান"]}
           >
             <div className="flex items-center gap-2.5">
               <ScanLine className="w-4 h-4 text-muted-foreground" />
-              <span>ওএমআর শিট ভেরিফায়ার ও ফলাফল</span>
+              <span>OMR শিট ভেরিফায়ার ও ফলাফল</span>
             </div>
             <span className="text-[10px] text-muted-foreground font-mono">/omr-verifier</span>
           </CommandItem>

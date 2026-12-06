@@ -23,7 +23,12 @@ export const RecentActivityTimeline: React.FC<RecentActivityTimelineProps> = ({ 
       case "CREATED":
         return "নতুন প্রশ্নপত্র তৈরি";
       case "PUBLISHED":
-        return "প্রশ্নপত্র প্রকাশ";
+        return (
+          <>
+            <span className="md:hidden">প্রশ্নপত্র পাবলিশ</span>
+            <span className="hidden md:inline">প্রশ্নপত্র প্রকাশ</span>
+          </>
+        );
       case "QUESTION_ADDED":
         return "প্রশ্ন সংযুক্ত";
       case "QUESTION_REMOVED":
@@ -48,7 +53,7 @@ export const RecentActivityTimeline: React.FC<RecentActivityTimelineProps> = ({ 
   };
 
   return (
-    <div className="rounded-2xl sm:rounded-3xl border border-border/70 bg-card p-4 sm:p-5 shadow-2xs space-y-3">
+    <div className="rounded-xl md:rounded-3xl border border-border/70 bg-card p-3.5 md:p-5 shadow-2xs space-y-2.5 md:space-y-3">
       {/* Header */}
       <div className="flex items-center gap-2 pb-2 border-b border-border/50">
         <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -59,7 +64,7 @@ export const RecentActivityTimeline: React.FC<RecentActivityTimelineProps> = ({ 
             সাম্প্রতিক কার্যক্রম
           </h3>
           <p className="text-[11px] text-muted-foreground font-body">
-            অডিট ও এআই অ্যাসিস্ট্যান্ট লগ
+            অডিট ও AI অ্যাসিস্ট্যান্ট লগ
           </p>
         </div>
       </div>

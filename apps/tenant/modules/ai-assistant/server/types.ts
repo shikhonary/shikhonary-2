@@ -1,6 +1,6 @@
-import type { createCaller } from "@workspace/api";
+import type { createTenantCaller } from "@workspace/api";
 
-export type ApiCaller = ReturnType<typeof createCaller>;
+export type ApiCaller = ReturnType<typeof createTenantCaller>;
 
 export interface PageContext {
   pathname?: string;

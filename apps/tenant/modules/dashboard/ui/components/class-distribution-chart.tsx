@@ -19,7 +19,7 @@ export const ClassDistributionChart: React.FC<ClassDistributionChartProps> = ({ 
   const totalInDistribution = data.reduce((acc, curr) => acc + curr.count, 0);
 
   return (
-    <div className="rounded-2xl sm:rounded-3xl border border-border/70 bg-card p-4 sm:p-5 shadow-2xs space-y-3.5">
+    <div className="rounded-xl md:rounded-3xl border border-border/70 bg-card p-3.5 md:p-5 shadow-2xs space-y-2.5 md:space-y-3.5">
       {/* Header */}
       <div className="flex items-center justify-between pb-2.5 border-b border-border/50">
         <div className="flex items-center gap-2">

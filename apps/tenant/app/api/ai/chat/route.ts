@@ -1,7 +1,7 @@
 // Turbopack route refresh 2026-10-08-v2
 import { convertToModelMessages, stepCountIs, streamText } from "ai";
 import { auth } from "@workspace/auth/server";
-import { createCaller, createTRPCContext } from "@workspace/api";
+import { createTenantCaller, createTRPCContext } from "@workspace/api";
 import {
   buildRateLimitHeaders,
   checkRateLimit,
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
 
     // 3. Create tenant-scoped API caller
     const trpcContext = await createTRPCContext({ headers: req.headers });
-    const caller = createCaller(trpcContext);
+    const caller = createTenantCaller(trpcContext);
 
     // 4. Resolve Model & Tools
     const model = getGroqModel();

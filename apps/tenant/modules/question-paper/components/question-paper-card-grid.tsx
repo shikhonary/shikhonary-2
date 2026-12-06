@@ -83,18 +83,18 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
 }) => {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <div
             key={i}
-            className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-xs flex flex-col justify-between overflow-hidden animate-pulse select-none"
+            className="bg-card rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-xs flex flex-col justify-between overflow-hidden animate-pulse select-none"
           >
             {/* Upper Content */}
-            <div className="p-6 pb-4 space-y-4">
+            <div className="p-3.5 pb-2.5 md:p-6 md:pb-4 space-y-3 md:space-y-4">
               {/* Header: Icon box + Title & subtitle */}
-              <div className="flex items-start justify-between gap-3 mb-3.5">
-                <div className="flex items-start gap-3 min-w-0 flex-1">
-                  <div className="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 shrink-0 mt-0.5" />
+              <div className="flex items-start justify-between gap-2.5 md:gap-3 mb-2 md:mb-3.5">
+                <div className="flex items-start gap-2.5 md:gap-3 min-w-0 flex-1">
+                  <div className="w-9 h-9 md:w-11 md:h-11 rounded-lg md:rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 shrink-0 mt-0.5" />
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="h-5 w-3/4 bg-slate-200/80 dark:bg-white/10 rounded-md" />
                     <div className="h-3.5 w-1/2 bg-slate-100 dark:bg-white/[0.06] rounded" />
@@ -155,28 +155,28 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
       {items.map((item) => {
         const isPublished = item.status === "Published"
 
         return (
           <article
             key={item.id}
-            className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-xs hover:shadow-md hover:border-indigo-300 dark:hover:border-primary/40 transition-all duration-200 flex flex-col justify-between overflow-hidden group select-none relative"
+            className="bg-card rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-xs hover:shadow-md hover:border-indigo-300 dark:hover:border-primary/40 transition-all duration-200 flex flex-col justify-between overflow-hidden group select-none relative"
           >
             {/* Top Container */}
-            <div className="p-6 pb-4">
+            <div className="p-3.5 pb-2.5 md:p-6 md:pb-4">
               {/* Header: Icon, Title, Exam Name & Dropdown Actions */}
-              <div className="flex items-start justify-between gap-3 mb-3.5">
-                <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white dark:group-hover:bg-primary dark:group-hover:text-primary-foreground transition-colors duration-200 shrink-0 mt-0.5">
-                    <FileText className="w-5 h-5 stroke-[1.8]" />
+              <div className="flex items-start justify-between gap-2.5 md:gap-3 mb-2.5 md:mb-3.5">
+                <div className="flex items-start gap-2.5 md:gap-3 min-w-0">
+                  <div className="w-9 h-9 md:w-11 md:h-11 rounded-lg md:rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white dark:group-hover:bg-primary dark:group-hover:text-primary-foreground transition-colors duration-200 shrink-0 mt-0.5">
+                    <FileText className="w-4 h-4 md:w-5 md:h-5 stroke-[1.8]" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-base font-bold font-headline text-slate-900 dark:text-foreground group-hover:text-indigo-600 dark:group-hover:text-primary transition-colors truncate">
+                    <h3 className="text-sm md:text-base font-bold font-headline text-slate-900 dark:text-foreground group-hover:text-indigo-600 dark:group-hover:text-primary transition-colors truncate">
                       {item.title}
                     </h3>
-                    <p className="text-xs font-medium text-slate-500 dark:text-muted-foreground font-body mt-0.5 truncate">
+                    <p className="text-[11px] md:text-xs font-medium text-slate-500 dark:text-muted-foreground font-body mt-0.5 truncate">
                       {item.examName}
                     </p>
                   </div>
@@ -335,7 +335,7 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
               </div>
 
               {/* Status and Created Date Row */}
-              <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.04]">
+              <div className="flex items-center justify-between gap-2 mt-2.5 pt-2.5 md:mt-4 md:pt-3 border-t border-slate-100 dark:border-white/[0.04]">
                 {isPublished ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/40 font-headline">
                     <CheckCircle className="h-3 w-3 shrink-0" />
@@ -362,13 +362,13 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
             </div>
 
             {/* Bottom Footer Actions */}
-            <div className="px-5 py-3 bg-slate-50/60 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-2 text-xs font-body">
-              <div className="flex items-center gap-1.5">
+            <div className="px-3.5 md:px-5 py-2.5 md:py-3 bg-slate-50/60 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-1.5 md:gap-2 text-xs font-body">
+              <div className="flex items-center gap-1 md:gap-1.5 min-w-0">
                 <Button
                   variant="ghost"
                   size="icon-sm"
                   asChild
-                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-slate-200/60 dark:hover:bg-white/10 cursor-pointer"
+                  className="order-3 md:order-1 h-8 w-8 rounded-lg bg-slate-200/70 dark:bg-white/[0.08] border border-slate-300/50 dark:border-white/[0.08] text-foreground md:border-transparent md:bg-transparent md:text-muted-foreground hover:text-foreground hover:bg-slate-200/60 dark:hover:bg-white/10 cursor-pointer"
                   title="এডিট করুন"
                 >
                   <Link href={`/question-papers/${item.id}/edit`}>
@@ -379,7 +379,7 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
                   variant="ghost"
                   size="icon-sm"
                   asChild
-                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-200/60 dark:hover:bg-white/10 cursor-pointer"
+                  className="hidden md:inline-flex md:order-2 h-8 w-8 rounded-lg text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-200/60 dark:hover:bg-white/10 cursor-pointer"
                   title="ক্রেডিট খরচের হিসাব"
                 >
                   <Link href={`/question-papers/${item.id}/cost`}>
@@ -393,7 +393,7 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
                     size="icon-sm"
                     disabled={downloadingId !== null && downloadingId !== undefined}
                     onClick={() => onDownload(item.id, item.title)}
-                    className="h-8 w-8 rounded-lg text-muted-foreground hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-200/60 dark:hover:bg-white/10 cursor-pointer"
+                    className="order-1 md:order-3 h-8 w-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/60 dark:border-indigo-800/40 text-indigo-600 dark:text-indigo-400 md:border-transparent md:bg-transparent md:text-muted-foreground hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-100/80 dark:hover:bg-indigo-950/60 cursor-pointer"
                     title="PDF ডাউনলোড করুন"
                   >
                     {downloadingId === item.id ? (
@@ -410,7 +410,7 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
                     variant="outline"
                     size="sm"
                     onClick={() => onPublish(item.id, item.title)}
-                    className="h-8 px-2.5 rounded-lg border-emerald-200 dark:border-emerald-800/40 bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-xs font-bold font-headline gap-1.5 cursor-pointer transition-colors shadow-2xs"
+                    className="order-2 md:order-4 h-8 px-2 md:px-2.5 rounded-lg border-emerald-200 dark:border-emerald-800/40 bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-xs font-bold font-headline gap-1 md:gap-1.5 cursor-pointer transition-colors shadow-2xs shrink-0"
                     title="প্রশ্নপত্রটি পাবলিশ করুন"
                   >
                     <Globe className="w-3.5 h-3.5" />
@@ -422,12 +422,12 @@ export const QuestionPaperCardGrid: React.FC<QuestionPaperCardGridProps> = ({
               <Button
                 size="sm"
                 asChild
-                className="h-8 px-3.5 rounded-lg bg-primary hover:bg-primary/95 text-primary-foreground font-bold font-headline text-xs gap-1.5 cursor-pointer shadow-xs transition-all active:scale-98"
+                className="h-8 px-2.5 md:px-3.5 rounded-lg bg-primary hover:bg-primary/95 text-primary-foreground font-bold font-headline text-xs gap-1 md:gap-1.5 cursor-pointer shadow-xs transition-all active:scale-98 shrink-0"
               >
                 <Link href={`/question-papers/${item.id}/builder`}>
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>বিল্ডারে যান</span>
-                  <ArrowRight className="w-3 h-3" />
+                  <ArrowRight className="w-3 h-3 hidden md:inline-block" />
                 </Link>
               </Button>
             </div>

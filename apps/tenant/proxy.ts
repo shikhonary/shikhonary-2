@@ -30,12 +30,51 @@ const PUBLIC_ROUTES = [
 const AUTH_ROUTES = ["/auth/sign-in", "/auth/sign-up"] as const;
 const API_PREFIXES = ["/api/auth", "/api/trpc", "/api/health"] as const;
 
+const BLOCKED_SCRAPER_UA_REGEX =
+  /\b(python-requests|python-urllib|aiohttp|httpx|scrapy|curl|wget|go-http-client|libwww-perl|postmanruntime|insomnia|headlesschrome|phantomjs|playwright|puppeteer|selenium)\b/i;
+
+function isSuspiciousApiClient(req: NextRequest): boolean {
+  if (process.env.NODE_ENV !== "production") {
+    return false;
+  }
+
+  const ua = req.headers.get("user-agent")?.trim() ?? "";
+  if (!ua || ua.length < 10 || BLOCKED_SCRAPER_UA_REGEX.test(ua)) {
+    return true;
+  }
+
+  const secFetchSite = req.headers.get("sec-fetch-site");
+  if (secFetchSite && secFetchSite.toLowerCase() === "cross-site") {
+    return true;
+  }
+
+  return false;
+}
+
 export async function proxy(req: NextRequest): Promise<NextResponse | Response> {
   const { pathname } = req.nextUrl;
+
+  if (req.method === "TRACE" || req.method === "TRACK") {
+    return new NextResponse("Method Not Allowed", { status: 405 });
+  }
 
   // 0. Health check must never be rate-limited (Docker/Coolify HEALTHCHECK)
   if (pathname.startsWith("/api/health")) {
     return NextResponse.next();
+  }
+
+  // Zero-cost Mini-WAF: block automated scraper clients & cross-site probes on data/AI endpoints
+  if (
+    (pathname.startsWith("/api/trpc") || pathname.startsWith("/api/ai")) &&
+    isSuspiciousApiClient(req)
+  ) {
+    return new NextResponse(
+      JSON.stringify({ error: "Forbidden automated client." }),
+      {
+        status: 403,
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+      },
+    );
   }
 
   // Coarse outer IP flood protection (granular limits live in Better Auth, API routes, & tRPC)
@@ -43,10 +82,10 @@ export async function proxy(req: NextRequest): Promise<NextResponse | Response> 
   const isTrpc = pathname.startsWith("/api/trpc");
   const isApi = pathname.startsWith("/api/");
   const outerLimit = isTrpc
-    ? { scope: "proxy:trpc", limit: 300, windowMs: 60_000 }
+    ? { scope: "proxy:trpc", limit: 180, windowMs: 60_000 }
     : isApi
       ? { scope: "proxy:api", limit: 120, windowMs: 60_000 }
-      : { scope: "proxy:web", limit: 200, windowMs: 60_000 };
+      : { scope: "proxy:web", limit: 180, windowMs: 60_000 };
 
   const rl = await checkRateLimit({
     scope: outerLimit.scope,
@@ -77,6 +116,7 @@ export async function proxy(req: NextRequest): Promise<NextResponse | Response> 
   // 1. Always allow API routes through (auth API handles its own validation, tRPC has its own middleware)
   if (API_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     const res = NextResponse.next();
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
     for (const [k, v] of Object.entries(buildRateLimitHeaders(rl))) {
       res.headers.set(k, v);
     }
@@ -95,11 +135,10 @@ export async function proxy(req: NextRequest): Promise<NextResponse | Response> 
   }
 
   // 4. Allow public pages for unauthenticated users
-  if (
-    PUBLIC_ROUTES.some((route) => pathname.startsWith(route)) ||
-    pathname.endsWith("/preview")
-  ) {
-    return NextResponse.next();
+  if (PUBLIC_ROUTES.some((route) => pathname.startsWith(route))) {
+    const res = NextResponse.next();
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
+    return res;
   }
 
   // 5. No session token → redirect to sign-in with callback URL
