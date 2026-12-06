@@ -2,6 +2,11 @@
 import { convertToModelMessages, stepCountIs, streamText } from "ai";
 import { auth } from "@workspace/auth/server";
 import { createCaller, createTRPCContext } from "@workspace/api";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+  createRateLimitJsonResponse,
+} from "@workspace/utils/rate-limit";
 import { getGroqModel } from "@/modules/ai-assistant/server/model";
 import { getSystemPrompt } from "@/modules/ai-assistant/server/system-prompt";
 import { getAssistantTools } from "@/modules/ai-assistant/server/tools";
@@ -18,6 +23,50 @@ export async function POST(req: Request) {
         status: 401,
         headers: { "Content-Type": "application/json" },
       });
+    }
+
+    // 1b. Per-user & per-tenant host AI rate limits (before parsing body or invoking model)
+    const userBurst = await checkRateLimit({
+      scope: "ai:chat:user-min",
+      key: session.user.id,
+      limit: 10,
+      windowMs: 60_000,
+    });
+    if (!userBurst.allowed) {
+      return createRateLimitJsonResponse(
+        userBurst,
+        `AI অ্যাসিস্ট্যান্টের প্রতি মিনিটের সীমা পূর্ণ হয়েছে। অনুগ্রহ করে ${userBurst.retryAfterSec} সেকেন্ড পর আবার চেষ্টা করুন।`,
+      );
+    }
+
+    const userDaily = await checkRateLimit({
+      scope: "ai:chat:user-day",
+      key: session.user.id,
+      limit: 120,
+      windowMs: 86_400_000,
+    });
+    if (!userDaily.allowed) {
+      return createRateLimitJsonResponse(
+        userDaily,
+        "আজকের জন্য আপনার AI চ্যাট কোটা শেষ হয়েছে। আগামীকাল আবার চেষ্টা করুন।",
+      );
+    }
+
+    const tenantHost =
+      req.headers.get("x-forwarded-host") ||
+      req.headers.get("host") ||
+      "default";
+    const hostBurst = await checkRateLimit({
+      scope: "ai:chat:host-min",
+      key: tenantHost,
+      limit: 40,
+      windowMs: 60_000,
+    });
+    if (!hostBurst.allowed) {
+      return createRateLimitJsonResponse(
+        hostBurst,
+        `এই প্রতিষ্ঠানে একসাথে অনেক AI অনুরোধ চলছে। অনুগ্রহ করে ${hostBurst.retryAfterSec} সেকেন্ড পর চেষ্টা করুন।`,
+      );
     }
 
     // 2. Parse request body
@@ -94,6 +143,7 @@ export async function POST(req: Request) {
     });
 
     return result.toUIMessageStreamResponse({
+      headers: buildRateLimitHeaders(userBurst),
       onError: (err) => {
         const msg = String(err);
         if (
@@ -101,9 +151,9 @@ export async function POST(req: Request) {
           msg.toLowerCase().includes("rate limit") ||
           msg.toLowerCase().includes("tpm")
         ) {
-          return "গ্রক এআই-এর ট্রাফিকের কারণে অনুরোধ সাময়িকভাবে বিলম্বিত হচ্ছে। অনুগ্রহ করে ৩০ সেকেন্ড পর আবার চেষ্টা করুন।";
+          return "গ্রক AI-এর ট্রাফিকের কারণে অনুরোধ সাময়িকভাবে বিলম্বিত হচ্ছে। অনুগ্রহ করে ৩০ সেকেন্ড পর আবার চেষ্টা করুন।";
         }
-        return "এআই প্রক্রিয়াকরণে একটি ত্রুটি দেখা দিয়েছে। অনুগ্রহ করে পুনরায় চেষ্টা করুন।";
+        return "AI প্রক্রিয়াকরণে একটি ত্রুটি দেখা দিয়েছে। অনুগ্রহ করে পুনরায় চেষ্টা করুন।";
       },
     });
   } catch (err: any) {
@@ -120,7 +170,7 @@ export async function POST(req: Request) {
 
     if (isRateLimit) {
       message =
-        "গ্রক এআই-এর সীমা (Rate Limit) অতিক্রম করেছে। অনুগ্রহ করে ৩০ সেকেন্ড পর আবার চেষ্টা করুন।";
+        "গ্রক AI-এর সীমা (Rate Limit) অতিক্রম করেছে। অনুগ্রহ করে ৩০ সেকেন্ড পর আবার চেষ্টা করুন।";
     }
 
     return new Response(JSON.stringify({ error: message }), {

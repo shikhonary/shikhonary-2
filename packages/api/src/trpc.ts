@@ -25,6 +25,10 @@ import type { TenantPrismaClient } from "@workspace/db/tenant"
 import superjson from "superjson"
 import { ZodError } from "zod"
 import { ROLES, parseTenantHost } from "@workspace/utils"
+import {
+  enforceTrpcRateLimit,
+  type TrpcRateLimitRule,
+} from "./middleware/rate-limit"
 
 // ---------------------------------------------------------------------------
 // Context types
@@ -141,7 +145,9 @@ const loggingMiddleware = t.middleware(async ({ path, type, next }) => {
   } else {
     // Expected client errors like UNAUTHORIZED during sign-out or session expiry
     // should not pollute the server error log with full stack traces.
-    const isClientAuthError = result.error.code === "UNAUTHORIZED"
+    const isClientAuthError =
+      result.error.code === "UNAUTHORIZED" ||
+      result.error.code === "TOO_MANY_REQUESTS"
 
     if (isClientAuthError) {
       if (process.env.NODE_ENV !== "production") {
@@ -164,11 +170,74 @@ const loggingMiddleware = t.middleware(async ({ path, type, next }) => {
 export const createTRPCRouter = t.router
 export const createCallerFactory = t.createCallerFactory
 
+/**
+ * Reusable tRPC rate-limiting middleware factory.
+ * Can be attached before or after `.input(...)` on any procedure.
+ */
+export function rateLimitMiddleware<TInput = Record<string, unknown>>(
+  rules: TrpcRateLimitRule<TInput> | TrpcRateLimitRule<TInput>[],
+) {
+  return t.middleware(async ({ ctx, path, getRawInput, next }) => {
+    const rawInput = await getRawInput()
+    await enforceTrpcRateLimit(rules, {
+      ctx: ctx as unknown as {
+        headers: Headers
+        session?: { user?: { id?: string | null } | null } | null
+        tenant?: { id?: string | null } | null
+      },
+      rawInput,
+      path,
+    })
+    return next()
+  })
+}
+
+const baselinePublicRateLimit = t.middleware(async ({ ctx, path, getRawInput, next }) => {
+  // Health checks and examRunner (which uses dedicated NAT-IP-safe attemptToken rules) bypass generic IP cap
+  if (path.startsWith("health.") || path.startsWith("examRunner.")) {
+    return next()
+  }
+  const rawInput = await getRawInput()
+  await enforceTrpcRateLimit(
+    {
+      scope: "trpc:public",
+      key: "ip",
+      limit: 100,
+      windowMs: 60_000,
+    },
+    { ctx, rawInput, path },
+  )
+  return next()
+})
+
+const baselineAuthedRateLimit = t.middleware(async ({ ctx, path, getRawInput, next }) => {
+  const rawInput = await getRawInput()
+  await enforceTrpcRateLimit(
+    {
+      scope: "trpc:authed",
+      key: "user",
+      limit: 240,
+      windowMs: 60_000,
+    },
+    {
+      ctx: ctx as unknown as {
+        headers: Headers
+        session?: { user?: { id?: string | null } | null } | null
+      },
+      rawInput,
+      path,
+    },
+  )
+  return next()
+})
+
 // ---------------------------------------------------------------------------
 // Procedures
 // ---------------------------------------------------------------------------
 
-export const publicProcedure = t.procedure.use(loggingMiddleware)
+export const publicProcedure = t.procedure
+  .use(loggingMiddleware)
+  .use(baselinePublicRateLimit)
 
 export const protectedProcedure = t.procedure
   .use(loggingMiddleware)
@@ -204,6 +273,7 @@ export const protectedProcedure = t.procedure
       },
     })
   })
+  .use(baselineAuthedRateLimit)
 
 export const superAdminProcedure = protectedProcedure.use(({ ctx, next }) => {
   return next({

@@ -4,6 +4,7 @@ import { phoneNumber } from "better-auth/plugins"
 import { db } from "@workspace/db/main"
 import { sendVerificationEmail, sendResetPasswordEmail } from "@workspace/email"
 import { sendSms } from "@workspace/sms"
+import { checkRateLimit, getRateLimitMode } from "@workspace/utils/rate-limit"
 
 /**
  * Internal email domain used for phone-based registrations.
@@ -83,6 +84,15 @@ export const auth = betterAuth({
   plugins: [
     phoneNumber({
       sendOTP: async ({ phoneNumber: phone, code }) => {
+        const phoneLimit = await checkRateLimit({
+          scope: "auth:sms-phone",
+          key: phone,
+          limit: 5,
+          windowMs: 3_600_000,
+        })
+        if (!phoneLimit.allowed) {
+          throw new Error("এই নম্বরে অনেক বেশি OTP অনুরোধ পাঠানো হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।")
+        }
         console.log(`[DEV OTP] Phone: ${phone} | Code: ${code}`)
         try {
           await sendSms(phone, `Your BEC verification code is ${code}`)
@@ -91,6 +101,15 @@ export const auth = betterAuth({
         }
       },
       sendPasswordResetOTP: async ({ phoneNumber: phone, code }) => {
+        const phoneLimit = await checkRateLimit({
+          scope: "auth:sms-phone",
+          key: phone,
+          limit: 5,
+          windowMs: 3_600_000,
+        })
+        if (!phoneLimit.allowed) {
+          throw new Error("এই নম্বরে অনেক বেশি OTP অনুরোধ পাঠানো হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।")
+        }
         console.log(`[DEV RESET OTP] Phone: ${phone} | Code: ${code}`)
         try {
           await sendSms(phone, `Your BEC verification code is ${code}`)
@@ -340,10 +359,59 @@ export const auth = betterAuth({
   // Built as a flat array before the config object to avoid any spread issues.
   trustedOrigins: buildTrustedOrigins(),
 
+  // Better Auth built-in rate limiting backed by shared Upstash/Memory RateLimitStore
+  rateLimit: {
+    enabled: getRateLimitMode() !== "off",
+    window: 60,
+    max: 60,
+    customStorage: {
+      get: async () => null,
+      set: async () => {},
+      consume: async (key, rule) => {
+        const result = await checkRateLimit({
+          scope: "better-auth",
+          key,
+          limit: rule.max,
+          windowMs: rule.window * 1000,
+        })
+        return {
+          allowed: result.allowed,
+          retryAfter: result.allowed ? null : result.retryAfterSec,
+        }
+      },
+    },
+    customRules: {
+      "/get-session": false,
+      "/sign-in/*": { window: 300, max: 10 },
+      "/sign-up/*": { window: 900, max: 5 },
+      "/forget-password*": { window: 900, max: 3 },
+      "/request-password-reset*": { window: 900, max: 3 },
+      "/reset-password*": { window: 900, max: 5 },
+      "/send-verification-email": { window: 600, max: 3 },
+      "/phone-number/send-otp": { window: 900, max: 3 },
+      "/phone-number/request-password-reset": { window: 900, max: 3 },
+      "/phone-number/verify": { window: 600, max: 5 },
+      "/phone-number/reset-password": { window: 600, max: 5 },
+    },
+  },
+
   // Share the session cookie across ALL subdomains (only in production).
   // In development, we disable this so that a host-only cookie is set on the specific
   // subdomain (e.g. test.localhost). Browsers reject cookies with domain=".localhost".
   advanced: {
+    ipAddress: {
+      ipAddressHeaders:
+        process.env.TRUST_CLOUDFLARE === "true"
+          ? ["cf-connecting-ip", "true-client-ip", "x-real-ip", "x-forwarded-for"]
+          : ["x-real-ip", "x-forwarded-for"],
+      ...(process.env.TRUSTED_PROXIES
+        ? {
+            trustedProxies: process.env.TRUSTED_PROXIES.split(",")
+              .map((s) => s.trim())
+              .filter(Boolean),
+          }
+        : {}),
+    },
     crossSubDomainCookies: {
       enabled: process.env.NODE_ENV === "production",
       domain: process.env.NODE_ENV === "production"

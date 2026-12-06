@@ -8,6 +8,7 @@
     "./constants": "./src/constants/index.ts",
     "./helpers": "./src/helpers/index.ts",
     "./omr": "./src/omr/index.ts",
+    "./rate-limit": "./src/rate-limit/index.ts",
     "./types": "./src/types/index.ts"
   },
   "scripts": {

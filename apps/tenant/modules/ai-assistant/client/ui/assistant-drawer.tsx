@@ -90,19 +90,33 @@ export const AssistantDrawer: React.FC = () => {
           ))}
 
           {/* Error Banner */}
-          {error && (
-            <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-start gap-2.5 my-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-destructive" />
-              <div className="flex-1 space-y-1">
-                <p className="font-semibold">
-                  {error.message?.includes("Rate Limit") || error.message?.includes("সীমা")
-                    ? "অনুরোধের সীমা (Rate Limit)"
-                    : "একটি সমস্যা দেখা দিয়েছে"}
-                </p>
-                <p className="opacity-90 leading-relaxed">{error.message}</p>
+          {error && (() => {
+            let displayMsg = error.message || "একটি সমস্যা দেখা দিয়েছে।";
+            try {
+              const parsed = JSON.parse(displayMsg) as { error?: string };
+              if (parsed?.error) displayMsg = parsed.error;
+            } catch {
+              // raw message
+            }
+            const isRl =
+              displayMsg.includes("Rate Limit") ||
+              displayMsg.includes("সীমা") ||
+              displayMsg.includes("কোটা") ||
+              displayMsg.includes("429");
+            return (
+              <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-start gap-2.5 my-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-destructive" />
+                <div className="flex-1 space-y-1">
+                  <p className="font-semibold">
+                    {isRl
+                      ? "অনুরোধের সীমা (Rate Limit)"
+                      : "একটি সমস্যা দেখা দিয়েছে"}
+                  </p>
+                  <p className="opacity-90 leading-relaxed">{displayMsg}</p>
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
 
         {/* Composer */}

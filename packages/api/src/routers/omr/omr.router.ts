@@ -1,4 +1,8 @@
-import { createTRPCRouter, tenantTeacherProcedure } from "../../trpc"
+import {
+  createTRPCRouter,
+  tenantTeacherProcedure,
+  rateLimitMiddleware,
+} from "../../trpc"
 import {
   checkQuickScanQuotaSchema,
   createOmrSessionSchema,
@@ -58,24 +62,56 @@ export const omrRouter = createTRPCRouter({
     .mutation(({ ctx, input }) => updateOmrAnswerKey(ctx.tenantDb, input)),
 
   prepareScanBatch: tenantTeacherProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "omr:trpc:scan",
+        limit: 20,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(prepareScanBatchSchema)
     .mutation(({ ctx, input }) =>
       prepareScanBatch(ctx.db, ctx.tenantDb, ctx.tenant.id, input),
     ),
 
   checkQuickScanQuota: tenantTeacherProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "omr:trpc:scan",
+        limit: 20,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(checkQuickScanQuotaSchema)
     .mutation(({ ctx, input }) =>
       checkQuickScanQuota(ctx.db, ctx.tenantDb, ctx.tenant.id, input),
     ),
 
   recordScanBatch: tenantTeacherProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "omr:trpc:scan",
+        limit: 20,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(recordScanBatchSchema)
     .mutation(({ ctx, input }) =>
       recordScanBatch(ctx.db, ctx.tenantDb, ctx.tenant.id, ctx.session.user.id, input),
     ),
 
   recordQuickVerifyBatch: tenantTeacherProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "omr:trpc:scan",
+        limit: 20,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(recordQuickVerifyBatchSchema)
     .mutation(({ ctx, input }) =>
       recordQuickVerifyBatch(

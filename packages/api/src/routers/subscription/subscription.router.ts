@@ -4,6 +4,7 @@ import {
   tenantMemberProcedure,
   tenantAdminProcedure,
   tenantOwnerProcedure,
+  rateLimitMiddleware,
 } from "../../trpc"
 import {
   cancelSubscriptionSchema,
@@ -47,6 +48,14 @@ export const subscriptionRouter = createTRPCRouter({
   ),
 
   requestPlanChange: tenantOwnerProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "subscription:plan-change",
+        limit: 5,
+        windowMs: 300_000,
+        key: "tenant",
+      }),
+    )
     .input(requestPlanChangeSchema)
     .mutation(({ ctx, input }) =>
       tenantChangeSubscriptionPlan(ctx.db, ctx.tenant.id, ctx.session.user.id, input)

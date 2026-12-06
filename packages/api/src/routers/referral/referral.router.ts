@@ -4,6 +4,7 @@ import {
   publicProcedure,
   tenantAdminProcedure,
   superAdminProcedure,
+  rateLimitMiddleware,
 } from "../../trpc"
 import {
   getReferralStatsSchema,
@@ -37,6 +38,14 @@ export const referralRouter = createTRPCRouter({
 
   /** Directly invite a peer institution / create referral lead */
   invitePeer: tenantAdminProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "referral:invite-peer",
+        limit: 10,
+        windowMs: 600_000,
+        key: "tenant",
+      }),
+    )
     .input(invitePeerSchema)
     .mutation(({ ctx, input }) =>
       invitePeerInstitution(ctx.db, ctx.tenant.id, input)
@@ -44,6 +53,14 @@ export const referralRouter = createTRPCRouter({
 
   /** Validate a referral code (used by Admin creation form or public lead form) */
   validateCode: publicProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "referral:validate-code",
+        limit: 20,
+        windowMs: 60_000,
+        key: "ip",
+      }),
+    )
     .input(validateReferralCodeSchema)
     .query(({ input }) => validateReferralCode(db, input)),
 

@@ -3,6 +3,7 @@ import {
   publicProcedure,
   tenantMemberProcedure,
   adminProcedure,
+  rateLimitMiddleware,
 } from "../../trpc"
 import { db } from "@workspace/db/main"
 import {
@@ -72,6 +73,14 @@ export const supportRouter = createTRPCRouter({
     ),
 
   createConversation: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "support:tenant:create",
+        limit: 10,
+        windowMs: 600_000,
+        key: "user",
+      }),
+    )
     .input(createSupportConversationSchema)
     .mutation(({ ctx, input }) =>
       createMySupportConversation(ctx.db, {
@@ -84,6 +93,14 @@ export const supportRouter = createTRPCRouter({
     ),
 
   sendMessage: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "support:tenant:send",
+        limit: 25,
+        windowMs: 60_000,
+        key: "user",
+      }),
+    )
     .input(sendTenantSupportMessageSchema)
     .mutation(({ ctx, input }) =>
       sendMySupportMessage(ctx.db, {
@@ -98,18 +115,43 @@ export const supportRouter = createTRPCRouter({
   // ── Public Home Visitor Procedures ──────────────────────────────────────
 
   publicConversations: publicProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "support:public:read",
+        limit: 60,
+        windowMs: 60_000,
+        key: "ip",
+      }),
+    )
     .input(publicListSupportConversationsSchema)
     .query(({ input }) =>
       listPublicSupportConversations(db, input.visitorToken, input.limit)
     ),
 
   publicMessages: publicProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "support:public:read",
+        limit: 60,
+        windowMs: 60_000,
+        key: "ip",
+      }),
+    )
     .input(publicSupportMessagesSchema)
     .query(({ input }) =>
       getPublicSupportConversationMessages(db, input.conversationId, input.visitorToken)
     ),
 
   publicCreateConversation: publicProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "support:public:create",
+        limit: 3,
+        windowMs: 900_000,
+        key: "ip",
+        message: "অনেকগুলো সাপোর্ট কথোপকথন তৈরি করা হয়েছে। অনুগ্রহ করে ১৫ মিনিট পর আবার চেষ্টা করুন।",
+      }),
+    )
     .input(publicCreateSupportConversationSchema)
     .mutation(({ input }) =>
       createPublicSupportConversation(db, { input })
@@ -117,6 +159,14 @@ export const supportRouter = createTRPCRouter({
 
   publicSendMessage: publicProcedure
     .input(publicSendSupportMessageSchema)
+    .use(
+      rateLimitMiddleware<{ visitorToken?: string }>({
+        scope: "support:public:send",
+        limit: 15,
+        windowMs: 60_000,
+        key: ({ ip, input }) => `${ip}:${input.visitorToken ?? ""}`,
+      }),
+    )
     .mutation(({ input }) =>
       sendPublicSupportMessage(db, { input })
     ),

@@ -1,5 +1,10 @@
 import { z } from "zod"
-import { createTRPCRouter, protectedProcedure, superAdminProcedure } from "../../trpc"
+import {
+  createTRPCRouter,
+  protectedProcedure,
+  superAdminProcedure,
+  rateLimitMiddleware,
+} from "../../trpc"
 import { db } from "@workspace/db/main"
 import {
   submitTenantApplicationSchema,
@@ -18,6 +23,14 @@ import {
 export const tenantApplicationRouter = createTRPCRouter({
   /** Submit or update a minimal tenant onboarding application (any authenticated user) */
   submit: protectedProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "tenant-application:submit",
+        limit: 5,
+        windowMs: 600_000,
+        key: "user",
+      }),
+    )
     .input(submitTenantApplicationSchema)
     .mutation(({ ctx, input }) => submitTenantApplication(db, ctx.session.user.id, input)),
 

@@ -2,15 +2,59 @@ import { NextResponse } from "next/server";
 import { TRPCError } from "@trpc/server";
 import { auth } from "@workspace/auth/server";
 import { createCaller, createTRPCContext } from "@workspace/api";
+import {
+  acquireConcurrencySlot,
+  buildRateLimitHeaders,
+  checkRateLimit,
+  createRateLimitJsonResponse,
+} from "@workspace/utils/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
 export async function POST(req: Request) {
+  let releaseConcurrency: (() => Promise<void>) | undefined;
   try {
     const session = await auth.api.getSession({ headers: req.headers });
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const burst = await checkRateLimit({
+      scope: "omr:scan:burst",
+      key: session.user.id,
+      limit: 10,
+      windowMs: 60_000,
+    });
+    if (!burst.allowed) {
+      return createRateLimitJsonResponse(
+        burst,
+        `অনেক দ্রুত OMR স্ক্যান অনুরোধ পাঠানো হচ্ছে। অনুগ্রহ করে ${burst.retryAfterSec} সেকেন্ড পর আবার চেষ্টা করুন।`,
+      );
+    }
+
+    const concurrency = await acquireConcurrencySlot({
+      scope: "omr:scan:concurrent",
+      key: session.user.id,
+      limit: 2,
+      ttlMs: 125_000,
+    });
+    releaseConcurrency = concurrency.release;
+    if (!concurrency.acquired) {
+      return NextResponse.json(
+        {
+          error:
+            "আপনার পূর্ববর্তী OMR স্ক্যানগুলো এখনো প্রক্রিয়াধীন। অনুগ্রহ করে সেগুলো শেষ হওয়া পর্যন্ত অপেক্ষা করুন।",
+          retryAfter: 10,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": "10",
+            ...buildRateLimitHeaders(burst),
+          },
+        },
+      );
     }
 
     const formData = await req.formData();
@@ -205,5 +249,7 @@ export async function POST(req: Request) {
       { error: err?.message || "Failed to process OMR batch." },
       { status: 500 },
     );
+  } finally {
+    await releaseConcurrency?.();
   }
 }

@@ -16,6 +16,7 @@
     "@workspace/db": "workspace:*",
     "@workspace/email": "workspace:*",
     "@workspace/sms": "workspace:*",
+    "@workspace/utils": "workspace:*",
     "better-auth": "latest",
     "zod": "^3.24.2"
   },

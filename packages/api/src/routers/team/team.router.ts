@@ -2,6 +2,7 @@ import {
   createTRPCRouter,
   tenantMemberProcedure,
   tenantAdminProcedure,
+  rateLimitMiddleware,
 } from "../../trpc"
 import {
   inviteMemberSchema,
@@ -33,6 +34,23 @@ export const teamRouter = createTRPCRouter({
 
   /** Send a new team invitation with specified TenantRole */
   invite: tenantAdminProcedure
+    .use(
+      rateLimitMiddleware([
+        {
+          scope: "team:invite:burst",
+          limit: 10,
+          windowMs: 600_000,
+          key: "tenant",
+        },
+        {
+          scope: "team:invite:daily",
+          limit: 50,
+          windowMs: 86_400_000,
+          key: "tenant",
+          message: "আজকের জন্য টিম ইনভাইট পাঠানোর দৈনিক সীমা পূর্ণ হয়েছে।",
+        },
+      ]),
+    )
     .input(inviteMemberSchema)
     .mutation(({ ctx, input }) =>
       inviteTeamMember(ctx.db, ctx.tenant, ctx.session.user, input)
@@ -61,6 +79,14 @@ export const teamRouter = createTRPCRouter({
 
   /** Resend an invitation email */
   resendInvitation: tenantAdminProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "team:resend:burst",
+        limit: 10,
+        windowMs: 600_000,
+        key: "tenant",
+      }),
+    )
     .input(resendInvitationSchema)
     .mutation(({ ctx, input }) =>
       resendTeamInvitation(ctx.db, ctx.tenant, ctx.session.user, input)

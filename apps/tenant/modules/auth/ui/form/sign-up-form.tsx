@@ -100,7 +100,13 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
 
       if (result.error) {
         console.error("Sign up error:", result.error);
-        toast.error(result.error.message || "অ্যাকাউন্ট তৈরি করতে ব্যর্থ হয়েছে");
+        const errStatus = (result.error as any).status;
+        const errMsg = result.error.message || "";
+        if (errStatus === 429 || errMsg.toLowerCase().includes("too many requests")) {
+          toast.error("অনেক দ্রুত সাইন-আপ অনুরোধ পাঠানো হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।");
+          return;
+        }
+        toast.error(errMsg || "অ্যাকাউন্ট তৈরি করতে ব্যর্থ হয়েছে");
         return;
       }
 

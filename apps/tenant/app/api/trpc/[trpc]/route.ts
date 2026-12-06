@@ -10,16 +10,23 @@ const handler = (req: NextRequest) =>
     req,
     router: appRouter,
     createContext: () => createTRPCContext({ headers: req.headers }),
-    responseMeta: () => ({
-      headers: {
-        "X-Content-Type-Options": "nosniff",
-        "X-Frame-Options": "DENY",
-        "Referrer-Policy": "strict-origin-when-cross-origin",
-      },
-    }),
+    responseMeta: ({ errors }) => {
+      const rateLimitErr = errors.find((e) => e.code === "TOO_MANY_REQUESTS");
+      const retryAfterSec = (rateLimitErr?.cause as { retryAfterSec?: number } | undefined)?.retryAfterSec;
+      return {
+        headers: {
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "Referrer-Policy": "strict-origin-when-cross-origin",
+          ...(rateLimitErr
+            ? { "Retry-After": String(retryAfterSec ?? 15) }
+            : {}),
+        },
+      };
+    },
     onError: ({ path, error }) => {
-      // Expected client auth errors (sign-out, session expiry) should not pollute error logs
-      if (error.code === "UNAUTHORIZED") {
+      // Expected client errors (sign-out, session expiry, rate limit) should not pollute error logs
+      if (error.code === "UNAUTHORIZED" || error.code === "TOO_MANY_REQUESTS") {
         return;
       }
       if (process.env.NODE_ENV === "development") {

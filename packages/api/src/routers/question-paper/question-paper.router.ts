@@ -1,4 +1,9 @@
-import { createTRPCRouter, tenantMemberProcedure, publicTenantProcedure } from "../../trpc"
+import {
+  createTRPCRouter,
+  tenantMemberProcedure,
+  publicTenantProcedure,
+  rateLimitMiddleware,
+} from "../../trpc"
 import {
   listQuestionPapersSchema,
   getQuestionPaperSchema,
@@ -98,6 +103,14 @@ export const questionPaperRouter = createTRPCRouter({
     .query(({ ctx, input }) => listQuestionPapers(ctx.tenantDb, input)),
 
   byId: publicTenantProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "question-paper:public-by-id",
+        limit: 60,
+        windowMs: 60_000,
+        key: "user-or-ip",
+      }),
+    )
     .input(getQuestionPaperSchema)
     .query(({ ctx, input }) => getQuestionPaperById(ctx.db, ctx.tenantDb, input)),
 
@@ -148,6 +161,14 @@ export const questionPaperRouter = createTRPCRouter({
     ),
 
   createFull: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "question-paper:heavy",
+        limit: 15,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(createQuestionPaperFullSchema)
     .mutation(({ ctx, input }) =>
       createQuestionPaperFull(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
@@ -197,18 +218,42 @@ export const questionPaperRouter = createTRPCRouter({
     ),
 
   duplicate: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "question-paper:heavy",
+        limit: 15,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(duplicateQuestionPaperSchema)
     .mutation(({ ctx, input }) =>
       duplicateQuestionPaper(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
     ),
 
   generateAnswer: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "question-paper:heavy",
+        limit: 15,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(generateAnswerPaperSchema)
     .mutation(({ ctx, input }) =>
       generateAnswerQuestionPaper(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
     ),
 
   generateSets: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "question-paper:heavy",
+        limit: 15,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(generatePaperSetsSchema)
     .mutation(({ ctx, input }) =>
       generatePaperSets(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
@@ -329,6 +374,14 @@ export const questionPaperRouter = createTRPCRouter({
     ),
 
   autoFillDistribution: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "question-paper:heavy",
+        limit: 15,
+        windowMs: 60_000,
+        key: "tenant-user",
+      }),
+    )
     .input(autoFillDistributionSchema)
     .mutation(({ ctx, input }) =>
       autoFillDistribution(ctx.db, ctx.tenantDb, input, ctx.session.user.id, ctx.tenant.id)

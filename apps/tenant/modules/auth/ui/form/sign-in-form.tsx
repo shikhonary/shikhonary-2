@@ -85,6 +85,15 @@ export const SignInForm = ({ isLoading, setIsLoading }: SignInProps) => {
           return;
         }
 
+        if (
+          (result.error as any).status === 429 ||
+          errCode === "TOO_MANY_REQUESTS" ||
+          errMsg.toLowerCase().includes("too many requests")
+        ) {
+          toast.error("অনেক দ্রুত লগইনের চেষ্টা করা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।");
+          return;
+        }
+
         toast.error(errMsg || "লগইন করতে ব্যর্থ হয়েছে");
         return;
       }
