@@ -1,6 +1,23 @@
-import React from "react";
+import React, { createContext, useContext } from "react";
 import type { PaperSettings } from "../../../types";
 import { cn } from "@workspace/ui/lib/utils";
+
+export type BuilderRenderMode = "flow" | "sheet";
+
+const BuilderRenderModeContext = createContext<BuilderRenderMode>("sheet");
+
+export const BuilderRenderModeProvider: React.FC<{
+  mode: BuilderRenderMode;
+  children: React.ReactNode;
+}> = ({ mode, children }) => (
+  <BuilderRenderModeContext.Provider value={mode}>
+    {children}
+  </BuilderRenderModeContext.Provider>
+);
+
+export function useBuilderRenderMode(): BuilderRenderMode {
+  return useContext(BuilderRenderModeContext);
+}
 
 const OPTION_LETTER_INDEX_MAP: Record<string, number> = {
   // Bengali letters
@@ -352,18 +369,24 @@ export const McqOptionLabel: React.FC<McqOptionLabelProps> = ({
 
 
 /**
- * Computes smart adaptive grid classes for MCQ options:
- * - On desktop & print, respects the exact configured column layout (1, 2, or 4 cols).
- * - On mobile (< sm):
- *   - If any option is long (> 14 chars) or contains Math formulas, collapses to 1 column so content never blows out.
- *   - If options are short (e.g. single numbers or short words), keeps 2 columns on mobile.
+ * Computes MCQ option grid classes:
+ * - In Print Sheet / measurement / export mode (`adaptiveMobile = false`), always preserves the exact configured column layout (1, 2, or 4 cols).
+ * - In Mobile Smart Flow Editor mode (`adaptiveMobile = true`), collapses long (> 14 chars) or math-heavy options on `< sm` so they don't overflow narrow cards.
  */
 export function getMcqOptionGridClass(
   columns: number,
-  options?: (string | null | undefined)[]
+  options?: (string | null | undefined)[],
+  adaptiveMobile = false
 ): string {
   if (columns === 1) {
     return "grid-cols-1";
+  }
+
+  if (!adaptiveMobile) {
+    if (columns === 4) {
+      return "grid-cols-4";
+    }
+    return "grid-cols-2";
   }
 
   const opts = options || [];

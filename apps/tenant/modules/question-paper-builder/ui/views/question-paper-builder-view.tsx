@@ -31,13 +31,15 @@ import { GenerateSetsModal } from "../components/modals/generate-sets-modal";
 import { IncompletePaperModal } from "../components/modals/incomplete-paper-modal";
 import { PublishBeforeDownloadModal } from "../components/modals/publish-before-download-modal";
 import { useTenant } from "@/modules/layout/ui/components/tenant-provider";
+import { useMySubscription } from "@/modules/subscription-plan/services/use-subscription";
 import { useDownloadPaper } from "../../hooks/use-download-paper";
 import { ExportOverlay } from "../components/canvas/export-overlay";
 import { CanvasZoomControls } from "../components/toolbar/canvas-zoom-controls";
 import { CanvasHistoryControls } from "../components/toolbar/canvas-history-controls";
-import { buildQuestionPaperTitle, toBengaliDigits } from "@workspace/utils";
+import { buildQuestionPaperTitle, canTenantRemoveFooterBranding, toBengaliDigits } from "@workspace/utils";
 import { cn } from "@workspace/ui/lib/utils";
 import { AssistantProvider } from "@/modules/ai-assistant";
+import { WorkspaceBuilderSkeleton } from "@/components/skeletons/benchmark-skeletons";
 
 interface Props {
   paperId: string;
@@ -106,6 +108,14 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
 
   const { data: paperQuery, isLoading, error } = useQuestionPaperById(paperId);
   const { data: distributionStatuses } = useQuestionPaperDistributionStatuses(paperId);
+  const { data: subscriptionDetails } = useMySubscription();
+  const setCanRemoveFooterBranding = useBuilderStore((state) => state.setCanRemoveFooterBranding);
+
+  useEffect(() => {
+    if (subscriptionDetails !== undefined) {
+      setCanRemoveFooterBranding(canTenantRemoveFooterBranding(subscriptionDetails?.subscription));
+    }
+  }, [subscriptionDetails, setCanRemoveFooterBranding]);
   const { mutateAsync: updateSettingsMutation, isPending: isManualSaving } = useUpdateQuestionPaperSettings();
   const { mutateAsync: updatePaperMutation, isPending: isPublishing } = useUpdateQuestionPaper();
   const effectivePaperTitle = React.useMemo(() => {
@@ -291,7 +301,9 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
         paperId,
         (paperQuery.settings || {}) as any,
         paperQuery,
-        tenant.nameBn || tenant.name
+        tenant.nameBn || tenant.name,
+        tenant.logo,
+        tenant.name
       );
       setIsHydrated(true);
     }
@@ -378,12 +390,7 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
   }, []);
 
   if (isLoading || !isHydrated) {
-    return (
-      <div className="flex flex-col h-screen overflow-hidden bg-background items-center justify-center font-display">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">প্রশ্নপত্র লোড হচ্ছে...</p>
-      </div>
-    );
+    return <WorkspaceBuilderSkeleton />;
   }
 
   if (error || !paperQuery) {
@@ -410,12 +417,11 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
             variant="outline"
             size="sm"
             asChild
-            className="h-8.5 sm:h-9 px-2 sm:px-3 rounded-xl border-border bg-card hover:bg-muted text-xs font-bold font-headline text-foreground cursor-pointer gap-1 sm:gap-1.5 shrink-0 shadow-2xs transition-all active:scale-95"
+            className="h-8.5 w-8.5 sm:h-9 sm:w-auto px-0 sm:px-3 rounded-xl border-border bg-card hover:bg-muted text-xs font-bold font-headline text-foreground cursor-pointer gap-1 sm:gap-1.5 shrink-0 shadow-2xs transition-all active:scale-95"
           >
-            <Link href="/question-papers" title="প্রশ্নপত্র তালিকায় ফিরে যান">
+            <Link href="/question-papers" title="প্রশ্নপত্র তালিকায় ফিরে যান" aria-label="প্রশ্নপত্র তালিকায় ফিরে যান">
               <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="hidden sm:inline">তালিকায় ফিরুন</span>
-              <span className="inline sm:hidden">তালিকা</span>
             </Link>
           </Button>
 
@@ -479,11 +485,12 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
                   variant="outline"
                   size="sm"
                   onClick={handleGenerateSetsClick}
-                  className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl border-slate-200 dark:border-white/10 text-xs font-bold text-foreground cursor-pointer gap-1 sm:gap-1.5 font-headline shrink-0 transition-all hover:bg-muted/60"
+                  aria-label="সেট তৈরি"
+                  title="সেট তৈরি"
+                  className="h-8.5 w-8.5 sm:h-9 sm:w-auto px-0 sm:px-3 rounded-xl border-slate-200 dark:border-white/10 text-xs font-bold text-foreground cursor-pointer gap-1 sm:gap-1.5 font-headline shrink-0 transition-all hover:bg-muted/60"
                 >
                   <Copy className={cn("w-3.5 h-3.5", !isPaperComplete ? "text-amber-500" : "text-muted-foreground")} />
                   <span className="hidden sm:inline">সেট তৈরি</span>
-                  <span className="inline sm:hidden">সেট</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" align="center" className="rounded-xl shadow-lg border border-border/20 px-3 py-2 text-xs font-body max-w-xs z-50">
@@ -539,6 +546,8 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
                   size="sm"
                   onClick={handleDownloadClick}
                   disabled={isDownloading}
+                  aria-label="PDF ডাউনলোড"
+                  title="PDF ডাউনলোড"
                   className={cn(
                     "h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl border-slate-200 dark:border-white/10 text-xs font-bold text-foreground cursor-pointer gap-1 sm:gap-1.5 font-headline shrink-0 transition-all hover:bg-muted/60",
                     isDownloading && "opacity-70 cursor-not-allowed"
@@ -579,7 +588,9 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
                   size="sm"
                   onClick={handleManualSave}
                   disabled={saveStatus === "saving" || isManualSaving}
-                  className="h-8.5 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold font-headline cursor-pointer gap-1.5 shadow-xs transition-all active:scale-95 disabled:opacity-50 shrink-0"
+                  aria-label="সেভ করুন"
+                  title="সেভ করুন"
+                  className="h-8.5 w-8.5 sm:h-9 sm:w-auto px-0 sm:px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold font-headline cursor-pointer gap-1.5 shadow-xs transition-all active:scale-95 disabled:opacity-50 shrink-0"
                 >
                   {saveStatus === "saving" || isManualSaving ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -587,7 +598,6 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
                     <Save className="w-3.5 h-3.5" />
                   )}
                   <span className="hidden sm:inline">সেভ করুন</span>
-                  <span className="inline sm:hidden">সেভ</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" align="end" className="rounded-xl shadow-lg border border-border/20 px-3 py-1.5 text-xs font-body z-50">

@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -165,7 +165,7 @@ function EditableField({
     <div className={cn("group relative transition-colors", className)}>
       {label && (
         <div className="flex items-center justify-between mb-1">
-          <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
+          <span className=" text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
             {label}
           </span>
           {badge}
@@ -218,14 +218,14 @@ function EditableField({
           onDoubleClick={() => setIsEditing(true)}
           title="Click to edit"
           className={cn(
-            "group/edit min-h-9 cursor-pointer rounded-lg border border-transparent bg-surface-container-lowest/50 p-2.5 transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xs",
+            "group/edit min-h-9 cursor-pointer rounded-lg border border-transparent bg-card/50 p-2.5 transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xs",
             !value && "italic text-outline-variant",
             textClassName
           )}
         >
           <div className="flex items-start justify-between gap-2">
             <span className={cn(
-              "flex-1 whitespace-pre-wrap font-medium text-on-surface text-sm leading-relaxed",
+              "flex-1 whitespace-pre-wrap font-medium text-foreground text-sm leading-relaxed",
               value && /[\u0980-\u09FF]/.test(value) && "font-solaiman"
             )}>
               <RenderMath text={value || placeholder} />
@@ -236,7 +236,7 @@ function EditableField({
                 e.stopPropagation()
                 setIsEditing(true)
               }}
-              className="opacity-100 md:opacity-0 md:group-hover/edit:opacity-100 transition-opacity text-[10px] uppercase font-bold text-primary shrink-0 bg-primary-container/80 px-2 py-0.5 rounded-full select-none cursor-pointer border-0 outline-hidden"
+              className="opacity-100 md:opacity-0 md:group-hover/edit:opacity-100 transition-opacity text-[10px] uppercase font-bold text-primary shrink-0 bg-indigo-600/80 px-2 py-0.5 rounded-full select-none cursor-pointer border-0 outline-hidden"
             >
               Edit
             </button>
@@ -305,10 +305,10 @@ function EditableRearrangeCard({ index, item, onChange, onDelete, onDuplicate }:
   const optionsText = options.join("\n")
 
   return (
-    <Card className="overflow-hidden rounded-xl border border-outline-variant/60 bg-white shadow-xs hover:shadow-md transition-shadow">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/40 bg-surface-container-low/60 px-5 py-3.5">
+    <Card className="overflow-hidden rounded-xl border border-border/80 bg-white shadow-xs hover:shadow-md transition-shadow">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-muted/40/60 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-primary-container font-headline text-xs font-bold text-on-primary-container">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-600 font-headline text-xs font-bold text-white">
             #{index + 1}
           </span>
           <span className="text-xs font-semibold uppercase tracking-wider text-outline">
@@ -351,14 +351,14 @@ function EditableRearrangeCard({ index, item, onChange, onDelete, onDuplicate }:
           </button>
 
           {/* Delete & Duplicate */}
-          <div className="flex items-center gap-1 ml-2 border-l border-outline-variant/60 pl-2">
+          <div className="flex items-center gap-1 ml-2 border-l border-border/80 pl-2">
             <Button
               type="button"
               variant="ghost"
               size="icon-xs"
               onClick={onDuplicate}
               title="Duplicate"
-              className="text-on-surface-variant hover:bg-surface-container-high cursor-pointer size-7"
+              className="text-muted-foreground hover:bg-muted cursor-pointer size-7"
             >
               <CopyIcon className="size-4" />
             </Button>
@@ -378,10 +378,10 @@ function EditableRearrangeCard({ index, item, onChange, onDelete, onDuplicate }:
 
       <div className="p-5 space-y-4">
         {/* Sentences with (a), (b) indicators */}
-        <div className="space-y-3 rounded-xl border border-outline-variant/40 bg-surface-container-low/30 p-4">
+        <div className="space-y-3 rounded-xl border border-border/80 bg-muted/40/30 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1.5">
+              <span className=" text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1.5">
                 Rearrange Sentences ({options.length}) *
               </span>
               <span className="text-[11px] text-muted-foreground font-medium hidden sm:inline">
@@ -405,7 +405,7 @@ function EditableRearrangeCard({ index, item, onChange, onDelete, onDuplicate }:
                   variant="outline"
                   size="xs"
                   onClick={handleAddSingleOption}
-                  className="text-xs font-bold text-primary border-primary/30 hover:bg-primary-container cursor-pointer h-7 px-2.5"
+                  className="text-xs font-bold text-primary border-primary/30 hover:bg-indigo-600 cursor-pointer h-7 px-2.5"
                 >
                   <PlusIcon className="size-3 mr-1" />
                   Add Sentence
@@ -433,7 +433,7 @@ function EditableRearrangeCard({ index, item, onChange, onDelete, onDuplicate }:
                   return (
                     <div
                       key={optIdx}
-                      className="flex items-start gap-2.5 rounded-lg border border-outline-variant/40 bg-white p-2.5 shadow-2xs hover:border-primary/40 transition-colors group/opt"
+                      className="flex items-start gap-2.5 rounded-lg border border-border/80 bg-white p-2.5 shadow-2xs hover:border-primary/40 transition-colors group/opt"
                     >
                       <span className="font-mono font-bold text-xs text-primary shrink-0 min-w-[28px] mt-1 bg-primary/10 px-2 py-0.5 rounded text-center border border-primary/20">
                         {label}
@@ -466,7 +466,7 @@ function EditableRearrangeCard({ index, item, onChange, onDelete, onDuplicate }:
         {/* Model Answer / Sequence Key */}
         <div className="space-y-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
           <div className="flex items-center justify-between">
-            <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+            <span className=" text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
               <span className="material-symbols-outlined text-sm">assignment_turned_in</span>
               Model Answer / Sequence Key
             </span>
@@ -485,7 +485,7 @@ function EditableRearrangeCard({ index, item, onChange, onDelete, onDuplicate }:
         </div>
 
         {/* References, Source & Session */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-outline-variant/30 pt-3 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-border/60 pt-3 items-center">
           <EditableField
             label="References (Comma-separated)"
             value={Array.isArray(item.reference) ? item.reference.join(", ") : ""}
@@ -494,7 +494,7 @@ function EditableRearrangeCard({ index, item, onChange, onDelete, onDuplicate }:
           />
 
           <div className="space-y-1.5">
-            <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
+            <span className=" text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
               Source (উৎস)
             </span>
             <Select
@@ -504,7 +504,7 @@ function EditableRearrangeCard({ index, item, onChange, onDelete, onDuplicate }:
               <SelectTrigger className="w-full bg-white h-9 text-xs">
                 <SelectValue placeholder="Select Source..." />
               </SelectTrigger>
-              <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md">
+              <SelectContent className="bg-white text-neutral-900 border border-border/80 shadow-md">
                 {REARRANGE_SOURCE_OPTIONS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value} className="text-neutral-900 text-xs">
                     {opt.label}
@@ -515,10 +515,10 @@ function EditableRearrangeCard({ index, item, onChange, onDelete, onDuplicate }:
           </div>
 
           <div className="space-y-1.5">
-            <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
+            <span className=" text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
               Session (শিক্ষাবর্ষ)
             </span>
-            <div className="flex h-9 items-center justify-between rounded-md border border-outline-variant/40 bg-surface-container-low px-3 text-xs text-on-surface-variant font-medium">
+            <div className="flex h-9 items-center justify-between rounded-md border border-border/80 bg-muted/40 px-3 text-xs text-muted-foreground font-medium">
               <span>{item.session || new Date().getFullYear().toString()}</span>
               <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/20">
                 Auto Current Year
@@ -802,20 +802,20 @@ export function ImportRearrangeView() {
       {/* Header Section */}
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end justify-between">
         <div>
-          <nav className="mb-3 flex items-center space-x-2 text-on-surface-variant">
+          <nav className="mb-3 flex items-center space-x-2 text-muted-foreground">
             <Link
               href="/rearranges"
-              className="font-label-sm text-xs hover:text-primary transition-colors cursor-pointer"
+              className=" text-xs hover:text-primary transition-colors cursor-pointer"
             >
               Rearrange
             </Link>
-            <ChevronRightIcon className="size-3 text-on-surface-variant/70" />
-            <span className="font-label-sm text-xs font-bold text-primary">Import JSON</span>
+            <ChevronRightIcon className="size-3 text-muted-foreground/70" />
+            <span className=" text-xs font-bold text-primary">Import JSON</span>
           </nav>
-          <h2 className="mb-1.5 font-headline-md text-2xl sm:text-3xl font-extrabold text-primary">
+          <h2 className="mb-1.5 font-headline text-2xl sm:text-3xl font-extrabold text-primary">
             Import Rearrange Questions from JSON
           </h2>
-          <p className="font-body-md text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+          <p className=" text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Bulk upload questions or double-click to customize individual cards before saving.
           </p>
         </div>
@@ -824,7 +824,7 @@ export function ImportRearrangeView() {
           type="button"
           variant="outline"
           onClick={() => setShowSample(!showSample)}
-          className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low cursor-pointer h-auto"
+          className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-primary hover:bg-muted/40 cursor-pointer h-auto"
         >
           <CodeIcon className="size-4" />
           <span>{showSample ? "Hide Template" : "View Sample JSON"}</span>
@@ -833,9 +833,9 @@ export function ImportRearrangeView() {
 
       {/* Sample JSON Template Card */}
       {showSample && (
-        <Card className="mb-8 overflow-hidden rounded-xl border border-primary/20 bg-primary-container/10 p-4 sm:p-6 animate-fade-in">
+        <Card className="mb-8 overflow-hidden rounded-xl border border-primary/20 bg-indigo-600/10 p-4 sm:p-6 animate-fade-in">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-            <h4 className="font-headline-md text-base font-bold text-primary flex items-center gap-2">
+            <h4 className="font-headline text-base font-bold text-primary flex items-center gap-2">
               <FileCodeIcon className="size-5" />
               Expected JSON Structure
             </h4>
@@ -844,24 +844,24 @@ export function ImportRearrangeView() {
               size="xs"
               variant="outline"
               onClick={handleCopyTemplate}
-              className="w-full sm:w-auto font-bold text-primary border-primary/30 hover:bg-primary-container cursor-pointer justify-center"
+              className="w-full sm:w-auto font-bold text-primary border-primary/30 hover:bg-indigo-600 cursor-pointer justify-center"
             >
               Copy Template
             </Button>
           </div>
-          <pre className="whitespace-pre-wrap break-all sm:break-normal overflow-x-auto rounded-lg bg-surface-container-lowest p-3 sm:p-4 font-mono text-xs text-on-surface leading-relaxed border border-outline-variant/50">
+          <pre className="whitespace-pre-wrap break-all sm:break-normal overflow-x-auto rounded-lg bg-card p-3 sm:p-4 font-mono text-xs text-foreground leading-relaxed border border-border/80/50">
             {sampleJsonTemplate}
           </pre>
         </Card>
       )}
 
       {/* Main Hierarchy & Input Section */}
-      <Card className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-xs">
-        <CardHeader className="border-b border-outline-variant/30 p-6 bg-surface-container-low/30">
-          <CardTitle className="font-headline-md text-lg font-semibold text-on-surface">
+      <Card className="rounded-2xl border border-border/80 bg-card shadow-xs">
+        <CardHeader className="border-b border-border/60 p-6 bg-muted/40/30">
+          <CardTitle className="font-headline text-lg font-semibold text-foreground">
             Class, Subject & Chapter Hierarchy (Default Assignee)
           </CardTitle>
-          <p className="font-body-md text-xs text-on-surface-variant mt-1">
+          <p className=" text-xs text-muted-foreground mt-1">
             Choose taxonomy values. Submissions without inline keys will be assigned these values by default.
           </p>
         </CardHeader>
@@ -870,17 +870,17 @@ export function ImportRearrangeView() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {/* Academic Class */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Academic Class
               </Label>
               <Select
                 value={selectedAcademicClassId || "all"}
                 onValueChange={handleAcademicClassChange}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface bg-white h-10 cursor-pointer">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground bg-white h-10 cursor-pointer">
                   <SelectValue placeholder="Select Class..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   <SelectItem value="all" className="text-neutral-900">All Classes</SelectItem>
                   {academicClasses.map((cls) => (
                     <SelectItem key={cls.id} value={cls.id} className="text-neutral-900">
@@ -893,17 +893,17 @@ export function ImportRearrangeView() {
 
             {/* Subject */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Default Subject
               </Label>
               <Select
                 value={selectedSubjectId}
                 onValueChange={handleSubjectChange}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface bg-white h-10 cursor-pointer">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground bg-white h-10 cursor-pointer">
                   <SelectValue placeholder="Select Default Subject..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   {subjects.map((sub) => (
                     <SelectItem key={sub.id} value={sub.id} className="text-neutral-900">
                       {sub.nameEn}
@@ -915,7 +915,7 @@ export function ImportRearrangeView() {
 
             {/* Chapter */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Default Chapter
               </Label>
               <Select
@@ -923,10 +923,10 @@ export function ImportRearrangeView() {
                 value={selectedChapterId}
                 onValueChange={handleChapterChange}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface bg-white h-10 cursor-pointer disabled:opacity-50">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground bg-white h-10 cursor-pointer disabled:opacity-50">
                   <SelectValue placeholder={selectedSubjectId ? "Select Default Chapter..." : "Select Subject first"} />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   {chapters.map((ch) => (
                     <SelectItem key={ch.id} value={ch.id} className="text-neutral-900">
                       {ch.nameEn}
@@ -938,17 +938,17 @@ export function ImportRearrangeView() {
 
             {/* Default Source Select */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Source (উৎস) *
               </Label>
               <Select
                 value={selectedSource}
                 onValueChange={(val) => handleSourceChange(val ?? DEFAULT_SOURCE)}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
                   <SelectValue placeholder="Select Source..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   {REARRANGE_SOURCE_OPTIONS.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value} className="text-neutral-900">
                       {opt.label}
@@ -968,8 +968,8 @@ export function ImportRearrangeView() {
           )}
 
           {/* JSON File Uploader */}
-          <div className="border-t border-outline-variant/30 pt-6">
-            <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant mb-2">
+          <div className="border-t border-border/60 pt-6">
+            <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">
               Upload JSON File
             </Label>
             <input
@@ -977,14 +977,14 @@ export function ImportRearrangeView() {
               accept=".json"
               disabled={!selectedAcademicClassId || !selectedSubjectId || !selectedChapterId}
               onChange={handleFileUpload}
-              className="block w-full text-sm text-on-surface file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary-container file:text-on-primary-container hover:file:bg-primary hover:file:text-white cursor-pointer disabled:opacity-50"
+              className="block w-full text-sm text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-primary hover:file:text-white cursor-pointer disabled:opacity-50"
             />
           </div>
 
           {/* Textarea Paste */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Or Paste JSON Content Below
               </Label>
               {jsonText.trim() && (
@@ -993,7 +993,7 @@ export function ImportRearrangeView() {
                   size="xs"
                   variant="outline"
                   onClick={handleAutoFixJson}
-                  className="text-xs font-bold text-primary border-primary/30 hover:bg-primary-container cursor-pointer"
+                  className="text-xs font-bold text-primary border-primary/30 hover:bg-indigo-600 cursor-pointer"
                 >
                   <Wand2Icon className="size-3.5 mr-1" />
                   ⚡ Auto-Fix & Format JSON
@@ -1010,7 +1010,7 @@ export function ImportRearrangeView() {
               }
               value={jsonText}
               onChange={(e) => handleJsonChange(e.target.value)}
-              className="w-full rounded-lg border border-outline-variant bg-white p-3 font-mono text-xs text-on-surface focus:ring-2 focus:ring-primary/20 disabled:bg-surface-container-low disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full rounded-lg border border-border/80 bg-white p-3 font-mono text-xs text-foreground focus:ring-2 focus:ring-primary/20 disabled:bg-muted/40 disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -1094,9 +1094,9 @@ export function ImportRearrangeView() {
 
           {/* List Previews */}
           {parsedItems.length > 0 && (
-            <div className="border-t border-outline-variant/30 pt-6 space-y-6">
+            <div className="border-t border-border/60 pt-6 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <h4 className="font-headline-md text-base font-bold text-on-surface flex items-center gap-2">
+                <h4 className="font-headline text-base font-bold text-foreground flex items-center gap-2">
                   <CodeIcon className="size-4 text-primary shrink-0" />
                   Editable Previews ({parsedItems.length} Questions)
                 </h4>
@@ -1105,7 +1105,7 @@ export function ImportRearrangeView() {
                   variant="outline"
                   size="sm"
                   onClick={handleAddNewQuestionCard}
-                  className="font-bold text-xs text-primary border-primary/30 hover:bg-primary-container cursor-pointer w-full sm:w-auto justify-center animate-fade-in"
+                  className="font-bold text-xs text-primary border-primary/30 hover:bg-indigo-600 cursor-pointer w-full sm:w-auto justify-center animate-fade-in"
                 >
                   <PlusIcon className="size-3.5 mr-1" />
                   Add Question
@@ -1128,12 +1128,12 @@ export function ImportRearrangeView() {
           )}
 
           {/* Submit Action buttons */}
-          <div className="flex flex-col-reverse sm:flex-row gap-3 sm:items-center sm:justify-between border-t border-outline-variant pt-6 font-bold">
+          <div className="flex flex-col-reverse sm:flex-row gap-3 sm:items-center sm:justify-between border-t border-border/80 pt-6 font-bold">
             <Button
               type="button"
               variant="outline"
               onClick={() => router.push("/rearranges")}
-              className="w-full sm:w-auto rounded-lg border border-outline px-6 py-2.5 text-sm font-bold text-primary hover:bg-surface-container-low cursor-pointer h-auto justify-center"
+              className="w-full sm:w-auto rounded-lg border border-border px-6 py-2.5 text-sm font-bold text-primary hover:bg-muted/40 cursor-pointer h-auto justify-center"
             >
               Cancel
             </Button>

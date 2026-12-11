@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState, useMemo } from "react"
 import { useRouter } from "next/navigation"
@@ -164,7 +164,7 @@ function EditChapterForm({ chapter, years }: EditChapterFormProps) {
       {/* Header Section matching Subject module */}
       <div className="mb-6 sm:mb-8 flex flex-col gap-4 md:flex-row md:items-end justify-between">
         <div className="max-w-2xl">
-          <nav className="mb-3 flex items-center space-x-2 text-on-surface-variant">
+          <nav className="mb-3 flex items-center space-x-2 text-muted-foreground">
             <Link
               href="/chapters"
               className="font-label-sm text-xs hover:text-primary transition-colors cursor-pointer"
@@ -174,10 +174,10 @@ function EditChapterForm({ chapter, years }: EditChapterFormProps) {
             <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
             <span className="font-label-sm text-xs font-bold text-primary">Edit Chapter</span>
           </nav>
-          <h2 className="mb-1.5 font-headline-md text-2xl sm:text-3xl font-extrabold text-primary">
+          <h2 className="mb-1.5 font-headline text-2xl sm:text-3xl font-extrabold text-primary">
             Edit Academic Chapter
           </h2>
-          <p className="font-body-md text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+          <p className=" text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Update chapter title, index position, and subject associations.
           </p>
         </div>

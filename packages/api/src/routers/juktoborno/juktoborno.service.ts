@@ -448,3 +448,18 @@ export async function getBoardYears(
     }
   })
 }
+
+export async function bulkToggleJuktobornoActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.juktoborno.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

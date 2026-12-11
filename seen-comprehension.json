@@ -86,6 +86,36 @@
         "marks": 1.0
       },
       {
+        "groupNumber": 1,
+        "groupTitle": "1. Choose the correct answer from the following alternatives:",
+        "itemLabel": "f",
+        "type": "MCQ",
+        "question": "Sheikh Lutfar Rahman worked as a serestadar in the —",
+        "options": [
+          { "key": "i", "text": "Dhaka High Court" },
+          { "key": "ii", "text": "Gopalganj civil court" },
+          { "key": "iii", "text": "Khulna district court" },
+          { "key": "iv", "text": "Faridpur magistrate court" }
+        ],
+        "answer": "ii",
+        "marks": 1.0
+      },
+      {
+        "groupNumber": 1,
+        "groupTitle": "1. Choose the correct answer from the following alternatives:",
+        "itemLabel": "g",
+        "type": "MCQ",
+        "question": "What natural quality did young Mujib possess according to the passage?",
+        "options": [
+          { "key": "i", "text": "musical talent" },
+          { "key": "ii", "text": "a gift for leadership" },
+          { "key": "iii", "text": "painting skills" },
+          { "key": "iv", "text": "athletic speed" }
+        ],
+        "answer": "ii",
+        "marks": 1.0
+      },
+      {
         "groupNumber": 2,
         "groupTitle": "2. Write 'True' for correct statement and 'False' for incorrect statement.",
         "itemLabel": "a",
@@ -132,7 +162,52 @@
       },
       {
         "groupNumber": 3,
-        "groupTitle": "3. Answer the following questions:",
+        "groupTitle": "3. Fill in the gaps with appropriate words from the text:",
+        "itemLabel": "a",
+        "type": "FILL_IN_THE_GAP",
+        "question": "Sheikh Mujibur Rahman was born in the village of _____ under Gopalganj district.",
+        "answer": "Tungipara",
+        "marks": 1.0
+      },
+      {
+        "groupNumber": 3,
+        "groupTitle": "3. Fill in the gaps with appropriate words from the text:",
+        "itemLabel": "b",
+        "type": "FILL_IN_THE_GAP",
+        "question": "His parents affectionately called him _____ during his childhood.",
+        "answer": "Khoka",
+        "marks": 1.0
+      },
+      {
+        "groupNumber": 3,
+        "groupTitle": "3. Fill in the gaps with appropriate words from the text:",
+        "itemLabel": "c",
+        "type": "FILL_IN_THE_GAP",
+        "question": "At the age of seven, Mujib was admitted to _____ Primary School.",
+        "answer": "Gimadanga",
+        "marks": 1.0
+      },
+      {
+        "groupNumber": 3,
+        "groupTitle": "3. Fill in the gaps with appropriate words from the text:",
+        "itemLabel": "d",
+        "type": "FILL_IN_THE_GAP",
+        "question": "He gave away his own _____ to a poor classmate drenched in heavy rain.",
+        "answer": "umbrella",
+        "marks": 1.0
+      },
+      {
+        "groupNumber": 3,
+        "groupTitle": "3. Fill in the gaps with appropriate words from the text:",
+        "itemLabel": "e",
+        "type": "FILL_IN_THE_GAP",
+        "question": "He distributed _____ from his father's granary to the famine-affected villagers.",
+        "answer": "rice",
+        "marks": 1.0
+      },
+      {
+        "groupNumber": 4,
+        "groupTitle": "4. Answer the following questions:",
         "itemLabel": "a",
         "type": "SHORT_ANSWER",
         "question": "Where and when was Sheikh Mujibur Rahman born?",
@@ -140,8 +215,8 @@
         "marks": 2.0
       },
       {
-        "groupNumber": 3,
-        "groupTitle": "3. Answer the following questions:",
+        "groupNumber": 4,
+        "groupTitle": "4. Answer the following questions:",
         "itemLabel": "b",
         "type": "SHORT_ANSWER",
         "question": "What was the occupation of Bangabandhu's father?",
@@ -149,8 +224,8 @@
         "marks": 2.0
       },
       {
-        "groupNumber": 3,
-        "groupTitle": "3. Answer the following questions:",
+        "groupNumber": 4,
+        "groupTitle": "4. Answer the following questions:",
         "itemLabel": "c",
         "type": "SHORT_ANSWER",
         "question": "How did Mujib help his poor classmate during a rainy day?",
@@ -158,8 +233,8 @@
         "marks": 2.0
       },
       {
-        "groupNumber": 3,
-        "groupTitle": "3. Answer the following questions:",
+        "groupNumber": 4,
+        "groupTitle": "4. Answer the following questions:",
         "itemLabel": "d",
         "type": "SHORT_ANSWER",
         "question": "From which school did Mujib pass his matriculation examination and in which year?",
@@ -167,8 +242,8 @@
         "marks": 2.0
       },
       {
-        "groupNumber": 3,
-        "groupTitle": "3. Answer the following questions:",
+        "groupNumber": 4,
+        "groupTitle": "4. Answer the following questions:",
         "itemLabel": "e",
         "type": "SHORT_ANSWER",
         "question": "Why did young Mujib distribute rice from his father's granary?",

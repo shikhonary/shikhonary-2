@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+﻿import { Suspense } from "react"
 import { PartsOfSpeechListView } from "../components/parts-of-speech-list-view"
 
 export function PartsOfSpeechListPage() {

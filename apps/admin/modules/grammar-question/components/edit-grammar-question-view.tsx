@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -62,6 +62,9 @@ interface EditGrammarQuestionViewProps {
 
 export function EditGrammarQuestionView({ grammarQuestionId }: EditGrammarQuestionViewProps) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const qs = searchParams?.toString()
+  const listHref = qs ? `/grammar-questions?${qs}` : "/grammar-questions"
   const { data: initialData, isLoading, isError } = useGrammarQuestionById(grammarQuestionId)
   const updateMutation = useUpdateGrammarQuestion()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -215,7 +218,7 @@ export function EditGrammarQuestionView({ grammarQuestionId }: EditGrammarQuesti
       })
 
       toast.success("ব্যাকরণ প্রশ্ন সফলভাবে হালনাগাদ করা হয়েছে।")
-      router.push("/grammar-questions")
+      router.push(listHref)
     } catch (err: any) {
       const msg = err.message || "ব্যাকরণ প্রশ্ন আপডেট করা সম্ভব হয়নি"
       setErrorMessage(msg)
@@ -243,7 +246,7 @@ export function EditGrammarQuestionView({ grammarQuestionId }: EditGrammarQuesti
           </p>
           <div className="mt-6">
             <Button asChild className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-10 px-5 font-headline">
-              <Link href="/grammar-questions" prefetch={true}>
+              <Link href={listHref} prefetch={true}>
                 তালিকায় ফিরে যান
               </Link>
             </Button>
@@ -272,7 +275,7 @@ export function EditGrammarQuestionView({ grammarQuestionId }: EditGrammarQuesti
           variant="outline"
           className="h-10 px-4 rounded-xl border-slate-200 dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.04] text-foreground font-semibold text-xs sm:text-sm gap-2 font-headline cursor-pointer"
         >
-          <Link href="/grammar-questions" prefetch={true}>
+          <Link href={listHref} prefetch={true}>
             <ArrowLeft className="w-4 h-4" />
             <span>তালিকায় ফিরে যান</span>
           </Link>
@@ -645,7 +648,7 @@ export function EditGrammarQuestionView({ grammarQuestionId }: EditGrammarQuesti
                 disabled={isSubmitting}
                 className="w-full sm:w-auto rounded-xl border-slate-200 dark:border-white/[0.08] text-foreground font-semibold px-6 h-11 font-headline cursor-pointer"
               >
-                <Link href="/grammar-questions" prefetch={true}>
+                <Link href={listHref} prefetch={true}>
                   বাতিল করুন
                 </Link>
               </Button>

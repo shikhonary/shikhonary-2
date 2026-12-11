@@ -1,4 +1,5 @@
-"use client"
+﻿"use client"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -18,6 +19,7 @@ export interface ChangingSentenceItem {
   id: string
   content?: string | null
   options: string[]
+  answers?: string[]
   reference: string[]
   difficulty: string
   popularityCount: number
@@ -43,6 +45,8 @@ interface ChangingSentenceTableProps {
   isError: boolean
   onDelete: (id: string, contentSnippet: string) => void
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   currentPage: number
   itemsPerPage: number
   totalItems: number
@@ -81,6 +85,8 @@ export function ChangingSentenceTable({
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   currentPage,
   itemsPerPage,
   totalItems,
@@ -137,44 +143,19 @@ export function ChangingSentenceTable({
 
   return (
     <div className="w-full space-y-6">
-      {/* Selection Toolbar */}
-      {items.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-3 sm:p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={allSelected}
-                onChange={(e) => handleSelectAll(e.target.checked)}
-                className="h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500/20 cursor-pointer"
-              />
-              <span className="text-xs font-bold text-foreground font-headline">
-                সবগুলো নির্বাচন করুন ({toBengaliDigits(items.length)}টি)
-              </span>
-            </label>
-
-            {selectedIds.length > 0 && (
-              <div className="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-white/[0.08]">
-                <span className="text-xs font-semibold text-indigo-600 dark:text-primary font-body">
-                  {toBengaliDigits(selectedIds.length)}টি নির্বাচিত
-                </span>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => {
-                    onBulkDelete(selectedIds)
-                    setSelectedIds([])
-                  }}
-                  className="h-8 px-3 rounded-xl text-xs font-bold gap-1.5 cursor-pointer shadow-xs"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>নির্বাচিতগুলো মুছুন</span>
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
+      {!isLoading && !isError && items.length > 0 && (
+        <QuestionBulkToolbar
+          totalCount={items.length}
+          selectedIds={selectedIds}
+          allSelected={allSelected}
+          onSelectAll={handleSelectAll}
+          onBulkDelete={(ids) => {
+            onBulkDelete(ids)
+            setSelectedIds([])
+          }}
+          onBulkToggleActive={onBulkToggleActive ? async (ids, isActive) => { await onBulkToggleActive(ids, isActive); setSelectedIds([]); } : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+        />
       )}
 
       {/* Loading Skeleton State */}
@@ -276,28 +257,18 @@ export function ChangingSentenceTable({
                         globalIndex={globalIndex}
                         academicClassName={className}
                         subjectName={item.subject?.nameBn || item.subject?.nameEn}
-                      >
-                        <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 rounded-lg text-[11px] font-semibold border border-blue-200/60 dark:border-blue-800/40 font-body">
-                          Changing Sentence
-                        </span>
-                        {getDifficultyBadge(item.difficulty)}
-                        {item.popularityCount > 0 && (
-                          <span className="px-2 py-0.5 bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 rounded-lg text-[11px] font-semibold border border-slate-200/60 dark:border-white/[0.08] font-body">
-                            জনপ্রিয়তা: {toBengaliDigits(item.popularityCount)}
-                          </span>
-                        )}
-                      </QuestionCardHeader>
+                       />
 
                       {/* Prompt & Sentence Options */}
-                      <Link
-                        href={buildEditHref(item.id)}
-                        prefetch={true}
-                        className="block rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-4 text-slate-900 dark:text-foreground hover:border-indigo-300 dark:hover:border-indigo-500/40 transition-colors space-y-2.5"
-                      >
+                      <div className="space-y-3">
                         {item.content && (
-                          <div className="font-headline font-bold text-sm sm:text-base leading-relaxed">
+                          <Link
+                            href={buildEditHref(item.id)}
+                            prefetch={true}
+                            className="block font-headline text-base sm:text-lg font-bold text-slate-900 dark:text-foreground leading-snug group-hover:text-indigo-600 transition-colors"
+                          >
                             <RenderDirectiveHighlights text={item.content} />
-                          </div>
+                          </Link>
                         )}
                         {Array.isArray(item.options) && item.options.length > 0 && (
                           <div className="space-y-1.5 pl-3 border-l-2 border-indigo-400/50">
@@ -308,7 +279,23 @@ export function ChangingSentenceTable({
                             ))}
                           </div>
                         )}
-                      </Link>
+
+                        {Array.isArray(item.answers) && item.answers.length > 0 && (
+                          <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-800/40 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-1.5">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block font-headline">
+                              উত্তরসমূহ (Answers):
+                            </span>
+                            <div className="space-y-1">
+                              {item.answers.map((ans, aIdx) => (
+                                <div key={aIdx} className="text-xs sm:text-sm font-body text-emerald-800 dark:text-emerald-300 flex gap-1.5">
+                                  <span className="font-bold shrink-0">({aIdx < 26 ? String.fromCharCode(97 + aIdx) : aIdx + 1})</span>
+                                  <span>{ans}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
 
                       {/* Shared Footer */}
                       <QuestionCardFooter references={item.reference} />

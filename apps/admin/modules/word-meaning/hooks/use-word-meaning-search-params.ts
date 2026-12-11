@@ -17,6 +17,7 @@ export const wordMeaningSearchParamsParsers = {
   chapterId: parseAsString.withDefault("All"),
   board: parseAsString.withDefault("All"),
   difficulty: parseAsString.withDefault("All"),
+  isActive: parseAsString.withDefault("All"),
   sort: parseAsStringEnum<WordMeaningSortOption>(Array.from(wordMeaningSortOptions)).withDefault("All"),
   page: parseAsInteger.withDefault(1),
   limit: parseAsInteger.withDefault(10),

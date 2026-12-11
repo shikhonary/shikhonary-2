@@ -1,5 +1,7 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { EditWordMeaningView } from "../components/edit-word-meaning-view"
 
 interface EditWordMeaningPageProps {
@@ -7,5 +9,8 @@ interface EditWordMeaningPageProps {
 }
 
 export function EditWordMeaningPage({ id }: EditWordMeaningPageProps) {
-  return <EditWordMeaningView id={id} />
-}
+  return (
+    <Suspense>
+      <EditWordMeaningView id={id} />
+    </Suspense>
+  )}

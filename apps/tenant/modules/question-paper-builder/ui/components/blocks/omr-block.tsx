@@ -166,7 +166,8 @@ export const OMRBlock: React.FC<OMRBlockProps> = (props) => {
   const examName = props.examName ?? (settings.examName || "পরীক্ষা");
   const subjectName = props.subjectName ?? settings.subjectName;
   const className = props.className ?? settings.className;
-  const showAppBranding = props.showAppBranding ?? (settings.showAppBranding ?? true);
+  const canRemoveFooterBranding = useBuilderStore((state) => state.canRemoveFooterBranding);
+  const showAppBranding = props.showAppBranding ?? (canRemoveFooterBranding ? (settings.showAppBranding ?? true) : true);
 
   if (visibleSpecs.length === 0) return null;
 

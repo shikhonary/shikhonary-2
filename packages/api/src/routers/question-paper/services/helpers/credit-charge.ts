@@ -59,9 +59,63 @@ export async function getQuestionTypesCreditCosts(
   return costMap
 }
 
+export interface SubscriptionValidityResult {
+  isValid: boolean
+  reason: "OK" | "NO_SUBSCRIPTION" | "INACTIVE_STATUS" | "PERIOD_EXPIRED" | "TRIAL_EXPIRED" | "FREE_PLAN_REQUIRES_UPGRADE"
+}
+
+/**
+ * Evaluate whether a tenant subscription currently authorizes credit spending.
+ * Credits have unlimited validity in `Tenant.creditBalance`, but remain paused/locked
+ * until an active (paid or valid trial) subscription is present.
+ */
+export function evaluateSubscriptionValidity(
+  subscription?: {
+    status?: string | null
+    currentPeriodEnd?: Date | string | null
+    trialEndsAt?: Date | string | null
+    plan?: { name?: string | null } | null
+  } | null,
+  nowMs: number = Date.now(),
+): SubscriptionValidityResult {
+  if (!subscription) {
+    return { isValid: false, reason: "NO_SUBSCRIPTION" }
+  }
+
+  const status = (subscription.status || "").toUpperCase()
+  if (status !== "ACTIVE" && status !== "TRIALING") {
+    return { isValid: false, reason: "INACTIVE_STATUS" }
+  }
+
+  const periodEndMs = subscription.currentPeriodEnd
+    ? new Date(subscription.currentPeriodEnd).getTime()
+    : 0
+  if (!periodEndMs || periodEndMs <= nowMs) {
+    return { isValid: false, reason: "PERIOD_EXPIRED" }
+  }
+
+  if (status === "TRIALING") {
+    const trialEndMs = subscription.trialEndsAt
+      ? new Date(subscription.trialEndsAt).getTime()
+      : periodEndMs
+    if (trialEndMs <= nowMs) {
+      return { isValid: false, reason: "TRIAL_EXPIRED" }
+    }
+    return { isValid: true, reason: "OK" }
+  }
+
+  const planName = (subscription.plan?.name || "").toLowerCase()
+  if (planName === "free") {
+    return { isValid: false, reason: "FREE_PLAN_REQUIRES_UPGRADE" }
+  }
+
+  return { isValid: true, reason: "OK" }
+}
+
 /**
  * Charge credits atomically from tenant balance.
- * Throws TRPCError BAD_REQUEST if tenant has insufficient balance.
+ * Requires both an active valid subscription and sufficient credit balance.
+ * Stored credits never expire and remain preserved if the subscription pauses.
  */
 export async function chargeTenantCredits(
   db: PrismaClient,
@@ -73,7 +127,24 @@ export async function chargeTenantCredits(
   return db.$transaction(async (tx) => {
     const tenant = await tx.tenant.findUnique({
       where: { id: params.tenantId },
-      select: { id: true, creditBalance: true, totalCreditsUsed: true, name: true },
+      select: {
+        id: true,
+        creditBalance: true,
+        totalCreditsUsed: true,
+        name: true,
+        subscription: {
+          select: {
+            status: true,
+            currentPeriodEnd: true,
+            trialEndsAt: true,
+            plan: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
     })
 
     if (!tenant) {
@@ -84,10 +155,19 @@ export async function chargeTenantCredits(
     }
 
     const currentBalance = roundCredits(tenant.creditBalance)
+    const validity = evaluateSubscriptionValidity(tenant.subscription)
+
+    if (!validity.isValid) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: `আপনার ওয়ালেটে ${currentBalance} ক্রেডিট নিরাপদে সংরক্ষিত আছে। ক্রেডিট ব্যবহার করতে অনুগ্রহ করে সক্রিয় সাবস্ক্রিপশন নবায়ন বা চালু করুন।`,
+      })
+    }
+
     if (currentBalance + 1e-6 < chargeAmount) {
       throw new TRPCError({
         code: "BAD_REQUEST",
-        message: `Insufficient credit balance. You need ${chargeAmount} credit(s), but your current balance is ${currentBalance} credit(s). Please upgrade your subscription or top up credits.`,
+        message: `পর্যাপ্ত ক্রেডিট নেই। এই কাজের জন্য ${chargeAmount} ক্রেডিট প্রয়োজন, কিন্তু আপনার ওয়ালেটে আছে ${currentBalance} ক্রেডিট। অনুগ্রহ করে ক্রেডিট রিচার্জ করুন।`,
       })
     }
 

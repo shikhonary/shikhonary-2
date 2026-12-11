@@ -1,311 +1,191 @@
-"use client"
+﻿"use client"
 
-import { Input } from "@workspace/ui/components/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
+import { DataTableFilterBar, type ActiveFilterChip } from "@/components/shared/data-table-filter-bar"
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@workspace/ui/components/drawer"
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
+import { QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
 import {
-  X,
-  RotateCcw,
-  SlidersHorizontal,
-  ArrowUpDown,
-  BookOpen,
-  GraduationCap,
-} from "lucide-react"
-
-interface SubjectOption {
-  id: string
-  nameEn: string
-  nameBn?: string
-}
-
-interface AcademicClassOption {
-  id: string
-  nameEn: string
-  nameBn?: string
-}
+  useAcademicClassesForSelection,
+  useSubjectsForSelection,
+} from "../services/use-right-form-of-verb"
 
 interface RightFormOfVerbFiltersProps {
   searchQuery: string
-  onSearchChange: (value: string) => void
-  selectedAcademicClassId: string
-  onAcademicClassChange: (value: string) => void
-  academicClasses?: AcademicClassOption[]
-  selectedSubjectId: string
-  onSubjectChange: (value: string) => void
-  subjects?: SubjectOption[]
-  selectedDifficulty: string
-  onDifficultyChange: (value: string) => void
-  selectedSort: string
-  onSortChange: (value: string) => void
+  onSearchChange: (val: string) => void
+  classId: string
+  onClassChange: (val: string) => void
+  subjectId: string
+  onSubjectChange: (val: string) => void
+  difficulty: string
+  onDifficultyChange: (val: string) => void
+  sort: string
+  onSortChange: (val: string) => void
+  onReset: () => void
+}
+
+const difficultyLabels: Record<string, string> = {
+  EASY: "সহজ (Easy)",
+  MEDIUM: "মাঝারি (Medium)",
+  HARD: "কঠিন (Hard)",
+}
+
+const sortLabels: Record<string, string> = {
+  newest: "নতুন থেকে পুরাতন",
+  oldest: "পুরাতন থেকে নতুন",
+  content_asc: "বিষয়বস্তু (A-Z)",
+  content_desc: "বিষয়বস্তু (Z-A)",
+  popularity: "জনপ্রিয়তা অনুসারে",
 }
 
 export function RightFormOfVerbFilters({
   searchQuery,
   onSearchChange,
-  selectedAcademicClassId,
-  onAcademicClassChange,
-  academicClasses = [],
-  selectedSubjectId,
+  classId,
+  onClassChange,
+  subjectId,
   onSubjectChange,
-  subjects = [],
-  selectedDifficulty,
+  difficulty,
   onDifficultyChange,
-  selectedSort,
+  sort,
   onSortChange,
+  onReset,
 }: RightFormOfVerbFiltersProps) {
-  const hasActiveQuery = Boolean(searchQuery && searchQuery.trim() !== "")
-  const hasActiveSubject = Boolean(selectedSubjectId && selectedSubjectId !== "All")
-  const hasActiveDifficulty = Boolean(selectedDifficulty && selectedDifficulty !== "All")
-  const hasActiveSort = Boolean(selectedSort && selectedSort !== "All")
-  const hasActiveFilters = hasActiveQuery || hasActiveSubject || hasActiveDifficulty || hasActiveSort
+  const { data: classesData } = useAcademicClassesForSelection()
+  const { data: subjectsData } = useSubjectsForSelection(
+    classId !== "All" ? { academicClassId: classId } : undefined
+  )
 
-  const handleReset = () => {
-    onSearchChange("")
-    onAcademicClassChange("All")
-    onSubjectChange("All")
-    onDifficultyChange("All")
-    onSortChange("All")
+  const classes = Array.isArray(classesData) ? classesData : []
+  const subjects = Array.isArray(subjectsData) ? subjectsData : []
+
+  const activeFilters: ActiveFilterChip[] = []
+
+  if (classId !== "All") {
+    const cls = classes.find((c: any) => c.id === classId)
+    activeFilters.push({
+      id: "classId",
+      label: `শ্রেণি: ${cls?.nameBn || cls?.nameEn || classId}`,
+      onRemove: () => {
+        onClassChange("All")
+        onSubjectChange("All")
+      },
+    })
   }
 
-  const activeFilterCount = [
-    hasActiveQuery,
-    selectedAcademicClassId && selectedAcademicClassId !== "All",
-    hasActiveSubject,
-    hasActiveDifficulty,
-    hasActiveSort,
-  ].filter(Boolean).length
+  if (subjectId !== "All") {
+    const sub = subjects.find((s: any) => s.id === subjectId)
+    activeFilters.push({
+      id: "subjectId",
+      label: `বিষয়: ${sub?.nameBn || sub?.nameEn || subjectId}`,
+      onRemove: () => onSubjectChange("All"),
+    })
+  }
+
+  if (difficulty !== "All") {
+    activeFilters.push({
+      id: "difficulty",
+      label: `কঠিন্য: ${difficultyLabels[difficulty] || difficulty}`,
+      onRemove: () => onDifficultyChange("All"),
+    })
+  }
+
+  if (sort !== "All") {
+    activeFilters.push({
+      id: "sort",
+      label: `সাজান: ${sortLabels[sort] || sort}`,
+      onRemove: () => onSortChange("All"),
+    })
+  }
 
   return (
-    <div className="mb-6 space-y-4">
-      {/* Search and Filters Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        {/* Search Input */}
-        <div className="relative flex-1">
-          <Input
-            placeholder="Search questions or reference..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full bg-surface-container-lowest pr-8"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => onSearchChange("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface"
-              type="button"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-
-        {/* Mobile Filter Drawer (< md) */}
-        <div className="flex md:hidden items-center gap-2">
-          <Drawer>
-            <DrawerTrigger asChild>
-              <Button
-                variant="outline"
-                className="flex-1 justify-center gap-2 border-outline-variant bg-surface-container-lowest"
-              >
-                <SlidersHorizontal className="h-4 w-4 text-outline" />
-                <span>Filters</span>
-                {activeFilterCount > 0 && (
-                  <Badge variant="secondary" className="h-5 px-1.5 text-xs bg-primary/10 text-primary">
-                    {activeFilterCount}
-                  </Badge>
-                )}
-              </Button>
-            </DrawerTrigger>
-            <DrawerContent className="px-4 pb-6 max-h-[85vh]">
-              <DrawerHeader className="px-0">
-                <DrawerTitle>Filter Questions</DrawerTitle>
-                <DrawerDescription>Narrow down question items by class, subject, difficulty, and sort order.</DrawerDescription>
-              </DrawerHeader>
-
-              <div className="space-y-4 py-4 overflow-y-auto">
-                {/* Academic Class */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase text-outline flex items-center gap-1.5">
-                    <GraduationCap className="h-3.5 w-3.5" /> Class
-                  </label>
-                  <Select value={selectedAcademicClassId} onValueChange={onAcademicClassChange}>
-                    <SelectTrigger className="w-full bg-surface-container-lowest">
-                      <SelectValue placeholder="All Classes" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="All">All Classes</SelectItem>
-                      {academicClasses.map((ac) => (
-                        <SelectItem key={ac.id} value={ac.id}>
-                          {ac.nameEn} {ac.nameBn ? `(${ac.nameBn})` : ""}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Subject */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase text-outline flex items-center gap-1.5">
-                    <BookOpen className="h-3.5 w-3.5" /> Subject
-                  </label>
-                  <Select value={selectedSubjectId} onValueChange={onSubjectChange}>
-                    <SelectTrigger className="w-full bg-surface-container-lowest">
-                      <SelectValue placeholder="All Subjects" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="All">All Subjects</SelectItem>
-                      {subjects.map((sub) => (
-                        <SelectItem key={sub.id} value={sub.id}>
-                          {sub.nameEn} {sub.nameBn ? `(${sub.nameBn})` : ""}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Difficulty */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase text-outline">Difficulty</label>
-                  <Select value={selectedDifficulty} onValueChange={onDifficultyChange}>
-                    <SelectTrigger className="w-full bg-surface-container-lowest">
-                      <SelectValue placeholder="All Difficulties" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="All">All Difficulties</SelectItem>
-                      <SelectItem value="EASY">Easy</SelectItem>
-                      <SelectItem value="MEDIUM">Medium</SelectItem>
-                      <SelectItem value="HARD">Hard</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Sort */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase text-outline flex items-center gap-1.5">
-                    <ArrowUpDown className="h-3.5 w-3.5" /> Sort Order
-                  </label>
-                  <Select value={selectedSort} onValueChange={onSortChange}>
-                    <SelectTrigger className="w-full bg-surface-container-lowest">
-                      <SelectValue placeholder="Default (Newest)" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="All">Default (Newest)</SelectItem>
-                      <SelectItem value="oldest">Oldest First</SelectItem>
-                      <SelectItem value="content_asc">Content (A-Z)</SelectItem>
-                      <SelectItem value="content_desc">Content (Z-A)</SelectItem>
-                      <SelectItem value="popularity">Most Popular</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <DrawerFooter className="px-0 pt-2 flex flex-row gap-2">
-                <Button variant="outline" onClick={handleReset} className="flex-1">
-                  Reset All
-                </Button>
-                <DrawerClose asChild>
-                  <Button className="flex-1">Apply Filters</Button>
-                </DrawerClose>
-              </DrawerFooter>
-            </DrawerContent>
-          </Drawer>
-
-          {hasActiveFilters && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleReset}
-              className="text-outline hover:text-on-surface"
-              title="Reset filters"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
-
-        {/* Desktop Filters (>= md) */}
-        <div className="hidden md:flex items-center gap-2.5 flex-wrap">
-          {/* Class Selector */}
-          <Select value={selectedAcademicClassId} onValueChange={onAcademicClassChange}>
-            <SelectTrigger className="w-[150px] bg-surface-container-lowest text-xs">
-              <SelectValue placeholder="Class: All" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="All">Class: All</SelectItem>
-              {academicClasses.map((ac) => (
-                <SelectItem key={ac.id} value={ac.id}>
-                  {ac.nameEn}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {/* Subject Selector */}
-          <Select value={selectedSubjectId} onValueChange={onSubjectChange}>
-            <SelectTrigger className="w-[160px] bg-surface-container-lowest text-xs">
-              <SelectValue placeholder="Subject: All" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="All">Subject: All</SelectItem>
-              {subjects.map((sub) => (
-                <SelectItem key={sub.id} value={sub.id}>
-                  {sub.nameEn}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {/* Difficulty */}
-          <Select value={selectedDifficulty} onValueChange={onDifficultyChange}>
-            <SelectTrigger className="w-[130px] bg-surface-container-lowest text-xs">
-              <SelectValue placeholder="Difficulty" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="All">Difficulty: All</SelectItem>
-              <SelectItem value="EASY">Easy</SelectItem>
-              <SelectItem value="MEDIUM">Medium</SelectItem>
-              <SelectItem value="HARD">Hard</SelectItem>
-            </SelectContent>
-          </Select>
-
-          {/* Sort */}
-          <Select value={selectedSort} onValueChange={onSortChange}>
-            <SelectTrigger className="w-[140px] bg-surface-container-lowest text-xs">
-              <SelectValue placeholder="Sort by" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="All">Sort: Newest</SelectItem>
-              <SelectItem value="oldest">Sort: Oldest</SelectItem>
-              <SelectItem value="content_asc">Sort: A-Z</SelectItem>
-              <SelectItem value="content_desc">Sort: Z-A</SelectItem>
-              <SelectItem value="popularity">Sort: Popular</SelectItem>
-            </SelectContent>
-          </Select>
-
-          {/* Reset Button */}
-          {hasActiveFilters && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleReset}
-              className="text-xs text-outline hover:text-on-surface flex items-center gap-1 h-9 px-2.5"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
-            </Button>
-          )}
-        </div>
+    <DataTableFilterBar
+      searchQuery={searchQuery}
+      onSearchChange={onSearchChange}
+      searchPlaceholder="অনুচ্ছেদ বা রেফারেন্স দিয়ে খুঁজুন..."
+      activeFilters={activeFilters}
+      onResetAll={onReset}
+      filterButtonLabel="ফিল্টার"
+      filtersHeading="ফিল্টার করুন"
+      activeFiltersLabel="সক্রিয় ফিল্টারসমূহ:"
+      resetLabel="রিসেট করুন"
+      resetAllLabel="সবগুলো রিসেট করুন"
+      applyFiltersLabel="ফিল্টার প্রয়োগ করুন"
+      refineDisplayLabel="প্রশ্নসমূহ ফিল্টার ও সাজান"
+    >
+      <div className="min-w-[130px]">
+        <Select
+          value={classId}
+          onValueChange={(val) => {
+            onClassChange(val)
+            onSubjectChange("All")
+          }}
+        >
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <SelectValue placeholder="শ্রেণি" />
+          </SelectTrigger>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
+            <SelectItem value="All">সকল শ্রেণি</SelectItem>
+            {classes.map((cls: any) => (
+              <SelectItem key={cls.id} value={cls.id}>
+                {cls.nameBn || cls.nameEn}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-    </div>
+
+      <div className="min-w-[130px]">
+        <Select value={subjectId} disabled={classId === "All"} onValueChange={onSubjectChange}>
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <SelectValue placeholder="বিষয়" />
+          </SelectTrigger>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
+            <SelectItem value="All">সকল বিষয়</SelectItem>
+            {subjects.map((sub: any) => (
+              <SelectItem key={sub.id} value={sub.id}>
+                {sub.nameBn || sub.nameEn}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="min-w-[130px]">
+        <Select value={difficulty} onValueChange={onDifficultyChange}>
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <SelectValue placeholder="কঠিন্য" />
+          </SelectTrigger>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
+            <SelectItem value="All">সকল কঠিন্য</SelectItem>
+            {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {difficultyLabels[opt.value] || opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="min-w-[130px]">
+        <Select value={sort} onValueChange={onSortChange}>
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <SelectValue placeholder="সাজান" />
+          </SelectTrigger>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
+            <SelectItem value="All">ডিফল্ট (নতুন আগে)</SelectItem>
+            <SelectItem value="newest">নতুন থেকে পুরাতন</SelectItem>
+            <SelectItem value="oldest">পুরাতন থেকে নতুন</SelectItem>
+            <SelectItem value="content_asc">বিষয়বস্তু (A-Z)</SelectItem>
+            <SelectItem value="content_desc">বিষয়বস্তু (Z-A)</SelectItem>
+            <SelectItem value="popularity">জনপ্রিয়তা অনুসারে</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    </DataTableFilterBar>
   )
 }

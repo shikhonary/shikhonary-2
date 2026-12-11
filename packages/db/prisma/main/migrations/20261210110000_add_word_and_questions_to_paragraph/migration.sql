@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "paragraph"
+  ADD COLUMN IF NOT EXISTS "word" INTEGER,
+  ADD COLUMN IF NOT EXISTS "questions" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

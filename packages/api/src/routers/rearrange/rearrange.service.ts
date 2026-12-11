@@ -371,3 +371,18 @@ export async function getRearrangeBoardYears(
     }
   })
 }
+
+export async function bulkToggleRearrangeActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.rearrange.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

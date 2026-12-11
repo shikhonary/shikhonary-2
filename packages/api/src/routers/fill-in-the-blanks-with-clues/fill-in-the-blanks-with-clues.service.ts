@@ -38,12 +38,20 @@ async function resolveFillInTheBlanksWithCluesQuestionTypeId(db: any) {
 }
 
 export async function listFillInTheBlanksWithClues(db: PrismaClient, input: ListFillInTheBlanksWithCluesInput) {
-  const { page, limit, query, subjectId, chapterId, difficulty, sort } = input
+  const { page, limit, query, subjectId, chapterId, difficulty, sort, isActive } = input
   const resolvedPage = page ?? 1
   const resolvedLimit = limit ?? 20
   const skip = (resolvedPage - 1) * resolvedLimit
 
   const where: any = {}
+
+  if (isActive !== undefined && isActive !== "All" && isActive !== "ALL") {
+    if (isActive === true || isActive === "true" || isActive === "ACTIVE") {
+      where.isActive = true
+    } else if (isActive === false || isActive === "false" || isActive === "INACTIVE") {
+      where.isActive = false
+    }
+  }
 
   if (subjectId) where.subjectId = subjectId
   if (chapterId) where.academicChapterId = chapterId
@@ -53,6 +61,7 @@ export async function listFillInTheBlanksWithClues(db: PrismaClient, input: List
     where.OR = [
       { content: { contains: query, mode: "insensitive" } },
       { options: { has: query } },
+      { answers: { has: query } },
       { reference: { has: query } },
       { clues: { has: query } },
     ]
@@ -164,6 +173,7 @@ export async function createFillInTheBlanksWithClues(db: PrismaClient, input: Cr
       content: data.content ?? null,
       options: data.options ?? [],
       clues: data.clues ?? [],
+      answers: data.answers ?? [],
       reference: data.reference ?? [],
       source: data.source ?? null,
       session: data.session ?? null,
@@ -207,6 +217,7 @@ export async function updateFillInTheBlanksWithClues(db: PrismaClient, input: Up
       content: data.content !== undefined ? data.content : undefined,
       options: data.options !== undefined ? data.options : undefined,
       clues: data.clues !== undefined ? data.clues : undefined,
+      answers: data.answers !== undefined ? data.answers : undefined,
       reference: data.reference !== undefined ? data.reference : undefined,
       source: data.source !== undefined ? data.source : undefined,
       session: data.session !== undefined ? data.session : undefined,
@@ -271,6 +282,7 @@ export async function importFillInTheBlanksWithClues(db: PrismaClient, input: Im
             content: data.content ?? null,
             options: data.options ?? [],
             clues: data.clues || [],
+            answers: data.answers ?? [],
             reference: data.reference || [],
             source: data.source ?? null,
             session: data.session ?? String(new Date().getFullYear()),
@@ -304,8 +316,15 @@ export async function getFillInTheBlanksWithCluesStats(db: PrismaClient, input: 
     db.fillInTheBlanksWithClues.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.fillInTheBlanksWithClues.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.fillInTheBlanksWithClues.count({ where: { ...where, isActive: true } }),
+    db.fillInTheBlanksWithClues.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -313,4 +332,19 @@ export async function getFillInTheBlanksWithCluesStats(db: PrismaClient, input: 
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkToggleFillInTheBlanksWithCluesActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.fillInTheBlanksWithClues.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

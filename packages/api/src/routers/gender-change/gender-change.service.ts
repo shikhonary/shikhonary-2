@@ -319,11 +319,33 @@ export async function getGenderChangeStats(db: PrismaClient, input: GenderChange
     db.genderChange.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.genderChange.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.genderChange.count({ where: { ...where, isActive: true } }),
+    db.genderChange.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     total,
     easyCount,
     mediumCount,
     hardCount,
   }
+}
+
+export async function bulkToggleGenderChangeActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.genderChange.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

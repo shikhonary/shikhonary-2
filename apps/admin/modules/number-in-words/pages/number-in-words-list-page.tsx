@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+﻿import { Suspense } from "react"
 import { NumberInWordsListView } from "../components/number-in-words-list-view"
 
 export function NumberInWordsListPage() {

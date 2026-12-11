@@ -11,7 +11,6 @@ import type {
   PunctuationStatsInput,
 } from "./punctuation.schema"
 
-// Helper function to resolve 'Punctuation' question type ID
 async function resolvePunctuationQuestionTypeId(db: any) {
   let qt = await db.questionType.findFirst({
     where: {
@@ -33,12 +32,14 @@ async function resolvePunctuationQuestionTypeId(db: any) {
     qt = await db.questionType.create({
       data: {
         nameEn: "Punctuation",
-        nameBn: "বিরামচিহ্ন",
-        label: "Punctuation",
+        nameBn: "যতিচিহ্ন (Punctuation)",
+        label: "Use capitals and punctuation marks where necessary in the following text:",
         mark: 5,
         position: 25,
         descriptionEn: "Punctuation and Capitalization",
         descriptionBn: "জ্যোতি বা বিরামচিহ্নের ব্যবহার",
+        creditCost: 1,
+        isActive: true,
       },
       select: { id: true },
     })
@@ -48,22 +49,31 @@ async function resolvePunctuationQuestionTypeId(db: any) {
 }
 
 export async function listPunctuations(db: PrismaClient, input: ListPunctuationInput) {
-  const { page, limit, query, subjectId, academicChapterId, difficulty, sort } = input
+  const { page, limit, query, subjectId, chapterId, academicChapterId, difficulty, sort, isActive } = input
   const resolvedPage = page ?? 1
   const resolvedLimit = limit ?? 20
   const skip = (resolvedPage - 1) * resolvedLimit
+  const resolvedChapterId = chapterId || academicChapterId
 
   const where: any = {}
 
+  if (isActive !== undefined && isActive !== "All" && isActive !== "ALL") {
+    if (isActive === true || isActive === "true" || isActive === "ACTIVE") {
+      where.isActive = true
+    } else if (isActive === false || isActive === "false" || isActive === "INACTIVE") {
+      where.isActive = false
+    }
+  }
+
   if (subjectId) where.subjectId = subjectId
-  if (academicChapterId) where.academicChapterId = academicChapterId
+  if (resolvedChapterId) where.academicChapterId = resolvedChapterId
   if (difficulty) where.difficulty = difficulty
 
   if (query) {
     where.OR = [
-      { rawText: { contains: query, mode: "insensitive" } },
-      { prompt: { contains: query, mode: "insensitive" } },
-      { answerText: { contains: query, mode: "insensitive" } },
+      { content: { contains: query, mode: "insensitive" } },
+      { options: { has: query } },
+      { answers: { has: query } },
       { reference: { has: query } },
     ]
   }
@@ -73,12 +83,16 @@ export async function listPunctuations(db: PrismaClient, input: ListPunctuationI
     orderBy = { createdAt: "desc" }
   } else if (sort === "oldest" || sort === "createdAt_asc") {
     orderBy = { createdAt: "asc" }
+  } else if (sort === "content_asc" || sort === "name_asc") {
+    orderBy = { content: "asc" }
+  } else if (sort === "content_desc" || sort === "name_desc") {
+    orderBy = { content: "desc" }
   } else if (sort === "popularity" || sort === "popularity_desc") {
     orderBy = { popularityCount: "desc" }
   }
 
   const [items, totalItems] = await Promise.all([
-    (db as any).punctuation.findMany({
+    db.punctuation.findMany({
       where,
       skip,
       take: resolvedLimit,
@@ -89,6 +103,18 @@ export async function listPunctuations(db: PrismaClient, input: ListPunctuationI
             id: true,
             nameEn: true,
             nameBn: true,
+            classSubjects: {
+              select: {
+                classId: true,
+                academicClass: {
+                  select: {
+                    id: true,
+                    nameEn: true,
+                    nameBn: true,
+                  },
+                },
+              },
+            },
           },
         },
         academicChapter: {
@@ -109,61 +135,81 @@ export async function listPunctuations(db: PrismaClient, input: ListPunctuationI
         },
       },
     }),
-    (db as any).punctuation.count({ where }),
+    db.punctuation.count({ where }),
   ])
 
   return {
-    items,
+    items: items.map((item) => ({
+      ...item,
+      chapter: item.academicChapter,
+      chapterId: item.academicChapterId,
+    })),
     totalItems,
-    totalPages: Math.ceil(totalItems / resolvedLimit),
+    totalPages: Math.ceil(totalItems / resolvedLimit) || 1,
     page: resolvedPage,
     limit: resolvedLimit,
   }
 }
 
 export async function getPunctuationById(db: PrismaClient, input: GetPunctuationInput) {
-  const punctuation = await (db as any).punctuation.findUnique({
+  const item = await db.punctuation.findUnique({
     where: { id: input.id },
     include: {
-      subject: true,
-      academicChapter: true,
-      questionType: true,
-      creator: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
+      subject: {
+        include: {
+          classSubjects: {
+            include: {
+              academicClass: true,
+            },
+          },
         },
       },
+      academicChapter: true,
+      questionType: true,
     },
   })
 
-  if (!punctuation) {
+  if (!item) {
     throw new TRPCError({
       code: "NOT_FOUND",
-      message: "Punctuation not found",
+      message: `Punctuation question with ID ${input.id} not found`,
     })
   }
 
-  return punctuation
+  return {
+    ...item,
+    chapter: item.academicChapter,
+    chapterId: item.academicChapterId,
+  }
 }
 
 export async function createPunctuation(db: PrismaClient, input: CreatePunctuationInput) {
+  const data = input
+  const cleanedOptions = (data.options || []).map((o) => o.trim()).filter(Boolean)
+  const cleanedContent = data.content?.trim() || null
+  const resolvedChapterId = data.chapterId ?? data.academicChapterId ?? null
+
+  if (!cleanedContent && cleanedOptions.length === 0) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "Either passage content or at least one sentence option must be provided",
+    })
+  }
+
   const resolvedQuestionTypeId = await resolvePunctuationQuestionTypeId(db)
 
-  const created = await (db as any).punctuation.create({
+  const created = await db.punctuation.create({
     data: {
-      rawText: input.rawText,
-      prompt: input.prompt,
-      answerText: input.answerText,
-      totalMarks: input.totalMarks ?? 5,
-      reference: input.reference || [],
-      source: input.source,
-      session: input.session,
-      difficulty: input.difficulty,
-      popularityCount: input.popularityCount,
-      subjectId: input.subjectId,
-      academicChapterId: input.academicChapterId,
+      content: cleanedContent,
+      options: cleanedOptions,
+      answers: (data.answers ?? []).map((a) => a.trim()).filter(Boolean),
+      reference: data.reference ?? [],
+      source: data.source ?? null,
+      session: data.session ?? null,
+      difficulty: data.difficulty,
+      popularityCount: data.popularityCount ?? 0,
+      subjectId: data.subjectId,
+      academicChapterId: resolvedChapterId || null,
       questionTypeId: resolvedQuestionTypeId,
     },
     include: {
@@ -173,19 +219,51 @@ export async function createPunctuation(db: PrismaClient, input: CreatePunctuati
     },
   })
 
-  return created
+  return {
+    ...created,
+    chapter: created.academicChapter,
+    chapterId: created.academicChapterId,
+  }
 }
 
 export async function updatePunctuation(db: PrismaClient, input: UpdatePunctuationInput) {
   const { id, ...data } = input
-  await getPunctuationById(db, { id })
-  const resolvedQuestionTypeId = await resolvePunctuationQuestionTypeId(db)
 
-  const updated = await (db as any).punctuation.update({
+  const existing = await db.punctuation.findUnique({
+    where: { id },
+  })
+
+  if (!existing) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: `Punctuation question with ID ${id} not found`,
+    })
+  }
+
+  const chapterUpdate =
+    data.chapterId !== undefined
+      ? { academicChapterId: data.chapterId || null }
+      : data.academicChapterId !== undefined
+      ? { academicChapterId: data.academicChapterId || null }
+      : {}
+
+  const updated = await db.punctuation.update({
     where: { id },
     data: {
-      ...data,
-      questionTypeId: resolvedQuestionTypeId,
+      ...(data.content !== undefined && { content: data.content?.trim() || null }),
+      ...(data.options !== undefined && {
+        options: data.options.map((o) => o.trim()).filter(Boolean),
+      }),
+      ...(data.answers !== undefined && {
+        answers: data.answers.map((a) => a.trim()).filter(Boolean),
+      }),
+      ...(data.reference !== undefined && { reference: data.reference }),
+      ...(data.source !== undefined && { source: data.source }),
+      ...(data.session !== undefined && { session: data.session }),
+      ...(data.difficulty !== undefined && { difficulty: data.difficulty }),
+      ...(data.popularityCount !== undefined && { popularityCount: data.popularityCount }),
+      ...(data.subjectId !== undefined && { subjectId: data.subjectId }),
+      ...chapterUpdate,
     },
     include: {
       subject: true,
@@ -194,76 +272,118 @@ export async function updatePunctuation(db: PrismaClient, input: UpdatePunctuati
     },
   })
 
-  return updated
+  return {
+    ...updated,
+    chapter: updated.academicChapter,
+    chapterId: updated.academicChapterId,
+  }
 }
 
 export async function deletePunctuation(db: PrismaClient, input: DeletePunctuationInput) {
-  await getPunctuationById(db, { id: input.id })
-
-  return (db as any).punctuation.delete({
+  const existing = await db.punctuation.findUnique({
     where: { id: input.id },
   })
+
+  if (!existing) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: `Punctuation question with ID ${input.id} not found`,
+    })
+  }
+
+  await db.punctuation.delete({
+    where: { id: input.id },
+  })
+
+  return { success: true, id: input.id }
 }
 
 export async function bulkDeletePunctuations(db: PrismaClient, input: BulkDeletePunctuationInput) {
-  const res = await (db as any).punctuation.deleteMany({
+  const res = await db.punctuation.deleteMany({
     where: {
       id: { in: input.ids },
     },
   })
-
-  return { count: res.count }
+  return { deletedCount: res.count }
 }
 
 export async function importPunctuations(db: PrismaClient, input: ImportPunctuationInput) {
   const resolvedQuestionTypeId = await resolvePunctuationQuestionTypeId(db)
 
-  return db.$transaction(async (tx) => {
-    const results = []
+  const created = await db.$transaction(
+    async (tx: any) => {
+      const results = []
+      for (const item of input.items) {
+        const cleanedContent = item.content?.trim() || null
+        const cleanedOptions = (item.options || []).map((o) => o.trim()).filter(Boolean)
+        if (!cleanedContent && cleanedOptions.length === 0) continue
+        const resolvedChapterId = item.chapterId ?? item.academicChapterId ?? null
 
-    for (const p of input.punctuations) {
-      const createdItem = await (tx as any).punctuation.create({
-        data: {
-          rawText: p.rawText,
-          prompt: p.prompt,
-          answerText: p.answerText,
-          totalMarks: p.totalMarks ?? 5,
-          reference: p.reference || [],
-          source: p.source,
-          session: p.session,
-          difficulty: p.difficulty,
-          popularityCount: p.popularityCount,
-          subjectId: p.subjectId,
-          academicChapterId: p.academicChapterId,
-          questionTypeId: resolvedQuestionTypeId,
-        },
-      })
-      results.push(createdItem)
+        const createdItem = await tx.punctuation.create({
+          data: {
+            content: cleanedContent,
+            options: cleanedOptions,
+            answers: (item.answers ?? []).map((a) => a.trim()).filter(Boolean),
+            reference: item.reference || [],
+            source: item.source ?? null,
+            session: item.session ?? String(new Date().getFullYear()),
+            difficulty: item.difficulty ?? "MEDIUM",
+            popularityCount: item.popularityCount ?? 0,
+            subjectId: item.subjectId,
+            academicChapterId: resolvedChapterId || null,
+            questionTypeId: resolvedQuestionTypeId,
+          },
+        })
+        results.push(createdItem)
+      }
+      return results
+    },
+    {
+      timeout: 30000,
     }
+  )
 
-    return {
-      count: results.length,
-      items: results,
-    }
-  })
+  return { importedCount: created.length }
 }
 
 export async function getPunctuationsStats(db: PrismaClient, input: PunctuationStatsInput = {}) {
   const where: any = {}
+  const resolvedChapterId = input.chapterId || input.academicChapterId
   if (input.subjectId) where.subjectId = input.subjectId
-  if (input.academicChapterId) where.academicChapterId = input.academicChapterId
+  if (resolvedChapterId) where.academicChapterId = resolvedChapterId
 
-  const [total, easy, medium, hard] = await Promise.all([
-    (db as any).punctuation.count({ where }),
-    (db as any).punctuation.count({ where: { ...where, difficulty: "EASY" } }),
-    (db as any).punctuation.count({ where: { ...where, difficulty: "MEDIUM" } }),
-    (db as any).punctuation.count({ where: { ...where, difficulty: "HARD" } }),
+  const [totalCount, easyCount, mediumCount, hardCount, activeCount, inactiveCount] = await Promise.all([
+    db.punctuation.count({ where }),
+    db.punctuation.count({ where: { ...where, difficulty: "EASY" } }),
+    db.punctuation.count({ where: { ...where, difficulty: "MEDIUM" } }),
+    db.punctuation.count({ where: { ...where, difficulty: "HARD" } }),
+    db.punctuation.count({ where: { ...where, isActive: true } }),
+    db.punctuation.count({ where: { ...where, isActive: false } }),
   ])
 
   return {
-    total,
-    easy,
-    medium,
-    hard,
+    activeCount,
+    inactiveCount,
+    totalCount,
+    difficultyCounts: {
+      EASY: easyCount,
+      MEDIUM: mediumCount,
+      HARD: hardCount,
+    },
   }
+}
+
+export async function bulkTogglePunctuationActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.punctuation.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

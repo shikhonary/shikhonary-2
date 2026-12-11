@@ -5,6 +5,7 @@ import { QUESTION_DIFFICULTY } from "@workspace/utils"
 export const listChangingSentencesSchema = paginationSchema.extend({
   subjectId: z.string().optional(),
   difficulty: z.string().optional(),
+  isActive: z.union([z.boolean(), z.string()]).optional(),
   sort: z.string().optional(),
   page: z.number().int().min(1).optional(),
   query: z.string().optional(),
@@ -24,6 +25,7 @@ export type GetChangingSentenceInput = z.infer<typeof getChangingSentenceSchema>
 export const createChangingSentenceSchema = z.object({
   content: z.string().optional().nullable(),
   options: z.array(z.string()).optional().default([]),
+  answers: z.array(z.string()).optional().default([]),
   reference: z.array(z.string()).optional().default([]),
   difficulty: z.nativeEnum(QUESTION_DIFFICULTY).default(QUESTION_DIFFICULTY.MEDIUM),
   popularityCount: z.number().int().optional().default(0),

@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeleteRightFormOfVerbs,
   importRightFormOfVerbs,
   getRightFormOfVerbsStats,
+  bulkToggleRightFormOfVerbActive,
 } from "./right-form-of-verb.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,4 +57,8 @@ export const rightFormOfVerbRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importRightFormOfVerbsSchema)
     .mutation(({ ctx, input }) => importRightFormOfVerbs(ctx.db, input)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleRightFormOfVerbActive(ctx.db, input)),
 })

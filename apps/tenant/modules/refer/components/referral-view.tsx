@@ -38,6 +38,10 @@ import {
   Inbox,
 } from "lucide-react"
 import { SocialShareModal } from "./social-share-modal"
+import {
+  CardGridSkeleton,
+  TableRowsSkeleton,
+} from "@/components/skeletons/benchmark-skeletons"
 import { cn } from "@workspace/ui/lib/utils"
 
 const toBengaliDigits = (num?: number | string | null): string => {
@@ -578,9 +582,11 @@ export function ReferralView() {
         {/* Mobile View: Adaptive Card Grid (md:hidden) */}
         <div className="space-y-3 md:hidden">
           {isHistoryLoading ? (
-            <div className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-8 text-center text-xs text-muted-foreground animate-pulse font-body">
-              হিস্ট্রি লোড হচ্ছে...
-            </div>
+            <CardGridSkeleton
+              count={3}
+              variant="notification"
+              columnsClassName="grid-cols-1 gap-3"
+            />
           ) : historyItems.length === 0 ? (
             <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card shadow-xs py-12 px-6 text-center">
               <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 mx-auto flex items-center justify-center mb-3 border border-indigo-100 dark:border-indigo-800/40">
@@ -666,11 +672,7 @@ export function ReferralView() {
             </TableHeader>
             <TableBody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
               {isHistoryLoading ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center py-12 text-muted-foreground font-body">
-                    হিস্ট্রি লোড হচ্ছে...
-                  </TableCell>
-                </TableRow>
+                <TableRowsSkeleton rows={5} columns={5} />
               ) : historyItems.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="py-14 px-6 text-center">

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { useRouter, useParams } from "next/navigation"
+import { useRouter, useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -62,6 +62,9 @@ interface EditDescriptiveQuestionViewProps {
 
 export function EditDescriptiveQuestionView({ id, descriptiveQuestionId }: EditDescriptiveQuestionViewProps = {}) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const qs = searchParams?.toString()
+  const listHref = qs ? `/descriptive-questions?${qs}` : "/descriptive-questions"
   const params = useParams()
   const resolvedId = id || descriptiveQuestionId || (params?.id as string)
 
@@ -213,7 +216,7 @@ export function EditDescriptiveQuestionView({ id, descriptiveQuestionId }: EditD
 
       toast.success("রচনামূলক প্রশ্নটি সফলভাবে আপডেট করা হয়েছে।")
       setTimeout(() => {
-        router.push("/descriptive-questions")
+        router.push(listHref)
       }, 800)
     } catch (err: any) {
       const msg = err.message || "রচনামূলক প্রশ্ন আপডেট করা সম্ভব হয়নি"
@@ -256,7 +259,7 @@ export function EditDescriptiveQuestionView({ id, descriptiveQuestionId }: EditD
           variant="outline"
           className="h-10 px-4 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer shadow-xs font-headline"
         >
-          <Link href="/descriptive-questions" prefetch={true}>
+          <Link href={listHref} prefetch={true}>
             <ArrowLeft className="w-4 h-4" />
             <span>তালিকায় ফিরে যান</span>
           </Link>
@@ -595,7 +598,7 @@ export function EditDescriptiveQuestionView({ id, descriptiveQuestionId }: EditD
                   disabled={isSubmitting}
                   className="w-full sm:w-auto rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold px-6 h-11 text-sm transition-all active:scale-95 cursor-pointer font-headline"
                 >
-                  <Link href="/descriptive-questions" prefetch={true}>
+                  <Link href={listHref} prefetch={true}>
                     বাতিল
                   </Link>
                 </Button>

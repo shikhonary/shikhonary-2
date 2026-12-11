@@ -16,7 +16,13 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { PageHeader } from "@/components/shared/page-header"
 import { cn } from "@workspace/ui/lib/utils"
-import { toBengaliDigits, getQuestionTypePolicy, isSingleQuestionType } from "@workspace/utils"
+import {
+  toBengaliDigits,
+  getQuestionTypePolicy,
+  isSingleQuestionType,
+  parseSeenComprehensionMarkDistribution,
+  type ComprehensionTypeMarkRule,
+} from "@workspace/utils"
 import {
   Loader2,
   Save,
@@ -64,6 +70,16 @@ const questionTypeConfigSchema = z.object({
   renderMethod: z.coerce.number().int().default(1).optional(),
   position: z.number().int().optional(),
   markDistributionStr: z.string().optional(),
+  comprehensionBreakdown: z
+    .record(
+      z.string(),
+      z.object({
+        count: z.number(),
+        marksPerItem: z.number(),
+      })
+    )
+    .optional()
+    .nullable(),
 })
 
 const subjectQuestionStructureSchema = z.object({
@@ -98,6 +114,20 @@ interface QuestionTypeConfig {
   selectionMode?: "SINGLE_WITH_ALT" | "SINGLE_NO_ALT" | "MULTIPLE" | null
   renderMethod?: number
   markDistributionStr?: string
+  comprehensionBreakdown?: Record<string, ComprehensionTypeMarkRule> | null
+}
+
+const SEEN_COMP_BREAKDOWN_TYPES = [
+  { key: "MCQ", label: "MCQ", defaultMark: 1 },
+  { key: "SHORT_ANSWER", label: "Short Answer", defaultMark: 2 },
+  { key: "FILL_IN_THE_GAP", label: "Fill in the Gap", defaultMark: 1 },
+  { key: "TRUE_FALSE", label: "True/False", defaultMark: 1 },
+] as const
+
+function isSeenComprehensionQuestionType(qt?: { code?: string | null; nameEn?: string | null; nameBn?: string | null; label?: string | null } | null): boolean {
+  if (!qt) return false
+  const haystack = `${qt.code || ""} ${qt.nameEn || ""} ${qt.label || ""}`.toLowerCase()
+  return haystack.includes("seen_comprehension") || haystack.includes("seen comprehension")
 }
 
 interface SubSectionConfig {
@@ -245,7 +275,8 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
               instructions: sub.instructions ?? "",
               questionTypes: subQuestionTypes.map((sqt: any, qtIdx: number) => {
                 let markDistributionStr = ""
-                if (sqt.markDistribution) {
+                const comprehensionBreakdown = parseSeenComprehensionMarkDistribution(sqt.markDistribution)
+                if (!comprehensionBreakdown && sqt.markDistribution) {
                   try {
                     const dist = typeof sqt.markDistribution === "string"
                       ? JSON.parse(sqt.markDistribution)
@@ -270,13 +301,15 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
                   renderMethod: sqt.renderMethod ?? 1,
                   position: typeof sqt.position === "number" ? sqt.position : qtIdx,
                   markDistributionStr,
+                  comprehensionBreakdown: comprehensionBreakdown ?? null,
                 }
               }),
             }
           }) || [],
           questionTypes: directQuestionTypes.map((sqt: any, qtIdx: number) => {
             let markDistributionStr = ""
-            if (sqt.markDistribution) {
+            const comprehensionBreakdown = parseSeenComprehensionMarkDistribution(sqt.markDistribution)
+            if (!comprehensionBreakdown && sqt.markDistribution) {
               try {
                 const dist = typeof sqt.markDistribution === "string"
                   ? JSON.parse(sqt.markDistribution)
@@ -301,6 +334,7 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
               renderMethod: sqt.renderMethod ?? 1,
               position: typeof sqt.position === "number" ? sqt.position : qtIdx,
               markDistributionStr,
+              comprehensionBreakdown: comprehensionBreakdown ?? null,
             }
           }),
         }
@@ -323,8 +357,38 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
       const processedSections = data.sections.map((sec: SectionConfig, secIdx: number) => {
         const processQtConfigs = (qts: QuestionTypeConfig[], path: string) => {
           return qts.map((c: QuestionTypeConfig, qtIdx: number) => {
-            let markDistribution: Record<string, number> | null = null
-            if (c.markDistributionStr && c.markDistributionStr.trim()) {
+            let markDistribution: Record<string, number | ComprehensionTypeMarkRule> | null = null
+
+            const breakdownEntries = c.comprehensionBreakdown
+              ? Object.entries(c.comprehensionBreakdown).filter(
+                  ([, rule]) =>
+                    rule &&
+                    Number.isFinite(rule.count) &&
+                    rule.count > 0 &&
+                    Number.isFinite(rule.marksPerItem) &&
+                    rule.marksPerItem > 0
+                )
+              : []
+
+            if (breakdownEntries.length > 0) {
+              const sum = breakdownEntries.reduce(
+                (acc, [, rule]) => acc + rule.count * rule.marksPerItem,
+                0
+              )
+              if (Math.abs(sum - c.mark) > 0.01) {
+                const typeName = questionTypesList.find((t) => t.id === c.questionTypeId)?.nameEn || "Question Type"
+                throw new Error(
+                  `${path}-এ "${typeName}"-এর নম্বর বিভাজনের সমষ্টি (${sum}) মোট নম্বর (${c.mark})-এর সমান হতে হবে।`
+                )
+              }
+              markDistribution = {}
+              for (const [key, rule] of breakdownEntries) {
+                markDistribution[key] = {
+                  count: Math.round(rule.count),
+                  marksPerItem: rule.marksPerItem,
+                }
+              }
+            } else if (c.markDistributionStr && c.markDistributionStr.trim()) {
               const parts = c.markDistributionStr
                 .split(",")
                 .map((p: string) => parseFloat(p.trim()))
@@ -1080,9 +1144,38 @@ function QuestionTypeRow({
   const currentQTypeId = useWatch({ control, name: `${namePrefix}.questionTypeId` })
   const currentTotal = useWatch({ control, name: `${namePrefix}.totalQuestions` })
   const currentSelMode = useWatch({ control, name: `${namePrefix}.selectionMode` })
+  const currentMark = useWatch({ control, name: `${namePrefix}.mark` })
+  const currentBreakdown: Record<string, ComprehensionTypeMarkRule> | null =
+    useWatch({ control, name: `${namePrefix}.comprehensionBreakdown` }) || null
 
   const selectedTypeObj = questionTypesList.find((t) => t.id === currentQTypeId)
+  const isSeenComp = isSeenComprehensionQuestionType(selectedTypeObj as any)
   const policy = getQuestionTypePolicy((selectedTypeObj as any)?.code || selectedTypeObj?.nameEn || selectedTypeObj?.nameBn)
+
+  const breakdownSum = currentBreakdown
+    ? Object.values(currentBreakdown).reduce(
+        (acc, r) =>
+          acc + (r && Number(r.count) > 0 && Number(r.marksPerItem) > 0 ? Number(r.count) * Number(r.marksPerItem) : 0),
+        0
+      )
+    : 0
+
+  const updateBreakdownRule = (typeKey: string, nextCount: number, nextMarksPerItem: number) => {
+    const next: Record<string, ComprehensionTypeMarkRule> = { ...(currentBreakdown || {}) }
+    if (!Number.isFinite(nextCount) || nextCount <= 0) {
+      delete next[typeKey]
+    } else {
+      next[typeKey] = {
+        count: Math.round(nextCount),
+        marksPerItem: Number.isFinite(nextMarksPerItem) && nextMarksPerItem > 0 ? nextMarksPerItem : 1,
+      }
+    }
+    const hasKeys = Object.keys(next).length > 0
+    setValue?.(`${namePrefix}.comprehensionBreakdown`, hasKeys ? next : null, { shouldDirty: true })
+    if (hasKeys) {
+      setValue?.(`${namePrefix}.markDistributionStr`, "", { shouldDirty: true })
+    }
+  }
 
   const effectiveMode = currentSelMode || (
     (currentTotal === 1 || policy.selectionMode === "SINGLE")
@@ -1096,12 +1189,13 @@ function QuestionTypeRow({
     <div
       ref={setNodeRef}
       style={style}
-      className={`flex flex-wrap lg:flex-nowrap items-end gap-2.5 sm:gap-3 bg-white dark:bg-slate-950 p-3 sm:p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs relative transition-all ${
+      className={`flex flex-col gap-2.5 bg-white dark:bg-slate-950 p-3 sm:p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs relative transition-all ${
         isDragging
           ? "shadow-lg border-indigo-500 ring-2 ring-indigo-500/20"
           : "hover:border-slate-300 dark:hover:border-slate-700"
       }`}
     >
+      <div className="flex flex-wrap lg:flex-nowrap items-end gap-2.5 sm:gap-3 w-full">
       {/* Drag handle and Serial */}
       <div className="flex items-center gap-1.5 self-center lg:self-end pb-1.5 shrink-0">
         <button
@@ -1325,6 +1419,100 @@ function QuestionTypeRow({
       >
         <Trash2 className="h-4 w-4" />
       </Button>
+      </div>
+
+      {/* Seen Comprehension Structured Sub-Question Breakdown */}
+      {isSeenComp && (
+        <div className="rounded-xl border border-indigo-200/70 dark:border-indigo-900/40 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+              সাব-প্রশ্ন নম্বর বিভাজন (Seen Comprehension — প্রশ্ন সংখ্যা × প্রতিটির মান)
+            </span>
+            <div className="flex items-center gap-2 text-[11px]">
+              <span
+                className={cn(
+                  "font-semibold",
+                  breakdownSum > 0 && Math.abs(breakdownSum - Number(currentMark || 0)) > 0.01
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-emerald-700 dark:text-emerald-400"
+                )}
+              >
+                মোট: {breakdownSum} / {currentMark || 0}
+              </span>
+              {breakdownSum > 0 && Math.abs(breakdownSum - Number(currentMark || 0)) > 0.01 && (
+                <button
+                  type="button"
+                  onClick={() => setValue?.(`${namePrefix}.mark`, breakdownSum, { shouldDirty: true })}
+                  className="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-semibold hover:bg-indigo-700 cursor-pointer"
+                >
+                  মোট মান ({breakdownSum}) সিঙ্ক করুন
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            {SEEN_COMP_BREAKDOWN_TYPES.map((t) => {
+              const rule = currentBreakdown?.[t.key]
+              const countVal = rule?.count ?? 0
+              const markVal = rule?.marksPerItem ?? t.defaultMark
+              const subTotal = countVal > 0 ? countVal * markVal : 0
+
+              return (
+                <div
+                  key={t.key}
+                  className={cn(
+                    "flex flex-col gap-1.5 rounded-lg border p-2 transition-colors",
+                    countVal > 0
+                      ? "bg-white dark:bg-slate-950 border-indigo-300/80 dark:border-indigo-800/60"
+                      : "bg-white/60 dark:bg-slate-950/40 border-slate-200/70 dark:border-slate-800/60"
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                      {t.label}
+                    </span>
+                    <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
+                      {subTotal > 0 ? `= ${subTotal}` : "ঐচ্ছিক"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Input
+                      type="number"
+                      min={0}
+                      placeholder="সংখ্যা"
+                      value={countVal > 0 ? countVal : ""}
+                      onChange={(e) => {
+                        const v = e.target.value === "" ? 0 : parseInt(e.target.value, 10)
+                        updateBreakdownRule(t.key, v, markVal)
+                      }}
+                      className="h-7 px-2 text-center text-xs rounded-md bg-white dark:bg-slate-950"
+                      title={`${t.label} প্রশ্ন সংখ্যা`}
+                    />
+                    <span className="text-xs text-slate-400 font-bold">×</span>
+                    <Input
+                      type="number"
+                      min={0.5}
+                      step={0.5}
+                      placeholder="মান"
+                      value={markVal}
+                      onChange={(e) => {
+                        const v = e.target.value === "" ? t.defaultMark : parseFloat(e.target.value)
+                        if (countVal > 0) {
+                          updateBreakdownRule(t.key, countVal, v)
+                        }
+                      }}
+                      disabled={countVal <= 0}
+                      className="h-7 px-2 text-center text-xs rounded-md bg-white dark:bg-slate-950"
+                      title={`${t.label} প্রতিটির মান`}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

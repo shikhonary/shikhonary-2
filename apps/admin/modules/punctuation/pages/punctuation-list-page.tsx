@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+﻿import { Suspense } from "react"
 import { PunctuationListView } from "../components/punctuation-list-view"
 
 export function PunctuationListPage() {

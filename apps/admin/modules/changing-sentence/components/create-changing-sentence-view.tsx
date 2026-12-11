@@ -1,11 +1,10 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
 import { toast } from "@workspace/ui/components/sonner"
 import {
   useCreateChangingSentence,
@@ -27,20 +26,12 @@ import {
 import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
 import { PageHeader } from "@/components/shared/page-header"
 import { ArrowLeft, Sparkles, Plus, Trash2, AlertCircle, Loader2, Save } from "lucide-react"
-
-const createChangingSentenceFormSchema = z.object({
-  classId: z.string().min(1, "শ্রেণি নির্বাচন করুন"),
-  subjectId: z.string().min(1, "বিষয় নির্বাচন করুন"),
-  content: z.string().optional(),
-  options: z.array(z.object({ value: z.string() })),
-  referenceText: z.string().optional(),
-  difficulty: z.enum([QUESTION_DIFFICULTY.EASY, QUESTION_DIFFICULTY.MEDIUM, QUESTION_DIFFICULTY.HARD]),
-  popularityCount: z.string().refine((val) => !isNaN(Number(val)), {
-    message: "জনপ্রিয়তা সংখ্যা হতে হবে",
-  }),
-})
-
-type CreateChangingSentenceFormData = z.infer<typeof createChangingSentenceFormSchema>
+import {
+  changingSentenceFormSchema,
+  type ChangingSentenceFormData,
+  ChangingSentenceLivePreview,
+  ChangingSentenceAnswersSection,
+} from "./changing-sentence-form-parts"
 
 const difficultyLabels: Record<string, string> = {
   EASY: "সহজ (Easy)",
@@ -48,34 +39,11 @@ const difficultyLabels: Record<string, string> = {
   HARD: "কঠিন (Hard)",
 }
 
-function DirectivePreview({ text }: { text: string }) {
-  if (!text?.trim()) return null
-
-  const parts = text.split(/(\([a-zA-Z\s\/-]+\))/g)
-
-  return (
-    <div className="leading-relaxed text-sm text-foreground">
-      {parts.map((part, index) => {
-        if (/^\([a-zA-Z\s\/-]+\)$/.test(part)) {
-          return (
-            <span
-              key={index}
-              className="inline-block px-1.5 py-0.5 mx-0.5 rounded font-semibold font-mono text-xs bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20"
-            >
-              {part}
-            </span>
-          )
-        }
-        return <span key={index}>{part}</span>
-      })}
-    </div>
-  )
-}
-
 export function CreateChangingSentenceView() {
   const router = useRouter()
   const createMutation = useCreateChangingSentence()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [answersList, setAnswersList] = useState<string[]>([])
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
 
@@ -86,8 +54,8 @@ export function CreateChangingSentenceView() {
     watch,
     setValue,
     formState: { errors, isSubmitting: isFormSubmitting },
-  } = useForm<CreateChangingSentenceFormData>({
-    resolver: zodResolver(createChangingSentenceFormSchema),
+  } = useForm<ChangingSentenceFormData>({
+    resolver: zodResolver(changingSentenceFormSchema),
     defaultValues: {
       classId: "",
       subjectId: "",
@@ -120,7 +88,7 @@ export function CreateChangingSentenceView() {
 
   const isSubmitting = createMutation.isPending || isFormSubmitting
 
-  const onSubmit = async (data: CreateChangingSentenceFormData) => {
+  const onSubmit = async (data: ChangingSentenceFormData) => {
     setErrorMessage(null)
 
     const referenceList = data.referenceText
@@ -133,6 +101,8 @@ export function CreateChangingSentenceView() {
     const optionsList = (data.options || [])
       .map((opt) => opt.value.trim())
       .filter(Boolean)
+
+    const cleanAnswers = answersList.map((a) => a.trim()).filter(Boolean)
 
     const contentVal = data.content?.trim() || null
 
@@ -148,6 +118,7 @@ export function CreateChangingSentenceView() {
         subjectId: data.subjectId,
         content: contentVal,
         options: optionsList,
+        answers: cleanAnswers,
         reference: referenceList,
         difficulty: data.difficulty,
         popularityCount: Number(data.popularityCount) || 0,
@@ -335,19 +306,19 @@ export function CreateChangingSentenceView() {
                 ))}
               </div>
 
-              {(watchedContent || watchedOptions?.some((o) => o.value?.trim())) && (
-                <div className="rounded-xl border border-indigo-200/60 dark:border-indigo-800/40 bg-indigo-50/30 dark:bg-indigo-950/10 p-4 space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">
-                    লাইভ প্রিভিউ:
-                  </span>
-                  {watchedContent && <DirectivePreview text={watchedContent} />}
-                  <div className="space-y-1 pl-3 border-l-2 border-indigo-400/50">
-                    {watchedOptions?.map((opt, idx) =>
-                      opt.value?.trim() ? <DirectivePreview key={idx} text={opt.value} /> : null
-                    )}
-                  </div>
-                </div>
-              )}
+              <ChangingSentenceAnswersSection
+                answers={answersList}
+                onChange={setAnswersList}
+                contentValue={watchedContent}
+                watchedOptions={watchedOptions}
+                disabled={isSubmitting}
+              />
+
+              <ChangingSentenceLivePreview
+                content={watchedContent}
+                options={watchedOptions}
+                answers={answersList}
+              />
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

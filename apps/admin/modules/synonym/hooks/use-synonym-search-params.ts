@@ -16,6 +16,7 @@ export const synonymSearchParamsParsers = {
   subjectId: parseAsString.withDefault("All"),
   chapterId: parseAsString.withDefault("All"),
   difficulty: parseAsString.withDefault("All"),
+  isActive: parseAsString.withDefault("All"),
   sort: parseAsStringEnum<SynonymSortOption>(Array.from(synonymSortOptions)).withDefault("All"),
   page: parseAsInteger.withDefault(1),
   limit: parseAsInteger.withDefault(10),

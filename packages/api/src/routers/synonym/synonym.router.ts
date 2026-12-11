@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeleteSynonym,
   importSynonym,
   getSynonymStats,
+  bulkToggleSynonymActive,
 } from "./synonym.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,4 +57,8 @@ export const synonymRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importSynonymSchema)
     .mutation(({ ctx, input }) => importSynonym(ctx.db, input)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleSynonymActive(ctx.db, input)),
 })

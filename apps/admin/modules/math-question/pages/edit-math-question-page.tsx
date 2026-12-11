@@ -1,5 +1,7 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { EditMathQuestionView } from "../components/edit-math-question-view"
 
 interface EditMathQuestionPageProps {
@@ -7,5 +9,8 @@ interface EditMathQuestionPageProps {
 }
 
 export function EditMathQuestionPage({ mathQuestionId }: EditMathQuestionPageProps) {
-  return <EditMathQuestionView mathQuestionId={mathQuestionId} />
-}
+  return (
+    <Suspense>
+      <EditMathQuestionView mathQuestionId={mathQuestionId} />
+    </Suspense>
+  )}

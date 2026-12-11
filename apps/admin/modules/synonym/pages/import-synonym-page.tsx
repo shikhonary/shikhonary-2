@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { ImportSynonymView } from "../components/import-synonym-view"
 

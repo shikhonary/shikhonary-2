@@ -29,7 +29,7 @@ export function TenantDetailsDatabase({ tenant }: TenantDetailsDatabaseProps) {
     if (!tenant.connectionString) return
     navigator.clipboard.writeText(tenant.connectionString)
     setCopied(true)
-    toast.success("Connection string copied to clipboard")
+    toast.success("কানেকশন স্ট্রিং ক্লিপবোর্ডে কপি করা হয়েছে")
     setTimeout(() => setCopied(false), 2000)
   }
 
@@ -42,7 +42,7 @@ export function TenantDetailsDatabase({ tenant }: TenantDetailsDatabaseProps) {
           bg: "bg-green-500/10",
           border: "border-green-500/20",
           icon: CheckCircle2,
-          label: "Ready",
+          label: "প্রস্তুত",
         }
       case "PROVISIONING":
         return {
@@ -50,7 +50,7 @@ export function TenantDetailsDatabase({ tenant }: TenantDetailsDatabaseProps) {
           bg: "bg-blue-500/10",
           border: "border-blue-500/20",
           icon: Clock,
-          label: "Provisioning",
+          label: "প্রস্তুত হচ্ছে",
         }
       case "FAILED":
         return {
@@ -58,7 +58,7 @@ export function TenantDetailsDatabase({ tenant }: TenantDetailsDatabaseProps) {
           bg: "bg-destructive/10",
           border: "border-destructive/20",
           icon: AlertTriangle,
-          label: "Failed",
+          label: "ব্যর্থ",
         }
       default:
         return {
@@ -66,7 +66,7 @@ export function TenantDetailsDatabase({ tenant }: TenantDetailsDatabaseProps) {
           bg: "bg-amber-500/10",
           border: "border-amber-500/20",
           icon: Clock,
-          label: "Pending",
+          label: "অপেক্ষমাণ",
         }
     }
   }
@@ -82,7 +82,7 @@ export function TenantDetailsDatabase({ tenant }: TenantDetailsDatabaseProps) {
             <div className="p-2 bg-primary/10 rounded-xl text-primary border border-primary/20">
               <Database className="w-4 h-4" />
             </div>
-            Database Instance
+            ডেটাবেস ইনস্ট্যান্স
           </CardTitle>
         </CardHeader>
 
@@ -95,7 +95,7 @@ export function TenantDetailsDatabase({ tenant }: TenantDetailsDatabaseProps) {
               </div>
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                  Database Instance Name
+                  ডেটাবেস ইনস্ট্যান্সের নাম
                 </p>
                 <p className="text-base font-black font-mono text-foreground mt-0.5">
                   {tenant.databaseName || `tenant_${tenant.slug}`}
@@ -113,7 +113,7 @@ export function TenantDetailsDatabase({ tenant }: TenantDetailsDatabaseProps) {
           {/* Secure Connection String */}
           <div className="space-y-2.5">
             <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-              Database Connection URI (Credentials)
+              ডেটাবেস কানেকশন URI (ক্রেডেনশিয়াল)
             </p>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-muted/20 border border-border/40 font-mono text-xs overflow-hidden">
               <div className="flex-1 break-all select-all font-semibold pr-2">
@@ -125,7 +125,7 @@ export function TenantDetailsDatabase({ tenant }: TenantDetailsDatabaseProps) {
                   )
                 ) : (
                   <span className="text-muted-foreground/60 italic font-sans font-normal">
-                    Connection string not configured or provisioned
+                    কানেকশন স্ট্রিং কনফিগার বা প্রভিশন করা হয়নি
                   </span>
                 )}
               </div>

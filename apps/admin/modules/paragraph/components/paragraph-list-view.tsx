@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { trpc } from "@/trpc/client"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import {
   useParagraphsList,
   useParagraphStats,
@@ -14,6 +15,7 @@ import {
   useBulkDeleteParagraphs,
   useResolveParagraphReport,
   useAssignParagraphReport,
+  useBulkToggleParagraphActive,
 } from "../services/use-paragraph"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
@@ -30,6 +32,20 @@ import { useParagraphSearchParams } from "../hooks/use-paragraph-search-params"
 export function ParagraphListView() {
   const [params, setParams] = useParagraphSearchParams()
 
+  const searchParams = useSearchParams()
+  const bulkToggleActiveMutation = useBulkToggleParagraphActive()
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+    } catch (err: any) {
+      toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+    }
+  }
+  const queryString = searchParams?.toString()
+  const buildEditHref = (id: string) =>
+    queryString ? `/paragraphs/${id}/edit?${queryString}` : `/paragraphs/${id}/edit`
+
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; snippet: string } | null>(null)
   const [bulkDeleteTarget, setBulkDeleteTarget] = useState<string[] | null>(null)
   const [resolveTarget, setResolveTarget] = useState<ParagraphItem | null>(null)
@@ -40,13 +56,17 @@ export function ParagraphListView() {
   const resolveParagraphMutation = useResolveParagraphReport()
   const assignParagraphMutation = useAssignParagraphReport()
 
-  const handleConfirmAssign = async (assignedToId: string, note?: string) => {
+  const handleConfirmAssign = async (data: {
+    assigneeId: string
+    note?: string
+    reportId?: string
+  }) => {
     if (!assignTarget) return
     try {
       await assignParagraphMutation.mutateAsync({
         paragraphId: assignTarget.id,
-        assignedToId,
-        note,
+        assignedToId: data.assigneeId,
+        note: data.note,
       })
       toast.success("অনুচ্ছেদের দায়িত্ব সফলভাবে অর্পণ করা হয়েছে।")
       setAssignTarget(null)
@@ -212,6 +232,9 @@ export function ParagraphListView() {
 
       {/* Data Table / Question Cards */}
       <ParagraphTable
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
+        buildEditHref={buildEditHref}
         items={items as any}
         isLoading={isLoading}
         isError={isError}

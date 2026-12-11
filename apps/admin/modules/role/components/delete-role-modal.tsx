@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { toast } from "@workspace/ui/components/sonner"
 import { useDeleteRole } from "../services/use-role"
@@ -25,11 +25,11 @@ export function DeleteRoleModal() {
     try {
       await deleteMutation.mutateAsync({ id: roleId })
       toast.success(
-        `Role "${roleName || "Role"}" deleted successfully.`
+        `রোল "${roleName || "নির্বাচিত রোল"}" সফলভাবে মুছে ফেলা হয়েছে।`
       )
       closeModal()
     } catch (err: any) {
-      toast.error(err.message || "Failed to delete role")
+      toast.error(err.message || "রোল মুছতে সমস্যা হয়েছে")
     }
   }
 
@@ -38,7 +38,7 @@ export function DeleteRoleModal() {
       <DialogContent
         showCloseButton={false}
         style={{ minWidth: "320px", maxWidth: "480px", width: "calc(100vw - 2rem)" }}
-        className="overflow-hidden rounded-2xl border border-outline-variant/40 bg-white p-5 sm:p-6 shadow-xl text-left gap-4"
+        className="overflow-hidden rounded-2xl border border-border/80 bg-white p-5 sm:p-6 shadow-xl text-left gap-4"
       >
         {/* Warning Header Icon */}
         <div className="flex items-center gap-3">
@@ -46,23 +46,23 @@ export function DeleteRoleModal() {
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div>
-            <DialogTitle className="font-headline-md text-lg font-bold tracking-tight text-on-surface normal-case">
-              Delete System Role?
+            <DialogTitle className="font-headline text-lg font-bold tracking-tight text-foreground normal-case">
+              সিস্টেম রোল মুছতে চান?
             </DialogTitle>
             <p className="text-xs text-outline mt-0.5">
-              This action requires confirmation
+              এই কাজের জন্য নিশ্চিতকরণ প্রয়োজন
             </p>
           </div>
         </div>
 
         {/* Textual Description */}
         <DialogHeader className="pt-1">
-          <DialogDescription className="font-body-md text-sm leading-relaxed text-on-surface-variant">
-            Are you sure you want to delete{" "}
-            <span className="font-bold text-on-surface">
-              &quot;{roleName || "selected role"}&quot;
-            </span>
-            ? All user access checks based on this role will no longer match.
+          <DialogDescription className=" text-sm leading-relaxed text-muted-foreground">
+            আপনি কি নিশ্চিত যে{" "}
+            <span className="font-bold text-foreground">
+              &quot;{roleName || "নির্বাচিত রোল"}&quot;
+            </span>{" "}
+            মুছে ফেলতে চান? এই রোলের ওপর ভিত্তি করে সকল ব্যবহারকারীর অ্যাক্সেস যাচাইকরণ বন্ধ হয়ে যাবে।
           </DialogDescription>
         </DialogHeader>
 
@@ -70,7 +70,7 @@ export function DeleteRoleModal() {
         <div className="flex items-start gap-2.5 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-xs text-red-700">
           <Info className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
           <p className="leading-snug">
-            You cannot delete this role if it is currently assigned to users. Make sure no users have this role before trying to delete it.
+            এই রোলটি বর্তমানে কোনো ব্যবহারকারীকে বরাদ্দ করা থাকলে আপনি এটি মুছতে পারবেন না। মুছে ফেলার আগে কোনো ব্যবহারকারীর এই রোল না থাকা নিশ্চিত করুন।
           </p>
         </div>
 
@@ -81,9 +81,9 @@ export function DeleteRoleModal() {
             variant="outline"
             disabled={deleteMutation.isPending}
             onClick={closeModal}
-            className="w-full sm:w-auto rounded-lg border border-outline-variant px-5 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-high cursor-pointer h-10 normal-case tracking-normal"
+            className="w-full sm:w-auto rounded-lg border border-border/80 px-5 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer h-10 normal-case tracking-normal"
           >
-            Cancel
+            বাতিল
           </Button>
           <Button
             type="button"
@@ -95,12 +95,12 @@ export function DeleteRoleModal() {
             {deleteMutation.isPending ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Deleting...</span>
+                <span>মুছে ফেলা হচ্ছে...</span>
               </>
             ) : (
               <>
                 <Trash2 className="h-4 w-4" />
-                <span>Delete Role</span>
+                <span>রোল মুছুন</span>
               </>
             )}
           </Button>

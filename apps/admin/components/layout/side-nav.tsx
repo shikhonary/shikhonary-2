@@ -1,18 +1,16 @@
 "use client"
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import { useNotifications } from "@/modules/notification/hooks/use-notifications"
-import { usePermissions } from "@/hooks/use-permissions"
 import { authClient } from "@workspace/auth/client"
+import { cn } from "@workspace/ui/lib/utils"
 import {
   LogOut,
   ChevronLeft,
   ChevronRight,
   GraduationCap,
 } from "lucide-react"
-import { adminNavGroups } from "./nav-config"
+import { SidebarNavList } from "./sidebar-nav-list"
 
 interface SideNavProps {
   isCollapsed?: boolean
@@ -20,10 +18,8 @@ interface SideNavProps {
 }
 
 export function SideNav({ isCollapsed = false, onToggle }: SideNavProps) {
-  const pathname = usePathname()
   const queryClient = useQueryClient()
   const { unregisterDeviceToken } = useNotifications()
-  const { can, isLoading } = usePermissions()
 
   const handleSignOut = async () => {
     if (typeof window !== "undefined") {
@@ -39,32 +35,31 @@ export function SideNav({ isCollapsed = false, onToggle }: SideNavProps) {
     window.location.href = "/auth/sign-in"
   }
 
-  const visibleGroups = adminNavGroups
-    .map((group) => ({
-      ...group,
-      items: group.items.filter((item) => can(item.module, "read")),
-    }))
-    .filter((group) => group.items.length > 0)
-
   return (
     <nav
-      className={`h-screen fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant hidden md:flex flex-col py-4 z-50 transition-all duration-300 ${
+      className={cn(
+        "h-screen fixed left-0 top-0 bg-card border-r border-slate-200/80 dark:border-white/[0.08] shadow-xs hidden md:flex flex-col py-4 z-50 transition-all duration-300 font-solaiman",
         isCollapsed ? "w-20" : "w-64"
-      }`}
+      )}
     >
       {/* Header */}
-      <div className={`flex items-center gap-3 px-4 mb-4 ${isCollapsed ? "justify-center" : "justify-between"}`}>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-outline-variant/40 flex items-center justify-center bg-primary/10">
-            <GraduationCap className="w-6 h-6 text-primary" />
+      <div
+        className={cn(
+          "flex items-center gap-3 px-4 mb-3",
+          isCollapsed ? "justify-center" : "justify-between"
+        )}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0 border border-indigo-200/60 dark:border-indigo-800/40 flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400">
+            <GraduationCap className="w-5 h-5" />
           </div>
           {!isCollapsed && (
-            <div>
-              <h1 className="font-headline-sm text-headline-sm font-extrabold text-primary leading-tight">
-                Shikhonary
+            <div className="min-w-0">
+              <h1 className="font-solaiman text-base font-extrabold text-slate-900 dark:text-foreground leading-tight truncate">
+                শিক্ষণারী
               </h1>
-              <p className="font-caption text-on-surface-variant text-[10px]">
-                Educational SaaS
+              <p className="font-solaiman text-slate-500 dark:text-muted-foreground text-[11px] truncate">
+                অ্যাডমিন প্যানেল
               </p>
             </div>
           )}
@@ -72,9 +67,10 @@ export function SideNav({ isCollapsed = false, onToggle }: SideNavProps) {
 
         {onToggle && (
           <button
+            type="button"
             onClick={onToggle}
-            className="p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-variant transition-colors cursor-pointer shrink-0"
-            title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+            className="p-1.5 rounded-xl border border-slate-200/80 dark:border-white/[0.08] text-slate-500 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-foreground hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+            title={isCollapsed ? "সাইডবার বড় করুন" : "সাইডবার ছোট করুন"}
           >
             {isCollapsed ? (
               <ChevronRight className="h-4 w-4" />
@@ -85,69 +81,24 @@ export function SideNav({ isCollapsed = false, onToggle }: SideNavProps) {
         )}
       </div>
 
-      {/* Navigation Links */}
-      <div className="flex-1 flex flex-col gap-4 overflow-y-auto px-2 py-3 select-none">
-        {isLoading ? (
-          <div className="space-y-2 px-2">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div
-                key={i}
-                className="h-9 w-full rounded-lg bg-surface-container-high animate-pulse"
-              />
-            ))}
-          </div>
-        ) : (
-          visibleGroups.map((group) => (
-            <div key={group.groupLabel} className="flex flex-col gap-1">
-              {!isCollapsed && (
-                <span className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-outline block mt-2 first:mt-0">
-                  {group.groupLabel}
-                </span>
-              )}
-              {group.items.map((item) => {
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname === item.href || pathname.startsWith(`${item.href}/`)
-                const Icon = item.icon
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    title={isCollapsed ? item.label : undefined}
-                    className={`flex items-center gap-3 transition-all duration-200 ease-in-out ${
-                      isCollapsed ? "justify-center px-2 py-2" : "px-3 py-2 rounded-r-lg border-l-4"
-                    } ${
-                      isActive
-                        ? "bg-surface-container-high text-primary rounded-r-lg font-bold border-primary"
-                        : "text-on-surface-variant hover:bg-surface-variant border-transparent"
-                    }`}
-                  >
-                    <Icon className="h-5 w-5 shrink-0" />
-                    {!isCollapsed && (
-                      <span className="font-label-md text-label-md whitespace-nowrap overflow-hidden text-ellipsis">
-                        {item.label}
-                      </span>
-                    )}
-                  </Link>
-                )
-              })}
-            </div>
-          ))
-        )}
-      </div>
+      {/* Shared Navigation Links */}
+      <SidebarNavList isCollapsed={isCollapsed} />
 
       {/* CTA & Footer */}
-      <div className="mt-auto flex flex-col gap-3 px-4 pt-4 border-t border-outline-variant/30">
+      <div className="mt-auto flex flex-col gap-2 px-3 pt-3 border-t border-slate-200/80 dark:border-white/[0.08]">
         <button
+          type="button"
           onClick={handleSignOut}
-          title={isCollapsed ? "Logout" : undefined}
-          className={`flex items-center gap-3 text-on-surface-variant hover:bg-surface-variant rounded-lg py-2 transition-all duration-200 ease-in-out cursor-pointer ${
+          title={isCollapsed ? "লগআউট" : undefined}
+          className={cn(
+            "flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30 dark:hover:text-rose-400 rounded-xl py-2 transition-all duration-200 cursor-pointer",
             isCollapsed ? "justify-center px-2" : "px-3"
-          }`}
+          )}
         >
-          <LogOut className="h-5 w-5 shrink-0" />
-          {!isCollapsed && <span className="font-label-md text-label-md">Logout</span>}
+          <LogOut className="h-4 w-4 shrink-0" />
+          {!isCollapsed && (
+            <span className="font-solaiman text-sm font-semibold">লগআউট</span>
+          )}
         </button>
       </div>
     </nav>

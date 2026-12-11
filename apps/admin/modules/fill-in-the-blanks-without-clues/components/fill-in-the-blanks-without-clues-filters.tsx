@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import {
@@ -31,6 +31,8 @@ interface FillInTheBlanksWithoutCluesFiltersProps {
   chapters?: OptionItem[]
   selectedDifficulty: string
   onDifficultyChange: (value: string) => void
+  selectedIsActive: string
+  onIsActiveChange: (value: string) => void
   selectedSort: string
   onSortChange: (value: string) => void
   onResetAll?: () => void
@@ -50,6 +52,8 @@ export function FillInTheBlanksWithoutCluesFilters({
   chapters = [],
   selectedDifficulty,
   onDifficultyChange,
+  selectedIsActive,
+  onIsActiveChange,
   selectedSort,
   onSortChange,
   onResetAll,
@@ -130,6 +134,14 @@ export function FillInTheBlanksWithoutCluesFilters({
       onRemove: () => onDifficultyChange("All"),
     })
   }
+  if (selectedIsActive && selectedIsActive !== "All") {
+    activeFilterChips.push({
+      id: "isActive",
+      label: `স্ট্যাটাস: ${selectedIsActive === "ACTIVE" ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"}`,
+      onRemove: () => onIsActiveChange("All"),
+    })
+  }
+
 
   if (selectedSort && selectedSort !== "All") {
     activeFilterChips.push({
@@ -239,7 +251,7 @@ export function FillInTheBlanksWithoutCluesFilters({
           <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সকল কঠিনতা" />
           </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl font-body">
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">সকল কঠিনতা</SelectItem>
             {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
               <SelectItem key={opt.value} value={opt.value}>
@@ -258,7 +270,7 @@ export function FillInTheBlanksWithoutCluesFilters({
           <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="ডিফল্ট ক্রম" />
           </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl font-body">
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">ডিফল্ট ক্রম</SelectItem>
             <SelectItem value="newest">নতুন যুক্ত</SelectItem>
             <SelectItem value="oldest">পুরাতন যুক্ত</SelectItem>

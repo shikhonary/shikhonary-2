@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { RenderMath } from "@workspace/ui/components/render-math";
 import { useBuilderStore } from "../../../store/use-builder-store";
 import { 
@@ -16,7 +17,8 @@ import {
   Square, 
   Eye, 
   EyeOff,
-  Layers
+  Layers,
+  ArrowLeftRight
 } from "lucide-react";
 import { 
   useRemoveQuestion, 
@@ -28,9 +30,14 @@ import { AddAlternativeModal } from "../modals/add-alternative-modal";
 import { EditableSectionLabel } from "./editable-section-label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog";
 import { Button } from "@workspace/ui/components/button";
-import { getIndicatorFontSize, getMcqOptionGridClass } from "./mcq-option-label";
+import { getIndicatorFontSize, getMcqOptionGridClass, useBuilderRenderMode } from "./mcq-option-label";
 import { Badge } from "@workspace/ui/components/badge";
 import { cn } from "@workspace/ui/lib/utils";
+import {
+  countFillInTheGapBlanks,
+  isContentBasedFillInTheGap,
+  parseSeenComprehensionMarkDistribution,
+} from "@workspace/utils";
 import { toast } from "sonner";
 import { BlockBreakButton, BlockBreakIndicator } from "./block-break-control";
 import { QuestionPositionControl } from "./question-position-control";
@@ -141,7 +148,7 @@ const parseGroupMarks = (raw: any): number[] => {
  * while finding clean, authentic exam-grade per-item marks (integers or .5 halves).
  */
 function autoBalanceGroupMarks(
-  groups: Array<{ gNum: number; count: number; baseWeight: number; isMcq: boolean; isTrueFalse: boolean }>,
+  groups: Array<{ gNum: number; count: number; baseWeight: number; isMcq: boolean; isTrueFalse: boolean; isFillInTheGap?: boolean }>,
   targetTotal: number
 ): Record<number, { totalGroupMarks: number; marksPerItem: number }> {
   if (groups.length === 0 || targetTotal <= 0) return {};
@@ -373,7 +380,61 @@ const ComprehensionEditableText = ({
   );
 };
 
-export const SeenComprehensionBlock = ({ item }: { item: any }) => {
+function RenderSeenGapContent({
+  text,
+  className = "",
+}: {
+  text?: string;
+  className?: string;
+}) {
+  if (!text) return null;
+  const parts = text.split(/(<u>.*?<\/u>|\([a-z]\)\s*_{2,}|_{2,})/gi);
+  return (
+    <span className={className}>
+      {parts.map((part, index) => {
+        if (/^<u>(.*?)<\/u>$/i.test(part)) {
+          const match = part.match(/^<u>(.*?)<\/u>$/i);
+          const word = match ? match[1] : part;
+          return (
+            <u key={index} className="underline underline-offset-4 decoration-1 font-semibold">
+              <RenderMath text={word} />
+            </u>
+          );
+        }
+        if (/^(?:\([a-z]\)\s*_{2,}|_{2,})$/i.test(part)) {
+          return (
+            <span key={index} className="font-bold inline-block mx-0.5 tracking-tight">
+              <RenderMath text={part} />
+            </span>
+          );
+        }
+        return <RenderMath key={index} text={part} />;
+      })}
+    </span>
+  );
+}
+
+export const SeenComprehensionBlock = ({
+  item,
+  isContinuation = false,
+  showHeaderAndPassage = true,
+  passageOverride,
+  hidePassageHeader = false,
+  visibleSubQuestionIds,
+  visibleGroupHeaderNums,
+  hideAlternatives = false,
+}: {
+  item: any;
+  isContinuation?: boolean;
+  showHeaderAndPassage?: boolean;
+  passageOverride?: string;
+  hidePassageHeader?: boolean;
+  visibleSubQuestionIds?: string[];
+  visibleGroupHeaderNums?: number[];
+  hideAlternatives?: boolean;
+}) => {
+  const router = useRouter();
+  const isFlowMode = useBuilderRenderMode() === "flow";
   const data = item.data || item.seenComprehension || item;
   const settings = useBuilderStore((state) => state.settings);
   const setMcqOptionLayout = useBuilderStore((state) => state.setMcqOptionLayout);
@@ -395,6 +456,17 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
   const [showAddAlternative, setShowAddAlternative] = useState(false);
   const [showRepeatedPassage, setShowRepeatedPassage] = useState(false);
   const [subQuestionsModalOpen, setSubQuestionsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpenSubQuestions = (e: Event) => {
+      const detail = (e as CustomEvent<{ itemId?: string }>).detail;
+      if (detail?.itemId && detail.itemId === item.id) {
+        setSubQuestionsModalOpen(true);
+      }
+    };
+    window.addEventListener("shikhonary:open-seen-subquestions", onOpenSubQuestions);
+    return () => window.removeEventListener("shikhonary:open-seen-subquestions", onOpenSubQuestions);
+  }, [item.id]);
 
   // All sub-questions of this passage (including unselected)
   const allAvailableQuestions: any[] = useMemo(() => {
@@ -541,61 +613,65 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
 
   const groupKeys = Object.keys(groupedQuestions).map(Number).sort((a, b) => a - b);
 
-  // Map of group number -> global question number
+  const masterNum = item.startQuestionNumber || item.masterNumber || (item.orderIndex + 1);
+
+  // Map of active group number -> global question number (strictly sequential from masterNum to match canvas globalWrittenNumber)
   const groupToQuestionNumMap = useMemo(() => {
-    const baseNumber = item.startQuestionNumber || item.masterNumber || 1;
     const map = new Map<number, number>();
-    allGroupKeys.forEach((gNum, idx) => {
-      const groupQuestions = allAvailableQuestions.filter((q: any) => (q.groupNumber || 1) === gNum);
-      const title = groupQuestions[0]?.groupTitle?.trim() || "";
-      const match = title.match(/^(\d+)[\.\)\s]/);
-      if (match) {
-        const parsed = parseInt(match[1], 10);
-        if (parsed >= baseNumber) {
-          map.set(gNum, parsed);
-          return;
-        }
-      }
-      map.set(gNum, baseNumber + idx);
+    groupKeys.forEach((gNum, idx) => {
+      map.set(gNum, masterNum + idx);
     });
     return map;
-  }, [allGroupKeys, allAvailableQuestions, item.startQuestionNumber, item.masterNumber]);
-
-  const masterNum = item.startQuestionNumber || item.masterNumber || (item.orderIndex + 1);
+  }, [groupKeys, masterNum]);
 
   // Question numbers of the question types currently remaining in this block
   const remainingQuestionTypeNumbers = useMemo(() => {
-    return groupKeys.map((gNum) => groupToQuestionNumMap.get(gNum) ?? gNum);
-  }, [groupKeys, groupToQuestionNumMap]);
+    return groupKeys.map((gNum) => groupToQuestionNumMap.get(gNum) ?? masterNum);
+  }, [groupKeys, groupToQuestionNumMap, masterNum]);
 
-  // Dynamic instruction label: "Read the passage carefully and answer the question(s) [numbers]" (no colon)
+  // Dynamic instruction label: always reflects the exact global question numbers of active groups in this block
   const dynamicInstructionLabel = useMemo(() => {
     if (remainingQuestionTypeNumbers.length === 0) {
-      return "Read the passage carefully and answer the questions following it";
+      return "Read the passage carefully and answer the questions following it.";
     }
     if (remainingQuestionTypeNumbers.length === 1) {
-      return `Read the passage carefully and answer the question ${remainingQuestionTypeNumbers[0]}`;
+      return `Read the passage carefully and answer the question ${remainingQuestionTypeNumbers[0]}.`;
     }
     if (remainingQuestionTypeNumbers.length === 2) {
-      return `Read the passage carefully and answer the questions ${remainingQuestionTypeNumbers[0]} and ${remainingQuestionTypeNumbers[1]}`;
+      return `Read the passage carefully and answer the questions ${remainingQuestionTypeNumbers[0]} and ${remainingQuestionTypeNumbers[1]}.`;
     }
     const allButLast = remainingQuestionTypeNumbers.slice(0, -1).join(", ");
     const last = remainingQuestionTypeNumbers[remainingQuestionTypeNumbers.length - 1];
-    return `Read the passage carefully and answer the questions ${allButLast} and ${last}`;
+    return `Read the passage carefully and answer the questions ${allButLast} and ${last}.`;
   }, [remainingQuestionTypeNumbers]);
 
-  const distLabel = distStatus?.questionTypeLabel || item.distribution?.questionTypeLabel || item.questionTypeLabel;
-  const isGeneric = !distLabel || 
-    distLabel.trim() === "" ||
-    distLabel.toLowerCase().includes("seen comprehension") ||
-    distLabel.includes("সীন কম্প্রিহেনশন") ||
-    distLabel.toLowerCase().includes("seen_comprehension") ||
-    distLabel.trim().replace(/[:\s]+$/, "") === "Read the passage carefully and answer the questions following it" ||
-    distLabel.trim().replace(/[:\s]+$/, "") === "Read the passage carefully and answer the following questions";
-  const cleanCustomLabel = isGeneric ? null : distLabel.trim().replace(/[:\s]+$/, "");
+  // Extract structured type-keyed mark distribution if configured (e.g. { MCQ: { count: 7, marksPerItem: 1 }, ... })
+  const structuredDistRules = useMemo(() => {
+    const candidateDistList = [
+      distStatus?.markDistribution,
+      item.markDistribution,
+      item.distribution?.markDistribution,
+      data.markDistribution,
+      data.distribution?.markDistribution,
+    ];
+    for (const cand of candidateDistList) {
+      if (cand !== undefined && cand !== null && cand !== "") {
+        const parsed = parseSeenComprehensionMarkDistribution(cand);
+        if (parsed) return parsed;
+      }
+    }
+    return null;
+  }, [
+    distStatus?.markDistribution,
+    item.markDistribution,
+    item.distribution?.markDistribution,
+    data.markDistribution,
+    data.distribution?.markDistribution,
+  ]);
 
-  // Extract candidate mark distribution list (e.g. [5, 5, 10])
+  // Extract legacy positional mark distribution list (e.g. [5, 5, 10])
   const distGroupMarksList: number[] = useMemo(() => {
+    if (structuredDistRules) return [];
     const candidateDistList = [
       distStatus?.markDistribution,
       item.markDistribution,
@@ -611,6 +687,7 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
     }
     return [];
   }, [
+    structuredDistRules,
     distStatus?.markDistribution,
     item.markDistribution,
     item.distribution?.markDistribution,
@@ -618,23 +695,32 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
     data.distribution?.markDistribution,
   ]);
 
-  // Target total marks for this comprehension block (e.g. 20)
+  // Target total marks for this comprehension block (paper's configured mark always takes priority)
   const targetBlockTotal = useMemo(() => {
-    const distTemplateSum = distGroupMarksList.reduce((sum, m) => sum + m, 0);
-    if (distTemplateSum > 0) return distTemplateSum;
-    const cand =
+    const paperConfigured =
       item.marksPerQuestion ??
       distStatus?.marksPerQuestion ??
       item.distribution?.marksPerQuestion ??
       data.marksPerQuestion ??
       item.distribution?.totalMarks ??
-      distStatus?.totalMarks ??
-      item.totalMarks ??
-      data.totalMarks ??
-      totalMarks;
-    const num = Number(cand);
-    return !isNaN(num) && num > 0 ? num : 20;
-  }, [distGroupMarksList, item, distStatus, data, totalMarks]);
+      distStatus?.totalMarks;
+    const paperNum = Number(paperConfigured);
+    if (!isNaN(paperNum) && paperNum > 0) return paperNum;
+
+    if (structuredDistRules) {
+      const structuredSum = Object.values(structuredDistRules).reduce(
+        (sum, r) => sum + r.count * r.marksPerItem,
+        0
+      );
+      if (structuredSum > 0) return structuredSum;
+    }
+    const distTemplateSum = distGroupMarksList.reduce((sum, m) => sum + m, 0);
+    if (distTemplateSum > 0) return distTemplateSum;
+
+    const fallback = item.totalMarks ?? data.totalMarks ?? totalMarks;
+    const fallbackNum = Number(fallback);
+    return !isNaN(fallbackNum) && fallbackNum > 0 ? fallbackNum : 20;
+  }, [structuredDistRules, distGroupMarksList, item, distStatus, data, totalMarks]);
 
   // Active groups metadata for auto-balancing
   const activeGroupsMetadata = useMemo(() => {
@@ -650,8 +736,17 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
         (groupTitle?.includes("সত্য") ?? false) ||
         (groupTitle?.includes("মিথ্যা") ?? false);
 
-      const isMcq = 
+      const isFillInTheGap =
         !isTrueFalse && (
+          groupItems[0]?.type === "FILL_IN_THE_GAP" ||
+          groupItems[0]?.type === "FILL_IN_THE_BLANKS" ||
+          groupItems.some((sq: any) => sq.type === "FILL_IN_THE_GAP" || sq.type === "FILL_IN_THE_BLANKS") ||
+          (groupTitle?.toLowerCase().includes("fill in") ?? false) ||
+          (groupTitle?.includes("শূন্যস্থান") ?? false)
+        );
+
+      const isMcq = 
+        !isTrueFalse && !isFillInTheGap && (
           groupItems[0]?.type === "MCQ" ||
           (groupTitle?.toLowerCase().includes("choose") ?? false) ||
           (groupTitle?.toLowerCase().includes("mcq") ?? false) ||
@@ -666,14 +761,13 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
       const groupMarkIndex = originalGroupIndex !== -1 ? originalGroupIndex : gIdx;
 
       let baseWeight: number;
-      const indexedMark = distGroupMarksList[groupMarkIndex];
-      const fallbackMark = distGroupMarksList[gIdx];
+      const canUsePositionalDist =
+        distGroupMarksList.length > 0 && distGroupMarksList.length === allGroupKeys.length;
+      const indexedMark = canUsePositionalDist ? distGroupMarksList[groupMarkIndex] : undefined;
       if (indexedMark !== undefined) {
         baseWeight = indexedMark;
-      } else if (fallbackMark !== undefined) {
-        baseWeight = fallbackMark;
       } else {
-        const defaultSingleMark = Number(groupItems[0]?.marks ?? (isMcq || isTrueFalse ? 1 : 2));
+        const defaultSingleMark = Number(groupItems[0]?.marks ?? (isMcq || isTrueFalse || isFillInTheGap ? 1 : 2));
         baseWeight = groupItems.reduce(
           (sum: number, sq: any) =>
             sum +
@@ -684,38 +778,108 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
         );
       }
 
+      const isContentBasedGap = isContentBasedFillInTheGap(groupItems);
+      const effectiveItemCount = isContentBasedGap
+        ? (countFillInTheGapBlanks(groupItems[0]?.question) || 1)
+        : groupItems.length;
+
       return {
         gNum,
-        count: groupItems.length,
+        count: effectiveItemCount,
         baseWeight,
         isMcq,
         isTrueFalse,
+        isFillInTheGap,
       };
     });
   }, [groupKeys, groupedQuestions, allGroupKeys, distGroupMarksList]);
 
-  // Smart auto-balanced marks for selected groups using Approach 2
+  // Smart auto-balanced marks for selected groups:
+  // Uses exact structured rules when their sum matches targetBlockTotal; otherwise auto-balances to targetBlockTotal
   const balancedMarksMap = useMemo(() => {
+    if (structuredDistRules && activeGroupsMetadata.length > 0) {
+      const weightedGroups = activeGroupsMetadata.map((g) => {
+        const typeKey = g.isMcq
+          ? "MCQ"
+          : g.isTrueFalse
+            ? "TRUE_FALSE"
+            : g.isFillInTheGap
+              ? "FILL_IN_THE_GAP"
+              : "SHORT_ANSWER";
+        const rule = structuredDistRules[typeKey];
+        if (rule) {
+          const ruleTotal = Math.round(rule.marksPerItem * g.count * 100) / 100;
+          return { ...g, baseWeight: ruleTotal, ruleMarksPerItem: rule.marksPerItem };
+        }
+        return { ...g, ruleMarksPerItem: null as number | null };
+      });
+
+      const ruleBasedSum = weightedGroups.reduce((sum, g) => sum + g.baseWeight, 0);
+      if (Math.abs(ruleBasedSum - targetBlockTotal) < 0.01) {
+        const result: Record<number, { totalGroupMarks: number; marksPerItem: number }> = {};
+        for (const g of weightedGroups) {
+          const perItem =
+            g.ruleMarksPerItem ??
+            (g.count > 0 ? Math.round((g.baseWeight / g.count) * 100) / 100 : g.baseWeight);
+          result[g.gNum] = { totalGroupMarks: g.baseWeight, marksPerItem: perItem };
+        }
+        return result;
+      }
+
+      // Teacher chose a custom paper total (e.g. 15m or 25m) that differs from rule sum -> auto-balance proportionally
+      return autoBalanceGroupMarks(weightedGroups, targetBlockTotal);
+    }
     return autoBalanceGroupMarks(activeGroupsMetadata, targetBlockTotal);
-  }, [activeGroupsMetadata, targetBlockTotal]);
+  }, [structuredDistRules, activeGroupsMetadata, targetBlockTotal]);
+
+  const handleExchange = () => {
+    if (!paperId) return;
+    const distId = item.distributionId || data.distributionId || item.distribution?.id || distStatus?.distributionId || "default";
+    const params = new URLSearchParams();
+    params.set("mode", "exchange");
+    params.set("questionPaperQuestionId", item.id);
+    if (data.id) params.set("currentQuestionId", data.id);
+    params.set("category", data.comprehensionType || "SEEN_COMPREHENSION_1");
+    if (masterNum) params.set("masterNumber", String(masterNum));
+    const secId = item.sectionId || distStatus?.sectionId || item.distribution?.sectionId;
+    const subId = item.subSectionId || distStatus?.subSectionId || item.distribution?.subSectionId;
+    if (secId) params.set("sectionId", secId);
+    if (subId) params.set("subSectionId", subId);
+
+    router.push(`/question-papers/${paperId}/distributions/${distId}/pick?${params.toString()}`);
+  };
+
+  const blockBreak = settings.blockBreaks?.[item.id] || "none";
+  const breakClass =
+    blockBreak === "page"
+      ? "break-before-page"
+      : blockBreak === "column"
+      ? "break-before-column"
+      : blockBreak === "page-after"
+      ? "break-after-page"
+      : blockBreak === "column-after"
+      ? "break-after-column"
+      : "";
 
   const isFirst = item.isFirstComprehension !== undefined ? item.isFirstComprehension : (item.orderIndex === 0);
-  const shouldShowHeader = !item.isPassageRepeated || isFirst;
+  const shouldShowHeader = showHeaderAndPassage && !hidePassageHeader && (!item.isPassageRepeated || isFirst);
+  const effectivePassage = passageOverride ?? data.passage;
+
+  const visibleSubIdSet = useMemo(
+    () => (visibleSubQuestionIds ? new Set(visibleSubQuestionIds) : null),
+    [visibleSubQuestionIds]
+  );
+  const visibleGroupHeaderSet = useMemo(
+    () => (visibleGroupHeaderNums ? new Set(visibleGroupHeaderNums) : null),
+    [visibleGroupHeaderNums]
+  );
 
   return (
-    <div className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${isFirst ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
+    <div className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${breakClass} ${!isContinuation && isFirst ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
       {/* Hover Controls */}
-      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md flex overflow-hidden z-10 print:hidden">
+      {!isContinuation && (
+      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden items-center whitespace-nowrap">
         <BlockBreakButton id={item.id} className="border-r" />
-        <QuestionPositionControl
-          paperId={paperId}
-          questionPaperQuestionId={item.id}
-          canMoveUp={item.canMoveUp}
-          canMoveDown={item.canMoveDown}
-          siblingQuestions={item.siblingQuestions}
-          alternatives={item.alternatives}
-          className="border-r"
-        />
         {allAvailableQuestions.length > 1 && (
           <button
             type="button"
@@ -729,14 +893,15 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
         )}
         <button
           type="button"
-          onClick={() => setShowAddAlternative(true)}
+          onClick={handleExchange}
           className="px-2 py-1 text-xs hover:bg-primary/10 transition-colors text-primary flex items-center gap-1 border-r cursor-pointer"
-          title="বিকল্প (অথবা) প্রশ্ন যুক্ত করুন"
+          title="প্রশ্ন পরিবর্তন (এক্সচেঞ্জ) করুন"
         >
-          <Split className="w-3 h-3" />
-          অথবা
+          <ArrowLeftRight className="w-3 h-3" />
+          পরিবর্তন
         </button>
-        <button 
+        <button
+          type="button"
           onClick={handleRemove}
           disabled={isRemoving}
           className={`px-2 py-1 text-xs hover:bg-destructive/10 transition-colors text-destructive flex items-center gap-1 cursor-pointer ${isRemoving ? "opacity-50" : ""}`}
@@ -746,14 +911,17 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
           ডিলিট
         </button>
       </div>
+      )}
 
-      <BlockBreakIndicator id={item.id} />
+      {!isContinuation && <BlockBreakIndicator id={item.id} />}
 
+      {showHeaderAndPassage && (
+      <div data-seen-part="passage">
       {/* Main Header / Instruction */}
       {shouldShowHeader && (
-        <div className="flex justify-between items-start w-full mb-0">
-          <div 
-            className="font-bold flex items-baseline gap-2 flex-1" 
+        <div data-seen-part="passage-header" className="flex justify-between items-end w-full mb-0.5">
+          <div
+            className="font-bold flex items-start gap-2 flex-1"
             style={{
               fontSize: questionStyle.fontSize,
               fontFamily: questionStyle.fontFamily,
@@ -769,16 +937,19 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
             >
               {masterNum}.
             </span>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <EditableSectionLabel
                 distributionId={item.distributionId || data.distributionId || item.distribution?.id}
-                initialLabel={cleanCustomLabel}
+                initialLabel={null}
                 fallbackLabel={dynamicInstructionLabel}
                 questionType={data.comprehensionType || "SEEN_COMPREHENSION_1"}
                 hideTrailingColon={true}
+                readOnly
+                className="flex-1 block text-justify"
                 style={{
                   fontSize: questionStyle.fontSize,
                   fontFamily: questionStyle.fontFamily,
+                  textAlign: "justify",
                 }}
               />
             </div>
@@ -819,8 +990,8 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
             </button>
           </div>
         </div>
-      ) : data.passage ? (
-        <div className="mt-0.5 mb-1 relative group/passage">
+      ) : effectivePassage ? (
+        <div data-seen-part="passage-body" className="mt-0.5 mb-1 relative group/passage">
           {item.isPassageRepeated && (
             <div className="flex justify-end print:hidden mb-1">
               <button
@@ -846,7 +1017,7 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
             </span>
             <div className="flex-1 w-full min-w-0">
               <ComprehensionEditableText
-                text={data.passage}
+                text={effectivePassage}
                 itemKey={`seen-comp-context-${data.id || item.id}`}
                 defaultStyle={contextStyle}
                 className="text-justify font-body leading-relaxed w-full"
@@ -855,11 +1026,19 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
           </div>
         </div>
       ) : null}
+      </div>
+      )}
 
       {/* Sub-Questions by Group */}
       <div className="flex flex-col gap-1.5 mt-0.5">
         {groupKeys.map((gNum, gIdx) => {
-          const groupItems = groupedQuestions[gNum] || [];
+          const allGroupItems = groupedQuestions[gNum] || [];
+          const renderedGroupItems = allGroupItems
+            .map((sq: any, origIdx: number) => ({ sq, origIdx }))
+            .filter(({ sq }) => !visibleSubIdSet || visibleSubIdSet.has(sq.id));
+          if (renderedGroupItems.length === 0) return null;
+          const groupItems = allGroupItems;
+          const showThisGroupHeader = !visibleGroupHeaderSet || visibleGroupHeaderSet.has(gNum);
           const groupTitle = groupItems[0]?.groupTitle;
           const assignedNum = groupToQuestionNumMap.get(gNum) ?? gNum;
 
@@ -871,8 +1050,17 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
             (groupTitle?.includes("সত্য") ?? false) ||
             (groupTitle?.includes("মিথ্যা") ?? false);
 
-          const isMcqGroup = 
+          const isFillInTheGapGroup =
             !isTrueFalseGroup && (
+              groupItems[0]?.type === "FILL_IN_THE_GAP" ||
+              groupItems[0]?.type === "FILL_IN_THE_BLANKS" ||
+              groupItems.some((sq: any) => sq.type === "FILL_IN_THE_GAP" || sq.type === "FILL_IN_THE_BLANKS") ||
+              (groupTitle?.toLowerCase().includes("fill in") ?? false) ||
+              (groupTitle?.includes("শূন্যস্থান") ?? false)
+            );
+
+          const isMcqGroup = 
+            !isTrueFalseGroup && !isFillInTheGapGroup && (
               groupItems[0]?.type === "MCQ" ||
               (groupTitle?.toLowerCase().includes("choose") ?? false) ||
               (groupTitle?.toLowerCase().includes("mcq") ?? false) ||
@@ -883,7 +1071,10 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
               })
             );
 
-          const count = groupItems.length;
+          const isContentBasedGap = isContentBasedFillInTheGap(groupItems);
+          const count = isContentBasedGap
+            ? (countFillInTheGapBlanks(groupItems[0]?.question) || 1)
+            : groupItems.length;
           const balanced = balancedMarksMap[gNum];
           let totalGroupMarks: number;
           let marksPerItem: number;
@@ -906,6 +1097,8 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
             defaultTitle = "Choose the correct answer from the following alternatives:";
           } else if (isTrueFalseGroup) {
             defaultTitle = "Write 'True' for correct statement and 'False' for incorrect statement.";
+          } else if (isFillInTheGapGroup) {
+            defaultTitle = "Fill in the gaps with appropriate words from the text:";
           }
 
           let rawGroupTitle = groupTitle || defaultTitle;
@@ -923,9 +1116,10 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
 
           return (
             <div key={gNum} className="flex flex-col gap-0.5">
-              <div className="flex justify-between items-start w-full">
-                <div 
-                  className="font-bold ml-[0px] flex items-baseline gap-2 flex-1" 
+              {showThisGroupHeader && (
+              <div data-seen-part={`group-header-${gNum}`} className="flex justify-between items-end w-full">
+                <div
+                  className="font-bold ml-[0px] flex items-start gap-2 flex-1"
                   style={{
                     fontSize: questionStyle.fontSize,
                     fontFamily: questionStyle.fontFamily,
@@ -940,7 +1134,7 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
                   >
                     {assignedNum}.
                   </span>
-                  <span className="flex-1 font-bold">
+                  <span className="flex-1 font-bold text-justify">
                     <RenderMath text={cleanGroupTitle} />
                   </span>
                 </div>
@@ -952,23 +1146,24 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
                       fontFamily: questionStyle.fontFamily,
                     }}
                   >
-                    {groupItems.length > 1
-                      ? `${marksPerItem} × ${groupItems.length} = ${totalGroupMarks}`
+                    {count > 1
+                      ? `${marksPerItem} × ${count} = ${totalGroupMarks}`
                       : `${totalGroupMarks}`}
                   </div>
                 )}
               </div>
+              )}
 
               <div className="flex flex-col gap-0.5">
-                {groupItems.map((sq: any, sIdx: number) => {
+                {renderedGroupItems.map(({ sq, origIdx: sIdx }) => {
                   const subLabel = sq.itemLabel || String.fromCharCode(97 + sIdx); // a, b, c...
                   const rawOptions = typeof sq.options === "string" ? JSON.parse(sq.options || "[]") : sq.options || [];
                   const optionsList = Array.isArray(rawOptions) ? rawOptions : [];
                   const columns = settings.mcqOptionLayouts?.[sq.id] || settings.mcqOptionColumns || (optionsList.length > 2 ? 2 : optionsList.length);
-                  const gridClass = getMcqOptionGridClass(columns, optionsList);
+                  const gridClass = getMcqOptionGridClass(columns, optionsList, isFlowMode);
 
                   return (
-                    <div key={sq.id || sIdx} className="flex items-start gap-2 w-full group/item relative">
+                    <div key={sq.id || sIdx} data-seen-part={`sub-${sq.id}`} className="flex items-start gap-2 w-full group/item relative">
                       <span
                         className="font-bold shrink-0 min-w-[1.8em] invisible select-none pointer-events-none"
                         style={{
@@ -988,20 +1183,29 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
                               fontFamily: questionStyle.fontFamily,
                             }}
                           >
-                            <span className="font-bold shrink-0 min-w-[1.6em]">
-                              ({subLabel})
-                            </span>
-                            <span 
-                              className={`flex-1 ${isMcqGroup ? "font-bold" : "font-body"}`} 
+                            {!isContentBasedGap && (
+                              <span className="font-bold shrink-0 min-w-[1.6em]">
+                                ({subLabel})
+                              </span>
+                            )}
+                            <span
+                              className={`flex-1 ${isMcqGroup ? "font-bold" : "font-body"} text-justify ${isContentBasedGap ? "whitespace-pre-wrap leading-relaxed" : ""}`}
                               style={{ fontWeight: isMcqGroup ? "bold" : "normal" }}
                             >
-                              <RenderMath text={sq.question} />
+                              {isFillInTheGapGroup ? (
+                                <RenderSeenGapContent text={sq.question} />
+                              ) : (
+                                <RenderMath text={sq.question} />
+                              )}
                             </span>
                           </div>
 
                           {isMcqGroup && optionsList.length > 0 && (
                             <div className="flex items-center gap-1.5 shrink-0">
-                              <div className="opacity-0 group-hover/item:opacity-100 transition-opacity flex items-center bg-white border shadow-xs rounded px-0.5 print:hidden">
+                              <div className={cn(
+                                "transition-opacity flex items-center bg-white border shadow-xs rounded px-0.5 print:hidden",
+                                isFlowMode ? "opacity-100" : "opacity-0 group-hover/item:opacity-100 hidden xl:flex"
+                              )}>
                                 <button 
                                   type="button"
                                   onClick={() => setMcqOptionLayout(sq.id, 1)}
@@ -1031,46 +1235,63 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
                           )}
                         </div>
 
-                        {/* Render Options with dot-type indicator */}
+                        {/* Render Options with dot-type indicator aligned to question text start */}
                         {isMcqGroup && optionsList.length > 0 && (
-                          <div 
-                            className={`grid gap-x-2 gap-y-0 mt-0 pl-6 font-normal ${gridClass}`}
+                          <div
+                            className="flex items-start gap-1.5 w-full mt-0"
                             style={{
                               fontSize: questionStyle.fontSize,
                               fontFamily: questionStyle.fontFamily,
                               lineHeight: questionStyle.lineHeight,
-                              fontWeight: "normal",
                             }}
                           >
-                            {optionsList.map((opt: any, oIdx: number) => {
-                              const rawOptText = typeof opt === "string" ? opt : opt.text || opt.label || "";
-                              const optText = rawOptText
-                                .replace(/^(\([a-zA-Z0-9ivxIVX\u0980-\u09FF]+\)|[a-zA-Z0-9ivxIVX\u0980-\u09FF]+[\.\)])\s*/, "")
-                                .trim();
+                            {!isContentBasedGap && (
+                              <span
+                                className="font-bold shrink-0 min-w-[1.6em] invisible select-none pointer-events-none"
+                                aria-hidden="true"
+                              >
+                                ({subLabel})
+                              </span>
+                            )}
+                            <div
+                              className={`flex-1 min-w-0 grid gap-x-2 gap-y-0 font-normal ${gridClass}`}
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                                fontWeight: "normal",
+                              }}
+                            >
+                              {optionsList.map((opt: any, oIdx: number) => {
+                                const rawOptText = typeof opt === "string" ? opt : opt.text || opt.label || "";
+                                const optText = rawOptText
+                                  .replace(/^(\([a-zA-Z0-9ivxIVX\u0980-\u09FF]+\)|[a-zA-Z0-9ivxIVX\u0980-\u09FF]+[\.\)])\s*/, "")
+                                  .trim();
 
-                              const romanNumerals = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"];
-                              const rawKey = typeof opt === "object" && opt?.key 
-                                ? (["j", "k", "l", "m"].includes(String(opt.key).toLowerCase()) ? romanNumerals[oIdx] : opt.key)
-                                : (romanNumerals[oIdx] || String(oIdx + 1));
-                              const cleanKey = String(rawKey).replace(/^\(+|\)+$/g, "").replace(/\.$/, "").trim();
+                                const romanNumerals = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"];
+                                const rawKey = typeof opt === "object" && opt?.key 
+                                  ? (["j", "k", "l", "m"].includes(String(opt.key).toLowerCase()) ? romanNumerals[oIdx] : opt.key)
+                                  : (romanNumerals[oIdx] || String(oIdx + 1));
+                                const cleanKey = String(rawKey).replace(/^\(+|\)+$/g, "").replace(/\.$/, "").trim();
 
-                              return (
-                                <div 
-                                  key={oIdx} 
-                                  className="flex items-baseline gap-1 w-full font-normal" 
-                                  style={{
-                                    fontSize: questionStyle.fontSize,
-                                    fontFamily: questionStyle.fontFamily,
-                                    fontWeight: "normal",
-                                  }}
-                                >
-                                  {renderOptionLabel(cleanKey)}
-                                  <span className="flex-1 font-normal min-w-0" style={{ fontWeight: "normal" }}>
-                                    <RenderMath text={optText} />
-                                  </span>
-                                </div>
-                              );
-                            })}
+                                return (
+                                  <div 
+                                    key={oIdx} 
+                                    className="flex items-baseline gap-1 w-full font-normal" 
+                                    style={{
+                                      fontSize: questionStyle.fontSize,
+                                      fontFamily: questionStyle.fontFamily,
+                                      fontWeight: "normal",
+                                    }}
+                                  >
+                                    {renderOptionLabel(cleanKey)}
+                                    <span className="flex-1 font-normal min-w-0" style={{ fontWeight: "normal" }}>
+                                      <RenderMath text={optText} />
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1084,8 +1305,8 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
       </div>
 
       {/* Alternative question renderer if any */}
-      {item.alternatives && item.alternatives.length > 0 && (
-        <div className="mt-2 border-t border-dashed pt-2">
+      {!hideAlternatives && item.alternatives && item.alternatives.length > 0 && (
+        <div data-seen-part="alternatives" className="mt-2 border-t border-dashed pt-2">
           <AlternativeQuestionRenderer
             paperId={paperId || ""}
             parentQuestionId={item.id}
@@ -1111,121 +1332,133 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
         distributionId={item.distributionId || data.distributionId || distStatus?.distributionId}
       />
 
-      {/* Sub-Questions Selection / Configuration Dialog */}
+      {/* Sub-Questions Selection / Configuration Dialog (Compact on Mobile) */}
       <Dialog open={subQuestionsModalOpen} onOpenChange={setSubQuestionsModalOpen}>
-        <DialogContent className="max-w-lg max-h-[85vh] flex flex-col font-body">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-headline">
-              <ListFilter className="w-4 h-4 text-primary" />
+        <DialogContent className="max-w-[calc(100vw-1.5rem)] sm:max-w-xl max-h-[80vh] sm:max-h-[85vh] flex flex-col font-body p-3.5 sm:p-6 gap-2 sm:gap-4">
+          <DialogHeader className="pb-1.5 sm:pb-2 border-b space-y-0 sm:space-y-1">
+            <DialogTitle className="flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base font-headline">
+              <ListFilter className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary" />
               উপ-প্রশ্ন সিলেক্ট ও কাস্টমাইজ
             </DialogTitle>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto space-y-3 py-2 text-xs">
-            {/* Quick Group Select Pills */}
-            <div className="flex items-center justify-between gap-2 flex-wrap pb-2 border-b">
-              <span className="text-muted-foreground font-medium">কুইক সিলেক্ট:</span>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {allGroupKeys.map((gNum) => {
-                  const gSubIds = (allGroupedQuestions[gNum] || []).map((sq) => sq.id);
-                  return (
-                    <Button
-                      key={gNum}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setTempSelectedSubIds(gSubIds)}
-                      className="h-7 text-xs px-2 gap-1 cursor-pointer font-body"
-                    >
-                      <Layers className="w-3 h-3 text-primary" />
-                      গ্রুপ {toBengaliDigits(gNum)} ({toBengaliDigits(gSubIds.length)})
-                    </Button>
-                  );
-                })}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setTempSelectedSubIds(allAvailableQuestions.map((sq) => sq.id))}
-                  className="h-7 text-xs px-2 cursor-pointer font-body"
-                >
-                  সব ({toBengaliDigits(allAvailableQuestions.length)})
-                </Button>
-              </div>
-            </div>
-
-            {/* Sub-questions checklist by group */}
-            <div className="space-y-3">
+          {/* Quick Group Select Pills */}
+          <div className="flex items-center justify-between gap-1.5 sm:gap-2 flex-wrap pb-1.5 sm:pb-2 border-b text-[11px] sm:text-xs">
+            <span className="text-muted-foreground font-medium">
+              <span className="sm:hidden">কুইক:</span>
+              <span className="hidden sm:inline">কুইক গ্রুপ সিলেক্ট:</span>
+            </span>
+            <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap">
               {allGroupKeys.map((gNum) => {
-                const groupItems = allGroupedQuestions[gNum] || [];
-                const groupTitle = groupItems[0]?.groupTitle;
-
+                const gSubIds = (allGroupedQuestions[gNum] || []).map((sq) => sq.id);
                 return (
-                  <div key={gNum} className="space-y-1.5">
-                    {groupTitle && (
-                      <div className="font-bold text-foreground text-xs bg-muted/40 p-1.5 rounded flex items-center justify-between">
-                        <span><RenderMath text={groupTitle} /></span>
-                        <Badge variant="secondary" className="text-[10px]">
-                          গ্রুপ {toBengaliDigits(gNum)}
-                        </Badge>
-                      </div>
-                    )}
-
-                    <div className="space-y-1 pl-1">
-                      {groupItems.map((sq: any, idx: number) => {
-                        const checked = tempSelectedSubIds.includes(sq.id);
-                        const label = sq.itemLabel || String.fromCharCode(97 + idx);
-
-                        return (
-                          <div
-                            key={sq.id || idx}
-                            onClick={() => {
-                              setTempSelectedSubIds((prev) =>
-                                prev.includes(sq.id)
-                                  ? prev.filter((id) => id !== sq.id)
-                                  : [...prev, sq.id]
-                              );
-                            }}
-                            className={cn(
-                              "flex items-start justify-between gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-colors",
-                              checked
-                                ? "bg-primary/[0.04] border-primary/40 text-foreground"
-                                : "bg-card/40 border-border/40 hover:bg-muted/30 text-muted-foreground"
-                            )}
-                          >
-                            <div className="flex items-start gap-2 min-w-0 flex-1">
-                              <div className="mt-0.5 shrink-0 text-primary">
-                                {checked ? (
-                                  <CheckSquare className="w-4 h-4 text-primary fill-primary/10" />
-                                ) : (
-                                  <Square className="w-4 h-4 text-muted-foreground/50" />
-                                )}
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <span className="font-bold text-primary mr-1">({label})</span>
-                                <span className="font-medium text-foreground/90">
-                                  <RenderMath text={sq.question} />
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <Button
+                    key={gNum}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setTempSelectedSubIds(gSubIds)}
+                    className="h-6 sm:h-7 text-[11px] sm:text-xs px-2 sm:px-2.5 gap-1 cursor-pointer font-body"
+                  >
+                    <Layers className="w-3 h-3 text-primary" />
+                    গ্রুপ {toBengaliDigits(gNum)} ({toBengaliDigits(gSubIds.length)})
+                  </Button>
                 );
               })}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setTempSelectedSubIds(allAvailableQuestions.map((sq) => sq.id))}
+                className="h-6 sm:h-7 text-[11px] sm:text-xs px-2 sm:px-2.5 cursor-pointer font-body"
+              >
+                সব ({toBengaliDigits(allAvailableQuestions.length)})
+              </Button>
             </div>
           </div>
 
-          <DialogFooter className="flex items-center justify-between pt-2 border-t gap-2 sm:gap-0">
-            <div className="text-xs text-muted-foreground font-semibold">
-              সিলেক্টেড: {toBengaliDigits(tempSelectedSubIds.length)}/{toBengaliDigits(allAvailableQuestions.length)}টি প্রশ্ন
+          <div className="flex-1 overflow-y-auto space-y-2 sm:space-y-4 pr-0.5 sm:pr-1 text-[11px] sm:text-xs">
+            {/* Sub-questions checklist by group */}
+            {allGroupKeys.map((gNum) => {
+              const groupItems = allGroupedQuestions[gNum] || [];
+              const groupTitle = groupItems[0]?.groupTitle;
+              const groupIds = groupItems.map((sq) => sq.id);
+              const allGroupChecked = groupIds.length > 0 && groupIds.every((id) => tempSelectedSubIds.includes(id));
+
+              return (
+                <div key={gNum} className="space-y-1 sm:space-y-2">
+                  {groupTitle && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTempSelectedSubIds((prev) =>
+                          allGroupChecked
+                            ? prev.filter((id) => !groupIds.includes(id))
+                            : Array.from(new Set([...prev, ...groupIds]))
+                        );
+                      }}
+                      className="w-full text-left font-bold text-foreground text-[11px] sm:text-xs bg-muted/50 hover:bg-muted/80 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                      title="পুরো গ্রুপ টগল করুন"
+                    >
+                      <span className="truncate flex-1"><RenderMath text={groupTitle} /></span>
+                      <Badge variant="secondary" className="text-[9px] sm:text-[10px] px-1.5 py-0 h-4 sm:h-5 shrink-0">
+                        গ্রুপ {toBengaliDigits(gNum)}
+                      </Badge>
+                    </button>
+                  )}
+
+                  <div className="space-y-0.5 sm:space-y-1.5 pl-0.5 sm:pl-1">
+                    {groupItems.map((sq: any, idx: number) => {
+                      const checked = tempSelectedSubIds.includes(sq.id);
+                      const label = sq.itemLabel || String.fromCharCode(97 + idx);
+
+                      return (
+                        <div
+                          key={sq.id || idx}
+                          onClick={() => {
+                            setTempSelectedSubIds((prev) =>
+                              prev.includes(sq.id)
+                                ? prev.filter((id) => id !== sq.id)
+                                : [...prev, sq.id]
+                            );
+                          }}
+                          className={cn(
+                            "flex items-start gap-1.5 sm:gap-2.5 px-2 py-1 sm:p-2 rounded-md sm:rounded-lg border text-[11px] sm:text-xs leading-snug sm:leading-normal cursor-pointer transition-colors",
+                            checked
+                              ? "bg-primary/[0.04] border-primary/35 text-foreground"
+                              : "bg-card/40 border-border/40 hover:bg-muted/30 text-muted-foreground"
+                          )}
+                        >
+                          <div className="mt-0.5 shrink-0 text-primary">
+                            {checked ? (
+                              <CheckSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary fill-primary/10" />
+                            ) : (
+                              <Square className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground/50" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1 line-clamp-2 sm:line-clamp-none">
+                            <span className="font-bold text-primary mr-1">({label})</span>
+                            <span className="font-medium text-foreground/90">
+                              <RenderMath text={sq.question} />
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <DialogFooter className="flex flex-row items-center justify-between pt-2 sm:pt-3 border-t gap-2 sm:justify-between">
+            <div className="text-[11px] sm:text-xs text-muted-foreground font-semibold">
+              সিলেক্টেড: {toBengaliDigits(tempSelectedSubIds.length)}/{toBengaliDigits(allAvailableQuestions.length)}টি
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setSubQuestionsModalOpen(false)}
-                className="cursor-pointer"
+                className="h-7 sm:h-8 text-xs px-2.5 sm:px-3 cursor-pointer"
               >
                 বাতিল
               </Button>
@@ -1233,7 +1466,7 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
                 size="sm"
                 disabled={isUpdatingQuestion || tempSelectedSubIds.length === 0}
                 onClick={handleSaveSubQuestionsConfig}
-                className="cursor-pointer"
+                className="h-7 sm:h-8 text-xs px-3 sm:px-4 cursor-pointer"
               >
                 {isUpdatingQuestion ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "সেভ করুন"}
               </Button>
@@ -1241,6 +1474,8 @@ export const SeenComprehensionBlock = ({ item }: { item: any }) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {!hideAlternatives && <BlockBreakIndicator id={item.id} position="after" />}
     </div>
   );
 };

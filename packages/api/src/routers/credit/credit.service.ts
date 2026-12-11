@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { notFound } from "../../utils/errors"
-import { roundCredits } from "../question-paper/services/helpers/credit-charge"
+import { evaluateSubscriptionValidity, roundCredits } from "../question-paper/services/helpers/credit-charge"
 import type {
   CreditPackItem,
   EstimatePaperCostInput,
@@ -15,34 +15,44 @@ export async function getTenantCreditBalance(db: PrismaClient, tenantId: string)
       name: true,
       creditBalance: true,
       totalCreditsUsed: true,
-      subscription: {
-        select: {
-          status: true,
-          currentPeriodStart: true,
-          currentPeriodEnd: true,
-          plan: {
-            select: {
-              name: true,
-              displayName: true,
-              defaultCreditLimit: true,
+        subscription: {
+          select: {
+            status: true,
+            currentPeriodStart: true,
+            currentPeriodEnd: true,
+            trialEndsAt: true,
+            plan: {
+              select: {
+                name: true,
+                displayName: true,
+                defaultCreditLimit: true,
+              },
             },
           },
         },
       },
-    },
-  })
+    })
 
-  if (!tenant) throw notFound("Tenant")
+    if (!tenant) throw notFound("Tenant")
 
-  return {
-    tenantId: tenant.id,
-    creditBalance: roundCredits(tenant.creditBalance),
-    totalCreditsUsed: roundCredits(tenant.totalCreditsUsed),
-    subscriptionStatus: tenant.subscription?.status ?? "INACTIVE",
-    planName: tenant.subscription?.plan?.displayName ?? "Free Plan",
-    defaultCreditLimit: tenant.subscription?.plan?.defaultCreditLimit ?? 0,
-    currentPeriodEnd: tenant.subscription?.currentPeriodEnd ?? null,
-  }
+    const validity = evaluateSubscriptionValidity(tenant.subscription)
+
+    return {
+      tenantId: tenant.id,
+      creditBalance: roundCredits(tenant.creditBalance),
+      totalCreditsUsed: roundCredits(tenant.totalCreditsUsed),
+      subscriptionStatus: tenant.subscription?.status ?? "INACTIVE",
+      hasValidSubscription: validity.isValid,
+      creditPolicy: {
+        unlimitedValidity: true,
+        requiresActiveSubscription: true,
+        isEffective: validity.isValid,
+        lockReason: validity.reason,
+      },
+      planName: tenant.subscription?.plan?.displayName ?? "Free Plan",
+      defaultCreditLimit: tenant.subscription?.plan?.defaultCreditLimit ?? 0,
+      currentPeriodEnd: tenant.subscription?.currentPeriodEnd ?? null,
+    }
 }
 
 export async function listTenantCreditTransactions(

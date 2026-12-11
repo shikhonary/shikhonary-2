@@ -1,6 +1,6 @@
-"use client"
+﻿"use client"
 
-import { DataTableFilterBar, type ActiveFilterChip } from "@/components/shared/data-table-filter-bar"
+import * as React from "react"
 import {
   Select,
   SelectContent,
@@ -8,129 +8,190 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { DataTableFilterBar, type ActiveFilterChip } from "@/components/shared/data-table-filter-bar"
 import { QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
-import {
-  useAcademicClassesForSelection,
-  useSubjectsForSelection,
-} from "../services/use-punctuation"
+
+interface OptionItem {
+  id: string
+  nameEn: string
+  nameBn?: string
+}
 
 interface PunctuationFiltersProps {
   searchQuery: string
-  onSearchChange: (val: string) => void
-  classId: string
-  onClassChange: (val: string) => void
-  subjectId: string
-  onSubjectChange: (val: string) => void
-  difficulty: string
-  onDifficultyChange: (val: string) => void
-  sort: string
-  onSortChange: (val: string) => void
-  onReset: () => void
-}
-
-const difficultyLabels: Record<string, string> = {
-  EASY: "সহজ (Easy)",
-  MEDIUM: "মাঝারি (Medium)",
-  HARD: "কঠিন (Hard)",
-}
-
-const sortLabels: Record<string, string> = {
-  newest: "নতুন থেকে পুরাতন",
-  oldest: "পুরাতন থেকে নতুন",
-  content_asc: "বিষয়বস্তু (A-Z)",
-  content_desc: "বিষয়বস্তু (Z-A)",
-  popularity: "জনপ্রিয়তা অনুসারে",
+  onSearchChange: (value: string) => void
+  selectedAcademicClassId: string
+  onAcademicClassChange: (value: string) => void
+  academicClasses?: OptionItem[]
+  selectedSubjectId: string
+  onSubjectChange: (value: string) => void
+  subjects?: OptionItem[]
+  selectedChapterId: string
+  onChapterChange: (value: string) => void
+  chapters?: OptionItem[]
+  selectedDifficulty: string
+  onDifficultyChange: (value: string) => void
+  selectedIsActive: string
+  onIsActiveChange: (value: string) => void
+  selectedSort: string
+  onSortChange: (value: string) => void
+  onResetAll?: () => void
 }
 
 export function PunctuationFilters({
   searchQuery,
   onSearchChange,
-  classId,
-  onClassChange,
-  subjectId,
+  selectedAcademicClassId,
+  onAcademicClassChange,
+  academicClasses = [],
+  selectedSubjectId,
   onSubjectChange,
-  difficulty,
+  subjects = [],
+  selectedChapterId,
+  onChapterChange,
+  chapters = [],
+  selectedDifficulty,
   onDifficultyChange,
-  sort,
+  selectedIsActive,
+  onIsActiveChange,
+  selectedSort,
   onSortChange,
-  onReset,
+  onResetAll,
 }: PunctuationFiltersProps) {
-  const { data: classesData } = useAcademicClassesForSelection()
-  const { data: subjectsData } = useSubjectsForSelection(
-    classId !== "All" ? { academicClassId: classId } : undefined
-  )
+  const getSortLabel = (sort: string) => {
+    switch (sort) {
+      case "newest":
+        return "নতুন যুক্ত"
+      case "oldest":
+        return "পুরাতন যুক্ত"
+      case "content_asc":
+        return "বিবরণ (A থেকে Z)"
+      case "content_desc":
+        return "বিবরণ (Z থেকে A)"
+      case "popularity":
+        return "জনপ্রিয়তা অনুযায়ী"
+      default:
+        return "ডিফল্ট ক্রম"
+    }
+  }
 
-  const classes = Array.isArray(classesData) ? classesData : []
-  const subjects = Array.isArray(subjectsData) ? subjectsData : []
+  const getDifficultyLabel = (diff: string) => {
+    switch (diff) {
+      case "EASY":
+        return "সহজ (Easy)"
+      case "MEDIUM":
+        return "মাঝারি (Medium)"
+      case "HARD":
+        return "কঠিন (Hard)"
+      default:
+        return diff
+    }
+  }
 
-  const activeFilters: ActiveFilterChip[] = []
+  const activeFilterChips: ActiveFilterChip[] = []
 
-  if (classId !== "All") {
-    const cls = classes.find((c: any) => c.id === classId)
-    activeFilters.push({
-      id: "classId",
-      label: `শ্রেণি: ${cls?.nameBn || cls?.nameEn || classId}`,
+  if (selectedAcademicClassId && selectedAcademicClassId !== "All") {
+    const cls = academicClasses.find((c) => c.id === selectedAcademicClassId)
+    const label = cls ? (cls.nameBn || cls.nameEn) : selectedAcademicClassId
+    activeFilterChips.push({
+      id: "class",
+      label: `শ্রেণি: ${label}`,
       onRemove: () => {
-        onClassChange("All")
+        onAcademicClassChange("All")
         onSubjectChange("All")
+        onChapterChange("All")
       },
     })
   }
 
-  if (subjectId !== "All") {
-    const sub = subjects.find((s: any) => s.id === subjectId)
-    activeFilters.push({
-      id: "subjectId",
-      label: `বিষয়: ${sub?.nameBn || sub?.nameEn || subjectId}`,
-      onRemove: () => onSubjectChange("All"),
+  if (selectedSubjectId && selectedSubjectId !== "All") {
+    const subj = subjects.find((s) => s.id === selectedSubjectId)
+    const label = subj ? (subj.nameBn || subj.nameEn) : selectedSubjectId
+    activeFilterChips.push({
+      id: "subject",
+      label: `বিষয়: ${label}`,
+      onRemove: () => {
+        onSubjectChange("All")
+        onChapterChange("All")
+      },
     })
   }
 
-  if (difficulty !== "All") {
-    activeFilters.push({
+  if (selectedChapterId && selectedChapterId !== "All") {
+    const chap = chapters.find((ch) => ch.id === selectedChapterId)
+    const label = chap ? (chap.nameBn || chap.nameEn) : selectedChapterId
+    activeFilterChips.push({
+      id: "chapter",
+      label: `অধ্যায়: ${label}`,
+      onRemove: () => onChapterChange("All"),
+    })
+  }
+
+  if (selectedDifficulty && selectedDifficulty !== "All") {
+    activeFilterChips.push({
       id: "difficulty",
-      label: `কঠিন্য: ${difficultyLabels[difficulty] || difficulty}`,
+      label: `কঠিনতা: ${getDifficultyLabel(selectedDifficulty)}`,
       onRemove: () => onDifficultyChange("All"),
     })
   }
 
-  if (sort !== "All") {
-    activeFilters.push({
+  if (selectedIsActive && selectedIsActive !== "All") {
+    activeFilterChips.push({
+      id: "isActive",
+      label: `স্ট্যাটাস: ${selectedIsActive === "ACTIVE" ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"}`,
+      onRemove: () => onIsActiveChange("All"),
+    })
+  }
+
+  if (selectedSort && selectedSort !== "All") {
+    activeFilterChips.push({
       id: "sort",
-      label: `সাজান: ${sortLabels[sort] || sort}`,
+      label: `সাজানো: ${getSortLabel(selectedSort)}`,
       onRemove: () => onSortChange("All"),
     })
+  }
+
+  const handleReset = () => {
+    onSearchChange("")
+    onAcademicClassChange("All")
+    onSubjectChange("All")
+    onChapterChange("All")
+    onDifficultyChange("All")
+    onIsActiveChange("All")
+    onSortChange("All")
+    onResetAll?.()
   }
 
   return (
     <DataTableFilterBar
       searchQuery={searchQuery}
       onSearchChange={onSearchChange}
-      searchPlaceholder="অনুচ্ছেদ বা রেফারেন্স দিয়ে খুঁজুন..."
-      activeFilters={activeFilters}
-      onResetAll={onReset}
+      searchPlaceholder="যতিচিহ্ন প্রশ্ন, উত্তর বা রেফারেন্স দিয়ে খুঁজুন..."
+      activeFilters={activeFilterChips}
+      onResetAll={handleReset}
       filterButtonLabel="ফিল্টার"
-      filtersHeading="ফিল্টার করুন"
-      activeFiltersLabel="সক্রিয় ফিল্টারসমূহ:"
-      resetLabel="রিসেট করুন"
-      resetAllLabel="সবগুলো রিসেট করুন"
-      applyFiltersLabel="ফিল্টার প্রয়োগ করুন"
-      refineDisplayLabel="প্রশ্নসমূহ ফিল্টার ও সাজান"
+      filtersHeading="যতিচিহ্ন ফিল্টারসমূহ"
+      activeFiltersLabel="অ্যাক্টিভ ফিল্টারসমূহ:"
+      resetLabel="রিসেট"
+      resetAllLabel="সব রিসেট"
+      applyFiltersLabel="ফিল্টার প্রয়োগ করুন"
+      refineDisplayLabel="নির্দিষ্ট শ্রেণি, বিষয় বা অধ্যায়ের প্রশ্ন খুঁজুন"
     >
       <div className="min-w-[130px]">
         <Select
-          value={classId}
+          value={selectedAcademicClassId}
           onValueChange={(val) => {
-            onClassChange(val)
+            onAcademicClassChange(val ?? "All")
             onSubjectChange("All")
+            onChapterChange("All")
           }}
         >
-          <SelectTrigger className="h-9 bg-background border-input text-xs font-medium rounded-lg">
-            <SelectValue placeholder="শ্রেণি" />
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <SelectValue placeholder="সকল শ্রেণি" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">সকল শ্রেণি</SelectItem>
-            {classes.map((cls: any) => (
+            {academicClasses.map((cls) => (
               <SelectItem key={cls.id} value={cls.id}>
                 {cls.nameBn || cls.nameEn}
               </SelectItem>
@@ -139,16 +200,42 @@ export function PunctuationFilters({
         </Select>
       </div>
 
-      <div className="min-w-[130px]">
-        <Select value={subjectId} disabled={classId === "All"} onValueChange={onSubjectChange}>
-          <SelectTrigger className="h-9 bg-background border-input text-xs font-medium rounded-lg">
-            <SelectValue placeholder="বিষয়" />
+      <div className="min-w-[140px]">
+        <Select
+          value={selectedSubjectId}
+          onValueChange={(val) => {
+            onSubjectChange(val ?? "All")
+            onChapterChange("All")
+          }}
+        >
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <SelectValue placeholder="সকল বিষয়" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="All">সকল বিষয়</SelectItem>
-            {subjects.map((sub: any) => (
-              <SelectItem key={sub.id} value={sub.id}>
-                {sub.nameBn || sub.nameEn}
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
+            <SelectItem value="All">সকল বিষয়</SelectItem>
+            {subjects.map((subj) => (
+              <SelectItem key={subj.id} value={subj.id}>
+                {subj.nameBn || subj.nameEn}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="min-w-[140px]">
+        <Select
+          disabled={!selectedSubjectId || selectedSubjectId === "All"}
+          value={selectedChapterId}
+          onValueChange={(val) => onChapterChange(val ?? "All")}
+        >
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer disabled:opacity-50">
+            <SelectValue placeholder="সকল অধ্যায়" />
+          </SelectTrigger>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
+            <SelectItem value="All">সকল অধ্যায়</SelectItem>
+            {chapters.map((ch) => (
+              <SelectItem key={ch.id} value={ch.id}>
+                {ch.nameBn || ch.nameEn}
               </SelectItem>
             ))}
           </SelectContent>
@@ -156,15 +243,18 @@ export function PunctuationFilters({
       </div>
 
       <div className="min-w-[130px]">
-        <Select value={difficulty} onValueChange={onDifficultyChange}>
-          <SelectTrigger className="h-9 bg-background border-input text-xs font-medium rounded-lg">
-            <SelectValue placeholder="কঠিন্য" />
+        <Select
+          value={selectedDifficulty}
+          onValueChange={(val) => onDifficultyChange(val ?? "All")}
+        >
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <SelectValue placeholder="সকল কঠিনতা" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="All">সকল কঠিন্য</SelectItem>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
+            <SelectItem value="All">সকল কঠিনতা</SelectItem>
             {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
               <SelectItem key={opt.value} value={opt.value}>
-                {difficultyLabels[opt.value] || opt.label}
+                {getDifficultyLabel(opt.value)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -172,17 +262,20 @@ export function PunctuationFilters({
       </div>
 
       <div className="min-w-[130px]">
-        <Select value={sort} onValueChange={onSortChange}>
-          <SelectTrigger className="h-9 bg-background border-input text-xs font-medium rounded-lg">
-            <SelectValue placeholder="সাজান" />
+        <Select
+          value={selectedSort}
+          onValueChange={(val) => onSortChange(val ?? "All")}
+        >
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <SelectValue placeholder="ডিফল্ট ক্রম" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="All">ডিফল্ট (নতুন আগে)</SelectItem>
-            <SelectItem value="newest">নতুন থেকে পুরাতন</SelectItem>
-            <SelectItem value="oldest">পুরাতন থেকে নতুন</SelectItem>
-            <SelectItem value="content_asc">বিষয়বস্তু (A-Z)</SelectItem>
-            <SelectItem value="content_desc">বিষয়বস্তু (Z-A)</SelectItem>
-            <SelectItem value="popularity">জনপ্রিয়তা অনুসারে</SelectItem>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
+            <SelectItem value="All">ডিফল্ট ক্রম</SelectItem>
+            <SelectItem value="newest">নতুন যুক্ত</SelectItem>
+            <SelectItem value="oldest">পুরাতন যুক্ত</SelectItem>
+            <SelectItem value="content_asc">বিবরণ (A থেকে Z)</SelectItem>
+            <SelectItem value="content_desc">বিবরণ (Z থেকে A)</SelectItem>
+            <SelectItem value="popularity">জনপ্রিয়তা অনুযায়ী</SelectItem>
           </SelectContent>
         </Select>
       </div>

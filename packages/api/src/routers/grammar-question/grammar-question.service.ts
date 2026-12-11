@@ -464,3 +464,18 @@ export async function getBoardYears(
     }
   })
 }
+
+export async function bulkToggleGrammarQuestionActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.grammarQuestion.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useMemo } from "react"
-import { useRouter, useParams } from "next/navigation"
+import { useState, useMemo, useEffect } from "react"
+import { useRouter, useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -36,6 +36,8 @@ import {
   Save,
   AlertCircle,
   Sparkles,
+  Plus,
+  Trash2,
 } from "lucide-react"
 import { PARAGRAPH_SOURCE_OPTIONS, DEFAULT_SOURCE } from "../constants"
 
@@ -44,6 +46,7 @@ const editParagraphFormSchema = z.object({
   subjectId: z.string().min(1, "বিষয় নির্বাচন করুন"),
   chapterId: z.string().optional(),
   name: z.string().min(1, "অনুচ্ছেদ বা কম্প্রিহেনশনের বিষয়বস্তু আবশ্যক"),
+  word: z.string().optional(),
   referenceText: z.string().optional(),
   source: z.string().optional(),
   session: z.string().optional(),
@@ -58,12 +61,25 @@ interface EditParagraphViewProps {
 
 export function EditParagraphView({ id }: EditParagraphViewProps) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const qs = searchParams?.toString()
+  const listHref = qs ? `/paragraphs?${qs}` : "/paragraphs"
   const params = useParams()
   const paragraphId = id || (params?.id as string)
 
   const { data: paragraphData, isLoading: isParagraphLoading, isError } = useParagraphById(paragraphId)
   const updateMutation = useUpdateParagraph()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [questionsList, setQuestionsList] = useState<string[]>([])
+  const [questionsInitialized, setQuestionsInitialized] = useState(false)
+
+  useEffect(() => {
+    if (paragraphData && !questionsInitialized) {
+      const p = paragraphData as any
+      setQuestionsList(Array.isArray(p.questions) ? p.questions : [])
+      setQuestionsInitialized(true)
+    }
+  }, [paragraphData, questionsInitialized])
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
 
@@ -85,6 +101,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
       subjectId: paragraphData.subjectId || "",
       chapterId: paragraphData.academicChapterId || (paragraphData as any).chapterId || "",
       name: paragraphData.name || "",
+      word: (paragraphData as any).word !== undefined && (paragraphData as any).word !== null ? String((paragraphData as any).word) : "",
       referenceText: Array.isArray(paragraphData.reference) ? paragraphData.reference.join(", ") : "",
       source: (paragraphData as any).source ? String((paragraphData as any).source).trim() : DEFAULT_SOURCE,
       session: (paragraphData as any).session || new Date().getFullYear().toString(),
@@ -106,6 +123,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
       subjectId: "",
       chapterId: "",
       name: "",
+      word: "",
       referenceText: "",
       source: DEFAULT_SOURCE,
       session: new Date().getFullYear().toString(),
@@ -128,6 +146,35 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
     selectedSubjectId ? { subjectId: selectedSubjectId } : undefined
   )
 
+  const combinedClasses = useMemo(() => {
+    const list = Array.isArray(academicClasses) ? [...academicClasses] : []
+    const itemCls =
+      (paragraphData as any)?.subject?.classSubjects?.[0]?.academicClass ||
+      (paragraphData as any)?.academicChapter?.subject?.classSubjects?.[0]?.academicClass
+    if (itemCls && !list.some((c: any) => c.id === itemCls.id)) {
+      list.unshift(itemCls)
+    }
+    return list
+  }, [academicClasses, paragraphData])
+
+  const combinedSubjects = useMemo(() => {
+    const list = Array.isArray(subjects) ? [...subjects] : []
+    const itemSub = (paragraphData as any)?.subject
+    if (itemSub && !list.some((s: any) => s.id === itemSub.id)) {
+      list.unshift(itemSub)
+    }
+    return list
+  }, [subjects, paragraphData])
+
+  const combinedChapters = useMemo(() => {
+    const list = Array.isArray(chapters) ? [...chapters] : []
+    const itemChap = (paragraphData as any)?.academicChapter || (paragraphData as any)?.chapter
+    if (itemChap && !list.some((c: any) => c.id === itemChap.id)) {
+      list.unshift(itemChap)
+    }
+    return list
+  }, [chapters, paragraphData])
+
   const isSubmitting = updateMutation.isPending || isFormSubmitting
 
   const onSubmit = async (data: EditParagraphFormData) => {
@@ -141,11 +188,19 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
             .filter((r) => r.length > 0)
         : []
 
+      const parsedWord =
+        data.word && data.word.trim() !== "" && !isNaN(Number(data.word))
+          ? Math.max(1, Math.trunc(Number(data.word)))
+          : null
+      const cleanedQuestions = questionsList.map((q) => q.trim()).filter(Boolean)
+
       await updateMutation.mutateAsync({
         id: paragraphId,
         subjectId: data.subjectId,
         chapterId: data.chapterId || null,
         name: data.name.trim(),
+        word: parsedWord,
+        questions: cleanedQuestions,
         reference: referenceArray,
         source: data.source?.trim() || DEFAULT_SOURCE,
         session: data.session?.trim() || new Date().getFullYear().toString(),
@@ -154,7 +209,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
 
       toast.success("অনুচ্ছেদটি সফলভাবে পরিবর্তন সংরক্ষণ করা হয়েছে।")
       setTimeout(() => {
-        router.push("/paragraphs")
+        router.push(listHref)
       }, 500)
     } catch (err: any) {
       const msg = err.message || "অনুচ্ছেদ হালনাগাদে সমস্যা হয়েছে"
@@ -205,7 +260,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
             অনুচ্ছেদটি মুছে ফেলা হয়ে থাকতে পারে বা আপনার অনুমতি নেই।
           </p>
           <Button asChild variant="outline" className="rounded-xl">
-            <Link href="/paragraphs">তালিকায় ফিরে যান</Link>
+            <Link href={listHref}>তালিকায় ফিরে যান</Link>
           </Button>
         </div>
       </div>
@@ -230,7 +285,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
           variant="outline"
           className="h-10 px-4 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer shadow-xs font-headline"
         >
-          <Link href="/paragraphs" prefetch={true}>
+          <Link href={listHref} prefetch={true}>
             <ArrowLeft className="w-4 h-4" />
             <span>তালিকায় ফিরে যান</span>
           </Link>
@@ -275,6 +330,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
                   control={control}
                   render={({ field }) => (
                     <Select
+                      key={`class-${field.value || "empty"}-${combinedClasses.length}`}
                       disabled={isSubmitting}
                       value={field.value}
                       onValueChange={(val) => {
@@ -287,7 +343,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
                         <SelectValue placeholder="শ্রেণি নির্বাচন করুন..." />
                       </SelectTrigger>
                       <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg max-h-64 font-body">
-                        {academicClasses.map((cls) => (
+                        {combinedClasses.map((cls: any) => (
                           <SelectItem
                             key={cls.id}
                             value={cls.id}
@@ -315,6 +371,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
                   control={control}
                   render={({ field }) => (
                     <Select
+                      key={`subject-${field.value || "empty"}-${combinedSubjects.length}`}
                       disabled={isSubmitting || !selectedClassId}
                       value={field.value}
                       onValueChange={(val) => {
@@ -332,7 +389,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
                         />
                       </SelectTrigger>
                       <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg max-h-64 font-body">
-                        {subjects.map((sub) => (
+                        {combinedSubjects.map((sub: any) => (
                           <SelectItem
                             key={sub.id}
                             value={sub.id}
@@ -360,6 +417,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
                   control={control}
                   render={({ field }) => (
                     <Select
+                      key={`chapter-${field.value || "empty"}-${combinedChapters.length}`}
                       disabled={isSubmitting || !selectedSubjectId}
                       value={field.value || "none"}
                       onValueChange={(val) =>
@@ -377,7 +435,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
                       </SelectTrigger>
                       <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg max-h-64 font-body">
                         <SelectItem value="none">কোনো অধ্যায় নয় (সাধারণ)</SelectItem>
-                        {chapters.map((ch) => (
+                        {combinedChapters.map((ch: any) => (
                           <SelectItem
                             key={ch.id}
                             value={ch.id}
@@ -436,6 +494,88 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Guiding Questions & Word Limit */}
+            <div className="space-y-4 border-t border-slate-200/80 dark:border-white/[0.08] pt-6">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground font-body">
+                    শব্দ সংখ্যা / সীমা (Word Limit — ঐচ্ছিক)
+                  </Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    disabled={isSubmitting}
+                    placeholder="যেমন: 150, 200, 250..."
+                    {...register("word")}
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] text-foreground text-sm focus:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-11 px-4 font-body"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-2xl border border-indigo-200/60 dark:border-indigo-800/30 bg-indigo-50/20 dark:bg-indigo-950/10 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <Label className="block text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+                      সহায়ক প্রশ্নসমূহ (Guiding Questions — ঐচ্ছিক)
+                    </Label>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                      অনুচ্ছেদ লেখার জন্য নির্দেশনামূলক প্রশ্ন (a), (b), (c)... হালনাগাদ করুন।
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setQuestionsList((prev) => [...prev, ""])}
+                    disabled={isSubmitting}
+                    className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>প্রশ্ন যোগ করুন</span>
+                  </Button>
+                </div>
+
+                {questionsList.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {questionsList.map((q, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <span className="inline-flex items-center justify-center min-w-9 h-10 px-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-xs font-bold text-indigo-700 dark:text-indigo-300 shrink-0">
+                          ({String.fromCharCode(97 + idx)})
+                        </span>
+                        <Input
+                          disabled={isSubmitting}
+                          placeholder={`প্রশ্ন (${String.fromCharCode(97 + idx)})`}
+                          value={q}
+                          onChange={(e) =>
+                            setQuestionsList((prev) =>
+                              prev.map((item, i) => (i === idx ? e.target.value : item))
+                            )
+                          }
+                          className="flex-1 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.03] h-10 px-3.5 text-sm"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          disabled={isSubmitting}
+                          onClick={() =>
+                            setQuestionsList((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="h-9 w-9 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 shrink-0 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground italic">
+                    এখনো কোনো সহায়ক প্রশ্ন যোগ করা হয়নি।
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Active Toggle State */}
@@ -546,7 +686,7 @@ export function EditParagraphView({ id }: EditParagraphViewProps) {
                   disabled={isSubmitting}
                   className="w-full sm:w-auto rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold px-6 h-11 text-sm transition-all active:scale-95 cursor-pointer font-headline"
                 >
-                  <Link href="/paragraphs" prefetch={true}>
+                  <Link href={listHref} prefetch={true}>
                     বাতিল
                   </Link>
                 </Button>

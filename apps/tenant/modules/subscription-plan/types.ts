@@ -50,7 +50,10 @@ export interface TenantQuotas {
   credits: {
     balance: number
     usedTotal: number
+    usedThisPeriod?: number
     monthlyRefresh: number
+    neverExpires?: boolean
+    isEffective?: boolean
   }
 }
 
@@ -85,11 +88,33 @@ export interface TenantSubscriptionDetails {
     }[]
   } | null
   remainingDays: number
+  hasValidSubscription?: boolean
+  creditPolicy?: {
+    unlimitedValidity: boolean
+    requiresActiveSubscription: boolean
+    isEffective: boolean
+    lockReason?: string
+  }
+  capacity?: {
+    teachers: QuotaItem
+    students: QuotaItem
+    storageMB: QuotaItem
+  }
+  creditBreakdown?: {
+    questionPapers: number
+    aiAssistant: number
+    omr: number
+    onlineExam: number
+    other: number
+    totalPeriodUsed: number
+  }
   quotas?: TenantQuotas
   usage: {
     teachers: number
     students: number
     exams: number
+    omrScans?: number
+    onlineExams?: number
     storageMB: number
     credits: number
   }

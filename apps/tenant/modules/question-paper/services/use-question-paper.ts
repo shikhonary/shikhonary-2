@@ -298,6 +298,12 @@ export function useAvailableQuestions(
   })
 }
 
+export function useRandomAvailableQuestions() {
+  return useMutation({
+    ...trpc.questionPaper.getRandomAvailableQuestions.mutationOptions(),
+  })
+}
+
 export function useBulkAssignQuestions() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -424,6 +430,16 @@ export function useQuickCreateQuestion() {
   const queryClient = useQueryClient()
   return useMutation({
     ...trpc.questionPaper.quickCreateQuestion.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.questionPaper.pathFilter())
+    },
+  })
+}
+
+export function useReorderSectionSlots() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    ...trpc.questionPaper.reorderSectionSlots.mutationOptions(),
     onSuccess: () => {
       queryClient.invalidateQueries(trpc.questionPaper.pathFilter())
     },

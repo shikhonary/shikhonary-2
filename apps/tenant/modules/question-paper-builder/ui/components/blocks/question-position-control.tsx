@@ -2,8 +2,10 @@
 
 import React from "react";
 import { useBuilderStore } from "../../../store/use-builder-store";
+import type { SectionSlotMoveInfo } from "../../../types";
 import {
   useReorderQuestions,
+  useReorderSectionSlots,
   useSwapAlternativeQuestion,
 } from "@/modules/question-paper/services/use-question-paper";
 import { toast } from "@workspace/ui/components/sonner";
@@ -24,6 +26,7 @@ export interface QuestionPositionControlProps {
   canMoveDown?: boolean;
   siblingQuestions?: Array<{ id: string; orderIndex: number }>;
   alternatives?: Array<{ id: string; questionType?: string; orLabel?: string }>;
+  sectionSlotMove?: SectionSlotMoveInfo;
   isSubQuestion?: boolean;
   className?: string;
   showText?: boolean;
@@ -36,20 +39,35 @@ export const QuestionPositionControl: React.FC<QuestionPositionControlProps> = (
   canMoveDown = false,
   siblingQuestions,
   alternatives = [],
+  sectionSlotMove,
   isSubQuestion = false,
   className = "",
   showText = false,
 }) => {
   const storePaperId = useBuilderStore((state) => state.paperId);
   const isPublished = useBuilderStore((state) => state.isPublished);
+  const calculatedBlocks = useBuilderStore((state) => state.calculatedBlocks);
   const { mutateAsync: reorderQuestions, isPending: isReordering } = useReorderQuestions();
+  const { mutateAsync: reorderSectionSlots, isPending: isReorderingSlot } = useReorderSectionSlots();
   const { mutateAsync: swapAlternative, isPending: isSwapping } = useSwapAlternativeQuestion();
   const effectivePaperId = paperId || storePaperId || "";
 
+  const resolvedSectionSlotMove = React.useMemo(() => {
+    if (sectionSlotMove) return sectionSlotMove;
+    const matchingBlock = calculatedBlocks.find(
+      (b) => b?.data?.item?.id === questionPaperQuestionId
+    );
+    return matchingBlock?.data?.item?.sectionSlotMove as SectionSlotMoveInfo | undefined;
+  }, [sectionSlotMove, calculatedBlocks, questionPaperQuestionId]);
+
   if (isPublished) return null;
 
-  const isLoading = isReordering || isSwapping;
+  const isLoading = isReordering || isReorderingSlot || isSwapping;
   const hasAlternatives = Array.isArray(alternatives) && alternatives.length > 0;
+  const hasQuestionSiblings = Boolean(siblingQuestions && siblingQuestions.length > 1);
+  const hasSectionSiblings = Boolean(
+    resolvedSectionSlotMove && resolvedSectionSlotMove.siblings.length > 1
+  );
 
   const handleMoveUp = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -176,6 +194,65 @@ export const QuestionPositionControl: React.FC<QuestionPositionControlProps> = (
     }
   };
 
+  const handleMoveSectionSlot = async (direction: "up" | "down", e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!resolvedSectionSlotMove || !effectivePaperId) return;
+    const { sectionId, targetType, targetId, siblings } = resolvedSectionSlotMove;
+    if (!siblings || siblings.length <= 1) return;
+
+    const currentIndex = siblings.findIndex((s) => s.id === targetId);
+    const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
+    if (currentIndex < 0 || targetIndex < 0 || targetIndex >= siblings.length) return;
+
+    const prevOrders = siblings.map((s, idx) => ({ id: s.id, orderIndex: idx }));
+    const reordered = [...siblings];
+    const currentEntry = reordered[currentIndex];
+    const swapEntry = reordered[targetIndex];
+    if (!currentEntry || !swapEntry) return;
+    reordered[currentIndex] = swapEntry;
+    reordered[targetIndex] = currentEntry;
+    const nextOrders = reordered.map((s, idx) => ({ id: s.id, orderIndex: idx }));
+
+    try {
+      await reorderSectionSlots({
+        questionPaperId: effectivePaperId,
+        sectionId,
+        targetType,
+        orders: nextOrders,
+      });
+      toast.success(
+        direction === "up"
+          ? "সেকশনে প্রশ্নের অবস্থান উপরে নেওয়া হয়েছে"
+          : "সেকশনে প্রশ্নের অবস্থান নিচে নেওয়া হয়েছে"
+      );
+
+      useBuilderStore.getState().pushHistoryEntry({
+        description:
+          direction === "up"
+            ? "সেকশনে প্রশ্নের অবস্থান উপরে নেওয়া"
+            : "সেকশনে প্রশ্নের অবস্থান নিচে নেওয়া",
+        undo: async () => {
+          await reorderSectionSlots({
+            questionPaperId: effectivePaperId,
+            sectionId,
+            targetType,
+            orders: prevOrders,
+          });
+        },
+        redo: async () => {
+          await reorderSectionSlots({
+            questionPaperId: effectivePaperId,
+            sectionId,
+            targetType,
+            orders: nextOrders,
+          });
+        },
+      });
+    } catch (err: any) {
+      toast.error(err?.message || "অবস্থান পরিবর্তন করা যায়নি");
+    }
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -199,29 +276,72 @@ export const QuestionPositionControl: React.FC<QuestionPositionControlProps> = (
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="my-1" />
 
-        {/* Move Up */}
-        <DropdownMenuItem
-          disabled={!canMoveUp || isLoading}
-          onClick={handleMoveUp}
-          className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer ${
-            !canMoveUp ? "opacity-40 cursor-not-allowed" : "hover:bg-muted"
-          }`}
-        >
-          <ArrowUp className="w-3.5 h-3.5 text-blue-600" />
-          <span>{isSubQuestion ? "উপ-প্রশ্ন উপরে নিন (↑)" : "প্রশ্ন উপরে নিন (↑)"}</span>
-        </DropdownMenuItem>
+        {/* Within-distribution ordering (when 2+ questions in slot, or fallback when section move unavailable) */}
+        {(hasQuestionSiblings || !hasSectionSiblings) && (
+          <>
+            {hasSectionSiblings && (
+              <div className="text-[10px] font-semibold text-muted-foreground px-2 py-0.5 select-none">
+                এই ধরনের ভেতরে ক্রম:
+              </div>
+            )}
+            <DropdownMenuItem
+              disabled={!canMoveUp || isLoading}
+              onClick={handleMoveUp}
+              className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer ${
+                !canMoveUp ? "opacity-40 cursor-not-allowed" : "hover:bg-muted"
+              }`}
+            >
+              <ArrowUp className="w-3.5 h-3.5 text-blue-600" />
+              <span>{isSubQuestion ? "উপ-প্রশ্ন উপরে নিন (↑)" : "প্রশ্ন উপরে নিন (↑)"}</span>
+            </DropdownMenuItem>
 
-        {/* Move Down */}
-        <DropdownMenuItem
-          disabled={!canMoveDown || isLoading}
-          onClick={handleMoveDown}
-          className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer ${
-            !canMoveDown ? "opacity-40 cursor-not-allowed" : "hover:bg-muted"
-          }`}
-        >
-          <ArrowDown className="w-3.5 h-3.5 text-blue-600" />
-          <span>{isSubQuestion ? "উপ-প্রশ্ন নিচে নিন (↓)" : "প্রশ্ন নিচে নিন (↓)"}</span>
-        </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={!canMoveDown || isLoading}
+              onClick={handleMoveDown}
+              className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer ${
+                !canMoveDown ? "opacity-40 cursor-not-allowed" : "hover:bg-muted"
+              }`}
+            >
+              <ArrowDown className="w-3.5 h-3.5 text-blue-600" />
+              <span>{isSubQuestion ? "উপ-প্রশ্ন নিচে নিন (↓)" : "প্রশ্ন নিচে নিন (↓)"}</span>
+            </DropdownMenuItem>
+          </>
+        )}
+
+        {/* Section-level global position ordering (within the same section only) */}
+        {hasSectionSiblings && resolvedSectionSlotMove && (
+          <>
+            {hasQuestionSiblings && (
+              <>
+                <DropdownMenuSeparator className="my-1" />
+                <div className="text-[10px] font-semibold text-muted-foreground px-2 py-0.5 select-none">
+                  সেকশনে গ্লোবাল অবস্থান:
+                </div>
+              </>
+            )}
+            <DropdownMenuItem
+              disabled={!resolvedSectionSlotMove.canMoveUp || isLoading}
+              onClick={(e) => handleMoveSectionSlot("up", e)}
+              className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer ${
+                !resolvedSectionSlotMove.canMoveUp ? "opacity-40 cursor-not-allowed" : "hover:bg-muted"
+              }`}
+            >
+              <ArrowUp className="w-3.5 h-3.5 text-emerald-600" />
+              <span>সেকশনে উপরে নিন (↑)</span>
+            </DropdownMenuItem>
+
+            <DropdownMenuItem
+              disabled={!resolvedSectionSlotMove.canMoveDown || isLoading}
+              onClick={(e) => handleMoveSectionSlot("down", e)}
+              className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer ${
+                !resolvedSectionSlotMove.canMoveDown ? "opacity-40 cursor-not-allowed" : "hover:bg-muted"
+              }`}
+            >
+              <ArrowDown className="w-3.5 h-3.5 text-emerald-600" />
+              <span>সেকশনে নিচে নিন (↓)</span>
+            </DropdownMenuItem>
+          </>
+        )}
 
         {/* Alternative Question Swapping */}
         {hasAlternatives && (

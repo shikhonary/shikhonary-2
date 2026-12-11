@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeleteShortCompositions,
   bulkImportShortCompositions,
   getShortCompositionStats,
+  bulkToggleShortCompositionActive,
 } from "./short-composition.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,4 +57,8 @@ export const shortCompositionRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importShortCompositionSchema)
     .mutation(({ ctx, input }) => bulkImportShortCompositions(ctx.db, input, ctx.session?.user?.id)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleShortCompositionActive(ctx.db, input)),
 })

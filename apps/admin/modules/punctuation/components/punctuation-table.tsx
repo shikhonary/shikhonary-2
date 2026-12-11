@@ -1,43 +1,53 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
-import { useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { Trash2, Quote, AlertCircle } from "lucide-react"
-import { cn } from "@workspace/ui/lib/utils"
+import { useSearchParams } from "next/navigation"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
 import { Button } from "@workspace/ui/components/button"
-import { Skeleton } from "@workspace/ui/components/skeleton"
-import { Checkbox } from "@workspace/ui/components/checkbox"
+import { cn } from "@workspace/ui/lib/utils"
 import { DataTablePagination } from "@/components/shared/data-table-pagination"
 import {
   QuestionCardHeader,
   QuestionCardFooter,
   QuestionCardActions,
 } from "@/components/shared"
+import { Quote, Plus } from "lucide-react"
+import { getAnswerLabel } from "./punctuation-form-parts"
 
 export interface PunctuationItem {
   id: string
-  content?: string
-  rawText?: string
-  prompt?: string | null
-  answerText?: string | null
-  totalMarks?: number | null
+  content?: string | null
+  options: string[]
+  answers?: string[]
+  reference: string[]
   source?: string | null
   session?: string | null
-  reference: string[]
   difficulty: string
   popularityCount: number
   createdAt: Date | string
   updatedAt: Date | string
-  subject: {
+  subject?: {
     id: string
     nameEn: string
-    nameBn: string
-  }
+    nameBn?: string
+    classSubjects?: {
+      academicClass?: {
+        id: string
+        nameEn: string
+        nameBn?: string
+      } | null
+    }[]
+  } | null
+  chapter?: {
+    id: string
+    nameEn: string
+    nameBn?: string
+  } | null
   academicChapter?: {
     id: string
     nameEn: string
-    nameBn: string
+    nameBn?: string
   } | null
 }
 
@@ -45,13 +55,16 @@ interface PunctuationTableProps {
   items: PunctuationItem[]
   isLoading: boolean
   isError: boolean
-  onDelete: (id: string, contentSnippet: string) => void
+  onDelete: (id: string, snippet: string) => void
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   currentPage: number
   itemsPerPage: number
   totalItems: number
+  totalPages: number
   onPageChange: (page: number) => void
-  onLimitChange: (limit: number) => void
+  onLimitChange?: (limit: number) => void
 }
 
 export function PunctuationTable({
@@ -60,6 +73,8 @@ export function PunctuationTable({
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   currentPage,
   itemsPerPage,
   totalItems,
@@ -68,11 +83,9 @@ export function PunctuationTable({
 }: PunctuationTableProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const searchParams = useSearchParams()
-
-  const buildEditHref = (id: string) => {
-    const qs = searchParams.toString()
-    return qs ? `/punctuation/${id}/edit?${qs}` : `/punctuation/${id}/edit`
-  }
+  const queryString = searchParams?.toString()
+  const buildEditHref = (id: string) =>
+    queryString ? `/punctuation/${id}/edit?${queryString}` : `/punctuation/${id}/edit`
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
@@ -90,168 +103,176 @@ export function PunctuationTable({
     }
   }
 
-  const isAllSelected = items.length > 0 && selectedIds.length === items.length
-
-  if (isLoading) {
-    return (
-      <div className="space-y-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="bg-card border border-border rounded-2xl p-6 space-y-4">
-            <div className="flex justify-between items-center">
-              <div className="flex gap-2">
-                <Skeleton className="h-5 w-16 rounded-md" />
-                <Skeleton className="h-5 w-24 rounded-md" />
-                <Skeleton className="h-5 w-20 rounded-md" />
-              </div>
-              <Skeleton className="h-8 w-20 rounded-lg" />
-            </div>
-            <Skeleton className="h-16 w-full rounded-xl" />
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  if (isError) {
-    return (
-      <div className="bg-destructive/5 border border-destructive/20 rounded-2xl p-10 text-center space-y-3">
-        <div className="p-3 bg-destructive/10 text-destructive rounded-full w-fit mx-auto">
-          <AlertCircle className="size-8" />
-        </div>
-        <h3 className="text-lg font-bold text-destructive">তথ্য লোড করতে সমস্যা হয়েছে</h3>
-        <p className="text-sm text-muted-foreground max-w-md mx-auto">
-          দুঃখিত, বিরামচিহ্নের তালিকা লোড করা সম্ভব হয়নি। অনুগ্রহ করে পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।
-        </p>
-      </div>
-    )
-  }
-
-  if (items.length === 0) {
-    return (
-      <div className="bg-card border border-border rounded-2xl p-12 text-center space-y-4">
-        <div className="p-4 bg-muted text-muted-foreground rounded-full w-fit mx-auto">
-          <Quote className="size-10 opacity-40" />
-        </div>
-        <div className="space-y-1">
-          <h3 className="text-lg font-bold text-foreground">কোনো বিরামচিহ্ন প্রশ্ন পাওয়া যায়নি</h3>
-          <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-            আপনার অনুসন্ধান বা ফিল্টার অনুযায়ী কোনো প্রশ্ন খুঁজে পাওয়া যায়নি। নতুন প্রশ্ন যোগ করুন অথবা ফিল্টার পরিবর্তন করুন।
-          </p>
-        </div>
-      </div>
-    )
-  }
+  const allSelected =
+    items.length > 0 && items.every((item) => selectedIds.includes(item.id))
 
   return (
-    <div className="space-y-4">
-      {/* Selection & Bulk Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card px-4 py-2.5 rounded-xl border border-border shadow-xs">
-        <div className="flex items-center gap-3">
-          <Checkbox
-            id="select-all-punctuation"
-            checked={isAllSelected}
-            onCheckedChange={(checked) => handleSelectAll(checked === true)}
-          />
-          <label
-            htmlFor="select-all-punctuation"
-            className="text-xs font-semibold text-foreground cursor-pointer select-none"
-          >
-            সবগুলো নির্বাচন করুন ({items.length})
-          </label>
-          {selectedIds.length > 0 && (
-            <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
-              {selectedIds.length} টি নির্বাচিত
-            </span>
-          )}
-        </div>
+    <div className="w-full space-y-6">
+      {!isLoading && !isError && items.length > 0 && (
+        <QuestionBulkToolbar
+          totalCount={items.length}
+          selectedIds={selectedIds}
+          allSelected={allSelected}
+          onSelectAll={handleSelectAll}
+          onBulkDelete={(ids) => {
+            onBulkDelete(ids)
+            setSelectedIds([])
+          }}
+          onBulkToggleActive={
+            onBulkToggleActive
+              ? async (ids, isActive) => {
+                  await onBulkToggleActive(ids, isActive)
+                  setSelectedIds([])
+                }
+              : undefined
+          }
+          isBulkUpdatingActive={isBulkUpdatingActive}
+        />
+      )}
 
-        {selectedIds.length > 0 && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => {
-              onBulkDelete(selectedIds)
-              setSelectedIds([])
-            }}
-            className="h-8 gap-1.5 text-xs font-bold rounded-lg cursor-pointer"
-          >
-            <Trash2 className="size-3.5" />
-            নির্বাচিতগুলো মুছুন ({selectedIds.length})
-          </Button>
-        )}
-      </div>
-
-      {/* Cards List */}
-      <div className="space-y-4">
-        {items.map((item, idx) => {
-          const globalIndex = (currentPage - 1) * itemsPerPage + idx + 1
-          const isSelected = selectedIds.includes(item.id)
-          const textBody = item.rawText || item.content || ""
-
-          return (
+      {isLoading && (
+        <div className="space-y-4">
+          {[1, 2, 3].map((i) => (
             <div
-              key={item.id}
-              className={cn(
-                "bg-card border rounded-2xl p-5 sm:p-6 transition-all hover:border-primary/40 hover:shadow-md relative group",
-                isSelected ? "border-primary ring-2 ring-primary/15 bg-primary/5" : "border-border"
-              )}
+              key={i}
+              className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-6 shadow-xs animate-pulse space-y-4"
             >
-              <div className="flex flex-col md:flex-row justify-between items-start gap-5">
-                <div className="flex items-start gap-3 md:gap-4 flex-1 min-w-0 w-full relative md:static">
-                  <input
-                    type="checkbox"
-                    checked={isSelected}
-                    onChange={(e) => handleSelectOne(item.id, e.target.checked)}
-                    className="absolute top-[6px] left-0 md:relative md:top-0 md:left-0 md:mt-1 h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500/20 cursor-pointer shrink-0"
-                  />
+              <div className="flex items-center gap-2.5">
+                <div className="w-6 h-6 rounded-md bg-slate-200 dark:bg-white/10" />
+                <div className="h-5 w-24 bg-slate-200 dark:bg-white/10 rounded-lg" />
+                <div className="h-5 w-32 bg-slate-200 dark:bg-white/10 rounded-lg" />
+              </div>
+              <div className="h-20 w-full bg-slate-100 dark:bg-white/[0.04] rounded-xl border border-slate-200/60" />
+            </div>
+          ))}
+        </div>
+      )}
 
-                  <div className="flex-1 space-y-4 min-w-0">
-                    {/* Header Row */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 pl-7 md:pl-0">
+      {isError && !isLoading && (
+        <div className="overflow-hidden rounded-2xl border border-red-200 dark:border-red-900/30 bg-red-50/20 dark:bg-red-950/10 shadow-xs p-12 text-center text-red-600 font-headline">
+          <Quote className="h-10 w-10 mx-auto text-red-500 mb-3" />
+          <p className="text-base font-bold">যতিচিহ্ন প্রশ্ন লোড করা সম্ভব হয়নি।</p>
+          <p className="text-xs text-muted-foreground mt-1 font-body">
+            অনুগ্রহ করে পৃষ্ঠাটি রিলোড দিন অথবা কিছুক্ষণ পর চেষ্টা করুন।
+          </p>
+        </div>
+      )}
+
+      {!isLoading && !isError && items.length === 0 && (
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card shadow-xs py-16 px-6 text-center select-none">
+          <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100/80 dark:border-primary/20 text-indigo-600 dark:text-primary mx-auto flex items-center justify-center mb-4 shadow-sm shadow-indigo-100/50 dark:shadow-none">
+            <Quote className="w-8 h-8 stroke-[1.8]" />
+          </div>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-foreground font-headline">
+            কোনো যতিচিহ্ন প্রশ্ন পাওয়া যায়নি
+          </h3>
+          <p className="mt-1.5 text-xs sm:text-sm text-slate-500 dark:text-muted-foreground max-w-md mx-auto font-body">
+            ফিল্টার পরিবর্তন করে দেখুন অথবা প্রশ্ন ব্যাংকে নতুন যতিচিহ্ন প্রশ্ন যুক্ত করুন।
+          </p>
+          <div className="mt-6">
+            <Button
+              asChild
+              className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-10 px-5 gap-2 shadow-sm shadow-indigo-200 dark:shadow-none transition-all font-headline cursor-pointer"
+            >
+              <Link href="/punctuation/create" prefetch={true}>
+                <Plus className="w-4 h-4" />
+                <span>নতুন প্রশ্ন যোগ করুন</span>
+              </Link>
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {!isLoading && !isError && items.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:gap-6">
+          {items.map((item, idx) => {
+            const isSelected = selectedIds.includes(item.id)
+            const globalIndex = (currentPage - 1) * itemsPerPage + idx + 1
+            const displayPreview = item.content || item.options?.[0] || "Punctuation"
+            const snippet =
+              displayPreview.length > 80
+                ? displayPreview.substring(0, 80) + "..."
+                : displayPreview
+
+            const classNames = item.subject?.classSubjects
+              ?.map((cs) => cs.academicClass?.nameBn || cs.academicClass?.nameEn)
+              .filter(Boolean)
+            const className = classNames && classNames.length > 0 ? classNames.join(", ") : null
+            const chap = item.chapter || item.academicChapter
+
+            return (
+              <div
+                key={item.id}
+                className={cn(
+                  "bg-card border rounded-2xl p-5 sm:p-6 transition-all duration-200 relative group shadow-xs hover:shadow-md",
+                  isSelected
+                    ? "border-indigo-600 ring-2 ring-indigo-500/20 bg-indigo-50/15"
+                    : "border-slate-200/80 dark:border-white/[0.08] hover:border-indigo-300"
+                )}
+              >
+                <div className="flex flex-col md:flex-row justify-between items-start gap-4 sm:gap-6">
+                  <div className="flex items-start gap-3 md:gap-4 flex-1 min-w-0 w-full relative md:static">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={(e) => handleSelectOne(item.id, e.target.checked)}
+                      className="absolute top-[6px] left-0 md:relative md:top-0 md:left-0 md:mt-1 h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500/20 cursor-pointer shrink-0"
+                    />
+
+                    <div className="flex-1 space-y-4 min-w-0">
                       <QuestionCardHeader
                         globalIndex={globalIndex}
+                        academicClassName={className}
                         subjectName={item.subject?.nameBn || item.subject?.nameEn}
-                        chapterName={item.academicChapter?.nameBn || item.academicChapter?.nameEn}
-                      >
-                        <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 rounded-lg text-[11px] font-bold border border-blue-200/60 dark:border-blue-800/40">
-                          👁️ {item.popularityCount} Views
-                        </span>
-                        <span
-                          className={cn(
-                            "px-2 py-0.5 rounded-lg text-[11px] font-bold border uppercase",
-                            item.difficulty === "EASY" &&
-                              "bg-emerald-50 text-emerald-700 border-emerald-200",
-                            item.difficulty === "MEDIUM" &&
-                              "bg-amber-50 text-amber-700 border-amber-200",
-                            item.difficulty === "HARD" && "bg-red-50 text-red-700 border-red-200"
-                          )}
-                        >
-                          {item.difficulty}
-                        </span>
-                      </QuestionCardHeader>
-                    </div>
+                        chapterName={chap?.nameBn || chap?.nameEn}
+                      />
 
-                    {/* Content Passage Box */}
-                    <Link
-                      href={buildEditHref(item.id)}
-                      className="block rounded-xl border border-border bg-muted/30 p-4 text-sm text-foreground leading-relaxed space-y-2 hover:border-primary/40 transition-colors pl-7 md:pl-4"
-                    >
-                      {item.prompt && (
-                        <p className="text-xs font-semibold text-primary uppercase tracking-wide">
-                          {item.prompt}
-                        </p>
-                      )}
-                      <p className="whitespace-pre-wrap font-medium">{textBody}</p>
-                      {item.answerText && (
-                        <div className="pt-2 border-t border-border text-xs font-medium text-emerald-700">
-                          <span className="font-bold">Answer Key: </span>
-                          {item.answerText}
-                        </div>
-                      )}
-                    </Link>
+                      <div className="space-y-3">
+                        {item.content && (
+                          <Link
+                            href={buildEditHref(item.id)}
+                            prefetch={true}
+                            className="block font-headline text-base sm:text-lg font-bold text-slate-900 dark:text-foreground leading-snug whitespace-pre-wrap group-hover:text-indigo-600 transition-colors"
+                          >
+                            {item.content}
+                          </Link>
+                        )}
 
-                    {/* Footer Meta */}
-                    <div className="pl-7 md:pl-0">
+                        {Array.isArray(item.options) && item.options.length > 0 && (
+                          <div className="space-y-1.5 pl-3 border-l-2 border-indigo-400/50">
+                            {item.options.map((opt, oIdx) => (
+                              <div
+                                key={oIdx}
+                                className="text-xs sm:text-sm font-body text-slate-700 dark:text-slate-300 leading-relaxed"
+                              >
+                                {opt}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {Array.isArray(item.answers) && item.answers.length > 0 && (
+                          <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-800/40 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-1.5">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block font-headline">
+                              উত্তরসমূহ (Answers):
+                            </span>
+                            <div className="space-y-1.5">
+                              {item.answers.map((ans, aIdx) => (
+                                <div
+                                  key={aIdx}
+                                  className="flex items-start gap-2 px-3 py-1.5 rounded-lg bg-card text-xs font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/50 whitespace-pre-wrap"
+                                >
+                                  {item.answers && item.answers.length > 1 && (
+                                    <span className="font-bold shrink-0">{getAnswerLabel(aIdx)}</span>
+                                  )}
+                                  <span>{ans}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
                       <QuestionCardFooter
                         source={item.source}
                         session={item.session}
@@ -259,32 +280,32 @@ export function PunctuationTable({
                       />
                     </div>
                   </div>
+
+                  <QuestionCardActions
+                    editHref={buildEditHref(item.id)}
+                    onDelete={() => onDelete(item.id, snippet)}
+                    editTitle="যতিচিহ্ন সম্পাদনা করুন"
+                    deleteTitle="যতিচিহ্ন মুছুন"
+                  />
                 </div>
-
-                {/* Actions Column */}
-                <QuestionCardActions
-                  editHref={buildEditHref(item.id)}
-                  onDelete={() => onDelete(item.id, textBody)}
-                  editTitle="Edit Question"
-                  deleteTitle="Delete Question"
-                />
               </div>
-            </div>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+      )}
 
-      {/* Pagination */}
-      <DataTablePagination
-        page={currentPage}
-        limit={itemsPerPage}
-        totalItems={totalItems}
-        onPageChange={onPageChange}
-        onLimitChange={onLimitChange}
-        pageSizeOptions={[10, 20, 50, 100]}
-        entityName="টি প্রশ্ন"
-        isLoading={isLoading}
-      />
+      {!isLoading && !isError && totalItems > 0 && (
+        <DataTablePagination
+          page={currentPage}
+          limit={itemsPerPage}
+          totalItems={totalItems}
+          entityName="টি প্রশ্ন"
+          isLoading={isLoading}
+          onPageChange={onPageChange}
+          onLimitChange={onLimitChange}
+          pageSizeOptions={[10, 20, 50, 100]}
+        />
+      )}
     </div>
   )
 }

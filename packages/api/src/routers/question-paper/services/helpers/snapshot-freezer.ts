@@ -49,6 +49,16 @@ export async function freezeQuestionSnapshots(
       content = await (db as any).rightFormOfVerb.findUnique({ where: { id: pq.rightFormOfVerbId } })
     } else if (pq.changingSentenceId) {
       content = await (db as any).changingSentence.findUnique({ where: { id: pq.changingSentenceId } })
+    } else if (pq.tagQuestionId) {
+      content = await (db as any).tagQuestion.findUnique({ where: { id: pq.tagQuestionId } })
+    } else if (pq.suffixPrefixId) {
+      content = await (db as any).suffixPrefix.findUnique({ where: { id: pq.suffixPrefixId } })
+    } else if (pq.appropriatePrepositionId) {
+      content = await (db as any).appropriatePreposition.findUnique({ where: { id: pq.appropriatePrepositionId } })
+    } else if (pq.connectorId) {
+      content = await (db as any).connector.findUnique({ where: { id: pq.connectorId } })
+    } else if (pq.emailId) {
+      content = await (db as any).email.findUnique({ where: { id: pq.emailId } })
     } else if (pq.fillInTheBlanksWithCluesId) {
       content = await db.fillInTheBlanksWithClues.findUnique({ where: { id: pq.fillInTheBlanksWithCluesId } })
     } else if (pq.substitutionTableId) {

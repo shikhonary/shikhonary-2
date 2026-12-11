@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+﻿import { Suspense } from "react"
 import { EditPartsOfSpeechView } from "../components/edit-parts-of-speech-view"
 
 export function EditPartsOfSpeechPage({ id }: { id?: string } = {}) {

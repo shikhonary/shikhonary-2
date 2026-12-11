@@ -164,3 +164,14 @@ export function useSubjectsForSelection(input?: { academicClassId?: string }) {
     select: (data) => data.academicSubjects ?? [],
   })
 }
+
+export function useBulkToggleThoughtExpansionActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.thoughtExpansion.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.thoughtExpansion.pathFilter())
+    },
+  })
+}

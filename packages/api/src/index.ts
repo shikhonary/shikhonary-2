@@ -264,6 +264,19 @@ export type {
 } from "./routers/letter/letter.schema"
 
 export type {
+  ListEmailsInput,
+  EmailStatsInput,
+  EmailBoardYearsInput,
+  GetEmailInput,
+  CreateEmailInput,
+  UpdateEmailInput,
+  DeleteEmailInput,
+  BulkDeleteEmailsInput,
+  ToggleEmailActiveInput,
+  ImportEmailsInput,
+} from "./routers/email/email.schema"
+
+export type {
   ListApplicationsInput,
   ApplicationStatsInput,
   CreateApplicationInput,
@@ -369,6 +382,39 @@ export type {
 } from "./routers/right-form-of-verb/right-form-of-verb.schema"
 
 export type {
+  ListSuffixPrefixesInput,
+  SuffixPrefixesStatsInput,
+  GetSuffixPrefixInput,
+  CreateSuffixPrefixInput,
+  UpdateSuffixPrefixInput,
+  DeleteSuffixPrefixInput,
+  BulkDeleteSuffixPrefixesInput,
+  ImportSuffixPrefixesInput,
+} from "./routers/suffix-prefix/suffix-prefix.schema"
+
+export type {
+  ListAppropriatePrepositionsInput,
+  AppropriatePrepositionsStatsInput,
+  GetAppropriatePrepositionInput,
+  CreateAppropriatePrepositionInput,
+  UpdateAppropriatePrepositionInput,
+  DeleteAppropriatePrepositionInput,
+  BulkDeleteAppropriatePrepositionsInput,
+  ImportAppropriatePrepositionsInput,
+} from "./routers/appropriate-preposition/appropriate-preposition.schema"
+
+export type {
+  ListConnectorsInput,
+  ConnectorsStatsInput,
+  GetConnectorInput,
+  CreateConnectorInput,
+  UpdateConnectorInput,
+  DeleteConnectorInput,
+  BulkDeleteConnectorsInput,
+  ImportConnectorsInput,
+} from "./routers/connector/connector.schema"
+
+export type {
   ListChangingSentencesInput,
   ChangingSentencesStatsInput,
   GetChangingSentenceInput,
@@ -378,6 +424,17 @@ export type {
   BulkDeleteChangingSentencesInput,
   ImportChangingSentencesInput,
 } from "./routers/changing-sentence/changing-sentence.schema"
+
+export type {
+  ListTagQuestionsInput,
+  TagQuestionsStatsInput,
+  GetTagQuestionInput,
+  CreateTagQuestionInput,
+  UpdateTagQuestionInput,
+  DeleteTagQuestionInput,
+  BulkDeleteTagQuestionsInput,
+  ImportTagQuestionsInput,
+} from "./routers/tag-question/tag-question.schema"
 
 export type {
   ListFillInTheBlanksWithCluesInput,
@@ -433,6 +490,9 @@ export type {
   BulkDeleteShortCompositionInput,
   ImportShortCompositionInput,
 } from "./routers/short-composition/short-composition.schema"
+
+export * from "./routers/poem-question/poem-question.schema"
+export * from "./routers/story-question/story-question.schema"
 
 export type {
   ListPoemsInput,
@@ -861,6 +921,7 @@ export {
 } from "./routers/question-bank/question-bank.service"
 export type { NormalizedQuestionItem } from "./routers/question-bank/question-bank.service"
 
+export * from "./routers/unseen-comprehension/unseen-comprehension.schema"
 export * from "./routers/seen-comprehension/seen-comprehension.schema"
 export * from "./routers/rearrange/rearrange.schema"
 export * from "./routers/content-tracker/content-tracker.schema"

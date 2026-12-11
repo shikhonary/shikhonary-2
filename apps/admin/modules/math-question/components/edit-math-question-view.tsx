@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -64,6 +64,9 @@ interface EditMathQuestionViewProps {
 
 export function EditMathQuestionView({ mathQuestionId }: EditMathQuestionViewProps) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const qs = searchParams?.toString()
+  const listHref = qs ? `/math-questions?${qs}` : "/math-questions"
   const { data: initialData, isLoading, isError } = useMathQuestionById(mathQuestionId)
   const updateMutation = useUpdateMathQuestion()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -222,7 +225,7 @@ export function EditMathQuestionView({ mathQuestionId }: EditMathQuestionViewPro
 
       toast.success("গণিত প্রশ্নটি সফলভাবে হালনাগাদ করা হয়েছে।")
       setTimeout(() => {
-        router.push("/math-questions")
+        router.push(listHref)
       }, 800)
     } catch (err: any) {
       const msg = err.message || "গণিত প্রশ্ন আপডেটে সমস্যা হয়েছে"
@@ -254,7 +257,7 @@ export function EditMathQuestionView({ mathQuestionId }: EditMathQuestionViewPro
           asChild
           className="mt-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-10 px-5 text-sm shadow-xs font-headline"
         >
-          <Link href="/math-questions" prefetch={true}>
+          <Link href={listHref} prefetch={true}>
             তালিকায় ফিরে যান
           </Link>
         </Button>
@@ -280,7 +283,7 @@ export function EditMathQuestionView({ mathQuestionId }: EditMathQuestionViewPro
           variant="outline"
           className="h-10 px-4 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer shadow-xs"
         >
-          <Link href="/math-questions" prefetch={true}>
+          <Link href={listHref} prefetch={true}>
             <ArrowLeft className="w-4 h-4" />
             <span>তালিকায় ফিরে যান</span>
           </Link>
@@ -691,7 +694,7 @@ export function EditMathQuestionView({ mathQuestionId }: EditMathQuestionViewPro
                   disabled={isSubmitting}
                   className="w-full sm:w-auto rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold px-6 h-11 text-sm transition-all active:scale-95 cursor-pointer font-headline"
                 >
-                  <Link href="/math-questions" prefetch={true}>
+                  <Link href={listHref} prefetch={true}>
                     বাতিল
                   </Link>
                 </Button>

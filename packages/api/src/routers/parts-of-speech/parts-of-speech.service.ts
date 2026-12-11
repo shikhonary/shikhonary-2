@@ -263,8 +263,15 @@ export async function getPartsOfSpeechStats(db: PrismaClient, input: PartsOfSpee
     db.partsOfSpeech.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.partsOfSpeech.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.partsOfSpeech.count({ where: { ...where, isActive: true } }),
+    db.partsOfSpeech.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -272,4 +279,19 @@ export async function getPartsOfSpeechStats(db: PrismaClient, input: PartsOfSpee
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkTogglePartsOfSpeechActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.partsOfSpeech.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

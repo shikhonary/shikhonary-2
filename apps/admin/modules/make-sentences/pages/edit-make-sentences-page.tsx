@@ -1,5 +1,7 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { EditMakeSentencesView } from "../components/edit-make-sentences-view"
 
 interface EditMakeSentencesPageProps {
@@ -7,5 +9,8 @@ interface EditMakeSentencesPageProps {
 }
 
 export function EditMakeSentencesPage({ id }: EditMakeSentencesPageProps) {
-  return <EditMakeSentencesView id={id} />
-}
+  return (
+    <Suspense>
+      <EditMakeSentencesView id={id} />
+    </Suspense>
+  )}

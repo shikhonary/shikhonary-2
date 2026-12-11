@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import {
   useMathQuestionsList,
   useMathQuestionStats,
@@ -11,6 +12,7 @@ import {
   useBoardYearsForSelection,
   useDeleteMathQuestion,
   useBulkDeleteMathQuestions,
+  useBulkToggleMathQuestionActive,
 } from "../services/use-math-question"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
@@ -31,12 +33,27 @@ export function MathQuestionListView() {
       subjectId: selectedSubjectId,
       chapterId: selectedChapterId,
       board: selectedBoard,
+      isActive: selectedIsActive,
       sort: selectedSort,
       page: currentPage,
       limit,
     },
     setSearchParams,
   ] = useMathQuestionSearchParams()
+
+  const searchParams = useSearchParams()
+  const bulkToggleActiveMutation = useBulkToggleMathQuestionActive()
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+    } catch (err: any) {
+      toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+    }
+  }
+  const queryString = searchParams?.toString()
+  const buildEditHref = (id: string) =>
+    queryString ? `/math-questions/${id}/edit?${queryString}` : `/math-questions/${id}/edit`
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
 
@@ -127,6 +144,7 @@ export function MathQuestionListView() {
     academicChapterId: selectedChapterId === "All" ? undefined : selectedChapterId,
     source: boardSource,
     year: boardYear,
+    isActive: selectedIsActive === "ACTIVE" ? true : selectedIsActive === "INACTIVE" ? false : undefined,
     sort: selectedSort === "All" ? undefined : selectedSort,
     page: currentPage,
     limit,
@@ -194,12 +212,17 @@ export function MathQuestionListView() {
         selectedBoard={selectedBoard}
         onBoardChange={(board) => setSearchParams({ board, page: 1 })}
         boardYears={boardYears}
+        selectedIsActive={selectedIsActive}
+        onIsActiveChange={(isActive) => setSearchParams({ isActive, page: 1 })}
         selectedSort={selectedSort}
         onSortChange={(sort) => setSearchParams({ sort: sort as MathQuestionSortOption, page: 1 })}
       />
 
       {/* Questions List Cards & Table */}
       <MathQuestionTable
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
+        buildEditHref={buildEditHref}
         items={items as any}
         isLoading={isListLoading}
         isError={isError}

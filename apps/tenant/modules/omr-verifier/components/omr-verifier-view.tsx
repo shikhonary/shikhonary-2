@@ -29,6 +29,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select";
+import {
+  KpiStatsSkeleton,
+  CardGridSkeleton,
+} from "@/components/skeletons/benchmark-skeletons";
 import { CreateOmrSessionDialog } from "./create-omr-session-dialog";
 import { StandaloneOmrPrintDialog } from "./standalone-omr-print-dialog";
 import { OmrScanUploader } from "./omr-scan-uploader";
@@ -331,10 +335,7 @@ export const OmrVerifierView: React.FC = () => {
             চলমান মূল্যায়ন সেশন:
           </span>
           {loadingSessions ? (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="w-4 h-4 animate-spin text-primary" />
-              <span>সেশন লোড হচ্ছে...</span>
-            </div>
+            <div className="h-10 w-full sm:max-w-md rounded-xl bg-slate-100 dark:bg-white/[0.06] animate-pulse" />
           ) : sessions.length === 0 ? (
             <span className="text-xs text-muted-foreground font-body">
               কোনো সেশন নেই — উপরের বাটন থেকে নতুন সেশন তৈরি করুন।
@@ -405,9 +406,9 @@ export const OmrVerifierView: React.FC = () => {
           </Button>
         </div>
       ) : loadingDetail || !activeSession ? (
-        <div className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] shadow-xs p-8 sm:p-12 flex items-center justify-center gap-2.5 text-sm text-muted-foreground font-body">
-          <Loader2 className="w-5 h-5 animate-spin text-primary" />
-          <span>সেশন তথ্য লোড হচ্ছে...</span>
+        <div className="space-y-4">
+          <KpiStatsSkeleton count={4} />
+          <CardGridSkeleton count={3} variant="paper" />
         </div>
       ) : (
         <div className="space-y-5">

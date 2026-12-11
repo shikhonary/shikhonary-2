@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { UserManagementView } from "../components/user-management-view"
 

@@ -104,7 +104,17 @@ const FillInTheBlanksWithoutCluesEditableText = ({
   );
 };
 
-export const FillInTheBlanksWithoutCluesBlock = ({ item }: { item: any }) => {
+export const FillInTheBlanksWithoutCluesBlock = ({
+  item,
+  isContinuation = false,
+  contentOverride,
+  hideAlternatives = false,
+}: {
+  item: any;
+  isContinuation?: boolean;
+  contentOverride?: string;
+  hideAlternatives?: boolean;
+}) => {
   const paperId = useBuilderStore((state) => state.paperId);
   const settings = useBuilderStore((state) => state.settings);
   const data = item.data || {};
@@ -235,10 +245,13 @@ export const FillInTheBlanksWithoutCluesBlock = ({ item }: { item: any }) => {
 
   const [showAddAlternative, setShowAddAlternative] = useState(false);
 
+  const resolvedPassage = contentOverride !== undefined ? contentOverride : data.content;
+
   return (
-    <div className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${item.isFirstFillInTheBlanksWithoutClues ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
+    <div className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${!isContinuation && item.isFirstFillInTheBlanksWithoutClues ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
       {/* Hover Controls */}
-      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md flex overflow-hidden z-10 print:hidden">
+      {!isContinuation && (
+      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden">
         <button
           type="button"
           onClick={() => setShowAddAlternative(true)}
@@ -258,8 +271,9 @@ export const FillInTheBlanksWithoutCluesBlock = ({ item }: { item: any }) => {
           Remove
         </button>
       </div>
+      )}
 
-      {item.isFirstFillInTheBlanksWithoutClues && (
+      {!isContinuation && item.isFirstFillInTheBlanksWithoutClues && (
         <div className="flex justify-between items-start w-full mb-1">
           <div 
             className="font-bold ml-[0px] flex items-baseline gap-2 flex-1" 
@@ -314,11 +328,11 @@ export const FillInTheBlanksWithoutCluesBlock = ({ item }: { item: any }) => {
             >
               {toBengaliDigits(item.masterNumber || 1)}।
             </span>
-            {renderSubQuestionLabel(label)}
+            {!isContinuation && renderSubQuestionLabel(label)}
             
-            <div className="flex-1 w-full min-w-0">
+            <div data-split-body={item.id} className="flex-1 w-full min-w-0">
               <FillInTheBlanksWithoutCluesEditableText 
-                text={data.content || ""}
+                text={resolvedPassage || ""}
                 isMath={data.isMath}
                 itemKey={`${item.id}-question`}
                 defaultStyle={questionStyle}
@@ -328,7 +342,7 @@ export const FillInTheBlanksWithoutCluesBlock = ({ item }: { item: any }) => {
           </div>
 
           {/* Attached Alternatives */}
-          {item.alternatives && item.alternatives.length > 0 && (
+          {!hideAlternatives && item.alternatives && item.alternatives.length > 0 && (
             <AlternativeQuestionRenderer
               paperId={paperId || ""}
               parentQuestionId={item.id}

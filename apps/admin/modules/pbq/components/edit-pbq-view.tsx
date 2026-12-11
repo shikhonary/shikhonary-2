@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { useRouter, useParams } from "next/navigation"
+import { useRouter, useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -14,7 +14,6 @@ import {
   useChaptersForSelection,
   useAcademicClassesForSelection,
 } from "../services/use-pbq"
-import { useQuestionTypesList } from "@/modules/question-type/services/use-question-type"
 import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -54,7 +53,6 @@ const editPbqFormSchema = z.object({
   year: z.string().optional(),
   source: z.string().optional(),
   session: z.string().optional(),
-  questionTypeId: z.string().optional(),
   isActive: z.boolean(),
   marksA: z.string(),
   marksB: z.string(),
@@ -71,6 +69,9 @@ export interface EditPbqViewProps {
 
 export function EditPbqView({ id }: EditPbqViewProps = {}) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const qs = searchParams?.toString()
+  const listHref = qs ? `/pbqs?${qs}` : "/pbqs"
   const params = useParams()
   const pbqId = id || (params?.id as string)
 
@@ -79,8 +80,6 @@ export function EditPbqView({ id }: EditPbqViewProps = {}) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
-  const { data: questionTypesData } = useQuestionTypesList({ limit: 100 })
-  const questionTypes = questionTypesData?.questionTypes ?? []
 
   const initialClassId = useMemo(() => {
     if (!pbqData) return ""
@@ -109,7 +108,6 @@ export function EditPbqView({ id }: EditPbqViewProps = {}) {
       year: (pbqData as any).year !== null && (pbqData as any).year !== undefined ? String((pbqData as any).year) : "",
       source: (pbqData as any).source || DEFAULT_SOURCE,
       session: (pbqData as any).session || ((pbqData as any).year ? String((pbqData as any).year) : ""),
-      questionTypeId: pbqData.questionTypeId || "",
       isActive: Boolean(pbqData.isActive),
       marksA: String((pbqData.marks as any)?.a ?? "2"),
       marksB: String((pbqData.marks as any)?.b ?? "2"),
@@ -143,7 +141,6 @@ export function EditPbqView({ id }: EditPbqViewProps = {}) {
       year: "",
       source: DEFAULT_SOURCE,
       session: String(new Date().getFullYear()),
-      questionTypeId: "",
       isActive: true,
       marksA: "2",
       marksB: "2",
@@ -261,14 +258,13 @@ export function EditPbqView({ id }: EditPbqViewProps = {}) {
         session: data.session?.trim() || null,
         year: parsedYear,
         reference: referenceArray,
-        questionTypeId: data.questionTypeId || null,
         isActive: data.isActive,
         marks: marksObj,
       })
 
       toast.success("অনুচ্ছেদভিত্তিক প্রশ্নটি সফলভাবে হালনাগাদ করা হয়েছে।")
       setTimeout(() => {
-        router.push("/pbqs")
+        router.push(listHref)
       }, 800)
     } catch (err: any) {
       const msg = err.message || "PBQ প্রশ্ন হালনাগাদ করা সম্ভব হয়নি"
@@ -289,7 +285,7 @@ export function EditPbqView({ id }: EditPbqViewProps = {}) {
             অনুরোধকৃত অনুচ্ছেদভিত্তিক প্রশ্নটি মুছে ফেলা হতে পারে বা এর অস্তিত্ব নেই।
           </p>
           <Button asChild className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-headline">
-            <Link href="/pbqs" prefetch={true}>
+            <Link href={listHref} prefetch={true}>
               PBQ তালিকায় ফিরে যান
             </Link>
           </Button>
@@ -316,7 +312,7 @@ export function EditPbqView({ id }: EditPbqViewProps = {}) {
           variant="outline"
           className="h-10 px-4 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer shadow-xs"
         >
-          <Link href="/pbqs" prefetch={true}>
+          <Link href={listHref} prefetch={true}>
             <ArrowLeft className="w-4 h-4" />
             <span>তালিকায় ফিরে যান</span>
           </Link>
@@ -700,37 +696,6 @@ export function EditPbqView({ id }: EditPbqViewProps = {}) {
                   />
                 </div>
 
-                {/* Question Type */}
-                <div className="space-y-2">
-                  <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    প্রশ্নের ধরণ টেমপ্লেট (Question Type)
-                  </Label>
-                  <Controller
-                    name="questionTypeId"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        key={`qt-select-${field.value}-${questionTypes.length}`}
-                        disabled={isSubmitting}
-                        value={field.value || "none"}
-                        onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
-                      >
-                        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] text-foreground text-sm focus:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-11 px-4 justify-between">
-                          <SelectValue placeholder="প্রশ্নের ধরণ..." />
-                        </SelectTrigger>
-                        <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg max-h-64 font-body">
-                          <SelectItem value="none">ডিফল্ট PBQ ধরণ</SelectItem>
-                          {questionTypes.map((t: any) => (
-                            <SelectItem key={t.id} value={t.id}>
-                              {t.nameEn} ({t.label} - {t.mark} নম্বর)
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
-
                 {/* Source */}
                 <div className="space-y-2">
                   <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -830,7 +795,7 @@ export function EditPbqView({ id }: EditPbqViewProps = {}) {
                   disabled={isSubmitting}
                   className="w-full sm:w-auto rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold px-6 h-11 text-sm transition-all active:scale-95 cursor-pointer font-headline"
                 >
-                  <Link href="/pbqs" prefetch={true}>
+                  <Link href={listHref} prefetch={true}>
                     বাতিল
                   </Link>
                 </Button>

@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
@@ -161,16 +161,16 @@ export function RolePermissionsView({ roleId }: RolePermissionsViewProps) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-16 text-on-surface-variant">
+      <div className="flex items-center justify-center p-16 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <span className="ml-3 font-body-md text-sm">Loading role permissions matrix...</span>
+        <span className="ml-3  text-sm">Loading role permissions matrix...</span>
       </div>
     )
   }
 
   if (isError || !data) {
     return (
-      <div className="rounded-2xl border border-error/30 bg-error-container/20 p-8 text-center text-error">
+      <div className="rounded-2xl border border-error/30 bg-error-container/20 p-8 text-center text-destructive">
         <p className="font-semibold">Failed to load permissions matrix.</p>
         <Button asChild variant="outline" className="mt-4">
           <Link href="/roles">Back to Roles</Link>
@@ -195,7 +195,7 @@ export function RolePermissionsView({ roleId }: RolePermissionsViewProps) {
             <span>Back to Roles</span>
           </Link>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="font-headline-md text-2xl sm:text-3xl font-extrabold text-primary">
+            <h1 className="font-headline text-2xl sm:text-3xl font-extrabold text-primary">
               {role.name} — Permissions Matrix
             </h1>
             <Badge variant="outline" className="font-mono text-xs">
@@ -207,7 +207,7 @@ export function RolePermissionsView({ roleId }: RolePermissionsViewProps) {
               </Badge>
             )}
           </div>
-          <p className="text-sm text-on-surface-variant">
+          <p className="text-sm text-muted-foreground">
             {role.description || "Configure module-level Create, Read, Update, Delete, and Manage capabilities."}
           </p>
         </div>
@@ -232,10 +232,10 @@ export function RolePermissionsView({ roleId }: RolePermissionsViewProps) {
         <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6 flex items-start gap-4">
           <Sparkles className="h-6 w-6 text-primary shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-bold text-base text-on-surface">
+            <h3 className="font-bold text-base text-foreground">
               Unrestricted System Super Admin Role
             </h3>
-            <p className="text-sm text-on-surface-variant mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               The <code className="font-mono font-semibold">SUPER_ADMIN</code> role automatically bypasses module restrictions and has full permissions across all existing and future modules.
             </p>
           </div>
@@ -243,14 +243,14 @@ export function RolePermissionsView({ roleId }: RolePermissionsViewProps) {
       ) : (
         <>
           {/* Filter Bar */}
-          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between rounded-2xl border border-border/80 bg-muted/30 p-4">
             <div className="relative flex-1 max-w-md">
               <Search className="h-4 w-4 text-outline absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search modules by name or key..."
-                className="pl-9 h-9 rounded-lg border-outline-variant bg-white text-sm"
+                className="pl-9 h-9 rounded-lg border-border/80 bg-white text-sm"
               />
             </div>
 
@@ -263,7 +263,7 @@ export function RolePermissionsView({ roleId }: RolePermissionsViewProps) {
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     selectedGroup === grp
                       ? "bg-primary text-white"
-                      : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high"
+                      : "bg-muted/40 text-muted-foreground hover:bg-muted"
                   }`}
                 >
                   {grp}
@@ -279,12 +279,12 @@ export function RolePermissionsView({ roleId }: RolePermissionsViewProps) {
               return (
                 <div
                   key={groupName}
-                  className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-xs"
+                  className="overflow-hidden rounded-2xl border border-border/80 bg-muted/30 shadow-xs"
                 >
-                  <div className="flex items-center justify-between bg-surface-container-low px-5 py-3.5 border-b border-outline-variant">
+                  <div className="flex items-center justify-between bg-muted/40 px-5 py-3.5 border-b border-border/80">
                     <div className="flex items-center gap-2">
                       <Shield className="h-4 w-4 text-primary" />
-                      <h2 className="font-headline-md text-sm font-bold uppercase tracking-wider text-on-surface">
+                      <h2 className="font-headline text-sm font-bold uppercase tracking-wider text-foreground">
                         {groupName}
                       </h2>
                       <Badge variant="outline" className="text-[10px]">
@@ -307,7 +307,7 @@ export function RolePermissionsView({ roleId }: RolePermissionsViewProps) {
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-outline-variant/50 bg-surface-container-low/50 text-[11px] uppercase tracking-wider text-outline">
+                      <thead className="border-b border-border/80/50 bg-muted/40/50 text-[11px] uppercase tracking-wider text-outline">
                         <tr>
                           <th className="py-3 px-5 font-semibold">Module</th>
                           <th className="py-3 px-3 text-center font-semibold w-24">Read</th>
@@ -321,16 +321,16 @@ export function RolePermissionsView({ roleId }: RolePermissionsViewProps) {
                         {groupItems.map((row) => (
                           <tr
                             key={row.moduleId}
-                            className="hover:bg-surface-container-low/40 transition-colors"
+                            className="hover:bg-muted/40/40 transition-colors"
                           >
                             <td className="py-3.5 px-5">
                               <div className="flex flex-col">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-semibold text-on-surface">
+                                  <span className="font-semibold text-foreground">
                                     {row.moduleNameEn || row.moduleName}
                                   </span>
                                   {row.moduleNameEn && (
-                                    <span className="text-xs text-on-surface-variant">
+                                    <span className="text-xs text-muted-foreground">
                                       ({row.moduleName})
                                     </span>
                                   )}

@@ -21,6 +21,7 @@ import { SummaryPickerCard } from "./summary-picker-card";
 import { AmplificationPickerCard } from "./amplification-picker-card";
 import { LetterPickerCard } from "./letter-picker-card";
 import { ApplicationPickerCard } from "./application-picker-card";
+import { EmailPickerCard } from "./email-picker-card";
 import { MathQuestionPickerCard } from "./math-question-picker-card";
 import { GrammarQuestionPickerCard } from "./grammar-question-picker-card";
 import { NewsReportPickerCard } from "./news-report-picker-card";
@@ -44,6 +45,10 @@ import { FillInTheBlanksWithCluesPickerCard } from "./fill-in-the-blanks-with-cl
 import { FillInTheBlanksWithoutCluesPickerCard } from "./fill-in-the-blanks-without-clues-picker-card";
 import { SubstitutionTablePickerCard } from "./substitution-table-picker-card";
 import { ChangingSentencePickerCard } from "./changing-sentence-picker-card";
+import { TagQuestionPickerCard } from "./tag-question-picker-card";
+import { SuffixPrefixPickerCard } from "./suffix-prefix-picker-card";
+import { AppropriatePrepositionPickerCard } from "./appropriate-preposition-picker-card";
+import { ConnectorPickerCard } from "./connector-picker-card";
 import { PunctuationPickerCard } from "./punctuation-picker-card";
 import { ShortCompositionPickerCard } from "./short-composition-picker-card";
 import { DescriptiveQuestionPickerCard } from "./descriptive-question-picker-card";
@@ -52,6 +57,9 @@ import { ShuddhoAshuddhoPickerCard } from "./shuddho-ashuddho-picker-card";
 import { DanBamMilkoronPickerCard } from "./dan-bam-milkoron-picker-card";
 import { RearrangePickerCard } from "./rearrange-picker-card";
 import { SeenComprehensionPickerCard } from "./seen-comprehension-picker-card";
+import { UnseenComprehensionPickerCard } from "./unseen-comprehension-picker-card";
+import { PoemQuestionPickerCard } from "./poem-question-picker-card";
+import { StoryQuestionPickerCard } from "./story-question-picker-card";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "০";
@@ -98,10 +106,14 @@ export interface QuestionGridProps {
   excludePaperId: string;
   distributionId?: string;
   selectedIds: string[];
+  pinnedItems?: any[];
   selectedSubQuestionIdsMap?: Record<string, string[]>;
   onToggle: (id: string) => void;
   onToggleSubQuestion?: (passageId: string, subQuestionId: string, allSubIds: string[]) => void;
   onSelectGroup?: (passageId: string, groupSubIds: string[], allSubIds: string[]) => void;
+  onSetSubQuestions?: (passageId: string, nextSubIds: string[]) => void;
+  distMarkDistribution?: any;
+  distTargetMarks?: number | null;
   page?: number;
   limit?: number;
   onPageChange?: (page: number) => void;
@@ -131,10 +143,14 @@ export const QuestionGrid: React.FC<QuestionGridProps> = ({
   excludePaperId,
   distributionId,
   selectedIds,
+  pinnedItems = [],
   selectedSubQuestionIdsMap,
   onToggle,
   onToggleSubQuestion,
   onSelectGroup,
+  onSetSubQuestions,
+  distMarkDistribution,
+  distTargetMarks,
   page = 1,
   limit = 20,
   onPageChange,
@@ -167,12 +183,20 @@ export const QuestionGrid: React.FC<QuestionGridProps> = ({
   });
 
   const rawQuestions = result?.items || [];
-  const questions =
+  const filteredQuestions =
     onlyBookmarked && bookmarkedIds
       ? rawQuestions.filter((q: any) => bookmarkedIds.includes(q.id))
       : rawQuestions;
+  const pinnedSet = React.useMemo(
+    () => new Set(pinnedItems.map((q: any) => q.id)),
+    [pinnedItems],
+  );
+  const questions = React.useMemo(() => {
+    if (pinnedItems.length === 0) return filteredQuestions;
+    return [...pinnedItems, ...filteredQuestions.filter((q: any) => !pinnedSet.has(q.id))];
+  }, [pinnedItems, pinnedSet, filteredQuestions]);
 
-  const totalItems = onlyBookmarked ? questions.length : result?.totalItems || 0;
+  const totalItems = onlyBookmarked ? filteredQuestions.length : result?.totalItems || 0;
   const totalPages = onlyBookmarked
     ? Math.max(1, Math.ceil(totalItems / limit))
     : result?.totalPages || 1;
@@ -484,6 +508,16 @@ export const QuestionGrid: React.FC<QuestionGridProps> = ({
         return <RightFormOfVerbPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle}  index={globalIndex} />;
       case "CHANGING_SENTENCES":
         return <ChangingSentencePickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle}  index={globalIndex} />;
+      case "TAG_QUESTION":
+        return <TagQuestionPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
+      case "SUFFIX_PREFIX":
+        return <SuffixPrefixPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
+      case "APPROPRIATE_PREPOSITION":
+        return <AppropriatePrepositionPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
+      case "CONNECTOR":
+        return <ConnectorPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
+      case "EMAIL":
+        return <EmailPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
       case "FILL_IN_THE_BLANKS_WITH_CLUES":
         return <FillInTheBlanksWithCluesPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle}  index={globalIndex} />;
       case "FILL_IN_THE_BLANKS_WITHOUT_CLUES":
@@ -545,8 +579,31 @@ export const QuestionGrid: React.FC<QuestionGridProps> = ({
             onToggle={onToggle}
             onToggleSubQuestion={onToggleSubQuestion}
             onSelectGroup={onSelectGroup}
+            onSetSubQuestions={onSetSubQuestions}
+            distMarkDistribution={distMarkDistribution}
+            distTargetMarks={distTargetMarks}
            index={globalIndex} />
         );
+      case "UNSEEN_COMPREHENSION":
+        return (
+          <UnseenComprehensionPickerCard
+            key={q.id}
+            question={q}
+            isSelected={isSelected}
+            selectedSubQuestionIds={selectedSubQuestionIdsMap?.[q.id]}
+            onToggle={onToggle}
+            onToggleSubQuestion={onToggleSubQuestion}
+            onSelectGroup={onSelectGroup}
+            onSetSubQuestions={onSetSubQuestions}
+            distMarkDistribution={distMarkDistribution}
+            distTargetMarks={distTargetMarks}
+            index={globalIndex}
+          />
+        );
+      case "POEM_QUESTION":
+        return <PoemQuestionPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
+      case "STORY_QUESTION":
+        return <StoryQuestionPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
       case "CS":
         return <CsPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle}  index={globalIndex} />;
       case "SA":
@@ -597,15 +654,25 @@ export const QuestionGrid: React.FC<QuestionGridProps> = ({
         }}
       >
         <ProtectedQuestionSurface showWatermark={false}>
+          {pinnedItems.length > 0 && (
+            <div className="mb-3 px-3.5 py-2 rounded-xl bg-primary/8 border border-primary/20 text-xs font-medium text-primary flex items-center justify-between gap-2 font-body">
+              <span className="flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  সব পেজ মিলিয়ে র‍্যান্ডমভাবে নির্বাচিত <strong className="font-headline font-bold">{toBengaliDigits(pinnedItems.length)}টি</strong> প্রশ্ন উপরে দেখানো হয়েছে
+                </span>
+              </span>
+            </div>
+          )}
           <div
             className={`grid gap-4 ${
-              category === "CQ" || category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2"
+              category === "CQ" || category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2" || category === "UNSEEN_COMPREHENSION"
                 ? "grid-cols-1 md:grid-cols-2"
                 : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
             }`}
           >
             {questions.map((q: any, idx: number) => {
-              const globalIndex = (page - 1) * limit + idx + 1;
+              const globalIndex = pinnedSet.has(q.id) ? idx + 1 : (page - 1) * limit + idx + 1;
               return renderCard(q, globalIndex);
             })}
           </div>

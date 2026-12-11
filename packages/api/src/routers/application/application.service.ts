@@ -634,3 +634,18 @@ export async function assignApplicationReport(
     assignee,
   }
 }
+
+export async function bulkToggleApplicationActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.application.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

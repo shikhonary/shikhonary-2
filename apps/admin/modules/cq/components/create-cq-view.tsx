@@ -13,7 +13,6 @@ import {
   useChaptersForSelection,
   useAcademicClassesForSelection,
 } from "../services/use-cq"
-import { useQuestionTypesList } from "@/modules/question-type/services/use-question-type"
 import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -77,7 +76,6 @@ const createCqFormSchema = z.object({
   year: z.string().optional(),
   source: z.string().optional(),
   session: z.string().optional(),
-  questionTypeId: z.string().optional(),
   isActive: z.boolean(),
   marksA: z.string(),
   marksB: z.string(),
@@ -93,8 +91,6 @@ export function CreateCqView() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
-  const { data: questionTypesData } = useQuestionTypesList({ limit: 100 })
-  const questionTypes = questionTypesData?.questionTypes ?? []
 
   const {
     register,
@@ -127,7 +123,6 @@ export function CreateCqView() {
       year: "",
       source: DEFAULT_SOURCE,
       session: String(new Date().getFullYear()),
-      questionTypeId: "",
       isActive: true,
       marksA: "1",
       marksB: "2",
@@ -222,7 +217,6 @@ export function CreateCqView() {
         source: data.source?.trim() || DEFAULT_SOURCE,
         session: data.session?.trim() || null,
         reference: referenceArray,
-        questionTypeId: data.questionTypeId || null,
         isActive: data.isActive,
         marks: marksObj,
         answer: {
@@ -702,37 +696,6 @@ export function CreateCqView() {
                   {errors.difficulty && (
                     <p className="text-xs text-rose-500 font-medium">{errors.difficulty.message}</p>
                   )}
-                </div>
-
-                {/* Question Type Template */}
-                <div className="space-y-2">
-                  <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    প্রশ্ন কাঠামো টেমপ্লেট (ঐচ্ছিক)
-                  </Label>
-                  <Controller
-                    name="questionTypeId"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        key={`type-select-${field.value}`}
-                        disabled={isSubmitting}
-                        value={field.value || "none"}
-                        onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
-                      >
-                        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] text-foreground text-sm focus:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-11 px-4 justify-between">
-                          <SelectValue placeholder="টেমপ্লেট নির্বাচন করুন..." />
-                        </SelectTrigger>
-                        <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg max-h-64 font-body">
-                          <SelectItem value="none">কোনোটি নয় (None)</SelectItem>
-                          {questionTypes.map((t: any) => (
-                            <SelectItem key={t.id} value={t.id}>
-                              {t.nameEn} ({t.label} - {t.mark} নম্বর)
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
                 </div>
 
                 {/* Source */}

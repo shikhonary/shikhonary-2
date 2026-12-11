@@ -21,6 +21,7 @@ import {
 import { Button } from "@workspace/ui/components/button"
 import { toast } from "@workspace/ui/components/sonner"
 import { cn } from "@workspace/ui/lib/utils"
+import { CardGridSkeleton } from "@/components/skeletons/benchmark-skeletons"
 import { useAvailableQuestions } from "@/modules/question-paper/services/use-question-paper"
 import { useMySubscription } from "@/modules/subscription-plan/services/use-subscription"
 import { useBookmarkedQuestionsStore } from "@/modules/question-bank/store/use-bookmarked-questions-store"
@@ -67,6 +68,11 @@ import { FillInTheBlanksWithCluesPickerCard } from "@/modules/question-paper-bui
 import { FillInTheBlanksWithoutCluesPickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/fill-in-the-blanks-without-clues-picker-card"
 import { SubstitutionTablePickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/substitution-table-picker-card"
 import { ChangingSentencePickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/changing-sentence-picker-card"
+import { TagQuestionPickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/tag-question-picker-card"
+import { SuffixPrefixPickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/suffix-prefix-picker-card"
+import { AppropriatePrepositionPickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/appropriate-preposition-picker-card"
+import { ConnectorPickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/connector-picker-card"
+import { EmailPickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/email-picker-card"
 import { PunctuationPickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/punctuation-picker-card"
 import { ShortCompositionPickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/short-composition-picker-card"
 import { DescriptiveQuestionPickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/descriptive-question-picker-card"
@@ -264,6 +270,16 @@ export const SubjectExplorerGrid: React.FC<SubjectExplorerGridProps> = ({
         return <SubstitutionTablePickerCard {...cardProps} />
       case "CHANGING_SENTENCES":
         return <ChangingSentencePickerCard {...cardProps} />
+      case "TAG_QUESTION":
+        return <TagQuestionPickerCard {...cardProps} />
+      case "SUFFIX_PREFIX":
+        return <SuffixPrefixPickerCard {...cardProps} />
+      case "APPROPRIATE_PREPOSITION":
+        return <AppropriatePrepositionPickerCard {...cardProps} />
+      case "CONNECTOR":
+        return <ConnectorPickerCard {...cardProps} />
+      case "EMAIL":
+        return <EmailPickerCard {...cardProps} />
       case "PUNCTUATION":
         return <PunctuationPickerCard {...cardProps} />
       case "SHORT_COMPOSITION":
@@ -341,31 +357,7 @@ export const SubjectExplorerGrid: React.FC<SubjectExplorerGridProps> = ({
 
   // Exact Layout Skeleton
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div
-              key={i}
-              className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-5 shadow-xs space-y-4 animate-pulse flex flex-col justify-between h-72 select-none"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="h-5 w-24 bg-slate-200/80 dark:bg-white/10 rounded-md" />
-                  <div className="h-5 w-14 bg-slate-100 dark:bg-white/[0.06] rounded-full" />
-                </div>
-                <div className="h-4 w-full bg-slate-100 dark:bg-white/[0.06] rounded" />
-                <div className="h-4 w-3/4 bg-slate-100 dark:bg-white/[0.06] rounded" />
-              </div>
-              <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/[0.04]">
-                <div className="h-8 w-full bg-slate-100/70 dark:bg-white/[0.03] rounded-lg" />
-                <div className="h-8 w-full bg-slate-100/70 dark:bg-white/[0.03] rounded-lg" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    )
+    return <CardGridSkeleton count={6} variant="question" />
   }
 
   if (questions.length === 0) {

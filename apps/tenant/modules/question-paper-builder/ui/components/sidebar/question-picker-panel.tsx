@@ -8,10 +8,11 @@ import { Button } from "@workspace/ui/components/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import { Search, Loader2, Plus, CheckCircle2, ArrowRight, ExternalLink, Shuffle, Lock } from "lucide-react";
 import { useBuilderStore } from "../../../store/use-builder-store";
-import { 
-  useQuestionPaperById, 
+import {
+  useQuestionPaperById,
   useQuestionPaperDistributionStatuses,
   useAvailableQuestions,
+  useRandomAvailableQuestions,
   useBulkAssignQuestions
 } from "@/modules/question-paper/services/use-question-paper";
 import { RenderMath } from "@workspace/ui/components/render-math";
@@ -139,6 +140,7 @@ export const QuestionPickerPanel: React.FC = () => {
     ? allSubSections[currentSubIndex + 1] 
     : (currentSubIndex === -1 && allSubSections.length > 0 ? allSubSections[0] : null);
 
+  const { mutateAsync: fetchRandomQuestions, isPending: isRandomSelecting } = useRandomAvailableQuestions();
   const { mutateAsync: assignQuestion, isPending: isAssigning } = useBulkAssignQuestions();
 
   const handleQuickAssign = async (questionId: string) => {
@@ -235,6 +237,16 @@ export const QuestionPickerPanel: React.FC = () => {
         await assignQuestion({ ...payloadBase, rightFormOfVerbIds: [questionId] });
       } else if (category === "CHANGING_SENTENCES") {
         await assignQuestion({ ...payloadBase, changingSentenceIds: [questionId] });
+      } else if (category === "TAG_QUESTION") {
+        await assignQuestion({ ...payloadBase, tagQuestionIds: [questionId] });
+      } else if (category === "SUFFIX_PREFIX") {
+        await assignQuestion({ ...payloadBase, suffixPrefixIds: [questionId] });
+      } else if (category === "APPROPRIATE_PREPOSITION") {
+        await assignQuestion({ ...payloadBase, appropriatePrepositionIds: [questionId] });
+      } else if (category === "CONNECTOR") {
+        await assignQuestion({ ...payloadBase, connectorIds: [questionId] });
+      } else if (category === "EMAIL") {
+        await assignQuestion({ ...payloadBase, emailIds: [questionId] });
       } else if (category === "FILL_IN_THE_BLANKS_WITH_CLUES") {
         await assignQuestion({ ...payloadBase, fillInTheBlanksWithCluesIds: [questionId] });
       } else if (category === "FILL_IN_THE_BLANKS_WITHOUT_CLUES") {
@@ -243,6 +255,12 @@ export const QuestionPickerPanel: React.FC = () => {
         await assignQuestion({ ...payloadBase, substitutionTableIds: [questionId] });
       } else if (category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2") {
         await assignQuestion({ ...payloadBase, seenComprehensionIds: [questionId] });
+      } else if (category === "UNSEEN_COMPREHENSION") {
+        await assignQuestion({ ...payloadBase, unseenComprehensionIds: [questionId] });
+      } else if (category === "POEM_QUESTION") {
+        await assignQuestion({ ...payloadBase, poemQuestionIds: [questionId] });
+      } else if (category === "STORY_QUESTION") {
+        await assignQuestion({ ...payloadBase, storyQuestionIds: [questionId] });
       } else {
         await assignQuestion({ ...payloadBase, mcqIds: [questionId] });
       }
@@ -268,7 +286,9 @@ export const QuestionPickerPanel: React.FC = () => {
       };
       await assignQuestion({
         ...payloadBase,
-        seenComprehensionItems: [{ id: questionId, selectedSubQuestionIds: groupSubIds }],
+        ...(category === "UNSEEN_COMPREHENSION"
+          ? { unseenComprehensionItems: [{ id: questionId, selectedSubQuestionIds: groupSubIds }] }
+          : { seenComprehensionItems: [{ id: questionId, selectedSubQuestionIds: groupSubIds }] }),
       });
       toast.success("উপ-প্রশ্নগুলো সফলভাবে যোগ করা হয়েছে");
     } catch (err: any) {
@@ -279,14 +299,48 @@ export const QuestionPickerPanel: React.FC = () => {
   const questions = availableData?.items || [];
 
   const handleRandomQuickAssign = async () => {
-    const unassigned = questions.filter((q: any) => !q.isAssigned);
-    if (unassigned.length === 0) {
-      toast.error("যোগ করার মতো কোনো নতুন প্রশ্ন পাওয়া যায়নি");
+    if (isPublished) {
+      toast.error("পাবলিশড প্রশ্নপত্রে নতুন প্রশ্ন যোগ করা যাবে না।");
       return;
     }
-    const randomIndex = Math.floor(Math.random() * unassigned.length);
-    const randomQuestion = unassigned[randomIndex];
-    await handleQuickAssign(randomQuestion.id);
+    if (!paperId || !activeDistId || !activeDist?.subjectId || isRandomSelecting || isAssigning) return;
+
+    try {
+      const res: any = await fetchRandomQuestions({
+        subjectId: activeDist.subjectId,
+        questionTypeId: activeDist.questionTypeId,
+        category,
+        search: search.trim() || undefined,
+        excludePaperId: paperId,
+        distributionId: activeDistId,
+        count: 1,
+      });
+
+      const randomQuestion = res?.items?.[0];
+      if (!randomQuestion) {
+        toast.error("যোগ করার মতো কোনো নতুন প্রশ্ন পাওয়া যায়নি");
+        return;
+      }
+
+      if (category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2" || category === "UNSEEN_COMPREHENSION") {
+        const subQuestions = Array.isArray(randomQuestion.questions) ? randomQuestion.questions : [];
+        const assignedSet = new Set<string>(
+          Array.isArray(randomQuestion.assignedSubQuestionIds) ? randomQuestion.assignedSubQuestionIds : []
+        );
+        const unselectedSubIds = subQuestions
+          .filter((sq: any) => !assignedSet.has(sq.id))
+          .map((sq: any) => sq.id);
+        const subIds = unselectedSubIds.length > 0 ? unselectedSubIds : subQuestions.map((sq: any) => sq.id);
+        if (subIds.length > 0) {
+          await handleQuickAssignGroup(randomQuestion.id, subIds);
+          return;
+        }
+      }
+
+      await handleQuickAssign(randomQuestion.id);
+    } catch (err: any) {
+      toast.error(err?.message || "র‍্যান্ডম প্রশ্ন যোগ করা যায়নি");
+    }
   };
 
   return (
@@ -305,11 +359,15 @@ export const QuestionPickerPanel: React.FC = () => {
             <button
               type="button"
               onClick={handleRandomQuickAssign}
-              disabled={isAssigning || questionsLoading || isPublished}
+              disabled={isAssigning || isRandomSelecting || isPublished || !activeDist?.subjectId}
               className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
-              title="র‍্যান্ডমভাবে একটি প্রশ্ন যোগ করুন"
+              title="সব প্রশ্ন থেকে র‍্যান্ডমভাবে একটি প্রশ্ন যোগ করুন"
             >
-              <Shuffle className="w-3 h-3" />
+              {isRandomSelecting ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : (
+                <Shuffle className="w-3 h-3" />
+              )}
               <span>র‍্যান্ডম যোগ</span>
             </button>
             {paperId && activeDistId && (
@@ -438,7 +496,7 @@ export const QuestionPickerPanel: React.FC = () => {
                 subjectName: activeDist?.subjectName,
                 questionTypeLabel: activeDist?.questionTypeLabel,
                 content: q.rawText || q.content || q.statement || q.question || (Array.isArray(q.leftColumn) ? q.leftColumn.join(" ") : ""),
-              }) || category === "NUMBER_IN_WORDS" || category === "PARTS_OF_SPEECH" || category === "RIGHT_FORM_OF_VERBS" || category === "CHANGING_SENTENCES";
+              }) || category === "NUMBER_IN_WORDS" || category === "PARTS_OF_SPEECH" || category === "RIGHT_FORM_OF_VERBS" || category === "CHANGING_SENTENCES" || category === "TAG_QUESTION" || category === "SUFFIX_PREFIX" || category === "APPROPRIATE_PREPOSITION" || category === "CONNECTOR" || category === "EMAIL";
 
               return (
                 <div
@@ -509,7 +567,7 @@ export const QuestionPickerPanel: React.FC = () => {
                   )}
 
                   <div className="font-body text-on-surface line-clamp-3 leading-relaxed mb-2">
-                    {category === "CHANGING_SENTENCES" ? (
+                    {category === "CHANGING_SENTENCES" || category === "TAG_QUESTION" || category === "SUFFIX_PREFIX" || category === "APPROPRIATE_PREPOSITION" || category === "CONNECTOR" ? (
                       <RenderMath text={q.content || (Array.isArray(q.options) && q.options.length > 0 ? q.options.join("\n") : "")} />
                     ) : category === "POD_NIRNOY" ? (
                       <div className="flex flex-col gap-1">
@@ -524,7 +582,7 @@ export const QuestionPickerPanel: React.FC = () => {
                       </div>
                     ) : category === "PUNCTUATION" ? (
                       <div className="flex flex-col gap-1">
-                        <RenderMath text={q.rawText || q.content || q.prompt || ""} />
+                        <RenderMath text={q.content || q.rawText || q.prompt || (Array.isArray(q.options) && q.options.length > 0 ? q.options.join("\n") : "")} />
                         {(q.answerText || q.answer) && (
                           <span className="text-[11px] text-muted-foreground">
                             {isCurrentEnglish ? "Ans:" : "উত্তর:"} <RenderMath text={q.answerText || q.answer} />
@@ -541,7 +599,7 @@ export const QuestionPickerPanel: React.FC = () => {
                       <RenderMath text={q.questionA || q.context || "সৃজনশীল প্রশ্ন"} />
                     ) : category === "PBQ" ? (
                       <RenderMath text={q.context || q.questionA || "অনুচ্ছেদভিত্তিক প্রশ্ন"} />
-                    ) : category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2" ? (
+                    ) : category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2" || category === "UNSEEN_COMPREHENSION" ? (
                       <div className="flex flex-col gap-1.5">
                         {q.title && <div className="font-bold text-primary">{q.title}</div>}
                         <div className="line-clamp-3 text-muted-foreground"><RenderMath text={q.passage || ""} /></div>

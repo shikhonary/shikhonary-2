@@ -11,6 +11,7 @@ export const listPbqsSchema = paginationSchema.extend({
   session: z.string().optional(),
   year: z.union([z.number(), z.string()]).optional(),
   difficulty: z.string().optional(),
+  isActive: z.union([z.boolean(), z.string()]).optional(),
   sort: z.string().optional(),
   page: z.number().int().min(1).optional(),
   query: z.string().optional(),

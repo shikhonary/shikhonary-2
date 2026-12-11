@@ -122,3 +122,14 @@ export function useSubjectsForSelection(input?: { academicClassId?: string }) {
     select: (data) => data.academicSubjects ?? [],
   })
 }
+
+export function useBulkToggleSubstitutionTableActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.substitutionTable.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.substitutionTable.pathFilter())
+    },
+  })
+}

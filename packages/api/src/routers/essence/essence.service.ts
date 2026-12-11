@@ -631,3 +631,18 @@ export async function assignEssenceReport(
     assignee,
   }
 }
+
+export async function bulkToggleEssenceActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.essence.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

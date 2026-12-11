@@ -642,3 +642,18 @@ export async function assignNewsReportReport(
     assignee,
   }
 }
+
+export async function bulkToggleNewsReportActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.newsReport.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

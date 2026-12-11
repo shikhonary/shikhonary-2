@@ -1,25 +1,19 @@
-"use client"
+﻿"use client"
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { useForm, Controller } from "react-hook-form"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
+import { ArrowLeft, Save, Sparkles, AlertCircle } from "lucide-react"
 import { toast } from "@workspace/ui/components/sonner"
-import {
-  useRightFormOfVerbById,
-  useUpdateRightFormOfVerb,
-  useSubjectsForSelection,
-  useChaptersForSelection,
-  useAcademicClassesForSelection,
-} from "../services/use-right-form-of-verb"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
+import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { Sparkles } from "lucide-react"
+import { Label } from "@workspace/ui/components/label"
+import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import {
   Select,
   SelectContent,
@@ -27,70 +21,87 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
+import { PageHeader } from "@/components/shared/page-header"
+import {
+  useRightFormOfVerbById,
+  useUpdateRightFormOfVerb,
+  useAcademicClassesForSelection,
+  useSubjectsForSelection,
+  useChaptersForSelection,
+} from "../services/use-right-form-of-verb"
+import {
+  rightFormOfVerbFormSchema,
+  type RightFormOfVerbFormData,
+  RightFormOfVerbPreview,
+  RightFormOfVerbWordsSection,
+  RightFormOfVerbAnswersSection,
+} from "./right-form-of-verb-form-parts"
 
-const editRightFormOfVerbFormSchema = z.object({
-  classId: z.string().min(1, "Please select an academic class"),
-  subjectId: z.string().min(1, "Please select a subject"),
-  chapterId: z.string().optional(),
-  content: z.string().min(1, "Question text/passage is required"),
-  referenceText: z.string().optional(),
-  difficulty: z.nativeEnum(QUESTION_DIFFICULTY),
-  popularityCount: z.string().refine((val) => !isNaN(Number(val)), {
-    message: "Popularity count must be a number",
-  }),
-})
-
-type EditRightFormOfVerbFormData = z.infer<typeof editRightFormOfVerbFormSchema>
-
-function ContentPreview({ text }: { text: string }) {
-  if (!text?.trim()) {
-    return <span className="text-outline italic text-xs">Type in the editor above to preview formatted text...</span>
-  }
-
-  const parts = text.split(/(\([a-zA-Z\s\/]+\))/g)
-
-  return (
-    <div className="leading-relaxed text-sm text-on-surface">
-      {parts.map((part, index) => {
-        if (/^\([a-zA-Z\s\/]+\)$/.test(part)) {
-          return (
-            <span
-              key={index}
-              className="inline-block px-1.5 py-0.5 mx-0.5 rounded font-bold font-mono text-xs bg-amber-500/10 text-amber-900 border border-amber-500/20"
-            >
-              {part}
-            </span>
-          )
-        }
-        return <span key={index}>{part}</span>
-      })}
-    </div>
-  )
+const difficultyLabels: Record<string, string> = {
+  EASY: "সহজ (Easy)",
+  MEDIUM: "মাঝারি (Medium)",
+  HARD: "কঠিন (Hard)",
 }
 
-interface EditRightFormOfVerbViewProps {
-  id: string
-}
-
-export function EditRightFormOfVerbView({ id }: EditRightFormOfVerbViewProps) {
+export function EditRightFormOfVerbView({ id }: { id: string }) {
   const router = useRouter()
-  const { data: item, isLoading, isError } = useRightFormOfVerbById(id)
-  const updateMutation = useUpdateRightFormOfVerb()
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const searchParams = useSearchParams()
+  const qs = searchParams.toString()
+  const listHref = qs ? `/right-form-of-verbs?${qs}` : "/right-form-of-verbs"
 
-  const { data: academicClasses = [] } = useAcademicClassesForSelection()
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [wordsList, setWordsList] = useState<string[]>([])
+  const [answersList, setAnswersList] = useState<string[]>([])
+  const [arraysInitialized, setArraysInitialized] = useState(false)
+  const { data: item, isLoading: isItemLoading, isError: isItemError } = useRightFormOfVerbById(id)
+  const updateMutation = useUpdateRightFormOfVerb()
+
+  useEffect(() => {
+    if (item && !arraysInitialized) {
+      const itm = item as any
+      setWordsList(Array.isArray(itm.words) ? itm.words : [])
+      setAnswersList(Array.isArray(itm.answers) ? itm.answers : [])
+      setArraysInitialized(true)
+    }
+  }, [item, arraysInitialized])
+
+  const initialClassId =
+    item?.subject?.classSubjects?.[0]?.classId ||
+    (item as any)?.subject?.academicClassId ||
+    (item as any)?.academicChapter?.academicClassId ||
+    ""
+
+  const formValues = useMemo<RightFormOfVerbFormData | undefined>(() => {
+    if (!item) return undefined
+
+    const itemAny = item as any
+    const rawDifficulty = item.difficulty as string
+    const validDifficulty =
+      rawDifficulty === QUESTION_DIFFICULTY.EASY ||
+      rawDifficulty === QUESTION_DIFFICULTY.MEDIUM ||
+      rawDifficulty === QUESTION_DIFFICULTY.HARD
+        ? rawDifficulty
+        : QUESTION_DIFFICULTY.MEDIUM
+
+    return {
+      classId: initialClassId,
+      subjectId: item.subjectId || "",
+      chapterId: item.academicChapterId || itemAny.chapterId || "",
+      content: item.content || "",
+      referenceText: Array.isArray(item.reference) ? item.reference.join(", ") : "",
+      difficulty: validDifficulty,
+      popularityCount: String(item.popularityCount ?? 0),
+    }
+  }, [item, initialClassId])
 
   const {
     register,
     handleSubmit,
-    control,
     watch,
     setValue,
-    reset,
     formState: { errors, isSubmitting: isFormSubmitting },
-  } = useForm<EditRightFormOfVerbFormData>({
-    resolver: zodResolver(editRightFormOfVerbFormSchema),
+  } = useForm<RightFormOfVerbFormData>({
+    resolver: zodResolver(rightFormOfVerbFormSchema),
     defaultValues: {
       classId: "",
       subjectId: "",
@@ -100,40 +111,62 @@ export function EditRightFormOfVerbView({ id }: EditRightFormOfVerbViewProps) {
       difficulty: QUESTION_DIFFICULTY.MEDIUM,
       popularityCount: "0",
     },
+    values: formValues,
+    resetOptions: { keepDirtyValues: true },
   })
-
-  // Prepopulate form when data loads
-  useEffect(() => {
-    if (item) {
-      const classId = item.subject?.classSubjects?.[0]?.classId || ""
-      reset({
-        classId,
-        subjectId: item.subjectId,
-        chapterId: item.academicChapterId || "",
-        content: item.content,
-        referenceText: (item.reference || []).join(", "),
-        difficulty: (item.difficulty as any) || QUESTION_DIFFICULTY.MEDIUM,
-        popularityCount: String(item.popularityCount || 0),
-      })
-    }
-  }, [item, reset])
 
   const selectedClassId = watch("classId")
   const selectedSubjectId = watch("subjectId")
+  const selectedChapterId = watch("chapterId")
+  const selectedDifficulty = watch("difficulty")
   const contentValue = watch("content")
 
-  const { data: subjects = [] } = useSubjectsForSelection({
-    academicClassId: selectedClassId,
-  })
+  const activeClassId = selectedClassId || formValues?.classId || ""
+  const activeSubjectId = selectedSubjectId || formValues?.subjectId || ""
 
-  const { data: chapters = [] } = useChaptersForSelection({
-    subjectId: selectedSubjectId,
-  })
+  const { data: classesData } = useAcademicClassesForSelection()
+  const { data: subjectsData } = useSubjectsForSelection(
+    activeClassId ? { academicClassId: activeClassId } : undefined
+  )
+  const { data: chaptersData } = useChaptersForSelection(
+    activeSubjectId ? { subjectId: activeSubjectId } : undefined
+  )
 
-  const onSubmit = async (data: EditRightFormOfVerbFormData) => {
+  const combinedClasses = useMemo(() => {
+    const list = Array.isArray(classesData) ? [...classesData] : []
+    const itemCls = (item as any)?.subject?.academicClass
+    if (activeClassId && itemCls && !list.some((c: any) => c.id === activeClassId)) {
+      list.unshift(itemCls)
+    }
+    return list
+  }, [classesData, activeClassId, item])
+
+  const combinedSubjects = useMemo(() => {
+    const list = Array.isArray(subjectsData) ? [...subjectsData] : []
+    const itemSub = item?.subject
+    if (activeSubjectId && itemSub && !list.some((s: any) => s.id === activeSubjectId)) {
+      list.unshift(itemSub as any)
+    }
+    return list
+  }, [subjectsData, activeSubjectId, item])
+
+  const combinedChapters = useMemo(() => {
+    const list = Array.isArray(chaptersData) ? [...chaptersData] : []
+    const activeChapterId = selectedChapterId || formValues?.chapterId || ""
+    const itemCh = item?.academicChapter || (item as any)?.chapter
+    if (activeChapterId && itemCh && !list.some((ch: any) => ch.id === activeChapterId)) {
+      list.unshift(itemCh as any)
+    }
+    return list
+  }, [chaptersData, selectedChapterId, formValues?.chapterId, item])
+
+  const isSubmitting = updateMutation.isPending || isFormSubmitting
+
+  const onSubmit = async (data: RightFormOfVerbFormData) => {
+    setErrorMessage(null)
+
     try {
-      setErrorMessage(null)
-      const references = data.referenceText
+      const referenceArray = data.referenceText
         ? data.referenceText
             .split(",")
             .map((r) => r.trim())
@@ -142,240 +175,244 @@ export function EditRightFormOfVerbView({ id }: EditRightFormOfVerbViewProps) {
 
       await updateMutation.mutateAsync({
         id,
-        content: data.content,
-        reference: references,
+        content: data.content.trim(),
+        words: wordsList.map((w) => w.trim()).filter(Boolean),
+        answers: answersList.map((a) => a.trim()).filter(Boolean),
+        reference: referenceArray,
         difficulty: data.difficulty,
         popularityCount: Number(data.popularityCount) || 0,
         subjectId: data.subjectId,
         chapterId: data.chapterId && data.chapterId !== "none" ? data.chapterId : null,
       })
 
-      toast.success("Right Form of Verbs question updated successfully")
-      router.push("/right-form-of-verbs")
+      toast.success("Right Form of Verbs প্রশ্ন সফলভাবে আপডেট করা হয়েছে।")
+      router.push(listHref)
     } catch (err: any) {
-      setErrorMessage(err.message || "Failed to update question. Please check the form and try again.")
+      const msg = err?.message || "প্রশ্ন আপডেট করতে সমস্যা হয়েছে।"
+      setErrorMessage(msg)
+      toast.error(msg)
     }
   }
 
-  if (isLoading) {
+  if (isItemLoading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 text-center text-xs text-outline">
-        Loading question details...
+      <div className="space-y-6">
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-44 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     )
   }
 
-  if (isError || !item) {
+  if (isItemError || !item) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 text-center text-xs text-error">
-        Failed to load question with ID {id}.
+      <div className="bg-destructive/5 border border-destructive/20 rounded-2xl p-10 text-center space-y-4">
+        <AlertCircle className="size-10 text-destructive mx-auto" />
+        <h3 className="text-lg font-bold text-destructive">প্রশ্নটি খুঁজে পাওয়া যায়নি</h3>
+        <Button asChild variant="outline">
+          <Link href={listHref}>তালিকায় ফিরে যান</Link>
+        </Button>
       </div>
     )
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-        <div>
-          <h2 className="font-headline-md text-2xl font-extrabold text-primary sm:text-3xl">
-            Edit Right Form of Verbs Question
-          </h2>
-          <p className="font-body-md text-xs text-on-surface-variant sm:text-sm">
-            Update passage content, base verbs in brackets, references, and associations.
-          </p>
-        </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/right-form-of-verbs">Back to List</Link>
+    <div className="space-y-6">
+      <PageHeader
+        title="Right Form of Verbs প্রশ্ন সম্পাদনা"
+        description="প্রশ্নের টেক্সট, অধ্যায় এবং মেটাডেটা আপডেট করুন।"
+        icon={Sparkles}
+        breadcrumbs={[
+          { label: "Right Form of Verbs", href: listHref },
+          { label: "সম্পাদনা" },
+        ]}
+      >
+        <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-lg">
+          <Link href={listHref}>
+            <ArrowLeft className="size-4" />
+            <span>ফিরে যান</span>
+          </Link>
         </Button>
-      </div>
+      </PageHeader>
 
       {errorMessage && (
-        <div className="mb-6 rounded-xl border border-error/20 bg-error/5 p-4 text-xs font-medium text-error">
-          {errorMessage}
+        <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-medium">
+          <AlertCircle className="size-5 shrink-0" />
+          <span>{errorMessage}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Academic Hierarchy */}
-        <Card className="rounded-xl border border-outline-variant/40 bg-surface-container-low shadow-none">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-bold text-on-surface">Academic Details</CardTitle>
+        <Card className="border-border shadow-xs">
+          <CardHeader className="border-b border-border/60 pb-4">
+            <CardTitle className="text-base font-bold">শ্রেণি, বিষয় ও অধ্যায়</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {/* Class */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase text-outline">Class *</Label>
-              <Controller
-                control={control}
-                name="classId"
-                render={({ field }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={(val) => {
-                      field.onChange(val)
-                      setValue("subjectId", "")
-                      setValue("chapterId", "")
-                    }}
-                  >
-                    <SelectTrigger className="bg-surface-container-lowest text-xs">
-                      <SelectValue placeholder="Select Class" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {academicClasses.map((ac) => (
-                        <SelectItem key={ac.id} value={ac.id}>
-                          {ac.nameEn} {ac.nameBn ? `(${ac.nameBn})` : ""}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.classId && <p className="text-[11px] text-error">{errors.classId.message}</p>}
-            </div>
-
-            {/* Subject */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase text-outline">Subject *</Label>
-              <Controller
-                control={control}
-                name="subjectId"
-                render={({ field }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={(val) => {
-                      field.onChange(val)
-                      setValue("chapterId", "")
-                    }}
-                    disabled={!selectedClassId}
-                  >
-                    <SelectTrigger className="bg-surface-container-lowest text-xs">
-                      <SelectValue placeholder="Select Subject" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {subjects.map((sub) => (
-                        <SelectItem key={sub.id} value={sub.id}>
-                          {sub.nameEn} {sub.nameBn ? `(${sub.nameBn})` : ""}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.subjectId && <p className="text-[11px] text-error">{errors.subjectId.message}</p>}
-            </div>
-
-            {/* Chapter */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase text-outline">Chapter / Topic (Optional)</Label>
-              <Controller
-                control={control}
-                name="chapterId"
-                render={({ field }) => (
-                  <Select
-                    value={field.value || "none"}
-                    onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
-                    disabled={!selectedSubjectId}
-                  >
-                    <SelectTrigger className="bg-surface-container-lowest text-xs">
-                      <SelectValue placeholder="None / All Chapters" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">None / All Chapters</SelectItem>
-                      {chapters.map((ch) => (
-                        <SelectItem key={ch.id} value={ch.id}>
-                          {ch.nameEn} {ch.nameBn ? `(${ch.nameBn})` : ""}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Question Passage Editor */}
-        <Card className="rounded-xl border border-outline-variant/40 bg-surface-container-low shadow-none">
-          <CardHeader className="pb-3 flex flex-row items-center justify-between">
-            <CardTitle className="text-sm font-bold text-on-surface">Question Passage & Content</CardTitle>
-            <span className="text-[11px] text-outline flex items-center gap-1">
-              <Sparkles className="h-3 w-3 text-amber-500" />
-              Use (bracketed verbs) for verb blanks
-            </span>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase text-outline">Passage Content *</Label>
-              <Textarea
-                rows={6}
-                placeholder="Fill in the blanks with the correct form of the verbs given in the brackets:&#10;An ideal student always (learn) his lessons properly. He never (waste) his valuable time..."
-                {...register("content")}
-                className="bg-surface-container-lowest font-mono text-xs leading-relaxed"
-              />
-              {errors.content && <p className="text-[11px] text-error">{errors.content.message}</p>}
-            </div>
-
-            {/* Live Formatted Preview */}
-            <div className="rounded-lg border border-outline-variant/30 bg-surface-container-high/30 p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-outline mb-1">
-                Live Preview
-              </div>
-              <ContentPreview text={contentValue} />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Metadata & Tagging */}
-        <Card className="rounded-xl border border-outline-variant/40 bg-surface-container-low shadow-none">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-bold text-on-surface">Metadata & Classification</CardTitle>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {/* References */}
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label className="text-xs font-semibold uppercase text-outline">
-                Board / School References (comma separated)
+          <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label>
+                শ্রেণি <span className="text-destructive">*</span>
               </Label>
-              <Input
-                placeholder="Dhaka Board 2024, Rajshahi Board 2023, Ideal School"
-                {...register("referenceText")}
-                className="bg-surface-container-lowest text-xs"
-              />
+              <Select
+                key={`cls-${activeClassId || "empty"}-${combinedClasses.length}`}
+                value={activeClassId}
+                onValueChange={(val) => {
+                  setValue("classId", val, { shouldValidate: true, shouldDirty: true })
+                  setValue("subjectId", "", { shouldDirty: true })
+                  setValue("chapterId", "", { shouldDirty: true })
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="শ্রেণি নির্বাচন করুন" />
+                </SelectTrigger>
+                <SelectContent>
+                  {combinedClasses.map((cls: any) => (
+                    <SelectItem key={cls.id} value={cls.id}>
+                      {cls.nameBn || cls.nameEn}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.classId && <p className="text-xs text-destructive">{errors.classId.message}</p>}
             </div>
 
-            {/* Difficulty */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase text-outline">Difficulty</Label>
-              <Controller
-                control={control}
-                name="difficulty"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="bg-surface-container-lowest text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
+            <div className="space-y-2">
+              <Label>
+                বিষয় <span className="text-destructive">*</span>
+              </Label>
+              <Select
+                key={`sub-${activeSubjectId || "empty"}-${combinedSubjects.length}`}
+                value={activeSubjectId}
+                disabled={!activeClassId}
+                onValueChange={(val) => {
+                  setValue("subjectId", val, { shouldValidate: true, shouldDirty: true })
+                  setValue("chapterId", "", { shouldDirty: true })
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="বিষয় নির্বাচন করুন" />
+                </SelectTrigger>
+                <SelectContent>
+                  {combinedSubjects.map((sub: any) => (
+                    <SelectItem key={sub.id} value={sub.id}>
+                      {sub.nameBn || sub.nameEn}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.subjectId && <p className="text-xs text-destructive">{errors.subjectId.message}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <Label>অধ্যায় (ঐচ্ছিক)</Label>
+              <Select
+                key={`ch-${selectedChapterId || formValues?.chapterId || "empty"}-${combinedChapters.length}`}
+                value={selectedChapterId || formValues?.chapterId || ""}
+                disabled={!activeSubjectId}
+                onValueChange={(val) => setValue("chapterId", val, { shouldDirty: true })}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="অধ্যায় নির্বাচন করুন" />
+                </SelectTrigger>
+                <SelectContent>
+                  {combinedChapters.map((ch: any) => (
+                    <SelectItem key={ch.id} value={ch.id}>
+                      {ch.nameBn || ch.nameEn}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border shadow-xs">
+          <CardHeader className="border-b border-border/60 pb-4">
+            <CardTitle className="text-base font-bold">বাক্য / অনুচ্ছেদ</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6 space-y-4">
+            <RightFormOfVerbWordsSection
+              words={wordsList}
+              onChange={setWordsList}
+              disabled={isSubmitting}
+            />
+
+            <div className="space-y-2">
+              <Label htmlFor="content">
+                প্রশ্নের টেক্সট <span className="text-destructive">*</span>
+              </Label>
+              <Textarea id="content" rows={5} {...register("content")} />
+              {errors.content && <p className="text-xs text-destructive">{errors.content.message}</p>}
+            </div>
+
+            <RightFormOfVerbAnswersSection
+              answers={answersList}
+              onChange={setAnswersList}
+              contentValue={contentValue}
+              disabled={isSubmitting}
+            />
+
+            <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+                লাইভ প্রিভিউ:
+              </span>
+              <RightFormOfVerbPreview
+                text={contentValue}
+                words={wordsList}
+                answers={answersList}
               />
             </div>
           </CardContent>
         </Card>
 
-        {/* Submit Buttons */}
+        <Card className="border-border shadow-xs">
+          <CardHeader className="border-b border-border/60 pb-4">
+            <CardTitle className="text-base font-bold">মেটাডেটা ও রেফারেন্স</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label>কঠিন্য</Label>
+              <Select
+                key={`diff-${selectedDifficulty || formValues?.difficulty || "MEDIUM"}`}
+                value={selectedDifficulty || formValues?.difficulty || QUESTION_DIFFICULTY.MEDIUM}
+                onValueChange={(val) =>
+                  setValue("difficulty", val as any, { shouldDirty: true })
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="কঠিন্য নির্বাচন করুন" />
+                </SelectTrigger>
+                <SelectContent>
+                  {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {difficultyLabels[opt.value] || opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="popularityCount">জনপ্রিয়তা</Label>
+              <Input id="popularityCount" type="number" {...register("popularityCount")} />
+              {errors.popularityCount && (
+                <p className="text-xs text-destructive">{errors.popularityCount.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="referenceText">রেফারেন্স (কমা দিয়ে আলাদা করুন)</Label>
+              <Input id="referenceText" {...register("referenceText")} />
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="flex items-center justify-end gap-3 pt-2">
-          <Button asChild variant="outline" disabled={isFormSubmitting || updateMutation.isPending}>
-            <Link href="/right-form-of-verbs">Cancel</Link>
+          <Button asChild type="button" variant="outline" className="rounded-lg">
+            <Link href={listHref}>বাতিল করুন</Link>
           </Button>
-          <Button type="submit" disabled={isFormSubmitting || updateMutation.isPending}>
-            {isFormSubmitting || updateMutation.isPending ? "Updating Question..." : "Update Question"}
+          <Button type="submit" disabled={isSubmitting} className="gap-2 rounded-lg font-semibold">
+            <Save className="size-4" />
+            <span>{isSubmitting ? "আপডেট হচ্ছে..." : "আপডেট করুন"}</span>
           </Button>
         </div>
       </form>

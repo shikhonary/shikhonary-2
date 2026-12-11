@@ -1,5 +1,7 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { EditGrammarQuestionView } from "../components/edit-grammar-question-view"
 
 interface EditGrammarQuestionPageProps {
@@ -7,5 +9,8 @@ interface EditGrammarQuestionPageProps {
 }
 
 export function EditGrammarQuestionPage({ grammarQuestionId }: EditGrammarQuestionPageProps) {
-  return <EditGrammarQuestionView grammarQuestionId={grammarQuestionId} />
-}
+  return (
+    <Suspense>
+      <EditGrammarQuestionView grammarQuestionId={grammarQuestionId} />
+    </Suspense>
+  )}

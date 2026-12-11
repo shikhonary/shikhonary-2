@@ -10,6 +10,7 @@ export const listDescriptiveQuestionsSchema = paginationSchema.extend({
   session: z.string().optional(),
   board: z.string().optional(),
   year: z.number().int().optional(),
+  isActive: z.union([z.boolean(), z.string()]).optional(),
   sort: z.string().optional(),
   page: z.number().int().min(1).optional(),
   query: z.string().optional(),

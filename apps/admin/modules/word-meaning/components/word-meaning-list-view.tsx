@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import {
   useWordMeaningList,
   useWordMeaningStats,
@@ -11,6 +12,7 @@ import {
   useBoardYearsForSelection,
   useDeleteWordMeaning,
   useBulkDeleteWordMeaning,
+  useBulkToggleWordMeaningActive,
 } from "../services/use-word-meaning"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
@@ -31,12 +33,27 @@ export function WordMeaningListView() {
       subjectId: selectedSubjectId,
       chapterId: selectedChapterId,
       board: selectedBoard,
+      isActive: selectedIsActive,
       sort: selectedSort,
       page: currentPage,
       limit,
     },
     setSearchParams,
   ] = useWordMeaningSearchParams()
+
+  const searchParams = useSearchParams()
+  const bulkToggleActiveMutation = useBulkToggleWordMeaningActive()
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+    } catch (err: any) {
+      toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+    }
+  }
+  const queryString = searchParams?.toString()
+  const buildEditHref = (id: string) =>
+    queryString ? `/word-meaning/${id}/edit?${queryString}` : `/word-meaning/${id}/edit`
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
 
@@ -123,6 +140,7 @@ export function WordMeaningListView() {
     academicChapterId: selectedChapterId === "All" ? undefined : selectedChapterId,
     source: boardSource,
     year: boardYear,
+    isActive: selectedIsActive === "ACTIVE" ? true : selectedIsActive === "INACTIVE" ? false : undefined,
     sort: selectedSort === "All" ? undefined : selectedSort,
     page: currentPage,
     limit,
@@ -190,6 +208,8 @@ export function WordMeaningListView() {
         selectedBoard={selectedBoard}
         onBoardChange={(board) => setSearchParams({ board, page: 1 })}
         boardYears={boardYears}
+        selectedIsActive={selectedIsActive}
+        onIsActiveChange={(isActive) => setSearchParams({ isActive, page: 1 })}
         selectedSort={selectedSort}
         onSortChange={(sort) => setSearchParams({ sort: sort as WordMeaningSortOption, page: 1 })}
         onResetAll={() =>
@@ -199,7 +219,8 @@ export function WordMeaningListView() {
             subjectId: "All",
             chapterId: "All",
             board: "All",
-            sort: "All",
+            isActive: "All",
+          sort: "All",
             page: 1,
           })
         }
@@ -207,6 +228,9 @@ export function WordMeaningListView() {
 
       {/* Questions List Cards & Table */}
       <WordMeaningTable
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
+        buildEditHref={buildEditHref}
         items={items as any}
         isLoading={isListLoading}
         isError={isError}

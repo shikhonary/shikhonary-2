@@ -4,6 +4,7 @@ import { useBuilderStore } from "../../../store/use-builder-store";
 import { AlignLeft, AlignCenter, AlignRight, AlignJustify, Bold, Trash2, Loader2, Split } from "lucide-react";
 import { useRemoveQuestion, useQuestionPaperDistributionStatuses } from "@/modules/question-paper/services/use-question-paper";
 import { AlternativeQuestionRenderer } from "./alternative-question-renderer";
+import { useBuilderRenderMode } from "./mcq-option-label";
 import { AddAlternativeModal } from "../modals/add-alternative-modal";
 import { EditableSectionLabel } from "./editable-section-label";
 
@@ -102,6 +103,7 @@ const SynonymEditableText = ({
 };
 
 export const SynonymBlock = ({ item }: { item: any }) => {
+  const isFlowMode = useBuilderRenderMode() === "flow";
   const paperId = useBuilderStore((state) => state.paperId);
   const settings = useBuilderStore((state) => state.settings);
   const data = item.data || {};
@@ -305,10 +307,11 @@ export const SynonymBlock = ({ item }: { item: any }) => {
             return (
               <div 
                 key={wordItem.id || index}
-                className="group/word relative inline-flex items-baseline rounded-sm hover:bg-muted/20 transition-colors"
+                tabIndex={isFlowMode ? 0 : undefined}
+                className="group/word relative inline-flex items-baseline rounded-sm hover:bg-muted/20 transition-colors focus:outline-none"
               >
                 {/* Hover Controls for individual word */}
-                <div className="absolute -top-5.5 left-0 opacity-0 group-hover/word:opacity-100 transition-opacity bg-white border shadow-xs rounded-md flex overflow-hidden z-20 print:hidden text-xs whitespace-nowrap">
+                <div className={`absolute -top-5.5 left-0 opacity-0 group-hover/word:opacity-100 ${isFlowMode ? "flex group-focus-within/word:opacity-100" : "hidden xl:flex"} transition-opacity bg-white border shadow-xs rounded-md overflow-hidden z-20 print:hidden text-xs whitespace-nowrap`}>
                   <button
                     type="button"
                     onClick={() => {

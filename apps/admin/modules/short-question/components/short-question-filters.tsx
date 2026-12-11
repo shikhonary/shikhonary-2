@@ -38,6 +38,8 @@ interface ShortQuestionFiltersProps {
   selectedBoard?: string
   onBoardChange?: (value: string) => void
   boardYears?: any[]
+  selectedIsActive: string
+  onIsActiveChange: (value: string) => void
   selectedSort: string
   onSortChange: (value: string) => void
   onResetAll?: () => void
@@ -58,6 +60,8 @@ export function ShortQuestionFilters({
   selectedBoard = "All",
   onBoardChange,
   boardYears = [],
+  selectedIsActive,
+  onIsActiveChange,
   selectedSort,
   onSortChange,
   onResetAll,
@@ -136,6 +140,14 @@ export function ShortQuestionFilters({
       onRemove: () => onBoardChange?.("All"),
     })
   }
+  if (selectedIsActive && selectedIsActive !== "All") {
+    activeFilterChips.push({
+      id: "isActive",
+      label: `স্ট্যাটাস: ${selectedIsActive === "ACTIVE" ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"}`,
+      onRemove: () => onIsActiveChange("All"),
+    })
+  }
+
 
   if (selectedSort && selectedSort !== "All") {
     activeFilterChips.push({
@@ -181,7 +193,7 @@ export function ShortQuestionFilters({
             onBoardChange?.("All")
           }}
         >
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer font-body">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সকল শ্রেণি" />
           </SelectTrigger>
           <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
@@ -205,7 +217,7 @@ export function ShortQuestionFilters({
             onBoardChange?.("All")
           }}
         >
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer font-body">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সকল বিষয়" />
           </SelectTrigger>
           <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
@@ -229,7 +241,7 @@ export function ShortQuestionFilters({
           }}
           disabled={!selectedSubjectId || selectedSubjectId === "All"}
         >
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer disabled:opacity-50 font-body">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সকল অধ্যায়" />
           </SelectTrigger>
           <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
@@ -251,7 +263,7 @@ export function ShortQuestionFilters({
             onValueChange={(val) => onBoardChange(val ?? "All")}
             disabled={isBoardDisabled}
           >
-            <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer disabled:opacity-50 font-body">
+            <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
               <SelectValue placeholder="সকল বোর্ড/উৎস" />
             </SelectTrigger>
             <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
@@ -273,10 +285,10 @@ export function ShortQuestionFilters({
       {/* 5. Sort Filter matching MCQ Blueprint */}
       <div className="min-w-[130px]">
         <Select value={selectedSort} onValueChange={(val) => onSortChange(val ?? "All")}>
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer font-body">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সাজানো" />
           </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl font-body">
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">ডিফল্ট ক্রম</SelectItem>
             <SelectItem value="newest">নতুন যুক্ত</SelectItem>
             <SelectItem value="oldest">পুরাতন যুক্ত</SelectItem>

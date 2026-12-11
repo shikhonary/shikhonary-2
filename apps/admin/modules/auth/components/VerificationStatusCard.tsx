@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Link from 'next/link';
 import { Mail, Hourglass, Send, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 
@@ -29,12 +29,12 @@ export default function VerificationStatusCard({
           <Mail className="w-8 h-8" />
         </div>
         <h2 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight mb-3">
-          Check your email
+          আপনার ইমেইল চেক করুন
         </h2>
         <p className="text-sm text-muted-foreground font-medium leading-relaxed max-w-[280px]">
-          We sent a verification link to <br />
-          <span className="font-extrabold text-foreground break-all">{registeredEmail}</span>. <br />
-          Please click it to activate your account.
+          আমরা নিচের ঠিকানায় যাচাইকরণ লিংক পাঠিয়েছি: <br />
+          <span className="font-extrabold text-foreground break-all">{registeredEmail}</span> <br />
+          আপনার অ্যাকাউন্ট সক্রিয় করতে লিংকে ক্লিক করুন।
         </p>
       </div>
 
@@ -42,7 +42,7 @@ export default function VerificationStatusCard({
       {resendSuccess && (
         <div className="mb-6 flex items-start gap-3 text-left rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 text-xs text-emerald-600">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-          <span>A new verification link has been sent successfully.</span>
+          <span>নতুন যাচাইকরণ লিংক সফলভাবে পাঠানো হয়েছে।</span>
         </div>
       )}
 
@@ -65,17 +65,17 @@ export default function VerificationStatusCard({
           {resending ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>RESENDING...</span>
+              <span>পাঠানো হচ্ছে...</span>
             </>
           ) : countdown > 0 ? (
             <>
               <Hourglass className="w-4 h-4 animate-pulse" />
-              <span>Resend in {formatTime(countdown)}</span>
+              <span>{formatTime(countdown)} পর পুনরায় পাঠান</span>
             </>
           ) : (
             <>
               <Send className="w-4 h-4" />
-              <span>Resend Email</span>
+              <span>ইমেইল পুনরায় পাঠান</span>
             </>
           )}
         </button>
@@ -85,7 +85,7 @@ export default function VerificationStatusCard({
           href="/auth/sign-in"
           className="w-full py-3.5 px-6 rounded-full border border-border hover:bg-muted transition-colors duration-200 flex items-center justify-center font-bold text-sm tracking-widest uppercase text-muted-foreground text-center"
         >
-          Back to Log In
+          লগইন পেজে ফিরে যান
         </Link>
       </div>
     </div>

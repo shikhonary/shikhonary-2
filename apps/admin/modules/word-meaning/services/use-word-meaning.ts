@@ -138,3 +138,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: input === undefined || (subjectId !== undefined && subjectId !== ""),
   })
 }
+
+export function useBulkToggleWordMeaningActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.wordMeaning.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.wordMeaning.pathFilter())
+    },
+  })
+}

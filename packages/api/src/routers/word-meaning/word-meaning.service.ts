@@ -467,3 +467,18 @@ export async function getWordMeaningBoardYears(
 
   return Array.from(boardYearSet).sort((a, b) => b.localeCompare(a, "bn"))
 }
+
+export async function bulkToggleWordMeaningActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.wordMeaning.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

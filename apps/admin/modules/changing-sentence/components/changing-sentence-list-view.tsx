@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -9,6 +9,7 @@ import {
   useSubjectsForSelection,
   useDeleteChangingSentence,
   useBulkDeleteChangingSentences,
+  useBulkToggleChangingSentenceActive,
 } from "../services/use-changing-sentence"
 import { useChangingSentenceSearchParams } from "../hooks/use-changing-sentence-search-params"
 import { PageHeader } from "@/components/shared/page-header"
@@ -22,6 +23,15 @@ import { ChangingSentenceTable } from "./changing-sentence-table"
 
 export function ChangingSentenceListView() {
   const [params, setParams] = useChangingSentenceSearchParams()
+  const bulkToggleActiveMutation = useBulkToggleChangingSentenceActive()
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+    } catch (err: any) {
+      toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+    }
+  }
   const selectedAcademicClassId = params.classId || "All"
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
@@ -67,6 +77,7 @@ export function ChangingSentenceListView() {
     query: params.query || undefined,
     subjectId: params.subjectId !== "All" ? params.subjectId : undefined,
     difficulty: params.difficulty !== "All" ? params.difficulty : undefined,
+    isActive: params.isActive === "ACTIVE" ? true : params.isActive === "INACTIVE" ? false : undefined,
     sort: params.sort !== "All" ? params.sort : undefined,
   })
 
@@ -97,6 +108,8 @@ export function ChangingSentenceListView() {
 
       <ChangingSentenceStatsCards
         totalCount={statsData?.totalCount}
+        activeCount={statsData?.activeCount}
+        inactiveCount={statsData?.inactiveCount}
         difficultyCounts={statsData?.difficultyCounts}
         isLoading={isStatsLoading}
       />
@@ -114,11 +127,15 @@ export function ChangingSentenceListView() {
         subjects={subjects}
         selectedDifficulty={params.difficulty}
         onDifficultyChange={(difficulty) => setParams({ difficulty, page: 1 })}
+        selectedIsActive={params.isActive}
+        onIsActiveChange={(isActive) => setParams({ isActive, page: 1 })}
         selectedSort={params.sort}
         onSortChange={(sort) => setParams({ sort: sort as any, page: 1 })}
       />
 
       <ChangingSentenceTable
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
         items={(listData?.items ?? []) as any}
         isLoading={isListLoading}
         isError={isError}

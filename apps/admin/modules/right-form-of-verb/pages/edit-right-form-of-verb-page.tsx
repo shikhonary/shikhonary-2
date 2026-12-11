@@ -1,3 +1,4 @@
+﻿import { Suspense } from "react"
 import { EditRightFormOfVerbView } from "../components/edit-right-form-of-verb-view"
 
 interface EditRightFormOfVerbPageProps {
@@ -5,5 +6,9 @@ interface EditRightFormOfVerbPageProps {
 }
 
 export function EditRightFormOfVerbPage({ id }: EditRightFormOfVerbPageProps) {
-  return <EditRightFormOfVerbView id={id} />
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-muted-foreground">লোড হচ্ছে...</div>}>
+      <EditRightFormOfVerbView id={id} />
+    </Suspense>
+  )
 }

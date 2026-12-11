@@ -320,7 +320,7 @@ export function CsFilters({
           }}
           disabled={!selectedSubjectId || selectedSubjectId === "All"}
         >
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer disabled:opacity-50">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সকল অধ্যায়" />
           </SelectTrigger>
           <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
@@ -341,10 +341,10 @@ export function CsFilters({
           onValueChange={(val) => onBoardChange(val ?? "All")}
           disabled={isBoardDisabled}
         >
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer disabled:opacity-50">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="বোর্ড / রেফারেন্স" />
           </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-72 font-body">
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">সকল প্রশ্ন / রেফারেন্স</SelectItem>
 
             {(totalSchoolCount > 0 || selectedBoard === "SCHOOL_ALL") && (
@@ -388,7 +388,7 @@ export function CsFilters({
           <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সকল স্ট্যাটাস" />
           </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl font-body">
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">সকল স্ট্যাটাস</SelectItem>
             <SelectItem value="ACTIVE">অ্যাক্টিভ</SelectItem>
             <SelectItem value="INACTIVE">ইনঅ্যাক্টিভ</SelectItem>
@@ -402,7 +402,7 @@ export function CsFilters({
           <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="রিপোর্ট স্ট্যাটাস" />
           </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl font-body">
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">সকল প্রশ্ন</SelectItem>
             <SelectItem value="YES">⚠️ রিপোর্ট আছে</SelectItem>
             <SelectItem value="NO">✅ রিপোর্ট ছাড়া</SelectItem>
@@ -419,7 +419,7 @@ export function CsFilters({
           <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সাজানো" />
           </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl font-body">
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">ডিফল্ট ক্রম</SelectItem>
             <SelectItem value="newest">নতুন যুক্ত</SelectItem>
             <SelectItem value="oldest">পুরাতন যুক্ত</SelectItem>

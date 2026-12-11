@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import Link from 'next/link';
 import { UseFormRegister, FieldErrors, UseFormSetValue, Control, useWatch } from 'react-hook-form';
 import { User, Mail, Lock, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
@@ -35,10 +35,10 @@ export default function RegisterForm({
       {/* Header Row */}
       <div className="flex items-center justify-between mb-8">
         <h2 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">
-          Sign Up
+          নিবন্ধন
         </h2>
         <span className="px-3 py-1 bg-muted text-muted-foreground text-[10px] font-extrabold tracking-wider rounded-full uppercase">
-          CREATE ACCOUNT
+          নতুন অ্যাকাউন্ট
         </span>
       </div>
 
@@ -68,7 +68,7 @@ export default function RegisterForm({
               disabled={loading}
               id="fullName"
               type="text"
-              placeholder="Full Name"
+              placeholder="পূর্ণ নাম"
               autoComplete="name"
               className="w-full text-foreground placeholder:text-muted-foreground text-sm outline-none bg-transparent"
             />
@@ -93,7 +93,7 @@ export default function RegisterForm({
               disabled={loading}
               id="email"
               type="email"
-              placeholder="Email Address"
+              placeholder="ইমেইল ঠিকানা"
               autoComplete="email"
               className="w-full text-foreground placeholder:text-muted-foreground text-sm outline-none bg-transparent"
             />
@@ -118,7 +118,7 @@ export default function RegisterForm({
               disabled={loading}
               id="password"
               type={showPassword ? 'text' : 'password'}
-              placeholder="Password (Min. 8 characters)"
+              placeholder="পাসওয়ার্ড (সর্বনিম্ন ৮ অক্ষর)"
               autoComplete="new-password"
               className="w-full text-foreground placeholder:text-muted-foreground text-sm outline-none bg-transparent pr-8"
             />
@@ -147,15 +147,15 @@ export default function RegisterForm({
               className="w-4 h-4 mt-0.5 rounded border-input text-primary accent-primary focus:ring-primary/30 cursor-pointer disabled:opacity-50"
             />
             <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors leading-tight">
-              I agree to the{' '}
+              আমি{' '}
               <Link href="/terms-of-service" className="text-primary font-bold hover:underline">
-                Terms of Service
+                সেবার শর্তাবলি
               </Link>{' '}
-              and{' '}
+              এবং{' '}
               <Link href="/privacy-policy" className="text-primary font-bold hover:underline">
-                Privacy Policy
+                গোপনীয়তা নীতি
               </Link>
-              .
+              -তে সম্মত।
             </span>
           </label>
           {errors.agreed && (
@@ -172,10 +172,10 @@ export default function RegisterForm({
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>CREATING ACCOUNT...</span>
+              <span>অ্যাকাউন্ট তৈরি হচ্ছে...</span>
             </>
           ) : (
-            <span>SIGN UP</span>
+            <span>নিবন্ধন করুন</span>
           )}
         </button>
 
@@ -183,14 +183,14 @@ export default function RegisterForm({
 
       {/* Card Footer: Log In */}
       <div className="mt-8 text-center text-xs md:text-sm text-muted-foreground font-medium">
-        <span>Already have an account? </span>
+        <span>ইতিমধ্যে অ্যাকাউন্ট আছে? </span>
         <Link
           href="/auth/sign-in"
           className={`font-extrabold text-foreground hover:underline ${
             loading ? 'pointer-events-none opacity-50' : ''
           }`}
         >
-          Log In.
+          লগইন করুন
         </Link>
       </div>
     </div>

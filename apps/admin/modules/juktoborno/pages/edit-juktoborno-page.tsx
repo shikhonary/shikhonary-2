@@ -1,5 +1,7 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { EditJuktobornoView } from "../components/edit-juktoborno-view"
 
 interface EditJuktobornoPageProps {
@@ -7,5 +9,8 @@ interface EditJuktobornoPageProps {
 }
 
 export function EditJuktobornoPage({ id }: EditJuktobornoPageProps) {
-  return <EditJuktobornoView id={id} />
-}
+  return (
+    <Suspense>
+      <EditJuktobornoView id={id} />
+    </Suspense>
+  )}

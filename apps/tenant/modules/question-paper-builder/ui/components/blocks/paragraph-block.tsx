@@ -269,7 +269,74 @@ export const ParagraphBlock = ({ item }: { item: any }) => {
     }
   };
 
+  const guidingQuestions: string[] = Array.isArray(data.questions)
+    ? data.questions.map((q: any) => String(q || "").trim()).filter(Boolean)
+    : [];
+
+  const formatTitleBasedParagraphPrompt = (
+    title: string,
+    word: number | string | null | undefined,
+    hasQuestions: boolean,
+    english: boolean
+  ) => {
+    if (!title || !title.trim()) return "";
+    const trimmed = title.trim();
+    const cleanTitle = trimmed.replace(/^['"‘’“”]+|['"‘’“”]+$/g, "").trim();
+    const wordStr = word !== null && word !== undefined && String(word).trim() !== "" ? String(word).trim() : "";
+
+    if (english) {
+      if (/write\s+(a\s+)?paragraph/i.test(trimmed)) {
+        return trimmed;
+      }
+      const wordPart = wordStr ? ` in about ${wordStr} words` : "";
+      const suffix = hasQuestions ? " answering the following questions:" : ".";
+      return `Write a paragraph on "${cleanTitle}"${wordPart}${suffix}`;
+    } else {
+      if (trimmed.includes("অনুচ্ছেদ রচনা") || trimmed.includes("অনুচ্ছেদ লেখ")) {
+        return trimmed;
+      }
+      const wordPart = wordStr ? ` প্রায় ${toBengaliDigits(wordStr)} শব্দে` : "";
+      const suffix = hasQuestions ? " নিচের প্রশ্নগুলোর উত্তরসহ:" : "।";
+      return `‘${cleanTitle}’ বিষয়ে${wordPart} একটি অনুচ্ছেদ রচনা করো${suffix}`;
+    }
+  };
+
   const directPromptText = formatDirectParagraphPrompt(rawTitle, isEnglish);
+  const titleBasedPromptText = formatTitleBasedParagraphPrompt(
+    rawTitle,
+    data.word,
+    guidingQuestions.length > 0,
+    isEnglish
+  );
+
+  const renderInlineGuidingQuestions = () => {
+    if (guidingQuestions.length === 0) return null;
+    return (
+      <div
+        className="mt-1 w-full text-justify leading-relaxed text-foreground"
+        style={{
+          fontSize: questionStyle.fontSize,
+          fontFamily: questionStyle.fontFamily,
+          lineHeight: questionStyle.lineHeight,
+          fontWeight: questionStyle.fontWeight,
+          textAlign: "justify",
+        }}
+      >
+        {guidingQuestions.map((qText, idx) => {
+          const match = qText.match(/^\s*\(?([a-zA-Z0-9]+)\)[\s.:-]*(.*)$/);
+          const qLabel = match?.[1] || subLabels[idx] || String(idx + 1);
+          const cleanText = (match?.[2] !== undefined ? match[2] : qText).trim();
+          return (
+            <React.Fragment key={idx}>
+              {idx > 0 && " "}
+              <span className="font-bold">({qLabel})</span>{" "}
+              <RenderMath text={cleanText} />
+            </React.Fragment>
+          );
+        })}
+      </div>
+    );
+  };
 
   const renderSubQuestionLabel = (labelStr: string) => {
     const cleanLabel = (labelStr || "").replace(/^\(+|\)+$/g, "").trim();
@@ -290,7 +357,7 @@ export const ParagraphBlock = ({ item }: { item: any }) => {
     <div className={`flex flex-col break-inside-avoid ${item.isFirstParagraph ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
       <BlockBreakIndicator id={item.id} />
       {renderMethod === 1 ? (
-        <div className="group/question relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex justify-between items-start gap-2">
+        <div className="group/question relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col">
           {/* Hover Controls */}
           <div className="absolute top-0 right-4 opacity-0 group-hover/question:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden">
             <BlockBreakButton id={item.id} className="border-r" />
@@ -301,7 +368,7 @@ export const ParagraphBlock = ({ item }: { item: any }) => {
               canMoveDown={item.canMoveDown}
               siblingQuestions={item.siblingQuestions}
               alternatives={item.alternatives}
-              isSubQuestion={renderMethod !== 1}
+              isSubQuestion={false}
               className="border-r"
             />
             <button
@@ -313,7 +380,7 @@ export const ParagraphBlock = ({ item }: { item: any }) => {
               <ArrowLeftRight className="w-3 h-3" />
               পরিবর্তন
             </button>
-            <button 
+            <button
               onClick={handleRemove}
               disabled={isRemoving}
               className={`px-2 py-1 text-xs hover:bg-destructive/10 transition-colors text-destructive flex items-center gap-1 cursor-pointer ${isRemoving ? "opacity-50" : ""}`}
@@ -324,27 +391,68 @@ export const ParagraphBlock = ({ item }: { item: any }) => {
             </button>
           </div>
 
-          <div className="flex gap-1 flex-1 relative flex-col">
-            <div className="flex gap-2 items-start w-full">
-              <span
-                className="font-bold shrink-0 min-w-[1.8em]"
+          <div className="flex flex-col w-full">
+            <div className="flex justify-between items-end w-full">
+              <div
+                className="font-bold flex items-start gap-2 flex-1 min-w-0"
                 style={{
                   fontSize: questionStyle.fontSize,
                   fontFamily: questionStyle.fontFamily,
                 }}
               >
-                {isEnglish ? `${item.masterNumber || 1}.` : `${toBengaliDigits(item.masterNumber || 1)}।`}
-              </span>
-              {totalQuestions > 1 && renderSubQuestionLabel(label)}
-              <div className="flex-1 w-full min-w-0">
-                <ParagraphEditableText 
-                  text={directPromptText}
-                  itemKey={`${item.id}-question`}
-                  defaultStyle={questionStyle}
-                  className="m-0 w-full whitespace-pre-wrap font-bold text-foreground"
-                />
+                <span
+                  className="font-bold shrink-0 min-w-[1.8em]"
+                  style={{
+                    fontSize: questionStyle.fontSize,
+                    fontFamily: questionStyle.fontFamily,
+                  }}
+                >
+                  {isEnglish ? `${item.masterNumber || 1}.` : `${toBengaliDigits(item.masterNumber || 1)}।`}
+                </span>
+                {totalQuestions > 1 && renderSubQuestionLabel(label)}
+                <div className="flex-1 w-full min-w-0">
+                  <ParagraphEditableText
+                    text={titleBasedPromptText || directPromptText}
+                    itemKey={`${item.id}-question`}
+                    defaultStyle={{ ...questionStyle, fontWeight: "bold", textAlign: "justify" }}
+                    className="m-0 w-full whitespace-pre-wrap font-bold text-foreground text-justify"
+                  />
+                </div>
+              </div>
+
+              <div
+                className="font-bold whitespace-nowrap text-right shrink-0 ml-2"
+                style={{
+                  fontSize: questionStyle.fontSize,
+                  fontFamily: questionStyle.fontFamily,
+                }}
+              >
+                {isEnglish ? marksPerQuestion : toBengaliDigits(marksPerQuestion)}
               </div>
             </div>
+
+            {guidingQuestions.length > 0 && (
+              <div className="flex gap-2 items-start w-full">
+                <span
+                  className="font-bold shrink-0 min-w-[1.8em] invisible select-none pointer-events-none"
+                  style={{
+                    fontSize: questionStyle.fontSize,
+                    fontFamily: questionStyle.fontFamily,
+                  }}
+                  aria-hidden="true"
+                >
+                  {isEnglish ? `${item.masterNumber || 1}.` : `${toBengaliDigits(item.masterNumber || 1)}।`}
+                </span>
+                {totalQuestions > 1 && (
+                  <span className="font-bold shrink-0 min-w-[1.6em] invisible select-none pointer-events-none" aria-hidden="true">
+                    ({label})
+                  </span>
+                )}
+                <div className="flex-1 min-w-0">
+                  {renderInlineGuidingQuestions()}
+                </div>
+              </div>
+            )}
 
             {/* Attached Alternatives */}
             {item.alternatives && item.alternatives.length > 0 && (
@@ -353,25 +461,18 @@ export const ParagraphBlock = ({ item }: { item: any }) => {
                 parentQuestionId={item.id}
                 alternatives={item.alternatives}
                 settings={settings}
-                masterNumber={item.masterNumber || (item.orderIndex + 1)}
+                masterNumber={item.masterNumber || item.orderIndex + 1}
                 primaryMarks={item.assignedMarks ?? item.distribution?.marksPerQuestion ?? marksPerQuestion}
               />
             )}
           </div>
-
-          <div className="font-bold whitespace-nowrap text-right shrink-0 ml-2" style={{
-            fontSize: questionStyle.fontSize,
-            fontFamily: questionStyle.fontFamily,
-          }}>
-            {isEnglish ? marksPerQuestion : toBengaliDigits(marksPerQuestion)}
-          </div>
         </div>
       ) : (
         <>
-          {item.isFirstParagraph && (
-            <div className="relative -mx-4 px-4 rounded-lg flex justify-between items-start mb-0.5">
-              <div 
-                className="font-bold ml-[0px] flex items-baseline gap-2" 
+          {totalQuestions > 1 && item.isFirstParagraph && (
+            <div className="relative -mx-4 px-4 rounded-lg flex justify-between items-end mb-1">
+              <div
+                className="font-bold ml-[0px] flex items-start gap-2 flex-1"
                 style={{
                   fontSize: questionStyle.fontSize,
                   fontFamily: questionStyle.fontFamily,
@@ -393,25 +494,30 @@ export const ParagraphBlock = ({ item }: { item: any }) => {
                   questionType="PARAGRAPH"
                   questionCount={distStatus?.questionCount ?? item.distribution?.questionCount ?? distStatus?.targetCount ?? item.totalQuestions}
                   questionsToAttempt={(distStatus as any)?.questionsToAttempt ?? item.distribution?.questionsToAttempt ?? item.attemptCount}
+                  className="flex-1 block text-justify"
                   style={{
                     fontSize: questionStyle.fontSize,
                     fontFamily: questionStyle.fontFamily,
+                    textAlign: "justify",
                   }}
                 />
               </div>
-              <div className="font-bold whitespace-nowrap text-right shrink-0" style={{
-                fontSize: questionStyle.fontSize,
-                fontFamily: questionStyle.fontFamily,
-              }}>
+              <div
+                className="font-bold whitespace-nowrap text-right shrink-0 ml-2"
+                style={{
+                  fontSize: questionStyle.fontSize,
+                  fontFamily: questionStyle.fontFamily,
+                }}
+              >
                 {isEnglish
-                  ? `${marksPerQuestion} × ${attemptCount || 1} = ${marksPerQuestion * (attemptCount || 1)}`
-                  : `${toBengaliDigits(marksPerQuestion)} × ${toBengaliDigits(attemptCount || 1)} = ${toBengaliDigits(marksPerQuestion * (attemptCount || 1))}`}
+                  ? marksPerQuestion * (attemptCount || 1)
+                  : toBengaliDigits(marksPerQuestion * (attemptCount || 1))}
               </div>
             </div>
           )}
 
-          <div className="group/question relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex justify-between items-start gap-2">
-            {/* Question Hover Controls: Remove question only */}
+          <div className="group/question relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col">
+            {/* Question Hover Controls */}
             <div className="absolute top-0 right-4 opacity-0 group-hover/question:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden">
               <BlockBreakButton id={item.id} className="border-r" />
               <QuestionPositionControl
@@ -421,7 +527,7 @@ export const ParagraphBlock = ({ item }: { item: any }) => {
                 canMoveDown={item.canMoveDown}
                 siblingQuestions={item.siblingQuestions}
                 alternatives={item.alternatives}
-                isSubQuestion={renderMethod !== 1}
+                isSubQuestion={totalQuestions > 1}
                 className="border-r"
               />
               <button
@@ -433,7 +539,7 @@ export const ParagraphBlock = ({ item }: { item: any }) => {
                 <ArrowLeftRight className="w-3 h-3" />
                 পরিবর্তন
               </button>
-              <button 
+              <button
                 onClick={handleRemove}
                 disabled={isRemoving}
                 className={`px-2 py-1 text-xs hover:bg-destructive/10 transition-colors text-destructive flex items-center gap-1 cursor-pointer ${isRemoving ? "opacity-50" : ""}`}
@@ -444,41 +550,113 @@ export const ParagraphBlock = ({ item }: { item: any }) => {
               </button>
             </div>
 
-            <div className="flex gap-1 flex-1 relative flex-col">
-              <div className="flex gap-2 items-start w-full">
-                <span
-                  className="font-bold shrink-0 min-w-[1.8em] invisible select-none pointer-events-none"
-                  style={{
-                    fontSize: questionStyle.fontSize,
-                    fontFamily: questionStyle.fontFamily,
-                  }}
-                  aria-hidden="true"
-                >
-                  {isEnglish ? `${item.masterNumber || 1}.` : `${toBengaliDigits(item.masterNumber || 1)}।`}
-                </span>
-                {renderSubQuestionLabel(label)}
-                <div className="flex-1 w-full min-w-0">
-                  <ParagraphEditableText 
-                    text={rawTitle}
-                    itemKey={`${item.id}-question`}
-                    defaultStyle={questionStyle}
-                    className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
-                  />
+            {totalQuestions === 1 ? (
+              <div className="flex flex-col w-full">
+                <div className="flex justify-between items-end w-full">
+                  <div
+                    className="font-bold flex items-start gap-2 flex-1 min-w-0"
+                    style={{
+                      fontSize: questionStyle.fontSize,
+                      fontFamily: questionStyle.fontFamily,
+                    }}
+                  >
+                    <span
+                      className="font-bold shrink-0 min-w-[1.8em]"
+                      style={{
+                        fontSize: questionStyle.fontSize,
+                        fontFamily: questionStyle.fontFamily,
+                      }}
+                    >
+                      {isEnglish ? `${item.masterNumber || 1}.` : `${toBengaliDigits(item.masterNumber || 1)}।`}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <ParagraphEditableText
+                        text={titleBasedPromptText}
+                        itemKey={`${item.id}-question`}
+                        defaultStyle={{ ...questionStyle, fontWeight: "bold", textAlign: "justify" }}
+                        className="m-0 w-full whitespace-pre-wrap font-bold text-foreground text-justify"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    className="font-bold whitespace-nowrap text-right shrink-0 ml-2"
+                    style={{
+                      fontSize: questionStyle.fontSize,
+                      fontFamily: questionStyle.fontFamily,
+                    }}
+                  >
+                    {isEnglish ? marksPerQuestion : toBengaliDigits(marksPerQuestion)}
+                  </div>
                 </div>
-              </div>
 
-              {/* Attached Alternatives */}
-              {item.alternatives && item.alternatives.length > 0 && (
-                <AlternativeQuestionRenderer
-                  paperId={paperId || ""}
-                  parentQuestionId={item.id}
-                  alternatives={item.alternatives}
-                  settings={settings}
-                  masterNumber={item.masterNumber || (item.orderIndex + 1)}
-                  primaryMarks={item.assignedMarks ?? item.distribution?.marksPerQuestion ?? marksPerQuestion}
-                />
-              )}
-            </div>
+                {guidingQuestions.length > 0 && (
+                  <div className="flex gap-2 items-start w-full">
+                    <span
+                      className="font-bold shrink-0 min-w-[1.8em] invisible select-none pointer-events-none"
+                      style={{
+                        fontSize: questionStyle.fontSize,
+                        fontFamily: questionStyle.fontFamily,
+                      }}
+                      aria-hidden="true"
+                    >
+                      {isEnglish ? `${item.masterNumber || 1}.` : `${toBengaliDigits(item.masterNumber || 1)}।`}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      {renderInlineGuidingQuestions()}
+                    </div>
+                  </div>
+                )}
+
+                {/* Attached Alternatives */}
+                {item.alternatives && item.alternatives.length > 0 && (
+                  <AlternativeQuestionRenderer
+                    paperId={paperId || ""}
+                    parentQuestionId={item.id}
+                    alternatives={item.alternatives}
+                    settings={settings}
+                    masterNumber={item.masterNumber || item.orderIndex + 1}
+                    primaryMarks={item.assignedMarks ?? item.distribution?.marksPerQuestion ?? marksPerQuestion}
+                  />
+                )}
+              </div>
+            ) : (
+              <div className="flex gap-1 flex-1 relative flex-col">
+                <div className="flex gap-2 items-start w-full">
+                  <span
+                    className="font-bold shrink-0 min-w-[1.8em] invisible select-none pointer-events-none"
+                    style={{
+                      fontSize: questionStyle.fontSize,
+                      fontFamily: questionStyle.fontFamily,
+                    }}
+                    aria-hidden="true"
+                  >
+                    {isEnglish ? `${item.masterNumber || 1}.` : `${toBengaliDigits(item.masterNumber || 1)}।`}
+                  </span>
+                  {renderSubQuestionLabel(label)}
+                  <div className="flex-1 w-full min-w-0">
+                    <ParagraphEditableText
+                      text={titleBasedPromptText}
+                      itemKey={`${item.id}-question`}
+                      defaultStyle={{ ...questionStyle, textAlign: "justify" }}
+                      className="m-0 w-full whitespace-pre-wrap font-semibold text-foreground text-justify"
+                    />
+                    {renderInlineGuidingQuestions()}
+                  </div>
+                </div>
+
+                {/* Attached Alternatives */}
+                {item.alternatives && item.alternatives.length > 0 && (
+                  <AlternativeQuestionRenderer
+                    paperId={paperId || ""}
+                    parentQuestionId={item.id}
+                    alternatives={item.alternatives}
+                    settings={settings}
+                    masterNumber={item.masterNumber || item.orderIndex + 1}
+                    primaryMarks={item.assignedMarks ?? item.distribution?.marksPerQuestion ?? marksPerQuestion}
+                  />
+                )}
+              </div>
+            )}
           </div>
         </>
       )}

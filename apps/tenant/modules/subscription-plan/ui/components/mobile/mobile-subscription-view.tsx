@@ -22,6 +22,7 @@ import { ResourceQuotaMeters } from "../resource-usage/resource-quota-meters"
 import { CreditTransactionsSection } from "../credits/credit-transactions-section"
 import { InvoicesSection } from "../invoices/invoices-section"
 import { TrustAndSupportSection } from "../trust-and-support/trust-and-support-section"
+import { CardGridSkeleton } from "@/components/skeletons/benchmark-skeletons"
 import { toBengaliDigits, formatBengaliDate, naturalizePlanName } from "@/modules/subscription-plan/utils"
 import type {
   TenantSubscriptionDetails,
@@ -61,7 +62,7 @@ export const MobileSubscriptionView: React.FC<MobileSubscriptionViewProps> = ({
 
   const tabs = [
     { id: "plans" as MobileTab, label: "প্ল্যানসমূহ", count: plans.length },
-    { id: "quotas" as MobileTab, label: "কোটা ও ব্যবহার", count: null },
+    { id: "quotas" as MobileTab, label: "ক্রেডিট ও ক্যাপাসিটি", count: null },
   ]
 
   return (
@@ -165,14 +166,11 @@ export const MobileSubscriptionView: React.FC<MobileSubscriptionViewProps> = ({
             />
 
             {isLoading ? (
-              <div className="space-y-4">
-                {[1, 2, 3].map((i) => (
-                  <div
-                    key={i}
-                    className="h-80 rounded-3xl bg-card border border-border/50 animate-pulse"
-                  />
-                ))}
-              </div>
+              <CardGridSkeleton
+                count={3}
+                variant="plan"
+                columnsClassName="grid-cols-1 gap-3.5"
+              />
             ) : (
               <div className="space-y-4">
                 {plans.map((p) => (

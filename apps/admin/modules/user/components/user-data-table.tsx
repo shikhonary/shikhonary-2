@@ -1,7 +1,7 @@
-"use client"
+﻿"use client"
 
 import Link from "next/link"
-import { MODULE_KEYS } from "@workspace/utils"
+import { MODULE_KEYS, toBengaliDigits } from "@workspace/utils"
 import { PermissionGate } from "@/components/shared/permission-gate"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
@@ -22,6 +22,9 @@ import {
 import { MoreVertical, Pen, Trash, User as UserIcon, CheckCircle2, Clock, ShieldAlert, Shield } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar"
+import { DataTablePagination } from "@/components/shared/data-table-pagination"
+import { DataTableEmptyState } from "@/components/shared/data-table-empty-state"
+import { useRouter } from "next/navigation"
 
 export interface UserItem {
   id: string
@@ -71,6 +74,7 @@ export function UserDataTable({
   onPageChange,
   onLimitChange,
 }: UserDataTableProps) {
+  const router = useRouter()
   const displayStart = totalItems > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0
   const displayEnd = Math.min(currentPage * itemsPerPage, totalItems)
 
@@ -85,7 +89,7 @@ export function UserDataTable({
       case "STUDENT":
         return "bg-blue-500/10 text-blue-600 border-blue-500/20"
       default:
-        return "bg-surface-variant text-on-surface-variant"
+        return "bg-muted text-muted-foreground"
     }
   }
 
@@ -100,49 +104,39 @@ export function UserDataTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
       {isLoading ? (
         <div className="p-4 md:p-12">
           <div className="grid grid-cols-1 gap-3 md:hidden">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-28 w-full rounded-xl bg-surface-container-high animate-pulse" />
+              <div key={i} className="h-28 w-full rounded-xl bg-muted animate-pulse" />
             ))}
           </div>
-          <div className="hidden md:flex items-center justify-center p-8 text-on-surface-variant">
+          <div className="hidden md:flex items-center justify-center p-8 text-muted-foreground">
             <span className="material-symbols-outlined animate-spin text-3xl text-primary">
               progress_activity
             </span>
-            <span className="ml-3 font-body-md">Loading users...</span>
+            <span className="ml-3 ">ব্যবহারকারী লোড হচ্ছে...</span>
           </div>
         </div>
       ) : isError ? (
-        <div className="p-8 text-center text-error">
+        <div className="p-8 text-center text-destructive">
           <span className="material-symbols-outlined text-4xl">error</span>
-          <p className="mt-2 font-body-md font-medium">Failed to load user directory.</p>
+          <p className="mt-2  font-medium">ব্যবহারকারীর তালিকা লোড করা সম্ভব হয়নি।</p>
         </div>
       ) : items.length === 0 ? (
-        <div className="p-8 sm:p-12 text-center">
-          <span className="material-symbols-outlined text-5xl text-outline">
-            group
-          </span>
-          <h3 className="mt-4 font-headline-md text-lg font-bold text-on-surface">
-            No Users Found
-          </h3>
-          <p className="mt-1 font-body-md text-sm text-on-surface-variant">
-            Get started by inviting or creating your first institutional user.
-          </p>
-          <div className="mt-6">
-            <Button
-              asChild
-              className="inline-flex items-center space-x-2 rounded-lg bg-primary-container px-6 py-2.5 font-bold text-on-primary-container hover:bg-primary hover:text-white h-auto normal-case tracking-normal"
-            >
-              <Link href="/users/create">
-                <span className="material-symbols-outlined text-sm">add</span>
-                <span>Create New User</span>
-              </Link>
-            </Button>
-          </div>
-        </div>
+        <Table>
+          <TableBody>
+            <DataTableEmptyState
+              columns={1}
+              icon={UserIcon}
+              title="কোনো ব্যবহারকারী পাওয়া যায়নি"
+              description="শুরু করতে আপনার প্রথম প্রাতিষ্ঠানিক ব্যবহারকারী তৈরি বা আমন্ত্রণ করুন।"
+              actionLabel="নতুন ব্যবহারকারী তৈরি করুন"
+              onAction={() => router.push("/users/create")}
+            />
+          </TableBody>
+        </Table>
       ) : (
         <div>
           {/* Mobile Card List View (< md) */}
@@ -150,22 +144,22 @@ export function UserDataTable({
             {items.map((item) => (
               <div
                 key={item.id}
-                className="group relative flex flex-col gap-3 rounded-xl border border-outline-variant/30 bg-surface-container-low p-4 transition-all duration-200 hover:border-primary/30 hover:shadow-sm"
+                className="group relative flex flex-col gap-3 rounded-xl border border-border/60 bg-muted/40 p-4 transition-all duration-200 hover:border-primary/30 hover:shadow-sm"
               >
                 {/* Header Row: Avatar + Info + Actions */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <Avatar className="w-10 h-10 size-10 rounded-full border border-outline-variant/30 shrink-0">
+                    <Avatar className="w-10 h-10 size-10 rounded-full border border-border/60 shrink-0">
                       {item.image && <AvatarImage src={item.image} alt={item.name ?? ""} className="object-cover" />}
                       <AvatarFallback className="w-full h-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
                         {getInitials(item.name, item.email)}
                       </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
-                      <h4 className="font-headline-md text-sm font-extrabold text-on-surface truncate">
-                        {item.name || "Unnamed User"}
+                      <h4 className="font-headline text-sm font-extrabold text-foreground truncate">
+                        {item.name || "নামবিহীন ব্যবহারকারী"}
                       </h4>
-                      <p className="text-xs text-outline font-mono truncate">{item.email || "No Email"}</p>
+                      <p className="text-xs text-outline font-mono truncate">{item.email || "ইমেইল নেই"}</p>
                       {item.phoneNumber && (
                         <p className="text-[11px] text-outline/80 font-mono mt-0.5">{item.phoneNumber}</p>
                       )}
@@ -178,29 +172,29 @@ export function UserDataTable({
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        className="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container-high cursor-pointer h-8 w-8 shrink-0 animate-none transition-none"
+                        className="rounded-lg p-2 text-muted-foreground hover:bg-muted cursor-pointer h-8 w-8 shrink-0 animate-none transition-none"
                         title="Actions"
                       >
                         <MoreVertical className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="bg-white border border-outline-variant shadow-md rounded-xl p-1.5 min-w-[140px]">
+                    <DropdownMenuContent align="end" className="bg-white border border-border/80 shadow-md rounded-xl p-1.5 min-w-[140px]">
                       <PermissionGate module={MODULE_KEYS.USER} action="update">
                         <DropdownMenuItem
                           onClick={() => onEdit?.(item)}
-                          className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+                          className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground hover:bg-muted"
                         >
                           <Pen className="h-3.5 w-3.5" />
-                          <span>Edit User</span>
+                          <span>সম্পাদনা</span>
                         </DropdownMenuItem>
                       </PermissionGate>
                       <PermissionGate module={MODULE_KEYS.USER} action="manage">
                         <DropdownMenuItem
                           onClick={() => onChangeRole?.(item)}
-                          className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+                          className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground hover:bg-muted"
                         >
                           <Shield className="h-3.5 w-3.5" />
-                          <span>Change Role</span>
+                          <span>রোল পরিবর্তন</span>
                         </DropdownMenuItem>
                       </PermissionGate>
                       <PermissionGate module={MODULE_KEYS.USER} action="delete">
@@ -208,10 +202,10 @@ export function UserDataTable({
                           variant="destructive"
                           onClick={() => onDelete(item.id, item.name || item.email || "User")}
                           disabled={isDeleting}
-                          className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error hover:bg-error-container/20"
+                          className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-destructive hover:bg-error-container/20"
                         >
                           <Trash className="h-3.5 w-3.5" />
-                          <span>Delete</span>
+                          <span>মুছুন</span>
                         </DropdownMenuItem>
                       </PermissionGate>
                     </DropdownMenuContent>
@@ -225,7 +219,7 @@ export function UserDataTable({
                       item.roles.map((role) => (
                         <Badge
                           key={role.id}
-                          className={`rounded-full px-2 py-0.5 font-label-sm text-[9px] font-bold uppercase border shadow-none ${getRoleBadgeClass(
+                          className={`rounded-full px-2 py-0.5  text-[9px] font-bold uppercase border shadow-none ${getRoleBadgeClass(
                             role.name
                           )}`}
                         >
@@ -233,30 +227,30 @@ export function UserDataTable({
                         </Badge>
                       ))
                     ) : (
-                      <Badge className="bg-surface-variant text-on-surface-variant rounded-full px-2 py-0.5 font-label-sm text-[9px] font-bold uppercase border-0">
-                        No Roles
+                      <Badge className="bg-muted text-muted-foreground rounded-full px-2 py-0.5  text-[9px] font-bold uppercase border-0">
+                        রোল নেই
                       </Badge>
                     )}
                   </div>
                   <div>
                     {item.emailVerified || item.phoneNumberVerified ? (
                       <Badge className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 shadow-none px-2 py-0.5 text-[9px] uppercase font-bold rounded-full">
-                        Verified
+                        যাচাইকৃত
                       </Badge>
                     ) : (
                       <Badge className="bg-amber-500/10 text-amber-600 border border-amber-500/20 shadow-none px-2 py-0.5 text-[9px] uppercase font-bold rounded-full">
-                        Pending
+                        অপেক্ষমাণ
                       </Badge>
                     )}
                   </div>
                 </div>
 
                 {/* Card Footer Info */}
-                <div className="flex items-center justify-between border-t border-outline-variant/20 pt-2.5 text-[11px] text-outline">
+                <div className="flex items-center justify-between border-t border-border/80/20 pt-2.5 text-[11px] text-outline">
                   <div className="flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5 shrink-0" />
                     <span>
-                      Joined {new Date(item.createdAt).toLocaleDateString("en-US", {
+                      যুক্ত হয়েছেন: {new Date(item.createdAt).toLocaleDateString("bn-BD", {
                         year: "numeric",
                         month: "short",
                         day: "numeric",
@@ -273,23 +267,23 @@ export function UserDataTable({
 
           {/* Desktop Table View (>= md) */}
           <div className="hidden md:block">
-            <Table className="w-full text-left font-body-md">
-              <TableHeader className="bg-surface-container-low border-b border-outline-variant">
-                <TableRow className="border-b border-outline-variant bg-surface-container-low hover:bg-surface-container-low">
-                  <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-                    User Details
+            <Table className="w-full text-left ">
+              <TableHeader className="bg-muted/40 border-b border-border/80">
+                <TableRow className="border-b border-border/80 bg-muted/40 hover:bg-muted/40">
+                  <TableHead className="px-6 py-4  font-semibold tracking-wider text-outline uppercase h-auto">
+                    ব্যবহারকারীর তথ্য
                   </TableHead>
-                  <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-                    Assigned Roles
+                  <TableHead className="px-6 py-4  font-semibold tracking-wider text-outline uppercase h-auto">
+                    নির্ধারিত রোল
                   </TableHead>
-                  <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-                    Status
+                  <TableHead className="px-6 py-4  font-semibold tracking-wider text-outline uppercase h-auto">
+                    অবস্থা
                   </TableHead>
-                  <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-                    Joined Date
+                  <TableHead className="px-6 py-4  font-semibold tracking-wider text-outline uppercase h-auto">
+                    যোগদানের তারিখ
                   </TableHead>
-                  <TableHead className="px-6 py-4 text-right font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-                    Actions
+                  <TableHead className="px-6 py-4 text-right  font-semibold tracking-wider text-outline uppercase h-auto">
+                    অ্যাকশন
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -297,22 +291,22 @@ export function UserDataTable({
                 {items.map((item) => (
                   <TableRow
                     key={item.id}
-                    className="hover:bg-surface-container-low transition-all duration-200 ease-in-out group border-b border-outline-variant/30"
+                    className="hover:bg-muted/40 transition-all duration-200 ease-in-out group border-b border-border/60"
                   >
                     {/* User profile details */}
                     <TableCell className="py-4 group-hover:py-5 px-6 transition-all duration-200 ease-in-out">
                       <div className="flex items-center gap-3">
-                        <Avatar className="w-10 h-10 size-10 rounded-full border border-outline-variant/30 shrink-0">
+                        <Avatar className="w-10 h-10 size-10 rounded-full border border-border/60 shrink-0">
                           {item.image && <AvatarImage src={item.image} alt={item.name ?? ""} className="object-cover" />}
                           <AvatarFallback className="w-full h-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
                             {getInitials(item.name, item.email)}
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                          <p className="font-headline-md text-sm font-bold text-on-surface truncate">
-                            {item.name || "Unnamed User"}
+                          <p className="font-headline text-sm font-bold text-foreground truncate">
+                            {item.name || "নামবিহীন ব্যবহারকারী"}
                           </p>
-                          <p className="text-xs text-outline font-mono truncate">{item.email || "No Email Address"}</p>
+                          <p className="text-xs text-outline font-mono truncate">{item.email || "ইমেইল নেই"}</p>
                           {item.phoneNumber && (
                             <p className="text-[11px] text-outline font-mono mt-0.5">{item.phoneNumber}</p>
                           )}
@@ -327,7 +321,7 @@ export function UserDataTable({
                           item.roles.map((role) => (
                             <Badge
                               key={role.id}
-                              className={`rounded-full px-2.5 py-0.5 font-label-sm text-[10px] font-bold uppercase border shadow-none ${getRoleBadgeClass(
+                              className={`rounded-full px-2.5 py-0.5  text-[10px] font-bold uppercase border shadow-none ${getRoleBadgeClass(
                                 role.name
                               )}`}
                             >
@@ -335,8 +329,8 @@ export function UserDataTable({
                             </Badge>
                           ))
                         ) : (
-                          <Badge className="bg-surface-variant text-on-surface-variant rounded-full px-2.5 py-0.5 font-label-sm text-[10px] font-bold uppercase border shadow-none">
-                            No Roles
+                          <Badge className="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5  text-[10px] font-bold uppercase border shadow-none">
+                            রোল নেই
                           </Badge>
                         )}
                       </div>
@@ -347,12 +341,12 @@ export function UserDataTable({
                       {item.emailVerified || item.phoneNumberVerified ? (
                         <div className="flex items-center gap-1.5 text-emerald-600">
                           <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
-                          <span className="font-body-md text-xs font-semibold uppercase">Verified</span>
+                          <span className=" text-xs font-semibold uppercase">যাচাইকৃত</span>
                         </div>
                       ) : (
                         <div className="flex items-center gap-1.5 text-amber-600">
                           <Clock className="h-4.5 w-4.5 shrink-0" />
-                          <span className="font-body-md text-xs font-semibold uppercase">Pending</span>
+                          <span className=" text-xs font-semibold uppercase">অপেক্ষমাণ</span>
                         </div>
                       )}
                     </TableCell>
@@ -360,15 +354,15 @@ export function UserDataTable({
                     {/* Joined Date */}
                     <TableCell className="py-4 group-hover:py-5 px-6 transition-all duration-200 ease-in-out">
                       <div className="flex flex-col">
-                        <span className="font-body-md text-xs text-on-surface">
-                          {new Date(item.createdAt).toLocaleDateString("en-US", {
+                        <span className=" text-xs text-foreground">
+                          {new Date(item.createdAt).toLocaleDateString("bn-BD", {
                             year: "numeric",
                             month: "short",
                             day: "numeric",
                           })}
                         </span>
                         <span className="text-[10px] text-outline">
-                          Joined
+                          যোগদান
                         </span>
                       </div>
                     </TableCell>
@@ -380,29 +374,29 @@ export function UserDataTable({
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            className="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container-high cursor-pointer h-auto w-auto"
-                            title="Actions"
+                            className="rounded-lg p-2 text-muted-foreground hover:bg-muted cursor-pointer h-auto w-auto"
+                            title="অ্যাকশন"
                           >
                             <MoreVertical />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-white border border-outline-variant shadow-md rounded-xl p-1.5 min-w-[140px]">
+                        <DropdownMenuContent align="end" className="bg-white border border-border/80 shadow-md rounded-xl p-1.5 min-w-[140px]">
                           <PermissionGate module={MODULE_KEYS.USER} action="update">
                             <DropdownMenuItem
                               onClick={() => onEdit?.(item)}
-                              className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+                              className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground hover:bg-muted"
                             >
                               <Pen className="h-3.5 w-3.5" />
-                              <span>Edit User</span>
+                              <span>সম্পাদনা</span>
                             </DropdownMenuItem>
                           </PermissionGate>
                           <PermissionGate module={MODULE_KEYS.USER} action="manage">
                             <DropdownMenuItem
                               onClick={() => onChangeRole?.(item)}
-                              className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high"
+                              className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground hover:bg-muted"
                             >
                               <Shield className="h-3.5 w-3.5" />
-                              <span>Change Role</span>
+                              <span>রোল পরিবর্তন</span>
                             </DropdownMenuItem>
                           </PermissionGate>
                           <PermissionGate module={MODULE_KEYS.USER} action="delete">
@@ -410,10 +404,10 @@ export function UserDataTable({
                               variant="destructive"
                               onClick={() => onDelete(item.id, item.name || item.email || "User")}
                               disabled={isDeleting}
-                              className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error hover:bg-error-container/20"
+                              className="cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-destructive hover:bg-error-container/20"
                             >
                               <Trash className="h-3.5 w-3.5" />
-                              <span>Delete</span>
+                              <span>মুছুন</span>
                             </DropdownMenuItem>
                           </PermissionGate>
                         </DropdownMenuContent>
@@ -426,66 +420,16 @@ export function UserDataTable({
           </div>
 
           {/* Table Footer / Pagination */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-outline-variant bg-surface-container-low px-4 sm:px-6 py-4">
-            <div className="flex items-center gap-4 flex-wrap justify-center sm:justify-start">
-              <p className="font-body-md text-xs sm:text-sm text-on-surface-variant">
-                Showing <span className="font-bold">{displayStart}-{displayEnd}</span> of <span className="font-bold">{totalItems}</span> users
-              </p>
-              {onLimitChange && (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-outline font-medium">Rows per page:</span>
-                  <Select
-                    value={String(itemsPerPage)}
-                    onValueChange={(val) => onLimitChange(Number(val) || 10)}
-                  >
-                    <SelectTrigger className="h-8 rounded-lg border border-outline-variant bg-white px-2.5 font-body-md text-xs w-auto gap-1">
-                      <SelectValue placeholder="Per Page" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white border border-outline-variant shadow-md rounded-lg min-w-[80px]">
-                      <SelectItem value="5">5</SelectItem>
-                      <SelectItem value="10">10</SelectItem>
-                      <SelectItem value="20">20</SelectItem>
-                      <SelectItem value="50">50</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                disabled={currentPage === 1}
-                onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-                className="size-8 sm:size-10 rounded-lg border border-outline-variant transition-colors hover:bg-surface-container-high disabled:opacity-30"
-              >
-                <span className="material-symbols-outlined text-sm sm:text-base">chevron_left</span>
-              </Button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                <Button
-                  key={pageNum}
-                  variant={currentPage === pageNum ? "default" : "ghost"}
-                  onClick={() => onPageChange(pageNum)}
-                  className={`size-8 sm:size-10 rounded-lg font-body-md text-xs sm:text-sm transition-colors ${currentPage === pageNum
-                    ? "bg-primary font-bold text-on-primary hover:bg-primary"
-                    : "hover:bg-surface-container-high text-on-surface"
-                    }`}
-                >
-                  {pageNum}
-                </Button>
-              ))}
-              <Button
-                variant="outline"
-                size="icon"
-                disabled={currentPage === totalPages}
-                onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-                className="size-8 sm:size-10 rounded-lg border border-outline-variant transition-colors hover:bg-surface-container-high disabled:opacity-30"
-              >
-                <span className="material-symbols-outlined text-sm sm:text-base">chevron_right</span>
-              </Button>
-            </div>
-          </div>
+          {totalItems > 0 && (
+            <DataTablePagination
+              page={currentPage}
+              limit={itemsPerPage}
+              totalItems={totalItems}
+              onPageChange={onPageChange}
+              onLimitChange={onLimitChange}
+              entityName="জন ব্যবহারকারী"
+            />
+          )}
         </div>
       )}
     </div>

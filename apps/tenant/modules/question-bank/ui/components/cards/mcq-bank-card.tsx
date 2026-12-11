@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { Sparkles } from "lucide-react"
+import { Sparkles, Tag } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { RenderMath } from "@workspace/ui/components/render-math"
 import { QuestionAttachments } from "@workspace/ui/components/question-attachments"
@@ -69,10 +69,10 @@ export const McqBankCard: React.FC<McqBankCardProps> = ({
     : q.reference
     ? [q.reference]
     : []
+  const refString = refList.join(", ")
   const sourceText = q.source
     ? `${q.source}${q.session ? ` (${toBengaliDigits(q.session)})` : ""}`
     : null
-  const finalReference = refList.length > 0 ? refList : sourceText || null
 
   return (
     <QuestionCardWrapper
@@ -182,11 +182,21 @@ export const McqBankCard: React.FC<McqBankCardProps> = ({
             />
           </div>
         </div>
+
+        {/* Comma-separated References above the footer */}
+        {refString && (
+          <div className="pt-2.5 border-t border-border/40 flex items-center gap-1.5 text-[11px] text-muted-foreground font-body">
+            <Tag className="w-3 h-3 shrink-0 text-muted-foreground/60" />
+            <span className="truncate" title={refString}>
+              {refString}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Card Footer */}
       <QuestionCardFooter
-        reference={finalReference}
+        source={sourceText}
         isBookmarked={isBookmarked}
         onToggleBookmark={onToggleBookmark ? () => onToggleBookmark() : undefined}
         onReport={() => {

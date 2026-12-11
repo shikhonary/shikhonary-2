@@ -46,12 +46,20 @@ async function resolveEkKothayProkashQuestionTypeId(db: any) {
 }
 
 export async function listEkKothayProkash(db: PrismaClient, input: ListEkKothayProkashInput) {
-  const { page, limit, query, subjectId, chapterId, academicChapterId, wordMeaningId, difficulty, source, session, sort } = input
+  const { page, limit, query, subjectId, chapterId, academicChapterId, wordMeaningId, difficulty, source, session, sort, isActive } = input
   const resolvedPage = page ?? 1
   const resolvedLimit = limit ?? 20
   const skip = (resolvedPage - 1) * resolvedLimit
 
   const where: any = {}
+
+  if (isActive !== undefined && isActive !== "All" && isActive !== "ALL") {
+    if (isActive === true || isActive === "true" || isActive === "ACTIVE") {
+      where.isActive = true
+    } else if (isActive === false || isActive === "false" || isActive === "INACTIVE") {
+      where.isActive = false
+    }
+  }
   const targetChapterId = academicChapterId || chapterId
 
   if (subjectId) where.subjectId = subjectId
@@ -315,8 +323,15 @@ export async function getEkKothayProkashStats(db: PrismaClient, input: EkKothayP
     db.ekKothayProkash.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.ekKothayProkash.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.ekKothayProkash.count({ where: { ...where, isActive: true } }),
+    db.ekKothayProkash.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -324,4 +339,19 @@ export async function getEkKothayProkashStats(db: PrismaClient, input: EkKothayP
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkToggleEkKothayProkashActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.ekKothayProkash.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

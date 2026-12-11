@@ -1,15 +1,15 @@
-"use client"
+﻿import { Suspense } from "react";
 
-import { EditShuddhoAshuddhoView } from "../components/edit-shuddho-ashuddho-view"
+import { EditShuddhoAshuddhoView } from "../components";
 
 interface EditShuddhoAshuddhoPageProps {
-  id: string
+  id: string;
 }
 
 export function EditShuddhoAshuddhoPage({ id }: EditShuddhoAshuddhoPageProps) {
   return (
-    <div className="p-4 sm:p-6 lg:p-8">
+    <Suspense>
       <EditShuddhoAshuddhoView id={id} />
-    </div>
-  )
+    </Suspense>
+  );
 }

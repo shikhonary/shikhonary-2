@@ -37,6 +37,7 @@ export const CreditsView: React.FC = () => {
   const { data: transactionsData, isLoading: isTransactionsLoading } = useCreditTransactions(5)
 
   const creditBalance = balanceData?.creditBalance ?? 0
+  const hasValidSubscription = (balanceData as any)?.hasValidSubscription ?? true
 
   const handleOpenRechargeWithPack = (packId?: string) => {
     if (packId) {
@@ -66,7 +67,7 @@ export const CreditsView: React.FC = () => {
               </h1>
 
               <p className="text-sm sm:text-base text-amber-100/90 leading-relaxed font-body">
-                আপনার প্রতিষ্ঠানের প্রশ্নব্যাংক থেকে স্বয়ংক্রিয় AI প্রশ্ন তৈরিতে প্রয়োজন ক্রেডিট। নির্ধারিত সাবস্ক্রিপশন কোটা শেষ হলে যেকোনো সময় সাশ্রয়ী মূল্যে ক্রেডিট টপ-আপ করুন।
+                সকল ক্রেডিটের কোনো মেয়াদ শেষ হয় না — সক্রিয় সাবস্ক্রিপশন থাকা অবস্থায় যেকোনো সময় প্রশ্নপত্র তৈরি, AI অ্যাসিস্ট্যান্ট, OMR স্ক্যান ও অনলাইন পরীক্ষায় ব্যবহারযোগ্য।
               </p>
             </div>
 
@@ -86,6 +87,11 @@ export const CreditsView: React.FC = () => {
                   </span>
                   <span className="text-sm font-bold text-amber-200">ক্রেডিট</span>
                 </div>
+                <p className="mt-1.5 text-[11px] font-medium text-amber-100/90 font-body">
+                  {hasValidSubscription
+                    ? "মেয়াদহীন • সক্রিয় প্ল্যানে ব্যবহারযোগ্য"
+                    : "সংরক্ষিত (লকড) • ব্যবহার করতে সক্রিয় প্ল্যান প্রয়োজন"}
+                </p>
               </div>
 
               <div className="w-full flex flex-col gap-2">

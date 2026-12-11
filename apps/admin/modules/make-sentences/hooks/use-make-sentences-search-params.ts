@@ -16,6 +16,7 @@ export const makeSentencesSearchParamsParsers = {
   subjectId: parseAsString.withDefault("All"),
   chapterId: parseAsString.withDefault("All"),
   board: parseAsString.withDefault("All"),
+  isActive: parseAsString.withDefault("All"),
   sort: parseAsStringEnum<MakeSentencesSortOption>(Array.from(makeSentencesSortOptions)).withDefault("All"),
   page: parseAsInteger.withDefault(1),
   limit: parseAsInteger.withDefault(10),

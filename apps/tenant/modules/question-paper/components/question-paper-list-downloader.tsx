@@ -2,8 +2,9 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "@workspace/ui/components/sonner"
-import { buildQuestionPaperTitle } from "@workspace/utils"
+import { buildQuestionPaperTitle, canTenantRemoveFooterBranding } from "@workspace/utils"
 import { useTenant } from "@/modules/layout/ui/components/tenant-provider"
+import { useMySubscription } from "@/modules/subscription-plan/services/use-subscription"
 import {
   useQuestionPaperById,
   useQuestionPaperDistributionStatuses,
@@ -37,6 +38,7 @@ function ActivePaperDownloadSession({
     data: distributionStatuses,
     isLoading: isStatusesLoading,
   } = useQuestionPaperDistributionStatuses(paperId)
+  const { data: subscriptionDetails, isLoading: isSubLoading } = useMySubscription()
   const { mutateAsync: updatePaperMutation, isPending: isPublishing } =
     useUpdateQuestionPaper()
 
@@ -112,7 +114,7 @@ function ActivePaperDownloadSession({
 
   useEffect(() => {
     if (mode !== "checking") return
-    if (isLoading || isStatusesLoading || !paperQuery || !distributionStatuses) {
+    if (isLoading || isStatusesLoading || isSubLoading || !paperQuery || !distributionStatuses) {
       return
     }
 
@@ -146,11 +148,14 @@ function ActivePaperDownloadSession({
     const runExport = async () => {
       try {
         const store = useBuilderStore.getState()
+        store.setCanRemoveFooterBranding(canTenantRemoveFooterBranding(subscriptionDetails?.subscription))
         store.hydratePaper(
           paperId,
           (effectivePaper.settings || {}) as any,
           effectivePaper,
           tenant.nameBn || tenant.name,
+          tenant.logo,
+          tenant.name,
         )
         store.setIsExporting(true)
 
@@ -195,6 +200,8 @@ function ActivePaperDownloadSession({
     paperId,
     tenant.nameBn,
     tenant.name,
+    tenant.logo,
+    subscriptionDetails,
     downloadAsPdf,
     onClose,
   ])

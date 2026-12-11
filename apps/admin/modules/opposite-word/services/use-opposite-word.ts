@@ -139,3 +139,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: input === undefined || (subjectId !== undefined && subjectId !== ""),
   })
 }
+
+export function useBulkToggleOppositeWordActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.oppositeWord.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.oppositeWord.pathFilter())
+    },
+  })
+}

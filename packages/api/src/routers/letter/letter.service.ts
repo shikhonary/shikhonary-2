@@ -624,3 +624,18 @@ export async function assignLetterReport(
     assignee,
   }
 }
+
+export async function bulkToggleLetterActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.letter.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

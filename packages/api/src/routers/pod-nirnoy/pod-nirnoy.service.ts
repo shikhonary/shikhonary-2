@@ -326,8 +326,15 @@ export async function getPodNirnoyStats(db: PrismaClient, input: PodNirnoyStatsI
     db.podNirnoy.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.podNirnoy.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.podNirnoy.count({ where: { ...where, isActive: true } }),
+    db.podNirnoy.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -335,4 +342,19 @@ export async function getPodNirnoyStats(db: PrismaClient, input: PodNirnoyStatsI
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkTogglePodNirnoyActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.podNirnoy.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

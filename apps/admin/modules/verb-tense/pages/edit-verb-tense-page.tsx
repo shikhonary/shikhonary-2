@@ -1,4 +1,4 @@
-"use client"
+﻿import { Suspense } from "react"
 
 import { EditVerbTenseView } from "../components/edit-verb-tense-view"
 
@@ -7,5 +7,9 @@ interface EditVerbTensePageProps {
 }
 
 export function EditVerbTensePage({ id }: EditVerbTensePageProps) {
-  return <EditVerbTenseView id={id} />
+  return (
+    <Suspense>
+      <EditVerbTenseView id={id} />
+    </Suspense>
+  )
 }

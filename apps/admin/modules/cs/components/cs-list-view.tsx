@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import {
   useCsList,
   useCsStats,
@@ -48,6 +49,11 @@ export function CsListView() {
     setSearchParams,
   ] = useCsSearchParams()
 
+  const searchParams = useSearchParams()
+  const queryString = searchParams?.toString()
+  const buildEditHref = (id: string) =>
+    queryString ? `/cs/${id}/edit?${queryString}` : `/cs/${id}/edit`
+
   const handleAcademicClassChange = (classId: string) => {
     setSelectedAcademicClassId(classId)
     setSearchParams({
@@ -74,13 +80,17 @@ export function CsListView() {
   const { applySpellingFix: handleApplySpellingFix, isApplyingFix } =
     useApplySpellingFixAction(() => setResolveTarget(null))
 
-  const handleConfirmAssign = async (assignedToId: string, note?: string) => {
+  const handleConfirmAssign = async (data: {
+    assigneeId: string
+    note?: string
+    reportId?: string
+  }) => {
     if (!assignTarget) return
     try {
       await assignCsMutation.mutateAsync({
         csId: assignTarget.id,
-        assignedToId,
-        note,
+        assignedToId: data.assigneeId,
+        note: data.note,
       })
       toast.success("CS প্রশ্নের দায়িত্ব সফলভাবে অর্পণ করা হয়েছে।")
       setAssignTarget(null)
@@ -254,6 +264,7 @@ export function CsListView() {
 
       {/* Data Table / Question Cards */}
       <CsTable
+        buildEditHref={buildEditHref}
         items={items as any}
         isLoading={isLoading}
         isError={isError}

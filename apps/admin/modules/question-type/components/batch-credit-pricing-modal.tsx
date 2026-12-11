@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import React, { useState, useEffect } from "react"
 import {
@@ -11,7 +11,8 @@ import {
 } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { Coins, Loader2, Save, Search, RefreshCw, AlertCircle } from "lucide-react"
+import { Coins, Loader2, Save, Search, AlertCircle } from "lucide-react"
+import { toBengaliDigits } from "@workspace/utils"
 import { useQuestionTypesList, useBatchUpdateCreditCosts } from "../services/use-question-type"
 import type { QuestionTypeItem } from "./question-type-table"
 
@@ -90,10 +91,10 @@ export function BatchCreditPricingModal({
             </div>
             <div>
               <DialogTitle className="text-lg font-bold font-headline text-foreground">
-                Resource Credit Pricing Management
+                রিসোর্স ক্রেডিট মূল্য নির্ধারণ
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                Quickly adjust unit credit costs for all question types across the platform.
+                প্ল্যাটফর্মের সকল প্রশ্নের ধরনের একক ক্রেডিট খরচ দ্রুত সমন্বয় করুন।
               </DialogDescription>
             </div>
           </div>
@@ -104,14 +105,14 @@ export function BatchCreditPricingModal({
           <div className="relative flex-1">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search question types..."
+              placeholder="প্রশ্নের ধরন খুঁজুন..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9 h-9 rounded-xl bg-background border-border text-xs"
             />
           </div>
           <span className="text-xs text-muted-foreground font-medium shrink-0">
-            Total: {filteredItems.length} types
+            মোট: {toBengaliDigits(String(filteredItems.length))}টি ধরন
           </span>
         </div>
 
@@ -120,18 +121,18 @@ export function BatchCreditPricingModal({
           {isLoading ? (
             <div className="p-12 text-center text-muted-foreground text-xs flex items-center justify-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin text-primary" />
-              <span>Loading question types...</span>
+              <span>প্রশ্নের ধরন লোড হচ্ছে...</span>
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="p-12 text-center text-muted-foreground text-xs">
-              No matching question types found.
+              কোনো মিল পাওয়া যায়নি।
             </div>
           ) : (
             <div className="divide-y divide-border/60 border border-border rounded-xl overflow-hidden">
               <div className="grid grid-cols-12 gap-3 p-3 bg-muted/50 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                <div className="col-span-6 sm:col-span-7">Question Type</div>
-                <div className="col-span-2 text-center">Marks</div>
-                <div className="col-span-4 sm:col-span-3 text-right">Credit Cost</div>
+                <div className="col-span-6 sm:col-span-7">প্রশ্নের ধরন</div>
+                <div className="col-span-2 text-center">নম্বর</div>
+                <div className="col-span-4 sm:col-span-3 text-right">ক্রেডিট খরচ</div>
               </div>
 
               {filteredItems.map((item) => {
@@ -167,7 +168,7 @@ export function BatchCreditPricingModal({
                         />
                       </div>
                       <span className="text-[10px] text-muted-foreground shrink-0">
-                        credits
+                        ক্রেডিট
                       </span>
                     </div>
                   </div>
@@ -181,7 +182,7 @@ export function BatchCreditPricingModal({
         <DialogFooter className="p-4 sm:p-5 pt-3 border-t border-border bg-card flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
             <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span>Updated credit costs take effect immediately for all tenants.</span>
+            <span>আপডেট করা ক্রেডিট খরচ সকল প্রতিষ্ঠানের জন্য তাৎক্ষণিকভাবে কার্যকর হবে।</span>
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -191,7 +192,7 @@ export function BatchCreditPricingModal({
               onClick={() => onOpenChange(false)}
               className="rounded-xl border-border text-xs w-full sm:w-auto"
             >
-              Cancel
+              বাতিল
             </Button>
             <Button
               size="sm"
@@ -202,12 +203,12 @@ export function BatchCreditPricingModal({
               {batchMutation.isPending ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Saving...</span>
+                  <span>সংরক্ষণ হচ্ছে...</span>
                 </>
               ) : (
                 <>
                   <Save className="w-3.5 h-3.5" />
-                  <span>Save All Changes</span>
+                  <span>সব পরিবর্তন সংরক্ষণ করুন</span>
                 </>
               )}
             </Button>

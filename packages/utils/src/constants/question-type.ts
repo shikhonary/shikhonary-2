@@ -11,6 +11,7 @@ export const QUESTION_TYPES = {
   PARAGRAPH: "Paragraph",
   LETTER: "Letter",
   APPLICATION: "Application",
+  EMAIL: "Email",
   SUMMARY: "Summary",
   ESSENCE: "Essence",
   POEM: "Poem",
@@ -24,6 +25,10 @@ export const QUESTION_TYPES = {
   FILL_IN_THE_BLANKS_WITHOUT_CLUES: "Fill in the Blanks without Clues",
   RIGHT_FORM_OF_VERBS: "Right Form of Verbs",
   CHANGING_SENTENCES: "Changing Sentences",
+  TAG_QUESTION: "Tag Question",
+  SUFFIX_PREFIX: "Suffix and Prefix",
+  APPROPRIATE_PREPOSITION: "Appropriate Preposition",
+  CONNECTOR: "Connector",
   SUBSTITUTION_TABLE: "Substitution Table",
   PUNCTUATION: "Punctuation and Capitalization",
   SHORT_COMPOSITION: "Short Composition",
@@ -49,6 +54,9 @@ export const QUESTION_TYPES = {
   GRAMMAR_QUESTION: "Grammar Question",
   SEEN_COMPREHENSION_1: "Seen Comprehension 1",
   SEEN_COMPREHENSION_2: "Seen Comprehension 2",
+  UNSEEN_COMPREHENSION: "Unseen Comprehension",
+  POEM_QUESTION: "Poem Question",
+  STORY_QUESTION: "Story Question",
   REARRANGE: "Rearrange",
 } as const
 
@@ -65,6 +73,7 @@ export type SeenComprehensionType =
 export const COMPREHENSION_ITEM_TYPES = {
   MCQ: "MCQ",
   SHORT_ANSWER: "SHORT_ANSWER",
+  FILL_IN_THE_GAP: "FILL_IN_THE_GAP",
   FILL_IN_THE_BLANKS: "FILL_IN_THE_BLANKS",
   INFORMATION_TRANSFER: "INFORMATION_TRANSFER",
   FLOW_CHART: "FLOW_CHART",
@@ -76,6 +85,94 @@ export const COMPREHENSION_ITEM_TYPES = {
 export type ComprehensionItemType =
   (typeof COMPREHENSION_ITEM_TYPES)[keyof typeof COMPREHENSION_ITEM_TYPES]
 
+export interface ComprehensionTypeMarkRule {
+  count: number
+  marksPerItem: number
+}
+
+export type SeenComprehensionMarkDistribution = Record<
+  string,
+  ComprehensionTypeMarkRule
+>
+
+export function normalizeComprehensionItemType(type?: string | null): string {
+  if (!type) return COMPREHENSION_ITEM_TYPES.SHORT_ANSWER
+  const upper = String(type).trim().toUpperCase()
+  if (upper === "FILL_IN_THE_BLANKS") return COMPREHENSION_ITEM_TYPES.FILL_IN_THE_GAP
+  return upper
+}
+
+/**
+ * Parses a structured Seen Comprehension markDistribution object of shape:
+ * { MCQ: { count: 7, marksPerItem: 1 }, SHORT_ANSWER: { count: 5, marksPerItem: 2 }, ... }
+ * Returns null if the input is empty or uses the legacy flat { a: 7, b: 10, c: 5 } format.
+ */
+export function parseSeenComprehensionMarkDistribution(
+  raw: unknown
+): SeenComprehensionMarkDistribution | null {
+  if (raw === null || raw === undefined) return null
+
+  let parsed: unknown = raw
+  if (typeof parsed === "string") {
+    const trimmed = parsed.trim()
+    if (!trimmed) return null
+    try {
+      parsed = JSON.parse(trimmed)
+    } catch {
+      return null
+    }
+  }
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return null
+  }
+
+  const result: SeenComprehensionMarkDistribution = {}
+  let hasStructuredEntry = false
+
+  for (const [rawKey, rawVal] of Object.entries(parsed as Record<string, unknown>)) {
+    if (rawVal && typeof rawVal === "object" && !Array.isArray(rawVal)) {
+      const obj = rawVal as Record<string, unknown>
+      const count = Number(obj.count)
+      const marksPerItem = Number(obj.marksPerItem ?? obj.mark ?? 1)
+      if (Number.isFinite(count) && count > 0 && Number.isFinite(marksPerItem) && marksPerItem > 0) {
+        const key = normalizeComprehensionItemType(rawKey)
+        result[key] = { count: Math.round(count), marksPerItem }
+        hasStructuredEntry = true
+      }
+    }
+  }
+
+  return hasStructuredEntry ? result : null
+}
+
+/**
+ * Counts inline blanks in a content-based FILL_IN_THE_GAP passage
+ * (e.g. "(a) _____ ... (b) _____" or "_____").
+ */
+export function countFillInTheGapBlanks(text?: string | null): number {
+  if (!text) return 0
+  const labeledMatches = text.match(/\([a-zA-Z0-9]+\)\s*(?:_{2,}|\.{3,}|—+)/g)
+  if (labeledMatches && labeledMatches.length > 0) return labeledMatches.length
+  const blankMatches = text.match(/_{3,}/g)
+  return blankMatches ? blankMatches.length : 0
+}
+
+/**
+ * Returns true when a FILL_IN_THE_GAP group is stored as a single content-based
+ * passage containing multiple inline blanks rather than separate sentence items.
+ */
+export function isContentBasedFillInTheGap(
+  items: Array<{ type?: string | null; itemLabel?: string | null; question?: string | null }>
+): boolean {
+  if (items.length !== 1) return false
+  const item = items[0]
+  if (!item) return false
+  const t = normalizeComprehensionItemType(item.type)
+  if (t !== COMPREHENSION_ITEM_TYPES.FILL_IN_THE_GAP) return false
+  return !item.itemLabel || countFillInTheGapBlanks(item.question) >= 2
+}
+
 export const QUESTION_TYPE_CODES = {
   MCQ: "MCQ",
   CQ: "CQ",
@@ -85,6 +182,7 @@ export const QUESTION_TYPE_CODES = {
   PARAGRAPH: "PARAGRAPH",
   LETTER: "LETTER",
   APPLICATION: "APPLICATION",
+  EMAIL: "EMAIL",
   SUMMARY: "SUMMARY",
   ESSENCE: "ESSENCE",
   POEM: "POEM",
@@ -98,6 +196,10 @@ export const QUESTION_TYPE_CODES = {
   FILL_IN_THE_BLANKS_WITHOUT_CLUES: "FILL_IN_THE_BLANKS_WITHOUT_CLUES",
   RIGHT_FORM_OF_VERBS: "RIGHT_FORM_OF_VERBS",
   CHANGING_SENTENCES: "CHANGING_SENTENCES",
+  TAG_QUESTION: "TAG_QUESTION",
+  SUFFIX_PREFIX: "SUFFIX_PREFIX",
+  APPROPRIATE_PREPOSITION: "APPROPRIATE_PREPOSITION",
+  CONNECTOR: "CONNECTOR",
   SUBSTITUTION_TABLE: "SUBSTITUTION_TABLE",
   PUNCTUATION: "PUNCTUATION",
   SHORT_COMPOSITION: "SHORT_COMPOSITION",
@@ -123,6 +225,9 @@ export const QUESTION_TYPE_CODES = {
   GRAMMAR_QUESTION: "GRAMMAR_QUESTION",
   SEEN_COMPREHENSION_1: "SEEN_COMPREHENSION_1",
   SEEN_COMPREHENSION_2: "SEEN_COMPREHENSION_2",
+  UNSEEN_COMPREHENSION: "UNSEEN_COMPREHENSION",
+  POEM_QUESTION: "POEM_QUESTION",
+  STORY_QUESTION: "STORY_QUESTION",
   REARRANGE: "REARRANGE",
 } as const
 
@@ -192,6 +297,13 @@ export const QUESTION_TYPE_MAP: Record<QuestionTypeName, QuestionTypeDefinition>
     code: QUESTION_TYPE_CODES.APPLICATION,
     defaultMark: 10,
     defaultPosition: 3,
+  },
+  [QUESTION_TYPES.EMAIL]: {
+    nameEn: QUESTION_TYPES.EMAIL,
+    nameBn: "ই-মেইল (Email)",
+    code: QUESTION_TYPE_CODES.EMAIL,
+    defaultMark: 10,
+    defaultPosition: 4,
   },
   [QUESTION_TYPES.SUMMARY]: {
     nameEn: QUESTION_TYPES.SUMMARY,
@@ -283,6 +395,34 @@ export const QUESTION_TYPE_MAP: Record<QuestionTypeName, QuestionTypeDefinition>
     code: QUESTION_TYPE_CODES.CHANGING_SENTENCES,
     defaultMark: 5,
     defaultPosition: 12,
+  },
+  [QUESTION_TYPES.TAG_QUESTION]: {
+    nameEn: QUESTION_TYPES.TAG_QUESTION,
+    nameBn: "ট্যাগ কোয়েশ্চন (Tag Question)",
+    code: QUESTION_TYPE_CODES.TAG_QUESTION,
+    defaultMark: 5,
+    defaultPosition: 13,
+  },
+  [QUESTION_TYPES.SUFFIX_PREFIX]: {
+    nameEn: QUESTION_TYPES.SUFFIX_PREFIX,
+    nameBn: "সাফিক্স ও প্রিফিক্স (Suffix & Prefix)",
+    code: QUESTION_TYPE_CODES.SUFFIX_PREFIX,
+    defaultMark: 5,
+    defaultPosition: 14,
+  },
+  [QUESTION_TYPES.APPROPRIATE_PREPOSITION]: {
+    nameEn: QUESTION_TYPES.APPROPRIATE_PREPOSITION,
+    nameBn: "অ্যাপ্রোপ্রিয়েট প্রিপজিশন (Appropriate Preposition)",
+    code: QUESTION_TYPE_CODES.APPROPRIATE_PREPOSITION,
+    defaultMark: 5,
+    defaultPosition: 15,
+  },
+  [QUESTION_TYPES.CONNECTOR]: {
+    nameEn: QUESTION_TYPES.CONNECTOR,
+    nameBn: "কানেক্টর (Connectors)",
+    code: QUESTION_TYPE_CODES.CONNECTOR,
+    defaultMark: 5,
+    defaultPosition: 16,
   },
   [QUESTION_TYPES.SUBSTITUTION_TABLE]: {
     nameEn: QUESTION_TYPES.SUBSTITUTION_TABLE,
@@ -459,6 +599,27 @@ export const QUESTION_TYPE_MAP: Record<QuestionTypeName, QuestionTypeDefinition>
     defaultMark: 10,
     defaultPosition: 36,
   },
+  [QUESTION_TYPES.UNSEEN_COMPREHENSION]: {
+    nameEn: QUESTION_TYPES.UNSEEN_COMPREHENSION,
+    nameBn: "অপঠিত অনুচ্ছেদ (আনসিন প্যাসেজ)",
+    code: QUESTION_TYPE_CODES.UNSEEN_COMPREHENSION,
+    defaultMark: 15,
+    defaultPosition: 37,
+  },
+  [QUESTION_TYPES.POEM_QUESTION]: {
+    nameEn: QUESTION_TYPES.POEM_QUESTION,
+    nameBn: "কবিতা প্রশ্ন (Poem Question)",
+    code: QUESTION_TYPE_CODES.POEM_QUESTION,
+    defaultMark: 2,
+    defaultPosition: 38,
+  },
+  [QUESTION_TYPES.STORY_QUESTION]: {
+    nameEn: QUESTION_TYPES.STORY_QUESTION,
+    nameBn: "গল্প প্রশ্ন (Story Question)",
+    code: QUESTION_TYPE_CODES.STORY_QUESTION,
+    defaultMark: 2,
+    defaultPosition: 39,
+  },
   [QUESTION_TYPES.REARRANGE]: {
     nameEn: QUESTION_TYPES.REARRANGE,
     nameBn: "পুনর্বিন্যাস",
@@ -573,11 +734,40 @@ export function normalizeQuestionTypeName(raw?: string | null): QuestionTypeName
   if (lower === "essence" || lower.includes("essence") || lower.includes("সারমর্ম")) {
     return QUESTION_TYPES.ESSENCE
   }
-  if (lower === "letter" || lower.includes("letter") || lower.includes("চিঠি") || lower.includes("পত্র")) {
-    return QUESTION_TYPES.LETTER
+  if (lower === "email" || lower === "e-mail" || lower.includes("email") || lower.includes("e-mail") || lower.includes("ইমেইল") || lower.includes("ই-মেইল")) {
+    return QUESTION_TYPES.EMAIL
   }
   if (lower === "application" || lower.includes("application") || lower.includes("দরখাস্ত") || lower.includes("আবেদন")) {
     return QUESTION_TYPES.APPLICATION
+  }
+  if (lower === "letter" || lower.includes("letter") || lower.includes("চিঠি") || lower.includes("পত্র")) {
+    return QUESTION_TYPES.LETTER
+  }
+  if (
+    lower === "poem question" ||
+    lower === "poem_question" ||
+    lower.includes("poem question") ||
+    lower.includes("poem_question") ||
+    lower.includes("questions from poems") ||
+    lower.includes("from poems") ||
+    lower.includes("from the poems") ||
+    lower.includes("কবিতার প্রশ্ন") ||
+    lower.includes("কবিতা প্রশ্ন")
+  ) {
+    return QUESTION_TYPES.POEM_QUESTION
+  }
+  if (
+    lower === "story question" ||
+    lower === "story_question" ||
+    lower.includes("story question") ||
+    lower.includes("story_question") ||
+    lower.includes("questions from stories") ||
+    lower.includes("from stories") ||
+    lower.includes("from the stories") ||
+    lower.includes("গল্পের প্রশ্ন") ||
+    lower.includes("গল্প প্রশ্ন")
+  ) {
+    return QUESTION_TYPES.STORY_QUESTION
   }
   if (lower === "poem" || lower.includes("poem") || lower.includes("কবিতা")) {
     return QUESTION_TYPES.POEM
@@ -643,6 +833,55 @@ export function normalizeQuestionTypeName(raw?: string | null): QuestionTypeName
     lower.includes("বাক্য পরিবর্তন")
   ) {
     return QUESTION_TYPES.CHANGING_SENTENCES
+  }
+  if (
+    lower === "tag question" ||
+    lower === "tag questions" ||
+    lower === "tag_question" ||
+    lower === "tag_questions" ||
+    lower.includes("tag question") ||
+    lower.includes("ট্যাগ কোয়েশ্চন") ||
+    lower.includes("ট্যাগ কোয়েশ্চন")
+  ) {
+    return QUESTION_TYPES.TAG_QUESTION
+  }
+  if (
+    lower === "suffix and prefix" ||
+    lower === "suffix & prefix" ||
+    lower === "suffix-prefix" ||
+    lower === "suffix prefix" ||
+    lower === "suffix_prefix" ||
+    lower === "suffixes and prefixes" ||
+    lower.includes("suffix") ||
+    lower.includes("prefix") ||
+    lower.includes("সাফিক্স") ||
+    lower.includes("প্রিফিক্স")
+  ) {
+    return QUESTION_TYPES.SUFFIX_PREFIX
+  }
+  if (
+    lower === "appropriate preposition" ||
+    lower === "appropriate prepositions" ||
+    lower === "appropriate_preposition" ||
+    lower === "preposition" ||
+    lower === "prepositions" ||
+    lower.includes("preposition") ||
+    lower.includes("প্রিপজিশন")
+  ) {
+    return QUESTION_TYPES.APPROPRIATE_PREPOSITION
+  }
+  if (
+    lower === "connector" ||
+    lower === "connectors" ||
+    lower === "sentence connector" ||
+    lower === "sentence connectors" ||
+    lower === "linking word" ||
+    lower === "linking words" ||
+    lower.includes("connector") ||
+    lower.includes("কানেক্টর") ||
+    lower.includes("বাক্য সংযোজক")
+  ) {
+    return QUESTION_TYPES.CONNECTOR
   }
   if (
     lower === "substitution table" ||
@@ -922,6 +1161,19 @@ export function normalizeQuestionTypeName(raw?: string | null): QuestionTypeName
     lower.includes("ব্যাকরণ")
   ) {
     return QUESTION_TYPES.GRAMMAR_QUESTION
+  }
+  if (
+    lower === "unseen comprehension" ||
+    lower === "unseen_comprehension" ||
+    lower === "unseen passage" ||
+    lower.includes("unseen comprehension") ||
+    lower.includes("unseen_comprehension") ||
+    lower.includes("unseen passage") ||
+    lower.includes("অপঠিত অনুচ্ছেদ") ||
+    lower.includes("আনসিন") ||
+    lower.includes("আনসীন")
+  ) {
+    return QUESTION_TYPES.UNSEEN_COMPREHENSION
   }
   if (
     lower === "seen comprehension 1" ||

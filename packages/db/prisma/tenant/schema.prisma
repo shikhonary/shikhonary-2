@@ -241,6 +241,7 @@ model QuestionPaperQuestion {
   thoughtExpansionId            String?
   letterId                      String?
   applicationId                 String?
+  emailId                       String?
   summaryId                     String?
   essenceId                     String?
   poemEssenceId                 String?
@@ -253,6 +254,10 @@ model QuestionPaperQuestion {
   podNirnoyId                   String?
   rightFormOfVerbId             String?
   changingSentenceId            String?
+  tagQuestionId                 String?
+  suffixPrefixId                String?
+  appropriatePrepositionId      String?
+  connectorId                   String?
   fillInTheBlanksWithCluesId    String?
   fillInTheBlanksWithoutCluesId String?
   substitutionTableId           String?
@@ -277,6 +282,9 @@ model QuestionPaperQuestion {
   grammarQuestionId             String?
   rearrangeId                   String?
   seenComprehensionId           String?
+  unseenComprehensionId         String?
+  poemQuestionId                String?
+  storyQuestionId               String?
   selectedSubQuestionIds        String[] @default([])
 
   // ── Alternative / OR Question Relationship ─────────────────
@@ -327,6 +335,7 @@ model QuestionPaperQuestion {
   @@unique([questionPaperId, thoughtExpansionId])
   @@unique([questionPaperId, letterId])
   @@unique([questionPaperId, applicationId])
+  @@unique([questionPaperId, emailId])
   @@unique([questionPaperId, summaryId])
   @@unique([questionPaperId, essenceId])
   @@unique([questionPaperId, poemEssenceId])
@@ -340,6 +349,10 @@ model QuestionPaperQuestion {
   @@unique([questionPaperId, punctuationId])
   @@unique([questionPaperId, rightFormOfVerbId])
   @@unique([questionPaperId, changingSentenceId])
+  @@unique([questionPaperId, tagQuestionId])
+  @@unique([questionPaperId, suffixPrefixId])
+  @@unique([questionPaperId, appropriatePrepositionId])
+  @@unique([questionPaperId, connectorId])
   @@unique([questionPaperId, fillInTheBlanksWithCluesId], map: "qpq_qp_id_fitb_with_clues_key")
   @@unique([questionPaperId, fillInTheBlanksWithoutCluesId], map: "qpq_qp_id_fitb_without_clues_key")
   @@unique([questionPaperId, substitutionTableId])
@@ -362,7 +375,10 @@ model QuestionPaperQuestion {
   @@unique([questionPaperId, mathQuestionId])
   @@unique([questionPaperId, grammarQuestionId])
   @@unique([questionPaperId, rearrangeId])
+  @@unique([questionPaperId, poemQuestionId])
+  @@unique([questionPaperId, storyQuestionId])
   @@unique([questionPaperId, distributionId, seenComprehensionId], map: "qpq_qp_dist_seen_comp_key")
+  @@unique([questionPaperId, distributionId, unseenComprehensionId], map: "qpq_qp_dist_unseen_comp_key")
   @@index([parentQuestionId])
   @@index([questionPaperId])
   @@index([questionPaperId, parentQuestionId, orderIndex])
@@ -376,6 +392,7 @@ model QuestionPaperQuestion {
   @@index([thoughtExpansionId])
   @@index([letterId])
   @@index([applicationId])
+  @@index([emailId])
   @@index([summaryId])
   @@index([essenceId])
   @@index([poemEssenceId])
@@ -389,6 +406,10 @@ model QuestionPaperQuestion {
   @@index([punctuationId])
   @@index([rightFormOfVerbId])
   @@index([changingSentenceId])
+  @@index([tagQuestionId])
+  @@index([suffixPrefixId])
+  @@index([appropriatePrepositionId])
+  @@index([connectorId])
   @@index([fillInTheBlanksWithCluesId], map: "qpq_fitb_with_clues_idx")
   @@index([fillInTheBlanksWithoutCluesId], map: "qpq_fitb_without_clues_idx")
   @@index([substitutionTableId])
@@ -412,6 +433,9 @@ model QuestionPaperQuestion {
   @@index([grammarQuestionId])
   @@index([rearrangeId])
   @@index([seenComprehensionId])
+  @@index([unseenComprehensionId])
+  @@index([poemQuestionId])
+  @@index([storyQuestionId])
   @@index([distributionId])
   @@index([sectionId])
   @@index([subSectionId])

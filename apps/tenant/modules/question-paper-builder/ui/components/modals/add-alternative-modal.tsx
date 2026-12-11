@@ -44,6 +44,7 @@ interface AddAlternativeModalProps {
 const CATEGORY_OPTIONS: { code: QuestionTypeCode; nameBn: string; nameEn: string; desc: string }[] = [
   { code: QUESTION_TYPE_CODES.LETTER, nameBn: "চিঠি / পত্র", nameEn: "Letter", desc: "ব্যক্তিগত বা আনুষ্ঠানিক চিঠি" },
   { code: QUESTION_TYPE_CODES.APPLICATION, nameBn: "আবেদনপত্র / দরখাস্ত", nameEn: "Application", desc: "দাপ্তরিক বা শিক্ষাপ্রতিষ্ঠানের আবেদন" },
+  { code: QUESTION_TYPE_CODES.EMAIL, nameBn: "ই-মেইল / Email", nameEn: "Email", desc: "বন্ধু বা প্রতিষ্ঠানের কাছে ই-মেইল লিখন" },
   { code: QUESTION_TYPE_CODES.PARAGRAPH, nameBn: "অনুচ্ছেদ", nameEn: "Paragraph", desc: "বিষয়ভিত্তিক অনুচ্ছেদ লিখন" },
   { code: QUESTION_TYPE_CODES.ESSENCE, nameBn: "সারমর্ম", nameEn: "Essence", desc: "পদ্যাংশের সারমর্ম লিখন" },
   { code: QUESTION_TYPE_CODES.POEM_ESSENCE, nameBn: "কবিতার মূলভাব", nameEn: "Poem Essence", desc: "কবিতা বা পদ্যাংশের মূলভাব লিখন" },
@@ -57,11 +58,18 @@ const CATEGORY_OPTIONS: { code: QuestionTypeCode; nameBn: string; nameEn: string
   { code: QUESTION_TYPE_CODES.PBQ, nameBn: "অনুচ্ছেদভিত্তিক প্রশ্ন", nameEn: "Passage Based (PBQ)", desc: "অনুচ্ছেদ ও ৫টি স্তরের প্রশ্ন" },
   { code: QUESTION_TYPE_CODES.SEEN_COMPREHENSION_1, nameBn: "সীন কম্প্রিহেনশন ১", nameEn: "Seen Comprehension 1", desc: "পাঠ্যবইয়ের অনুচ্ছেদ ও সংশ্লিষ্ট প্রশ্ন (MCQ/সংক্ষিপ্ত)" },
   { code: QUESTION_TYPE_CODES.SEEN_COMPREHENSION_2, nameBn: "সীন কম্প্রিহেনশন ২", nameEn: "Seen Comprehension 2", desc: "পাঠ্যবইয়ের অনুচ্ছেদ ও সংশ্লিষ্ট প্রশ্ন (শূন্যস্থান/ইনফরমেশন ট্রান্সফার/ফ্লোচার্ট)" },
+  { code: QUESTION_TYPE_CODES.UNSEEN_COMPREHENSION, nameBn: "আনসীন কম্প্রিহেনশন", nameEn: "Unseen Comprehension", desc: "অপঠিত অনুচ্ছেদ ও সংশ্লিষ্ট প্রশ্ন (ইনফরমেশন ট্রান্সফার/সামারি)" },
+  { code: QUESTION_TYPE_CODES.POEM_QUESTION, nameBn: "কবিতা প্রশ্ন", nameEn: "Poem Question", desc: "কবিতা ভিত্তিক প্রশ্ন" },
+  { code: QUESTION_TYPE_CODES.STORY_QUESTION, nameBn: "গল্প প্রশ্ন", nameEn: "Story Question", desc: "গল্প ভিত্তিক প্রশ্ন" },
   { code: QUESTION_TYPE_CODES.SA, nameBn: "সংক্ষিপ্ত-উত্তর", nameEn: "Short Answer", desc: "সংক্ষিপ্ত রচনামূলক প্রশ্ন" },
   { code: QUESTION_TYPE_CODES.PARTS_OF_SPEECH, nameBn: "পদ প্রকরণ / Parts of Speech", nameEn: "Parts of Speech", desc: "শব্দের পদ চিহ্নিতকরণ ও ব্যাকরণ" },
   { code: QUESTION_TYPE_CODES.PUNCTUATION, nameBn: "বিরাম চিহ্ন ও ক্যাপিটালাইজেশন", nameEn: "Punctuation and Capitalization", desc: "উপযুক্ত বিরাম চিহ্ন ও ক্যাপিটাল লেটার ব্যবহার" },
   { code: QUESTION_TYPE_CODES.RIGHT_FORM_OF_VERBS, nameBn: "Right Form of Verbs", nameEn: "Right Form of Verbs", desc: "বন্ধনীতে প্রদত্ত ক্রিয়ার সঠিক রূপ ব্যবহার" },
   { code: QUESTION_TYPE_CODES.CHANGING_SENTENCES, nameBn: "Changing Sentences", nameEn: "Changing Sentences", desc: "নির্দেশনা অনুযায়ী বাক্য রূপান্তর (Transformation of Sentences)" },
+  { code: QUESTION_TYPE_CODES.TAG_QUESTION, nameBn: "Tag Question", nameEn: "Tag Question", desc: "প্রদত্ত বাক্যের সাথে যথাযথ Tag Question যুক্তকরণ" },
+  { code: QUESTION_TYPE_CODES.SUFFIX_PREFIX, nameBn: "Suffix and Prefix", nameEn: "Suffix and Prefix", desc: "বন্ধনীতে প্রদত্ত মূল শব্দের সাথে Suffix বা Prefix যুক্তকরণ" },
+  { code: QUESTION_TYPE_CODES.APPROPRIATE_PREPOSITION, nameBn: "Appropriate Preposition", nameEn: "Appropriate Preposition", desc: "শূন্যস্থানে যথাযথ Preposition বসিয়ে অনুচ্ছেদ বা বাক্য পূরণ" },
+  { code: QUESTION_TYPE_CODES.CONNECTOR, nameBn: "Connector", nameEn: "Connector", desc: "শূন্যস্থানে যথাযথ Sentence Connector বসিয়ে অনুচ্ছেদ বা বাক্য পূরণ" },
   { code: QUESTION_TYPE_CODES.FILL_IN_THE_BLANKS_WITH_CLUES, nameBn: "শূন্যস্থান পূরণ (ক্লুসহ)", nameEn: "Fill in the Blanks with Clues", desc: "বক্স থেকে উপযুক্ত শব্দ নিয়ে শূন্যস্থান পূরণ" },
   { code: QUESTION_TYPE_CODES.FILL_IN_THE_BLANKS_WITHOUT_CLUES, nameBn: "শূন্যস্থান পূরণ (ক্লু ছাড়া)", nameEn: "Fill in the Blanks without Clues", desc: "উপযুক্ত শব্দ বসিয়ে শূন্যস্থান পূরণ" },
   { code: QUESTION_TYPE_CODES.SUBSTITUTION_TABLE, nameBn: "সাবস্টিটিউশন টেবিল", nameEn: "Substitution Table", desc: "৩-কলামের টেবিল থেকে বাক্য গঠন" },
@@ -213,34 +221,34 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="font-display sm:max-w-lg p-0 overflow-hidden bg-card border-border shadow-xl">
         {/* Themed Header with Tinted Indigo Accent */}
-        <DialogHeader className="p-4 sm:p-6 pb-3 border-b border-border/60 bg-indigo-500/5 text-left">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20 shadow-2xs">
-              <Split className="w-5 h-5" />
+        <DialogHeader className="px-3.5 py-2.5 sm:px-5 sm:py-3 border-b border-border/60 bg-indigo-500/5 text-left">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20 shadow-2xs">
+              <Split className="w-4 h-4" />
             </div>
-            <div>
-              <DialogTitle className="text-base sm:text-lg font-bold font-headline text-foreground leading-snug">
+            <div className="min-w-0">
+              <DialogTitle className="text-sm sm:text-base font-bold font-headline text-foreground leading-snug">
                 বিকল্প প্রশ্ন (অথবা) যোগ করুন
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground font-body mt-0.5">
+              <DialogDescription className="text-[11px] text-muted-foreground font-body leading-tight">
                 {masterNumber ? `${toBengaliDigits(masterNumber)} নং প্রশ্নের জন্য ` : ""}
-                বিকল্প হিসেবে কোন ধরনের প্রশ্ন যোগ করতে চান তা সিলেক্ট করুন
+                বিকল্প প্রশ্নের ধরন সিলেক্ট করুন
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
         {/* Content Body */}
-        <div className="p-4 sm:p-6 space-y-4 font-body text-xs sm:text-sm max-h-[75vh] overflow-y-auto">
+        <div className="p-3.5 sm:p-5 space-y-2.5 font-body text-xs sm:text-sm max-h-[75vh] overflow-y-auto">
           {/* Primary Question Info Banner */}
-          <div className="p-3.5 rounded-xl bg-muted/40 border border-border/60 flex items-center justify-between gap-3 shadow-2xs">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-200/50 dark:border-indigo-800/30">
-                <BookOpen className="w-4 h-4" />
+          <div className="px-2.5 py-2 rounded-xl bg-muted/40 border border-border/60 flex items-center justify-between gap-2 shadow-2xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-200/50 dark:border-indigo-800/30">
+                <BookOpen className="w-3.5 h-3.5" />
               </div>
-              <div className="min-w-0">
-                <span className="text-[11px] text-muted-foreground font-medium block">মূল প্রশ্ন:</span>
-                <span className="font-bold text-foreground font-headline truncate block mt-0.5">
+              <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
+                <span className="text-[11px] text-muted-foreground font-medium">মূল প্রশ্ন:</span>
+                <span className="font-bold text-foreground font-headline truncate text-xs">
                   {masterNumber ? `${toBengaliDigits(masterNumber)}। ` : ""}
                   {primaryCategoryName}
                 </span>
@@ -249,7 +257,7 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
             {primaryMarks !== undefined && primaryMarks !== null && (
               <Badge
                 variant="outline"
-                className="font-bold text-xs border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 shrink-0 font-headline"
+                className="font-bold text-[11px] px-2 py-0.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 shrink-0 font-headline"
               >
                 মান: {toBengaliDigits(primaryMarks)}
               </Badge>
@@ -257,14 +265,14 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
           </div>
 
           {/* Question Type Selection */}
-          <div className="space-y-2.5">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold font-headline text-foreground flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <label className="text-[11px] font-bold font-headline text-foreground flex items-center gap-1.5">
+                <Layers className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
                 <span>বিকল্প প্রশ্নের ধরন:</span>
               </label>
               {isSubjectLoading && (
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-body">
+                <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-body">
                   <Loader2 className="w-3 h-3 animate-spin text-indigo-600 dark:text-indigo-400" />
                   <span>লোড হচ্ছে...</span>
                 </div>
@@ -273,19 +281,19 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
 
             {/* Quick Search Input */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="প্রশ্নের ধরন খুঁজুন (যেমন: চিঠি, দরখাস্ত, অনুচ্ছেদ)..."
-                className="h-8.5 pl-8 text-xs rounded-xl bg-background border-border/80 font-body placeholder:text-muted-foreground/70"
+                className="h-8 pl-8 text-xs rounded-lg bg-background border-border/80 font-body placeholder:text-muted-foreground/70"
               />
             </div>
 
             {/* Types List Grid */}
-            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
               {filteredOptions.length === 0 ? (
-                <div className="text-center py-6 text-muted-foreground text-xs font-body">
+                <div className="text-center py-4 text-muted-foreground text-xs font-body">
                   কোনো প্রশ্নের ধরন পাওয়া যায়নি।
                 </div>
               ) : (
@@ -296,32 +304,32 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
                       key={opt.code}
                       type="button"
                       onClick={() => setSelectedCategory(opt.code)}
-                      className={`w-full p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 shadow-2xs active:scale-99 ${
+                      className={`w-full px-2.5 py-2 rounded-lg border text-left transition-all cursor-pointer flex items-center justify-between gap-2.5 shadow-2xs active:scale-99 ${
                         isSelected
-                          ? "border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/40 text-foreground ring-2 ring-indigo-500/30 shadow-xs"
+                          ? "border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/40 text-foreground ring-1 ring-indigo-500/40 shadow-xs"
                           : "border-border/80 bg-background hover:bg-muted/40 text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs sm:text-sm font-bold font-headline text-foreground truncate">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-bold font-headline text-foreground truncate">
                             {opt.nameBn}
                           </span>
-                          <span className="text-[10px] text-muted-foreground font-mono">
+                          <span className="text-[10px] text-muted-foreground font-mono shrink-0">
                             ({opt.nameEn})
                           </span>
                         </div>
-                        <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5 font-body">
+                        <p className="text-[11px] text-muted-foreground line-clamp-1 font-body leading-tight mt-0.5">
                           {opt.desc}
                         </p>
                       </div>
 
                       {isSelected ? (
-                        <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                          <Check className="w-3 h-3 stroke-[3]" />
+                        <div className="w-4.5 h-4.5 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </div>
                       ) : (
-                        <div className="w-5 h-5 rounded-full border border-border/80 shrink-0" />
+                        <div className="w-4.5 h-4.5 rounded-full border border-border/80 shrink-0" />
                       )}
                     </button>
                   );
@@ -331,16 +339,16 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
           </div>
 
           {/* Connector Label */}
-          <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-2 shadow-2xs">
-            <label className="text-xs font-bold font-headline text-foreground block">
+          <div className="p-2.5 rounded-xl border border-border/80 bg-muted/20 space-y-1.5 shadow-2xs">
+            <label className="text-[11px] font-bold font-headline text-foreground block">
               বিকল্প নির্দেশক শব্দ (Connector Label):
             </label>
-            <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <Input
                 value={orLabel}
                 onChange={(e) => setOrLabel(e.target.value)}
                 placeholder="অথবা"
-                className="h-8.5 text-xs font-bold font-headline w-full sm:w-28 text-center bg-background rounded-xl border-border/80"
+                className="h-8 text-xs font-bold font-headline w-24 text-center bg-background rounded-lg border-border/80"
               />
               <div className="flex gap-1.5 flex-wrap">
                 {["অথবা", "বা", "OR"].map((l) => (
@@ -348,7 +356,7 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
                     key={l}
                     type="button"
                     onClick={() => setOrLabel(l)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold font-headline transition-all cursor-pointer border ${
+                    className={`h-8 px-2.5 rounded-lg text-xs font-bold font-headline transition-all cursor-pointer border ${
                       orLabel === l
                         ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
                         : "bg-background border-border/80 hover:bg-muted/50 text-foreground"
@@ -363,12 +371,12 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <DialogFooter className="p-4 sm:p-5 pt-3 border-t border-border bg-card flex flex-col sm:flex-row items-center justify-end gap-2">
+        <DialogFooter className="px-3.5 py-2.5 sm:px-5 sm:py-3 border-t border-border bg-card flex flex-row items-center justify-end gap-2">
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="w-full sm:w-auto h-9 px-4 text-xs font-bold font-headline rounded-xl cursor-pointer"
+            className="flex-1 sm:flex-none h-8.5 px-3.5 text-xs font-bold font-headline rounded-lg cursor-pointer"
           >
             বাতিল
           </Button>
@@ -376,7 +384,7 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
           <Button
             type="button"
             onClick={handleProceedToPicker}
-            className="w-full sm:w-auto h-9 px-4.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold font-headline text-xs cursor-pointer gap-2 shadow-xs transition-all active:scale-95 disabled:opacity-50"
+            className="flex-[2] sm:flex-none h-8.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold font-headline text-xs cursor-pointer gap-1.5 shadow-xs transition-all active:scale-95 disabled:opacity-50"
           >
             <span>প্রশ্ন যোগ করতে যান</span>
             <ArrowRight className="w-3.5 h-3.5" />

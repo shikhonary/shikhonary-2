@@ -1,283 +1,256 @@
 [
   {
-    "title": "ছুটির জন্য আবেদনপত্র লেখো।",
-    "reference": [],
-    "difficulty": "EASY",
-    "popularityCount": 0
-  },
-  {
-    "title": "মনে করো, তুমি শাহিন/শাহিনা, যশোর জিলা স্কুলের ১০ম শ্রেণির শিক্ষার্থী। অসুস্থতার কারণে বিদ্যালয়ে অনুপস্থিত ছিলে। ছুটি চেয়ে প্রধান শিক্ষকের নিকট আবেদনপত্র লেখো।",
+    "title": "Write an application to the Headmaster of your school for permission and monetary assistance to go on a study tour.",
     "reference": [
-      "ঢাকা বোর্ড ২৩",
-      "রাজশাহী সরকারি বালিকা উচ্চ বিদ্যালয়, হেলেনাবাদ, রাজশাহী",
-      "কিশোরগঞ্জ সরকারি উচ্চ বিদ্যালয়"
+      "R. B. 2025, 2024 & 2016",
+      "Ctg. B. 2025",
+      "M. B. 2024",
+      "J. B. 2020",
+      "C. B. 2020",
+      "Syl. B. 2019 & 2015",
+      "B. B. 2019",
+      "Din. B. 2016",
+      "D. B. 2015"
     ],
-    "difficulty": "EASY",
-    "popularityCount": 3
-  },
-  {
-    "title": "পাঠাগার স্থাপনের জন্য আবেদনপত্র লেখো।",
-    "reference": [],
     "difficulty": "MEDIUM",
     "popularityCount": 0
   },
   {
-    "title": "মনে করো, তুমি জিসান। যশোর জেলার কাশিমপুর ইউনিয়নের বাসিন্দা। তোমার এলাকায় একটি পাঠাগার স্থাপনের জন্য ইউনিয়ন পরিষদের চেয়ারম্যানের নিকট একখানা আবেদনপত্র লেখো।",
+    "title": "Write an application to the Headmistress of your school for increasing library facilities.",
     "reference": [
-      "দিনাজপুর বোর্ড ২৫"
+      "J. B. 2026 & 2024",
+      "Syl. B. 2026 & 2024",
+      "M. B. 2020",
+      "Ctg. B. 2017"
     ],
-    "difficulty": "HARD",
-    "popularityCount": 1
-  },
-  {
-    "title": "সহকারী শিক্ষক পদে নিয়োগের জন্য আবেদনপত্র লেখো।",
-    "reference": [
-      "ফৌজদারহাট ক্যাডেট কলেজ, চট্টগ্রাম",
-      "বিএএফ শাহীন কলেজ, তেজগাঁও, ঢাকা",
-      "সেন্ট যোসেফ উচ্চ মাধ্যমিক বিদ্যালয়, ঢাকা",
-      "বাংলাদেশ নৌবাহিনী স্কুল ও কলেজ, চট্টগ্রাম"
-    ],
-    "difficulty": "HARD",
-    "popularityCount": 4
-  },
-  {
-    "title": "মনে করো, তুমি সুমাইয়া/সালমান, আয়নাপুর উচ্চ বিদ্যালয়ের 'সহকারী শিক্ষক' হিসেবে নিয়োগ পেতে চাও। এ নিয়োগ প্রাপ্তির জন্য একখানা আবেদনপত্র লেখো।",
-    "reference": [
-      "কুমিল্লা বোর্ড ২৪",
-      "সীমান্ত পাবলিক উচ্চ বিদ্যালয়, নওগাঁ"
-    ],
-    "difficulty": "HARD",
-    "popularityCount": 2
-  },
-  {
-    "title": "বিদ্যালয়ে বিজ্ঞান ক্লাব গঠনের অনুমতি চেয়ে প্রধান শিক্ষকের কাছে আবেদনপত্র লেখো।",
-    "reference": [],
     "difficulty": "MEDIUM",
     "popularityCount": 0
   },
   {
-    "title": "মনে করো, তোমার নাম সুমন/সুমনা। তুমি রহমতপুর উচ্চ বিদ্যালয়ের শিক্ষার্থী। মানসম্মত পুস্তক সমৃদ্ধ পাঠাগার স্থাপনের জন্য তোমার বিদ্যালয়ের প্রধান শিক্ষকের নিকট আবেদনপত্র লেখো।",
+    "title": "Write an application to the Headmaster of your school for opening a debating club.",
     "reference": [
-      "ময়মনসিংহ গার্লস ক্যাডেট কলেজ"
+      "Din. B. 2026 & 2025",
+      "C. B. 2025 & 2019",
+      "J. B. 2019",
+      "R. B. 2017",
+      "B. B. 2026 & 2017",
+      "Ctg. B. 2026 & 2016"
     ],
     "difficulty": "MEDIUM",
-    "popularityCount": 1
-  },
-  {
-    "title": "মনে করো, তুমি শিমুল। তুমি রংপুর সরকারি বালিকা উচ্চ বিদ্যালয়ের দশম শ্রেণির শিক্ষার্থী। বিদ্যালয়ে পাঠাগার স্থাপনের জন্য প্রধান শিক্ষকের কাছে একটি দরখাস্ত লেখো।",
-    "reference": [
-      "ময়মনসিংহ বোর্ড ২৩"
-    ],
-    "difficulty": "MEDIUM",
-    "popularityCount": 1
-  },
-  {
-    "title": "এসএসসি পাসের সনদপত্র চেয়ে প্রধান শিক্ষকের নিকট একটি দরখাস্ত লেখো।",
-    "reference": [],
-    "difficulty": "EASY",
     "popularityCount": 0
   },
   {
-    "title": "প্রশংসাপত্র চেয়ে প্রধান শিক্ষকের নিকট একটি দরখাস্ত লেখো।",
+    "title": "Write an application to the Headmaster of your school for a seat in the school hostel.",
     "reference": [
-      "চট্টগ্রাম বোর্ড ১৬",
-      "সিলেট বোর্ড ১৫"
-    ],
-    "difficulty": "EASY",
-    "popularityCount": 2
-  },
-  {
-    "title": "মনে করো, তুমি খুলনা জিলা স্কুলের দশম শ্রেণির ছাত্র। প্রশংসাপত্র চেয়ে তোমার বিদ্যালয়ের প্রধান শিক্ষকের নিকট একটি আবেদনপত্র লেখো।",
-    "reference": [
-      "রাজশাহী বোর্ড ১৯",
-      "বরিশাল বোর্ড ২২",
-      "ক্যান্টনমেন্ট পাবলিক স্কুল অ্যান্ড কলেজ, সৈয়দপুর, নীলফামারী"
-    ],
-    "difficulty": "EASY",
-    "popularityCount": 3
-  },
-  {
-    "title": "মনে করো, তোমার নাম কেয়া। তুমি যশোর জিলা স্কুলের শিক্ষার্থী। দরিদ্র তহবিল থেকে আর্থিক সাহায্য মঞ্জুরের জন্য প্রধান শিক্ষকের নিকট একখানা আবেদনপত্র লেখো।",
-    "reference": [
-      "ঢাকা বোর্ড ২০",
-      "রংপুর বোর্ড ১৯",
-      "সকল বোর্ড ১৮",
-      "ফেনী গার্লস ক্যাডেট কলেজ, চট্টগ্রাম",
-      "ক্যান্টনমেন্ট পাবলিক কলেজ; ফেনী সরকারি বালিকা উচ্চ বিদ্যালয়"
-    ],
-    "difficulty": "EASY",
-    "popularityCount": 5
-  },
-  {
-    "title": "দরিদ্র তহবিল থেকে আর্থিক সাহায্যপ্রাপ্তির জন্য তোমার বিদ্যালয়ের প্রধান শিক্ষকের নিকট একখানা আবেদনপত্র লেখো।",
-    "reference": [
-      "রাজশাহী বোর্ড ২২, ১৭, ১৫",
-      "দিনাজপুর বোর্ড ২২",
-      "কুমিল্লা বোর্ড ১৬",
-      "চট্টগ্রাম বোর্ড ২২"
-    ],
-    "difficulty": "EASY",
-    "popularityCount": 4
-  },
-  {
-    "title": "মনে করো, তুমি সিয়াম। রাজশাহী কলেজিয়েট স্কুলের শিক্ষার্থী। স্কুলের ভিতরে ক্যান্টিন স্থাপনের ব্যবস্থা করার জন্য প্রধান শিক্ষকের সমীপে একখানা দরখাস্ত লেখো।",
-    "reference": [
-      "দিনাজপুর বোর্ড ২০",
-      "বরিশাল বোর্ড ২০",
-      "শরীয়তপুর সরকারি বালিকা উচ্চ বিদ্যালয়"
+      "D. B. 2026",
+      "Ctg. B. 2020"
     ],
     "difficulty": "MEDIUM",
-    "popularityCount": 3
-  },
-  {
-    "title": "মনে করো, তুমি শিউলি। দিনাজপুর সরকারি বালিকা বিদ্যালয়ের দশম শ্রেণির একজন ছাত্রী। ইতিহাস খ্যাত কোনো স্থানে শিক্ষাসফরে যাওয়ার অনুমতি প্রার্থনা করে তোমার বিদ্যালয়ের প্রধান শিক্ষকের কাছে একখানা আবেদনপত্র লেখো।",
-    "reference": [
-      "চট্টগ্রাম বোর্ড ২০, ১৯",
-      "যশোর বোর্ড ২০",
-      "কুমিল্লা ক্যাডেট কলেজ",
-      "বরিশাল সরকারি বালিকা উচ্চ বিদ্যালয়"
-    ],
-    "difficulty": "MEDIUM",
-    "popularityCount": 4
-  },
-  {
-    "title": "শিক্ষাসফরে যাওয়ার অনুমতি প্রার্থনা করে বিদ্যালয়ের প্রধান শিক্ষকের নিকট একখানা আবেদনপত্র লেখো।",
-    "reference": [
-      "যশোর বোর্ড ২২, ১৯",
-      "ইউনিভার্সিটি ল্যাবরেটরি স্কুল এন্ড কলেজ, ঢাকা"
-    ],
-    "difficulty": "MEDIUM",
-    "popularityCount": 2
-  },
-  {
-    "title": "বিদ্যালয়ে বিনা বেতনে অধ্যয়নের জন্য প্রধান শিক্ষকের নিকট একটি আবেদনপত্র লেখো।",
-    "reference": [
-      "সিলেট বোর্ড ০৬",
-      "বরিশাল বোর্ড ১১, ০৪",
-      "দিনাজপুর বোর্ড ১০",
-      "যশোর বোর্ড ১০, ০৯",
-      "চট্টগ্রাম বোর্ড ১৩"
-    ],
-    "difficulty": "EASY",
-    "popularityCount": 5
-  },
-  {
-    "title": "মনে করো, তুমি হাওলা উচ্চ বিদ্যালয়ের দশম শ্রেণির ছাত্র রাসেল। তোমার বিদ্যালয়ের পানিতে আর্সেনিক আছে। আর্সেনিকমুক্ত পানি সরবরাহের ব্যবস্থা গ্রহণের জন্য পৌরসভার মেয়রের কাছে একটি পত্র লেখো।",
-    "reference": [
-      "ঢাকা বোর্ড ২২",
-      "দিনাজপুর বোর্ড ২০",
-      "যশোর বোর্ড ১৭"
-    ],
-    "difficulty": "HARD",
-    "popularityCount": 3
-  },
-  {
-    "title": "মনে করো, তুমি তারিন। তুমি পটুয়াখালীর বাউফল গ্রামের বাসিন্দা। তোমার এলাকায় মজাপুকুর সংস্কারের জন্য আবেদন জানিয়ে ইউনিয়ন পরিষদের চেয়ারম্যানের কাছে দরখাস্ত লেখো।",
-    "reference": [
-      "কুমিল্লা বোর্ড ১৭"
-    ],
-    "difficulty": "HARD",
-    "popularityCount": 1
-  },
-  {
-    "title": "মজাপুকুর সংস্কারের জন্য আবেদন জানিয়ে ইউনিয়ন পরিষদের চেয়ারম্যানের কাছে একটি দরখাস্ত লেখো।",
-    "reference": [
-      "কুমিল্লা বোর্ড ২২",
-      "চট্টগ্রাম ক্যান্টনমেন্ট বোর্ড আন্তঃ উচ্চ বিদ্যালয়"
-    ],
-    "difficulty": "HARD",
-    "popularityCount": 2
-  },
-  {
-    "title": "তোমার এলাকায় বন্যাকবলিত মানুষের সাহায্যের জন্য জেলা প্রশাসকের নিকট একটি আবেদনপত্র লেখো।",
-    "reference": [
-      "লায়ন্স স্কুল অ্যান্ড কলেজ, সৈয়দপুর",
-      "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা"
-    ],
-    "difficulty": "HARD",
-    "popularityCount": 2
-  },
-  {
-    "title": "ছাড়পত্র চেয়ে প্রধান শিক্ষকের নিকট একটি আবেদনপত্র লেখো।",
-    "reference": [],
-    "difficulty": "EASY",
     "popularityCount": 0
   },
   {
-    "title": "বিদ্যুৎ সংযোগ প্রদানের ব্যবস্থা গ্রহণের জন্য সংশ্লিষ্ট কর্তৃপক্ষের কাছে আবেদনপত্র লেখো।",
-    "reference": [],
-    "difficulty": "HARD",
+    "title": "Write an application to your Headmaster of your school for setting up a canteen.",
+    "reference": [
+      "Syl. B. 2025",
+      "B. B. 2025, 2024 & 2016",
+      "D. B. 2024 & 2016",
+      "SSC Exam. 2018",
+      "J. B. 2016"
+    ],
+    "difficulty": "MEDIUM",
     "popularityCount": 0
   },
   {
-    "title": "ক্রীড়া শিক্ষকের কাছে প্রীতি ফুটবল ম্যাচের উদ্যোগ গ্রহণের আবেদনপত্র লেখো।",
+    "title": "Write an application to the Headmaster of your school for increasing common room facilities.",
+    "reference": [
+      "R. B. 2023",
+      "B. B. 2023, 2020 & 2015",
+      "J. B. 2017",
+      "Syl. B. 2017",
+      "Din. B. 2015"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school to enhance the multimedia classroom facilities with modern equipments.",
+    "reference": [
+      "D. B. 2025"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school for a full-free studentship/Praying for help from the poor fund.",
+    "reference": [
+      "Ctg. B. 2015",
+      "B. B. 2027",
+      "C. B. 2016 & 2015"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school for a testimonial.",
+    "reference": [
+      "M. B. 2026 & 2025",
+      "R. B. 2015"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster requesting him to take necessary steps for setting up a multimedia classroom with Internet facility.",
+    "reference": [
+      "C. B. 2024"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school for a transfer certificate.",
+    "reference": [
+      "R. B. 2019"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school for setting up a computer club.",
+    "reference": [
+      "Ctg. B. 2024 & 2019",
+      "Syl. B. 2020",
+      "D. B. 2017",
+      "C. B. 2017",
+      "J. B. 2015"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school to increase the number of quality books in the library.",
+    "reference": [
+      "Syl. B. 2022",
+      "M. B. 2020"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school for some extra classes on English Grammar.",
+    "reference": [
+      "Din. B. 2024 & 2019"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school for opening a common room.",
+    "reference": [
+      "Din. B. 2017"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school seeking permission to arrange a tree plantation programme.",
+    "reference": [
+      "C. B. 2026",
+      "J. B. 2025",
+      "Din. B. 2020"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school for providing an English daily in the common room.",
     "reference": [],
     "difficulty": "MEDIUM",
     "popularityCount": 0
   },
   {
-    "title": "'অধিক খাদ্য ফলাও' কর্মসূচি বাস্তবায়নের জন্য এলাকায় গভীর নলকূপ স্থাপনের আবেদন জানিয়ে জেলা কৃষি কর্মকর্তার কাছে দরখাস্ত লেখো।",
-    "reference": [],
-    "difficulty": "HARD",
-    "popularityCount": 0
-  },
-  {
-    "title": "ডাকযোগে পুস্তক পাঠানোর জন্য আবেদনপত্র লেখো।",
-    "reference": [
-      "চট্টগ্রাম কলেজিয়েট স্কুল",
-      "চিটাগাং আইডিয়াল হাই স্কুল"
-    ],
-    "difficulty": "MEDIUM",
-    "popularityCount": 2
-  },
-  {
-    "title": "মনে করো, তুমি রাতুল, সিলেটে থাকো। ডাকযোগে পুস্তক পাঠানোর অনুরোধ জানিয়ে একটি স্বনামধন্য প্রকাশনীর বিক্রয় কর্মকর্তার কাছে আবেদনপত্র লেখো।",
-    "reference": [
-      "রাজশাহী বোর্ড ২৩",
-      "ক্যান্টনমেন্ট বোর্ড আন্তঃস্কুল, কুমিল্লা"
-    ],
-    "difficulty": "MEDIUM",
-    "popularityCount": 2
-  },
-  {
-    "title": "ব্যাংক ঋণের জন্য আবেদনপত্র লেখো।",
-    "reference": [
-      "ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম",
-      "বরিশাল ক্যাডেট কলেজ"
-    ],
-    "difficulty": "HARD",
-    "popularityCount": 2
-  },
-  {
-    "title": "মনে করো, তুমি সোহেল/সোহেলী। তোমার বিশেষ প্রয়োজনে কিছু ঋণ প্রয়োজন। এজন্য যেকোনো সরকারি ব্যাংক থেকে ঋণ পাওয়ার জন্য ব্যবস্থাপক বরাবর একটি আবেদনপত্র লেখো।",
-    "reference": [
-      "দিনাজপুর বোর্ড ২৪"
-    ],
-    "difficulty": "HARD",
-    "popularityCount": 1
-  },
-  {
-    "title": "বিভিন্ন ধরনের পিপিই ও মাস্কের মূল্য তালিকা চেয়ে কোনো বাণিজ্যিক প্রতিষ্ঠানের নিকট একটি পত্র লেখো।",
+    "title": "Write an application to the Headmaster of your school to provide sound system in large classrooms.",
     "reference": [],
     "difficulty": "MEDIUM",
     "popularityCount": 0
   },
   {
-    "title": "ক্রীড়াসামগ্রী ক্রয়ের জন্য মূল্য তালিকা সরবরাহের জন্য বাণিজ্যিক প্রতিষ্ঠানের নিকট পত্র।",
+    "title": "Write an application to the Headmaster of your school for permission to play a friendly cricket match.",
     "reference": [],
     "difficulty": "MEDIUM",
     "popularityCount": 0
   },
   {
-    "title": "মালামাল রপ্তানির জন্য অন্য কোনো দেশের কোম্পানির সাথে যোগাযোগ স্থাপনের পত্র লেখো।",
+    "title": "Write an application to the Headmaster of your school for permission to stage a drama.",
     "reference": [],
-    "difficulty": "HARD",
+    "difficulty": "MEDIUM",
     "popularityCount": 0
   },
   {
-    "title": "হারানো মালের ক্ষতিপূরণ দাবি করে রেলপথ কর্তৃপক্ষের কাছে চিঠি লেখো।",
+    "title": "Write an application to the Headmaster for setting up an English language club/a language club.",
     "reference": [],
-    "difficulty": "HARD",
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school for taking measures against outsiders on your school campus.",
+    "reference": [],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school for opening a literary club.",
+    "reference": [],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school requesting him to take necessary steps to clean the school campus to prevent the spread of dengue.",
+    "reference": [],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of a school for admission on TC.",
+    "reference": [],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school to open a relief camp on the school premises to help the flood affected people.",
+    "reference": [],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Headmaster of your school praying for morning school.",
+    "reference": [],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Deputy Commissioner of your district for relief and medical aids for the flood affected people of your area.",
+    "reference": [
+      "Ctg. B. 2022",
+      "D. B. 2020 & 2019",
+      "R. B. 2020",
+      "Syl. B. 2016"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Chairman of your union parishad for repairing the damaged road.",
+    "reference": [
+      "D. B. 2023"
+    ],
+    "difficulty": "MEDIUM",
+    "popularityCount": 0
+  },
+  {
+    "title": "Write an application to the Chairman of your upazila parishad for the construction of a bridge over a canal.",
+    "reference": [],
+    "difficulty": "MEDIUM",
     "popularityCount": 0
   }
 ]

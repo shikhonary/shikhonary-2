@@ -1,11 +1,10 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
 import { toast } from "@workspace/ui/components/sonner"
 import {
   useCreateFillInTheBlanksWithClues,
@@ -29,103 +28,19 @@ import { ArrowLeft, BoxSelect, Plus, X, Trash2, AlertCircle, Loader2, Save } fro
 import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
 import { FILL_IN_THE_BLANKS_SOURCE_OPTIONS, DEFAULT_SOURCE } from "../constants"
 import { PageHeader } from "@/components/shared/page-header"
+import {
+  FillInTheBlanksContentPreview,
+  FillInTheBlanksAnswersSection,
+  fillInTheBlanksWithCluesFormSchema,
+  type FillInTheBlanksWithCluesFormData,
+} from "./fill-in-the-blanks-with-clues-form-parts"
 
-const createFillInTheBlanksWithCluesFormSchema = z.object({
-  classId: z.string().min(1, "শ্রেণি নির্বাচন করুন"),
-  subjectId: z.string().min(1, "বিষয় নির্বাচন করুন"),
-  chapterId: z.string().optional(),
-  content: z.string().optional(),
-  options: z.array(z.object({ value: z.string() })),
-  cluesText: z.string().optional(),
-  referenceText: z.string().optional(),
-  difficulty: z.nativeEnum(QUESTION_DIFFICULTY),
-  popularityCount: z.string().refine((val) => !isNaN(Number(val)), {
-    message: "জনপ্রিয়তা সংখ্যা হতে হবে",
-  }),
-  source: z.string().optional(),
-  session: z.string().optional(),
-})
-
-type CreateFillInTheBlanksWithCluesFormData = z.infer<typeof createFillInTheBlanksWithCluesFormSchema>
+type CreateFillInTheBlanksWithCluesFormData = FillInTheBlanksWithCluesFormData
 
 const difficultyLabels: Record<string, string> = {
   EASY: "সহজ (Easy)",
   MEDIUM: "মাঝারি (Medium)",
   HARD: "কঠিন (Hard)",
-}
-
-function ContentPreview({
-  text,
-  clues,
-  options,
-}: {
-  text?: string
-  clues: string[]
-  options?: { value: string }[]
-}) {
-  const hasOptions = options && options.length > 0 && options.some((o) => o.value.trim().length > 0)
-  if (!text?.trim() && clues.length === 0 && !hasOptions) return null
-
-  const renderParts = (raw: string) => {
-    const parts = raw.split(/(\([a-z]\)\s*_{2,})/gi)
-    return parts.map((part, index) => {
-      if (/^\([a-z]\)\s*_{2,}/i.test(part)) {
-        return (
-          <span
-            key={index}
-            className="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded font-mono font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/20"
-          >
-            {part}
-          </span>
-        )
-      }
-      return <span key={index}>{part}</span>
-    })
-  }
-
-  return (
-    <div className="rounded-xl border border-indigo-200/60 dark:border-indigo-800/40 bg-indigo-50/30 dark:bg-indigo-950/10 p-4 space-y-3">
-      <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">
-        লাইভ প্রিভিউ:
-      </span>
-      {clues.length > 0 && (
-        <div className="rounded-xl border border-indigo-200/60 dark:border-indigo-800/40 bg-card p-3">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1.5">
-            ক্লু বক্স (Words in the Box):
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {clues.map((c, i) => (
-              <span
-                key={i}
-                className="px-2.5 py-0.5 rounded-lg bg-slate-50 dark:bg-white/[0.04] text-xs font-semibold text-foreground border border-slate-200/80 dark:border-white/[0.08]"
-              >
-                {c}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {text?.trim() && (
-        <div className="leading-relaxed text-sm text-foreground whitespace-pre-wrap">
-          {renderParts(text)}
-        </div>
-      )}
-
-      {hasOptions && (
-        <div className="space-y-1.5 border-t border-slate-200/60 dark:border-white/[0.08] pt-2">
-          {options
-            ?.filter((o) => o.value.trim().length > 0)
-            .map((opt, oIdx) => (
-              <div key={oIdx} className="leading-relaxed text-sm text-foreground flex gap-2">
-                <span className="font-bold text-indigo-600 dark:text-primary shrink-0">#{oIdx + 1}</span>
-                <div className="flex-1">{renderParts(opt.value)}</div>
-              </div>
-            ))}
-        </div>
-      )}
-    </div>
-  )
 }
 
 export function CreateFillInTheBlanksWithCluesView() {
@@ -145,13 +60,14 @@ export function CreateFillInTheBlanksWithCluesView() {
     setValue,
     formState: { errors, isSubmitting: isFormSubmitting },
   } = useForm<CreateFillInTheBlanksWithCluesFormData>({
-    resolver: zodResolver(createFillInTheBlanksWithCluesFormSchema),
+    resolver: zodResolver(fillInTheBlanksWithCluesFormSchema),
     defaultValues: {
       classId: "",
       subjectId: "",
       chapterId: "",
       content: "",
       options: [],
+      answers: [],
       cluesText: "",
       referenceText: "",
       difficulty: QUESTION_DIFFICULTY.MEDIUM,
@@ -170,6 +86,7 @@ export function CreateFillInTheBlanksWithCluesView() {
   const selectedSubjectId = watch("subjectId")
   const contentValue = watch("content") || ""
   const watchedOptions = watch("options")
+  const watchedAnswers = watch("answers")
 
   const { data: subjects = [] } = useSubjectsForSelection(
     selectedClassId ? { academicClassId: selectedClassId } : undefined
@@ -199,6 +116,7 @@ export function CreateFillInTheBlanksWithCluesView() {
     setErrorMessage(null)
 
     const optionsList = (data.options || []).map((o) => o.value.trim()).filter(Boolean)
+    const answersList = (data.answers || []).map((a) => a.value.trim()).filter(Boolean)
     const contentVal = data.content?.trim() || null
 
     if (!contentVal && optionsList.length === 0) {
@@ -222,6 +140,7 @@ export function CreateFillInTheBlanksWithCluesView() {
         content: contentVal,
         options: optionsList,
         clues: cluesList,
+        answers: answersList,
         difficulty: data.difficulty,
         popularityCount: Number(data.popularityCount) || 0,
         reference: referenceArray,
@@ -494,7 +413,21 @@ export function CreateFillInTheBlanksWithCluesView() {
               </div>
             </div>
 
-            <ContentPreview text={contentValue} clues={cluesList} options={watchedOptions} />
+            <FillInTheBlanksAnswersSection
+              control={control}
+              register={register}
+              isSubmitting={isSubmitting}
+              contentValue={contentValue}
+              watchedOptions={watchedOptions}
+              watchedAnswers={watchedAnswers}
+            />
+
+            <FillInTheBlanksContentPreview
+              text={contentValue}
+              clues={cluesList}
+              options={watchedOptions}
+              answers={watchedAnswers}
+            />
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
               <div className="space-y-2">

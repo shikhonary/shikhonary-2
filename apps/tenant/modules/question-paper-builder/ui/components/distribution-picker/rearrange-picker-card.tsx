@@ -4,7 +4,6 @@ import React from "react";
 import { getRearrangeIndicator } from "../blocks/rearrange-block";
 import { PickerCardWrapper, usePickerContext } from "./picker-card-wrapper";
 import { isResourceEnglish } from "@workspace/utils";
-import { toEnglishDigits, translateTag } from "./number-in-words-picker-card";
 import { RenderMath } from "@workspace/ui/components/render-math";
 
 interface RearrangePickerCardProps {
@@ -14,16 +13,6 @@ interface RearrangePickerCardProps {
   onToggle: (id: string) => void;
 }
 
-const toBengaliDigits = (num?: number | string | null): string => {
-  if (num === null || num === undefined || num === "") return "";
-  const bengaliDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-  return num
-    .toString()
-    .split("")
-    .map((char) => (/\d/.test(char) ? bengaliDigits[parseInt(char)] : char))
-    .join("");
-};
-
 export const RearrangePickerCard: React.FC<RearrangePickerCardProps> = ({
   question: q,
   index,
@@ -31,6 +20,7 @@ export const RearrangePickerCard: React.FC<RearrangePickerCardProps> = ({
   onToggle,
 }) => {
   const { isBankMode } = usePickerContext();
+
   const parseOptions = (opts: any): string[] => {
     if (Array.isArray(opts)) return opts;
     if (typeof opts === "string") {
@@ -49,67 +39,91 @@ export const RearrangePickerCard: React.FC<RearrangePickerCardProps> = ({
 
   const isEnglish = isResourceEnglish({
     subjectName:
-      q.academicSubject?.nameBn ||
-      q.subject?.nameBn ||
       q.academicSubject?.nameEn ||
-      q.subject?.nameEn,
-    subjectNameEn: q.academicSubject?.nameEn || q.subject?.nameEn,
-    subjectNameBn: q.academicSubject?.nameBn || q.subject?.nameBn,
-    questionTypeLabel: q.questionTypeLabel || q.questionType?.nameBn,
+      q.subject?.nameEn ||
+      q.academicSubject?.nameBn ||
+      q.subject?.nameBn,
+    questionTypeLabel: q.questionType?.nameEn || q.questionType?.nameBn,
     content: combinedContent,
   });
 
-  const rawChapterName = isEnglish
-    ? (q.academicChapter?.nameEn || q.chapter?.nameEn || q.academicChapter?.nameBn || q.chapter?.nameBn)
-    : (q.academicChapter?.nameBn || q.academicChapter?.nameEn || q.chapter?.nameBn || q.chapter?.nameEn);
+  const chapterName = isEnglish
+    ? q.academicChapter?.nameEn ||
+      q.chapter?.nameEn ||
+      q.academicChapter?.nameBn ||
+      q.chapter?.nameBn
+    : q.academicChapter?.nameBn ||
+      q.academicChapter?.nameEn ||
+      q.chapter?.nameBn ||
+      q.chapter?.nameEn;
 
-  const chapterName = rawChapterName && isEnglish ? translateTag(rawChapterName) : rawChapterName;
+  const questionTypeName = isEnglish
+    ? q.questionType?.nameEn || q.questionType?.nameBn || "Rearrange"
+    : q.questionType?.nameBn || q.questionType?.nameEn || "পুনর্বিন্যাস";
+
+  const referenceTags = Array.isArray(q.reference)
+    ? q.reference
+    : q.reference
+      ? [q.reference]
+      : [];
 
   return (
     <PickerCardWrapper
-      id={q.id}
       index={index}
+      id={q.id}
+      question={q}
       isAssigned={q.isAssigned}
       isSelected={isSelected}
       onToggle={onToggle}
       chapterName={chapterName}
+      typeLabel={questionTypeName}
+      extraBadges={
+        questionTypeName ? (
+          <span
+            className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.08] font-headline truncate max-w-[160px] sm:max-w-[220px]"
+            title={questionTypeName}
+          >
+            {questionTypeName}
+          </span>
+        ) : undefined
+      }
       difficulty={q.difficulty}
-      typeLabel={isEnglish ? "Rearrange" : "পুনর্বিন্যাস"}
+      marks={q.marks || 8}
       language={isEnglish ? "en" : "bn"}
-    
-      referenceTags={Array.isArray(q.reference) ? q.reference : []}
+      referenceTags={referenceTags}
       source={q.source}
       session={q.session}
-      marks={q.marks}>
-      <div className="flex flex-col gap-2.5 font-body">
-        {/* Sentences with indicators */}
-        <div className="space-y-1">
-          {options.map((option, idx) => {
-            const indicator = getRearrangeIndicator(idx, isEnglish);
-            return (
-              <div key={idx} className="flex items-baseline gap-2 text-xs text-on-surface">
-                <span className="font-bold text-primary shrink-0 select-none min-w-[2em]">
-                  {indicator}
-                </span>
-                <span className="flex-1 leading-relaxed">
-                  <RenderMath text={option} />
-                </span>
-              </div>
-            );
-          })}
-        </div>
+    >
+      <div className="flex flex-col gap-2 font-body min-w-0">
+        {options.length > 0 && (
+          <div className="space-y-1 text-xs sm:text-sm font-medium text-foreground leading-relaxed min-w-0">
+            {options.map((option, idx) => {
+              const indicator = getRearrangeIndicator(idx, isEnglish);
+              const cleanOption = String(option || "")
+                .replace(/^\s*\(?[a-zA-Z0-9\u0980-\u09FF]{1,3}\)[\s.:-]*/, "")
+                .trim();
+              return (
+                <div key={idx} className="flex gap-2 items-start min-w-0">
+                  <span className="font-bold text-muted-foreground shrink-0 min-w-[1.8em]">
+                    {indicator}
+                  </span>
+                  <div className="flex-1 min-w-0 break-words">
+                    <RenderMath text={cleanOption || option} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
-        {/* Answer key if present */}
         {!isBankMode && q.answerKey && (
-          <div className="text-xs text-muted-foreground bg-surface-container-low p-2 rounded border border-outline-variant/30 flex items-center gap-1.5 font-mono">
-            <span className="font-semibold text-primary font-body mr-1">
+          <div className="text-[11px] text-muted-foreground bg-surface-container-low px-2 py-1 rounded border border-outline-variant/30 flex items-center gap-1.5 font-mono">
+            <span className="font-semibold text-primary font-body">
               {isEnglish ? "Answer Order:" : "উত্তর ক্রম:"}
             </span>
             <span>{q.answerKey}</span>
           </div>
         )}
-
-        {/* References & Source Footer */}
       </div>
     </PickerCardWrapper>
   );

@@ -35,6 +35,8 @@ import {
   Save,
   AlertCircle,
   Sparkles,
+  Plus,
+  Trash2,
 } from "lucide-react"
 import { PARAGRAPH_SOURCE_OPTIONS, DEFAULT_SOURCE } from "../constants"
 
@@ -43,6 +45,7 @@ const createParagraphFormSchema = z.object({
   subjectId: z.string().min(1, "বিষয় নির্বাচন করুন"),
   chapterId: z.string().optional(),
   name: z.string().min(1, "অনুচ্ছেদ বা কম্প্রিহেনশনের বিষয়বস্তু আবশ্যক"),
+  word: z.string().optional(),
   referenceText: z.string().optional(),
   source: z.string().optional(),
   session: z.string().optional(),
@@ -55,6 +58,7 @@ export function CreateParagraphView() {
   const router = useRouter()
   const createMutation = useCreateParagraph()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [questionsList, setQuestionsList] = useState<string[]>([])
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
 
@@ -72,6 +76,7 @@ export function CreateParagraphView() {
       subjectId: "",
       chapterId: "",
       name: "",
+      word: "",
       referenceText: "",
       source: DEFAULT_SOURCE,
       session: new Date().getFullYear().toString(),
@@ -103,10 +108,18 @@ export function CreateParagraphView() {
             .filter((r) => r.length > 0)
         : []
 
+      const parsedWord =
+        data.word && data.word.trim() !== "" && !isNaN(Number(data.word))
+          ? Math.max(1, Math.trunc(Number(data.word)))
+          : null
+      const cleanedQuestions = questionsList.map((q) => q.trim()).filter(Boolean)
+
       await createMutation.mutateAsync({
         subjectId: data.subjectId,
         chapterId: data.chapterId || null,
         name: data.name.trim(),
+        word: parsedWord,
+        questions: cleanedQuestions,
         reference: referenceArray,
         source: data.source?.trim() || DEFAULT_SOURCE,
         session: data.session?.trim() || new Date().getFullYear().toString(),
@@ -348,6 +361,88 @@ export function CreateParagraphView() {
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Guiding Questions & Word Limit */}
+            <div className="space-y-4 border-t border-slate-200/80 dark:border-white/[0.08] pt-6">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground font-body">
+                    শব্দ সংখ্যা / সীমা (Word Limit — ঐচ্ছিক)
+                  </Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    disabled={isSubmitting}
+                    placeholder="যেমন: 150, 200, 250..."
+                    {...register("word")}
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] text-foreground text-sm focus:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-11 px-4 font-body"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-2xl border border-indigo-200/60 dark:border-indigo-800/30 bg-indigo-50/20 dark:bg-indigo-950/10 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <Label className="block text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+                      সহায়ক প্রশ্নসমূহ (Guiding Questions — ঐচ্ছিক)
+                    </Label>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                      অনুচ্ছেদ লেখার জন্য নির্দেশনামূলক প্রশ্ন (a), (b), (c)... যুক্ত করুন।
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setQuestionsList((prev) => [...prev, ""])}
+                    disabled={isSubmitting}
+                    className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>প্রশ্ন যোগ করুন</span>
+                  </Button>
+                </div>
+
+                {questionsList.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {questionsList.map((q, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <span className="inline-flex items-center justify-center min-w-9 h-10 px-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-xs font-bold text-indigo-700 dark:text-indigo-300 shrink-0">
+                          ({String.fromCharCode(97 + idx)})
+                        </span>
+                        <Input
+                          disabled={isSubmitting}
+                          placeholder={`প্রশ্ন (${String.fromCharCode(97 + idx)}) যেমন: What is it?`}
+                          value={q}
+                          onChange={(e) =>
+                            setQuestionsList((prev) =>
+                              prev.map((item, i) => (i === idx ? e.target.value : item))
+                            )
+                          }
+                          className="flex-1 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.03] h-10 px-3.5 text-sm"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          disabled={isSubmitting}
+                          onClick={() =>
+                            setQuestionsList((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="h-9 w-9 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 shrink-0 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground italic">
+                    এখনো কোনো সহায়ক প্রশ্ন যোগ করা হয়নি।
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Active Toggle State */}

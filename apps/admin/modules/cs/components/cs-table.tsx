@@ -75,6 +75,7 @@ interface CsTableProps {
   isLoading: boolean
   isError: boolean
   onDelete: (id: string, snippet: string) => void
+  buildEditHref?: (id: string) => string
   onBulkDelete: (selectedIds: string[]) => void
   onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
   isBulkUpdatingActive?: boolean
@@ -90,6 +91,7 @@ interface CsTableProps {
 
 export function CsTable({
   items,
+  buildEditHref,
   isLoading,
   isError,
   onDelete,
@@ -355,7 +357,7 @@ export function CsTable({
 
                   {/* Actions Column */}
                   <QuestionCardActions
-                    editHref={`/cs/${item.id}/edit`}
+                    editHref={buildEditHref ? buildEditHref(item.id) : `/cs/${item.id}/edit`}
                     onDelete={() => onDelete(item.id, item.questionA)}
                     editTitle="CS সম্পাদনা করুন"
                     deleteTitle="CS মুছুন"

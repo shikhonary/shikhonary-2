@@ -1,23 +1,25 @@
-"use client"
+﻿"use client"
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useEffect, useMemo } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { toast } from "@workspace/ui/components/sonner"
 import {
-  useSubstitutionTableById,
-  useUpdateSubstitutionTable,
-  useSubjectsForSelection,
-  useAcademicClassesForSelection,
-} from "../services/use-substitution-tables"
+  Plus,
+  Trash2,
+  TableProperties,
+  ArrowLeft,
+  Loader2,
+  Save,
+} from "lucide-react"
+
+import { toast } from "@workspace/ui/components/sonner"
 import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
-import { Plus, Trash2, TableProperties, ArrowLeft, Loader2 } from "lucide-react"
 import {
   Select,
   SelectContent,
@@ -26,39 +28,84 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
+import { PageHeader } from "@/components/shared"
+import {
+  useSubstitutionTableById,
+  useUpdateSubstitutionTable,
+  useSubjectsForSelection,
+  useAcademicClassesForSelection,
+} from "../services/use-substitution-tables"
 import { SubstitutionTableGrid } from "./substitution-tables-table"
+import { SubstitutionTableAnswersSection } from "./substitution-table-answers-section"
 
 const editSubstitutionTableFormSchema = z.object({
   classId: z.string().min(1, "Please select an academic class"),
   subjectId: z.string().min(1, "Please select a subject"),
   referenceText: z.string().optional(),
-  difficulty: z.nativeEnum(QUESTION_DIFFICULTY),
+  difficulty: z.enum([
+    QUESTION_DIFFICULTY.EASY,
+    QUESTION_DIFFICULTY.MEDIUM,
+    QUESTION_DIFFICULTY.HARD,
+  ]),
   popularityCount: z.string().refine((val) => !isNaN(Number(val)), {
     message: "Popularity count must be a number",
   }),
 })
 
-type EditSubstitutionTableFormData = z.infer<typeof editSubstitutionTableFormSchema>
+type EditSubstitutionTableFormData = z.infer<
+  typeof editSubstitutionTableFormSchema
+>
 
 export function EditSubstitutionTableView({ id }: { id: string }) {
   const router = useRouter()
-  const { data: item, isLoading, isError } = useSubstitutionTableById(id)
+  const searchParams = useSearchParams()
+  const qs = searchParams.toString()
+  const listHref = qs ? `/substitution-tables?${qs}` : "/substitution-tables"
+
+  const { data: rawItem, isLoading, isError } = useSubstitutionTableById(id)
+  const item = rawItem as any
   const updateMutation = useUpdateSubstitutionTable()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [rowsInitialized, setRowsInitialized] = useState(false)
 
   // 3-Column Rows State
   const [rows, setRows] = useState<Array<{ a: string; b: string; c: string }>>([
     { a: "", b: "", c: "" },
   ])
+  const [answers, setAnswers] = useState<string[]>([])
 
-  const { data: academicClasses = [] } = useAcademicClassesForSelection()
+  const initialClassId =
+    item?.subject?.classSubjects?.[0]?.classId ||
+    item?.subject?.academicClassId ||
+    ""
+
+  const formValues = useMemo<EditSubstitutionTableFormData | undefined>(() => {
+    if (!item) return undefined
+
+    const rawDifficulty = item.difficulty as string
+    const validDifficulty: EditSubstitutionTableFormData["difficulty"] =
+      rawDifficulty === QUESTION_DIFFICULTY.EASY ||
+      rawDifficulty === QUESTION_DIFFICULTY.MEDIUM ||
+      rawDifficulty === QUESTION_DIFFICULTY.HARD
+        ? rawDifficulty
+        : QUESTION_DIFFICULTY.MEDIUM
+
+    return {
+      classId: initialClassId,
+      subjectId: item.subjectId || "",
+      referenceText: Array.isArray(item.reference)
+        ? item.reference.join(", ")
+        : "",
+      difficulty: validDifficulty,
+      popularityCount: String(item.popularityCount ?? 0),
+    }
+  }, [item, initialClassId])
 
   const {
     register,
     handleSubmit,
     watch,
     setValue,
-    reset,
     formState: { errors, isSubmitting: isFormSubmitting },
   } = useForm<EditSubstitutionTableFormData>({
     resolver: zodResolver(editSubstitutionTableFormSchema),
@@ -69,20 +116,12 @@ export function EditSubstitutionTableView({ id }: { id: string }) {
       difficulty: QUESTION_DIFFICULTY.MEDIUM,
       popularityCount: "0",
     },
+    values: formValues,
+    resetOptions: { keepDirtyValues: true },
   })
 
-  // Prepopulate form when data is loaded
   useEffect(() => {
-    if (item) {
-      const classId = (item.subject as any)?.classSubjects?.[0]?.classId || ""
-      reset({
-        classId,
-        subjectId: item.subjectId,
-        referenceText: (item.reference || []).join(", "),
-        difficulty: (item.difficulty as any) || QUESTION_DIFFICULTY.MEDIUM,
-        popularityCount: String(item.popularityCount ?? 0),
-      })
-
+    if (item && !rowsInitialized) {
       const colA = item.columnA || []
       const colB = item.columnB || []
       const colC = item.columnC || []
@@ -97,15 +136,50 @@ export function EditSubstitutionTableView({ id }: { id: string }) {
         })
       }
       setRows(initialRows)
+      setAnswers(Array.isArray(item.answers) ? item.answers : [])
+      setRowsInitialized(true)
     }
-  }, [item, reset])
+  }, [item, rowsInitialized])
 
   const selectedClassId = watch("classId")
-  const { data: subjects = [] } = useSubjectsForSelection(
-    selectedClassId ? { academicClassId: selectedClassId } : undefined
-  )
   const selectedSubjectId = watch("subjectId")
   const selectedDifficulty = watch("difficulty")
+
+  const activeClassId = selectedClassId || formValues?.classId || ""
+  const activeSubjectId = selectedSubjectId || formValues?.subjectId || ""
+
+  const { data: academicClasses = [] } = useAcademicClassesForSelection()
+  const { data: subjects = [] } = useSubjectsForSelection(
+    activeClassId ? { academicClassId: activeClassId } : undefined
+  )
+
+  const combinedClasses = useMemo(() => {
+    const list = Array.isArray(academicClasses) ? [...academicClasses] : []
+    const itemCls =
+      item?.subject?.classSubjects?.[0]?.academicClass ||
+      item?.subject?.academicClass
+    if (
+      activeClassId &&
+      itemCls &&
+      !list.some((c: any) => c.id === activeClassId)
+    ) {
+      list.unshift(itemCls)
+    }
+    return list
+  }, [academicClasses, activeClassId, item])
+
+  const combinedSubjects = useMemo(() => {
+    const list = Array.isArray(subjects) ? [...subjects] : []
+    const itemSub = item?.subject
+    if (
+      activeSubjectId &&
+      itemSub &&
+      !list.some((s: any) => s.id === activeSubjectId)
+    ) {
+      list.unshift(itemSub)
+    }
+    return list
+  }, [subjects, activeSubjectId, item])
 
   const isSubmitting = updateMutation.isPending || isFormSubmitting
 
@@ -132,7 +206,9 @@ export function EditSubstitutionTableView({ id }: { id: string }) {
     setErrorMessage(null)
 
     if (columnA.length === 0 || columnB.length === 0 || columnC.length === 0) {
-      setErrorMessage("Please provide at least one entry in each column of the substitution table.")
+      setErrorMessage(
+        "Please provide at least one entry in each column of the substitution table."
+      )
       return
     }
 
@@ -150,13 +226,14 @@ export function EditSubstitutionTableView({ id }: { id: string }) {
         columnA: rows.map((r) => r.a.trim()),
         columnB: rows.map((r) => r.b.trim()),
         columnC: rows.map((r) => r.c.trim()),
+        answers: answers.map((a) => a.trim()).filter(Boolean),
         difficulty: data.difficulty,
         popularityCount: Number(data.popularityCount) || 0,
         reference: referenceArray,
       })
 
       toast.success("Substitution Table updated successfully!")
-      router.push("/substitution-tables")
+      router.push(listHref)
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to update substitution table")
     }
@@ -172,43 +249,37 @@ export function EditSubstitutionTableView({ id }: { id: string }) {
 
   if (isError || !item) {
     return (
-      <div className="rounded-xl border border-error/30 bg-error/5 p-8 text-center text-error">
+      <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-8 text-center text-destructive">
         <p className="font-bold text-base">Substitution Table not found</p>
-        <Button asChild className="mt-4 bg-primary text-white text-xs font-bold rounded-lg cursor-pointer">
-          <Link href="/substitution-tables">Back to Substitution Tables</Link>
+        <Button asChild className="mt-4" size="sm">
+          <Link href={listHref}>Back to Substitution Tables</Link>
         </Button>
       </div>
     )
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-12">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="h-9 w-9 p-0 text-outline hover:text-on-surface rounded-lg cursor-pointer"
-          >
-            <Link href="/substitution-tables">
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-          </Button>
-          <div>
-            <h1 className="font-headline-md text-2xl sm:text-3xl font-bold text-on-surface">
-              Edit Substitution Table
-            </h1>
-            <p className="text-xs sm:text-sm text-outline">
-              Modify the 3 columns (Column A, Column B, Column C) and metadata.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-6 pb-12">
+      <PageHeader
+        title="Substitution Table সম্পাদনা করুন"
+        description="Modify the 3 columns (Column A, Column B, Column C) and metadata."
+        icon={TableProperties}
+        breadcrumbs={[
+          { label: "ড্যাশবোর্ড", href: "/" },
+          { label: "Substitution Tables", href: listHref },
+          { label: "সম্পাদনা" },
+        ]}
+      >
+        <Button variant="outline" size="sm" asChild className="gap-2">
+          <Link href={listHref}>
+            <ArrowLeft className="h-4 w-4" />
+            তালিকায় ফিরে যান
+          </Link>
+        </Button>
+      </PageHeader>
 
       {errorMessage && (
-        <div className="rounded-xl border border-error/30 bg-error/5 p-4 text-xs font-semibold text-error">
+        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-xs font-semibold text-destructive">
           {errorMessage}
         </div>
       )}
@@ -217,12 +288,12 @@ export function EditSubstitutionTableView({ id }: { id: string }) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main 3-Column Editor (2 Cols) */}
           <div className="lg:col-span-2 space-y-6">
-            <Card className="rounded-xl border border-outline-variant/30 bg-surface-container-low shadow-sm">
-              <CardHeader className="pb-4 border-b border-outline-variant/20">
+            <Card>
+              <CardHeader className="pb-4 border-b">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <TableProperties className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-base font-bold text-on-surface">
+                    <CardTitle className="text-base font-bold">
                       3-Column Table Entries
                     </CardTitle>
                   </div>
@@ -231,7 +302,7 @@ export function EditSubstitutionTableView({ id }: { id: string }) {
                     variant="outline"
                     size="sm"
                     onClick={handleAddRow}
-                    className="h-8 px-3 text-xs font-bold border-primary text-primary hover:bg-primary/10 rounded-lg cursor-pointer flex items-center gap-1"
+                    className="h-8 gap-1.5 text-xs"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add Row
@@ -244,58 +315,52 @@ export function EditSubstitutionTableView({ id }: { id: string }) {
                   {rows.map((row, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center gap-2 p-2.5 rounded-lg border border-outline-variant/30 bg-white"
+                      className="flex items-center gap-2 p-2.5 rounded-lg border bg-background"
                     >
-                      <span className="font-mono text-xs font-bold text-outline w-6 text-center shrink-0">
+                      <span className="font-mono text-xs font-bold text-muted-foreground w-6 text-center shrink-0">
                         {idx + 1}
                       </span>
 
-                      {/* Column A */}
                       <Input
                         type="text"
                         placeholder={`Column A (Row ${idx + 1})`}
                         value={row.a}
                         onChange={(e) => handleRowChange(idx, "a", e.target.value)}
-                        className="flex-1 text-xs sm:text-sm bg-surface-container-lowest border-outline-variant/50 h-9"
+                        className="flex-1 text-xs sm:text-sm h-9"
                       />
 
-                      {/* Column B */}
                       <Input
                         type="text"
                         placeholder={`Column B (Row ${idx + 1})`}
                         value={row.b}
                         onChange={(e) => handleRowChange(idx, "b", e.target.value)}
-                        className="flex-1 text-xs sm:text-sm bg-surface-container-lowest border-outline-variant/50 h-9"
+                        className="flex-1 text-xs sm:text-sm h-9"
                       />
 
-                      {/* Column C */}
                       <Input
                         type="text"
                         placeholder={`Column C (Row ${idx + 1})`}
                         value={row.c}
                         onChange={(e) => handleRowChange(idx, "c", e.target.value)}
-                        className="flex-1 text-xs sm:text-sm bg-surface-container-lowest border-outline-variant/50 h-9"
+                        className="flex-1 text-xs sm:text-sm h-9"
                       />
 
-                      {/* Remove Row */}
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
+                        size="icon"
                         disabled={rows.length <= 1}
                         onClick={() => handleRemoveRow(idx)}
-                        className="h-8 w-8 p-0 text-outline hover:text-error hover:bg-error/10 rounded-md cursor-pointer shrink-0 disabled:opacity-30"
-                        title="Remove Row"
+                        className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   ))}
                 </div>
 
-                {/* Live Preview */}
-                <div className="pt-4 border-t border-outline-variant/20">
-                  <Label className="text-xs font-bold text-on-surface uppercase tracking-wider block mb-2">
+                <div className="pt-4 border-t">
+                  <Label className="text-xs font-bold uppercase tracking-wider block mb-2">
                     Live Table Preview
                   </Label>
                   <SubstitutionTableGrid
@@ -306,80 +371,110 @@ export function EditSubstitutionTableView({ id }: { id: string }) {
                 </div>
               </CardContent>
             </Card>
+
+            <SubstitutionTableAnswersSection
+              answers={answers}
+              onChange={setAnswers}
+              rows={rows}
+              disabled={isSubmitting}
+            />
           </div>
 
           {/* Sidebar Metadata (1 Col) */}
           <div className="space-y-6">
-            {/* Academic Classification */}
-            <Card className="rounded-xl border border-outline-variant/30 bg-surface-container-low shadow-sm">
-              <CardHeader className="pb-4 border-b border-outline-variant/20">
-                <CardTitle className="text-base font-bold text-on-surface">
+            <Card>
+              <CardHeader className="pb-4 border-b">
+                <CardTitle className="text-base font-bold">
                   Academic Classification
                 </CardTitle>
               </CardHeader>
 
               <CardContent className="pt-5 space-y-4">
-                {/* Academic Class */}
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-on-surface">Academic Class *</Label>
+                  <Label className="text-xs font-bold">Academic Class *</Label>
                   <Select
-                    value={selectedClassId}
+                    key={`class-${activeClassId || "empty"}-${combinedClasses.length}`}
+                    value={activeClassId}
                     onValueChange={(val) => {
-                      setValue("classId", val ?? "", { shouldValidate: true })
-                      setValue("subjectId", "")
+                      setValue("classId", val ?? "", {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                      setValue("subjectId", "", { shouldDirty: true })
                     }}
                   >
-                    <SelectTrigger className="w-full bg-white border-outline-variant rounded-lg text-xs sm:text-sm">
-                      <SelectValue placeholder="Select Class" />
+                    <SelectTrigger className="w-full text-xs sm:text-sm">
+                      <SelectValue placeholder="শ্রেণি নির্বাচন করুন" />
                     </SelectTrigger>
-                    <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md">
-                      {academicClasses.map((cls) => (
-                        <SelectItem key={cls.id} value={cls.id} className="text-neutral-900">
-                          {cls.nameEn}
+                    <SelectContent>
+                      {combinedClasses.map((cls: any) => (
+                        <SelectItem key={cls.id} value={cls.id}>
+                          {cls.nameBn || cls.nameEn}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                   {errors.classId && (
-                    <p className="text-[11px] text-error font-medium">{errors.classId.message}</p>
+                    <p className="text-[11px] text-destructive font-medium">
+                      {errors.classId.message}
+                    </p>
                   )}
                 </div>
 
-                {/* Subject */}
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-on-surface">Subject *</Label>
+                  <Label className="text-xs font-bold">Subject *</Label>
                   <Select
-                    value={selectedSubjectId}
-                    disabled={!selectedClassId}
-                    onValueChange={(val) => setValue("subjectId", val ?? "", { shouldValidate: true })}
+                    key={`subject-${activeSubjectId || "empty"}-${combinedSubjects.length}`}
+                    value={activeSubjectId}
+                    disabled={!activeClassId}
+                    onValueChange={(val) =>
+                      setValue("subjectId", val ?? "", {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
                   >
-                    <SelectTrigger className="w-full bg-white border-outline-variant rounded-lg text-xs sm:text-sm disabled:opacity-50">
-                      <SelectValue placeholder={!selectedClassId ? "Select Class First" : "Select Subject"} />
+                    <SelectTrigger className="w-full text-xs sm:text-sm">
+                      <SelectValue
+                        placeholder={
+                          !activeClassId
+                            ? "প্রথমে শ্রেণি নির্বাচন করুন"
+                            : "Select Subject"
+                        }
+                      />
                     </SelectTrigger>
-                    <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md">
-                      {subjects.map((sub) => (
-                        <SelectItem key={sub.id} value={sub.id} className="text-neutral-900">
-                          {sub.nameEn}
+                    <SelectContent>
+                      {combinedSubjects.map((sub: any) => (
+                        <SelectItem key={sub.id} value={sub.id}>
+                          {sub.nameBn || sub.nameEn}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                   {errors.subjectId && (
-                    <p className="text-[11px] text-error font-medium">{errors.subjectId.message}</p>
+                    <p className="text-[11px] text-destructive font-medium">
+                      {errors.subjectId.message}
+                    </p>
                   )}
                 </div>
 
-                {/* Difficulty */}
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-on-surface">Difficulty Level</Label>
+                  <Label className="text-xs font-bold">কঠিন্য</Label>
                   <Select
+                    key={`diff-${selectedDifficulty || "empty"}`}
                     value={selectedDifficulty}
-                    onValueChange={(val: any) => setValue("difficulty", val, { shouldValidate: true })}
+                    onValueChange={(val) =>
+                      setValue(
+                        "difficulty",
+                        val as EditSubstitutionTableFormData["difficulty"],
+                        { shouldValidate: true, shouldDirty: true }
+                      )
+                    }
                   >
-                    <SelectTrigger className="w-full bg-white border-outline-variant rounded-lg text-xs sm:text-sm">
-                      <SelectValue placeholder="Select Difficulty" />
+                    <SelectTrigger className="w-full text-xs sm:text-sm">
+                      <SelectValue placeholder="কঠিন্য নির্বাচন করুন" />
                     </SelectTrigger>
-                    <SelectContent className="bg-white border border-outline-variant shadow-md">
+                    <SelectContent>
                       {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
                         <SelectItem key={opt.value} value={opt.value}>
                           {opt.label}
@@ -389,49 +484,49 @@ export function EditSubstitutionTableView({ id }: { id: string }) {
                   </Select>
                 </div>
 
-                {/* Reference Tags */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs font-bold text-on-surface">References</Label>
-                    <span className="text-[10px] text-outline">Comma-separated</span>
+                    <Label className="text-xs font-bold">রেফারেন্স</Label>
+                    <span className="text-[10px] text-muted-foreground">
+                      Comma-separated
+                    </span>
                   </div>
                   <Input
                     type="text"
                     placeholder="e.g. Dhaka Board 2024, Rajshahi Board 2023"
                     {...register("referenceText")}
-                    className="w-full bg-white border-outline-variant rounded-lg text-xs sm:text-sm"
+                    className="w-full text-xs sm:text-sm"
                   />
                 </div>
 
-                {/* Popularity Count */}
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-on-surface">Popularity Count</Label>
+                  <Label className="text-xs font-bold">জনপ্রিয়তা সংখ্যা</Label>
                   <Input
                     type="number"
                     min="0"
                     {...register("popularityCount")}
-                    className="w-full bg-white border-outline-variant rounded-lg text-xs sm:text-sm"
+                    className="w-full text-xs sm:text-sm"
                   />
                 </div>
               </CardContent>
             </Card>
 
-            {/* Actions */}
             <div className="flex items-center gap-3">
-              <Button
-                asChild
-                variant="outline"
-                className="flex-1 rounded-xl border-outline-variant text-xs sm:text-sm font-bold cursor-pointer"
-              >
-                <Link href="/substitution-tables">Cancel</Link>
+              <Button asChild variant="outline" className="flex-1">
+                <Link href={listHref}>বাতিল</Link>
               </Button>
 
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 rounded-xl bg-primary text-white hover:bg-primary/90 text-xs sm:text-sm font-bold cursor-pointer"
+                className="flex-1 gap-2"
               >
-                {isSubmitting ? "Updating..." : "Update Table"}
+                {isSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+                পরিবর্তন সংরক্ষণ করুন
               </Button>
             </div>
           </div>

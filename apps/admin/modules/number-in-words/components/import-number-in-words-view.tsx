@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -185,7 +185,7 @@ function EditableField({
     <div className={cn("group relative transition-colors", className)}>
       {label && (
         <div className="flex items-center justify-between mb-1">
-          <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
+          <span className=" text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
             {label}
           </span>
           {badge}
@@ -238,14 +238,14 @@ function EditableField({
           onDoubleClick={() => setIsEditing(true)}
           title="Double click to edit"
           className={cn(
-            "group/edit min-h-9 cursor-pointer rounded-lg border border-transparent bg-surface-container-lowest/50 p-2.5 transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xs",
+            "group/edit min-h-9 cursor-pointer rounded-lg border border-transparent bg-card/50 p-2.5 transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xs",
             !value && "italic text-outline-variant",
             textClassName
           )}
         >
           <div className="flex items-start justify-between gap-2">
             <span className={cn(
-              "flex-1 whitespace-pre-wrap font-medium text-on-surface text-sm leading-relaxed",
+              "flex-1 whitespace-pre-wrap font-medium text-foreground text-sm leading-relaxed",
               value && /[\u0980-\u09FF]/.test(value) && "font-solaiman"
             )}>
               <RenderMath text={value || placeholder} isMath={isMath} />
@@ -256,7 +256,7 @@ function EditableField({
                 e.stopPropagation()
                 setIsEditing(true)
               }}
-              className="opacity-100 md:opacity-0 md:group-hover/edit:opacity-100 transition-opacity text-[10px] uppercase font-bold text-primary shrink-0 bg-primary-container/80 hover:bg-primary/20 px-2 py-0.5 rounded-full select-none cursor-pointer border-0 outline-hidden"
+              className="opacity-100 md:opacity-0 md:group-hover/edit:opacity-100 transition-opacity text-[10px] uppercase font-bold text-primary shrink-0 bg-indigo-600/80 hover:bg-primary/20 px-2 py-0.5 rounded-full select-none cursor-pointer border-0 outline-hidden"
             >
               Edit
             </button>
@@ -305,10 +305,10 @@ function EditableNumberInWordsCard({
   const referenceString = Array.isArray(item.reference) ? item.reference.join(", ") : ""
 
   return (
-    <Card className="overflow-hidden rounded-xl border border-outline-variant/60 bg-white shadow-xs transition-shadow hover:shadow-md">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/40 bg-surface-container-low/60 px-5 py-3.5">
+    <Card className="overflow-hidden rounded-xl border border-border/80 bg-white shadow-xs transition-shadow hover:shadow-md">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-muted/40/60 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-primary-container font-headline text-xs font-bold text-on-primary-container">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-600 font-headline text-xs font-bold text-white">
             #{index + 1}
           </span>
           <span className="text-xs font-semibold uppercase tracking-wider text-outline">
@@ -333,14 +333,14 @@ function EditableNumberInWordsCard({
           </button>
 
           {/* Duplicate & Delete Buttons */}
-          <div className="flex items-center gap-1 ml-2 border-l border-outline-variant/60 pl-2">
+          <div className="flex items-center gap-1 ml-2 border-l border-border/80 pl-2">
             <Button
               type="button"
               variant="ghost"
               size="icon-xs"
               onClick={onDuplicate}
               title="Duplicate Entry"
-              className="text-on-surface-variant hover:bg-surface-container-high cursor-pointer"
+              className="text-muted-foreground hover:bg-muted cursor-pointer"
             >
               <CopyIcon className="size-4" />
             </Button>
@@ -380,7 +380,7 @@ function EditableNumberInWordsCard({
         </div>
 
         {/* References & Popularity */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-outline-variant/30 pt-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-border/60 pt-3">
           <EditableField
             label="References (Comma-separated)"
             value={referenceString}
@@ -396,9 +396,9 @@ function EditableNumberInWordsCard({
         </div>
 
         {/* Source & Auto-assigned Session */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-outline-variant/30 pt-3 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-border/60 pt-3 items-center">
           <div className="space-y-1.5">
-            <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
+            <span className=" text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
               Source (উৎস)
             </span>
             <Select
@@ -408,7 +408,7 @@ function EditableNumberInWordsCard({
               <SelectTrigger className="w-full bg-white h-9 text-xs">
                 <SelectValue placeholder="Select Source..." />
               </SelectTrigger>
-              <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md">
+              <SelectContent className="bg-white text-neutral-900 border border-border/80 shadow-md">
                 {NUMBER_IN_WORDS_SOURCE_OPTIONS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value} className="text-neutral-900 text-xs">
                     {opt.label}
@@ -419,10 +419,10 @@ function EditableNumberInWordsCard({
           </div>
 
           <div className="space-y-1.5">
-            <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
+            <span className=" text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
               Session (শিক্ষাবর্ষ)
             </span>
-            <div className="flex h-9 items-center justify-between rounded-md border border-outline-variant/40 bg-surface-container-low px-3 text-xs text-on-surface-variant font-medium">
+            <div className="flex h-9 items-center justify-between rounded-md border border-border/80 bg-muted/40 px-3 text-xs text-muted-foreground font-medium">
               <span>{new Date().getFullYear()}</span>
               <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/20">
                 Auto Current Year
@@ -699,20 +699,20 @@ export function ImportNumberInWordsView() {
       {/* Header Section */}
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end justify-between">
         <div>
-          <nav className="mb-3 flex items-center space-x-2 text-on-surface-variant">
+          <nav className="mb-3 flex items-center space-x-2 text-muted-foreground">
             <Link
               href="/number-in-words"
-              className="font-label-sm text-xs hover:text-primary transition-colors cursor-pointer"
+              className=" text-xs hover:text-primary transition-colors cursor-pointer"
             >
               Number in Words
             </Link>
-            <ChevronRightIcon className="size-3 text-on-surface-variant/70" />
-            <span className="font-label-sm text-xs font-bold text-primary">Import JSON</span>
+            <ChevronRightIcon className="size-3 text-muted-foreground/70" />
+            <span className=" text-xs font-bold text-primary">Import JSON</span>
           </nav>
-          <h2 className="mb-1.5 font-headline-md text-2xl sm:text-3xl font-extrabold text-primary">
+          <h2 className="mb-1.5 font-headline text-2xl sm:text-3xl font-extrabold text-primary">
             Import Numbers in Words from JSON
           </h2>
-          <p className="font-body-md text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+          <p className=" text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Bulk upload chapter-based numbers & representation in words (কথায় লেখ) or edit individual cards before importing into the question bank.
           </p>
         </div>
@@ -721,7 +721,7 @@ export function ImportNumberInWordsView() {
           type="button"
           variant="outline"
           onClick={() => setShowSample(!showSample)}
-          className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low cursor-pointer h-auto"
+          className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-primary hover:bg-muted/40 cursor-pointer h-auto"
         >
           <CodeIcon className="size-4" />
           <span>{showSample ? "Hide Template" : "View Sample JSON"}</span>
@@ -730,9 +730,9 @@ export function ImportNumberInWordsView() {
 
       {/* Sample JSON Template Card */}
       {showSample && (
-        <Card className="mb-8 overflow-hidden rounded-xl border border-primary/20 bg-primary-container/10 p-4 sm:p-6 animate-fade-in">
+        <Card className="mb-8 overflow-hidden rounded-xl border border-primary/20 bg-indigo-600/10 p-4 sm:p-6 animate-fade-in">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-            <h4 className="font-headline-md text-base font-bold text-primary flex items-center gap-2">
+            <h4 className="font-headline text-base font-bold text-primary flex items-center gap-2">
               <FileCodeIcon className="size-5" />
               Expected JSON Structure
             </h4>
@@ -741,24 +741,24 @@ export function ImportNumberInWordsView() {
               size="xs"
               variant="outline"
               onClick={handleCopyTemplate}
-              className="w-full sm:w-auto font-bold text-primary border-primary/30 hover:bg-primary-container cursor-pointer justify-center"
+              className="w-full sm:w-auto font-bold text-primary border-primary/30 hover:bg-indigo-600 cursor-pointer justify-center"
             >
               Copy Template
             </Button>
           </div>
-          <pre className="whitespace-pre-wrap break-all sm:break-normal overflow-x-auto rounded-lg bg-surface-container-lowest p-3 sm:p-4 font-mono text-xs text-on-surface leading-relaxed border border-outline-variant/50">
+          <pre className="whitespace-pre-wrap break-all sm:break-normal overflow-x-auto rounded-lg bg-card p-3 sm:p-4 font-mono text-xs text-foreground leading-relaxed border border-border/80/50">
             {sampleJsonTemplate}
           </pre>
         </Card>
       )}
 
       {/* Main Hierarchy & Input Section */}
-      <Card className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-xs">
-        <CardHeader className="border-b border-outline-variant/30 p-6 bg-surface-container-low/30">
-          <CardTitle className="font-headline-md text-lg font-semibold text-on-surface">
+      <Card className="rounded-2xl border border-border/80 bg-card shadow-xs">
+        <CardHeader className="border-b border-border/60 p-6 bg-muted/40/30">
+          <CardTitle className="font-headline text-lg font-semibold text-foreground">
             Class, Subject & Chapter Hierarchy (Default Assignee)
           </CardTitle>
-          <p className="font-body-md text-xs text-on-surface-variant mt-1">
+          <p className=" text-xs text-muted-foreground mt-1">
             Select Academic Class and Subject. Chapter is required. Number in Words items will be assigned subject and chapter from the selection below.
           </p>
         </CardHeader>
@@ -767,17 +767,17 @@ export function ImportNumberInWordsView() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {/* Academic Class */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Academic Class
               </Label>
               <Select
                 value={selectedAcademicClassId || "all"}
                 onValueChange={handleAcademicClassChange}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
                   <SelectValue placeholder="Select Class (All Classes)..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   <SelectItem value="all" className="text-neutral-900">All Classes</SelectItem>
                   {academicClasses.map((ac) => (
                     <SelectItem key={ac.id} value={ac.id} className="text-neutral-900">
@@ -790,7 +790,7 @@ export function ImportNumberInWordsView() {
 
             {/* Subject Select */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Academic Subject *
               </Label>
               <Select
@@ -798,10 +798,10 @@ export function ImportNumberInWordsView() {
                 onValueChange={(val) => handleSubjectChange(val === "none" ? null : val)}
                 disabled={!selectedAcademicClassId}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer disabled:opacity-50">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer disabled:opacity-50">
                   <SelectValue placeholder={!selectedAcademicClassId ? "Select Class First" : "Select Subject..."} />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   <SelectItem value="none" className="text-neutral-900">-- Select Subject --</SelectItem>
                   {subjects.map((sub) => (
                     <SelectItem key={sub.id} value={sub.id} className="text-neutral-900">
@@ -814,7 +814,7 @@ export function ImportNumberInWordsView() {
 
             {/* Chapter Select */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Academic Chapter *
               </Label>
               <Select
@@ -822,10 +822,10 @@ export function ImportNumberInWordsView() {
                 onValueChange={(val) => handleChapterChange(val === "none" ? null : val)}
                 disabled={!selectedSubjectId}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer disabled:opacity-50">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer disabled:opacity-50">
                   <SelectValue placeholder={!selectedSubjectId ? "Select Subject First" : "Select Chapter..."} />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   <SelectItem value="none" className="text-neutral-900">-- Select Chapter --</SelectItem>
                   {chapters.map((ch) => (
                     <SelectItem key={ch.id} value={ch.id} className="text-neutral-900">
@@ -838,17 +838,17 @@ export function ImportNumberInWordsView() {
 
             {/* Default Source Select */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Source (উৎস) *
               </Label>
               <Select
                 value={selectedSource}
                 onValueChange={(val) => handleSourceChange(val ?? DEFAULT_SOURCE)}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
                   <SelectValue placeholder="Select Source..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   {NUMBER_IN_WORDS_SOURCE_OPTIONS.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value} className="text-neutral-900">
                       {opt.label}
@@ -862,7 +862,7 @@ export function ImportNumberInWordsView() {
           {/* JSON Textarea & Upload Bar */}
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <Label className="font-label-sm text-xs font-bold uppercase tracking-wider text-on-surface">
+              <Label className=" text-xs font-bold uppercase tracking-wider text-foreground">
                 Paste Raw JSON Payload
               </Label>
 
@@ -897,21 +897,21 @@ export function ImportNumberInWordsView() {
               value={jsonText}
               onChange={(e) => handleJsonChange(e.target.value)}
               placeholder="[\n  {\n    &quot;number&quot;: &quot;২৫&quot;,\n    &quot;inWords&quot;: &quot;পঁচিশ&quot;,\n    &quot;reference&quot;: [&quot;ঢাকা বোর্ড ২০২৪&quot;],\n    &quot;difficulty&quot;: &quot;EASY&quot;\n  }\n]"
-              className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest p-4 font-mono text-xs leading-relaxed text-on-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+              className="w-full rounded-xl border border-border/80 bg-card p-4 font-mono text-xs leading-relaxed text-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
             />
           </div>
 
           {/* Parse Error & Context Diagnostic */}
           {parseError && (
-            <div className="rounded-xl border border-error/40 bg-error-container/20 p-4 text-error space-y-3">
+            <div className="rounded-xl border border-error/40 bg-error-container/20 p-4 text-destructive space-y-3">
               <div className="flex items-center gap-2 font-bold text-sm">
                 <AlertTriangleIcon className="size-4 shrink-0" />
                 <span>{parseError}</span>
               </div>
 
               {errorContext && (
-                <div className="overflow-x-auto rounded-lg bg-surface-container-lowest p-3 font-mono text-xs text-on-surface border border-outline-variant/60">
-                  <div className="font-bold text-error mb-1">
+                <div className="overflow-x-auto rounded-lg bg-card p-3 font-mono text-xs text-foreground border border-border/80">
+                  <div className="font-bold text-destructive mb-1">
                     Error near Line {errorContext.line}, Column {errorContext.col}:
                   </div>
                   {errorContext.linesContext.map((l) => (
@@ -919,7 +919,7 @@ export function ImportNumberInWordsView() {
                       key={l.num}
                       className={cn(
                         "flex items-start gap-3 px-2 py-0.5 rounded",
-                        l.isError && "bg-error/15 font-bold text-error"
+                        l.isError && "bg-error/15 font-bold text-destructive"
                       )}
                     >
                       <span className="w-8 text-right font-bold text-outline select-none shrink-0">
@@ -939,7 +939,7 @@ export function ImportNumberInWordsView() {
       {parsedItems.length > 0 && !parseError && (
         <div className="space-y-6 animate-fade-in mt-8">
           <div className="flex items-center justify-between">
-            <h3 className="font-headline-md text-lg font-bold text-primary flex items-center gap-2">
+            <h3 className="font-headline text-lg font-bold text-primary flex items-center gap-2">
               <CheckCircle2Icon className="size-5 text-emerald-600" />
               Parsed Numbers ({parsedItems.length} items ready for import)
             </h3>
@@ -976,7 +976,7 @@ export function ImportNumberInWordsView() {
         <Button
           asChild
           variant="outline"
-          className="w-full sm:w-auto rounded-xl border border-outline px-6 py-2.5 text-sm font-semibold text-on-surface hover:bg-surface-container-high h-11 cursor-pointer"
+          className="w-full sm:w-auto rounded-xl border border-border px-6 py-2.5 text-sm font-semibold text-foreground hover:bg-muted h-11 cursor-pointer"
         >
           <Link href="/number-in-words">Cancel</Link>
         </Button>

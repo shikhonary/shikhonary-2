@@ -114,17 +114,17 @@ export const OnlineExamCardGrid: React.FC<OnlineExamCardGridProps> = ({
 }) => {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <div
             key={i}
-            className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-xs flex flex-col justify-between overflow-hidden animate-pulse select-none"
+            className="bg-card rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-xs flex flex-col justify-between overflow-hidden animate-pulse select-none"
           >
             {/* Upper Content */}
-            <div className="p-6 pb-4 space-y-4">
-              <div className="flex items-start justify-between gap-3 mb-3.5">
-                <div className="flex items-start gap-3 min-w-0 flex-1">
-                  <div className="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 shrink-0 mt-0.5" />
+            <div className="p-3.5 pb-2.5 md:p-6 md:pb-4 space-y-3 md:space-y-4">
+              <div className="flex items-start justify-between gap-2.5 md:gap-3 mb-2 md:mb-3.5">
+                <div className="flex items-start gap-2.5 md:gap-3 min-w-0 flex-1">
+                  <div className="w-9 h-9 md:w-11 md:h-11 rounded-lg md:rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 shrink-0 mt-0.5" />
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="h-5 w-3/4 bg-slate-200/80 dark:bg-white/10 rounded-md" />
                     <div className="h-3.5 w-1/2 bg-slate-100 dark:bg-white/[0.06] rounded" />
@@ -145,7 +145,7 @@ export const OnlineExamCardGrid: React.FC<OnlineExamCardGridProps> = ({
               </div>
             </div>
 
-            <div className="px-5 py-3 bg-slate-50/60 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between">
+            <div className="px-3.5 md:px-5 py-2.5 md:py-3 bg-slate-50/60 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <div className="h-8 w-8 bg-slate-200/60 dark:bg-white/[0.04] rounded-lg" />
                 <div className="h-8 w-16 bg-slate-200/60 dark:bg-white/[0.04] rounded-lg" />

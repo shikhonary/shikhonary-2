@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeleteGenderChange,
   importGenderChange,
   getGenderChangeStats,
+  bulkToggleGenderChangeActive,
 } from "./gender-change.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,4 +57,8 @@ export const genderChangeRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importGenderChangeSchema)
     .mutation(({ ctx, input }) => importGenderChange(ctx.db, input)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleGenderChangeActive(ctx.db, input)),
 })

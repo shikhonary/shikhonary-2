@@ -55,22 +55,22 @@ const statusConfig: Record<
   }
 > = {
   PENDING: {
-    label: "Pending",
+    label: "অপেক্ষমাণ",
     icon: <Clock className="h-3 w-3" />,
     colorClass: "bg-amber-500/10 text-amber-600 border-amber-500/20",
   },
   ACCEPTED: {
-    label: "Accepted",
+    label: "গৃহীত",
     icon: <CheckCircle2 className="h-3 w-3" />,
     colorClass: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
   },
   REJECTED: {
-    label: "Revoked",
+    label: "বাতিলকৃত",
     icon: <XCircle className="h-3 w-3" />,
     colorClass: "bg-red-500/10 text-red-600 border-red-500/20",
   },
   EXPIRED: {
-    label: "Expired",
+    label: "মেয়াদোত্তীর্ণ",
     icon: <Clock className="h-3 w-3 opacity-50" />,
     colorClass: "bg-surface-variant text-on-surface-variant border-transparent opacity-60",
   },
@@ -88,11 +88,11 @@ export function TenantDetailsInvitationsTable({
     ...trpc.tenant.resendInvitation.mutationOptions(),
     onSuccess: () => {
       queryClient.invalidateQueries(trpc.tenant.pathFilter())
-      toast.success("Invitation link renewed and resent successfully.")
+      toast.success("আমন্ত্রণ লিংক নবায়ন করে পুনরায় পাঠানো হয়েছে।")
       setResendDialogOpen(false)
     },
     onError: (err: any) => {
-      toast.error(err.message || "Failed to resend invitation")
+      toast.error(err.message || "আমন্ত্রণ পুনরায় পাঠাতে সমস্যা হয়েছে")
     },
   })
 
@@ -100,11 +100,11 @@ export function TenantDetailsInvitationsTable({
     ...trpc.tenant.revokeInvitation.mutationOptions(),
     onSuccess: () => {
       queryClient.invalidateQueries(trpc.tenant.pathFilter())
-      toast.success("Invitation access link revoked.")
+      toast.success("আমন্ত্রণ লিংক বাতিল করা হয়েছে।")
       setRevokeDialogOpen(false)
     },
     onError: (err: any) => {
-      toast.error(err.message || "Failed to revoke invitation")
+      toast.error(err.message || "আমন্ত্রণ বাতিল করতে সমস্যা হয়েছে")
     },
   })
 
@@ -130,22 +130,22 @@ export function TenantDetailsInvitationsTable({
         <TableHeader className="bg-surface-container-low border-b border-outline-variant">
           <TableRow className="border-b border-outline-variant bg-surface-container-low hover:bg-surface-container-low">
             <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-              Admin Details
+              অ্যাডমিনের তথ্য
             </TableHead>
             <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-              Role
+              রোল
             </TableHead>
             <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-              Status
+              অবস্থা
             </TableHead>
             <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-              Sent By
+              প্রেরক
             </TableHead>
             <TableHead className="px-6 py-4 font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-              Expiration
+              মেয়াদ
             </TableHead>
             <TableHead className="px-6 py-4 text-right font-label-sm font-semibold tracking-wider text-outline uppercase h-auto">
-              Actions
+              অ্যাকশন
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -241,7 +241,7 @@ export function TenantDetailsInvitationsTable({
                             }}
                           >
                             <RotateCw className="h-3.5 w-3.5 text-primary" />
-                            <span>Resend Link</span>
+                            <span>লিংক পুনরায় পাঠান</span>
                           </DropdownMenuItem>
                           <DropdownMenuSeparator className="my-1 border-outline-variant/30" />
                           <DropdownMenuItem
@@ -253,7 +253,7 @@ export function TenantDetailsInvitationsTable({
                             }}
                           >
                             <XCircle className="h-3.5 w-3.5" />
-                            <span>Revoke Access</span>
+                            <span>অ্যাক্সেস বাতিল</span>
                           </DropdownMenuItem>
                         </>
                       )}
@@ -271,22 +271,23 @@ export function TenantDetailsInvitationsTable({
         <AlertDialogContent className="rounded-2xl border border-outline-variant/40 bg-white p-6 shadow-xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-headline-md text-lg font-bold text-on-surface">
-              Resend Invitation Link?
+              আমন্ত্রণ লিংক পুনরায় পাঠাবেন?
             </AlertDialogTitle>
             <AlertDialogDescription className="font-body-md text-sm text-on-surface-variant leading-relaxed">
-              This will generate a fresh token and extend expiration by 7 days for{" "}
-              <span className="font-bold text-primary">{selectedInvitation?.email}</span>.
+              এটি{" "}
+              <span className="font-bold text-primary">{selectedInvitation?.email}</span>
+              -এর জন্য একটি নতুন টোকেন তৈরি করবে এবং মেয়াদ ৭ দিন বাড়াবে।
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4 gap-2">
             <AlertDialogCancel className="rounded-lg border border-outline-variant px-4 py-2 text-xs font-semibold">
-              Cancel
+              বাতিল
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleResend}
               className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90"
             >
-              Resend Now
+              এখনই পাঠান
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -297,22 +298,23 @@ export function TenantDetailsInvitationsTable({
         <AlertDialogContent className="rounded-2xl border border-outline-variant/40 bg-white p-6 shadow-xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-headline-md text-lg font-bold text-error">
-              Revoke Invitation Link?
+              আমন্ত্রণ লিংক বাতিল করতে চান?
             </AlertDialogTitle>
             <AlertDialogDescription className="font-body-md text-sm text-on-surface-variant leading-relaxed">
-              Are you sure you want to invalidate the invitation for{" "}
-              <span className="font-bold text-on-surface">{selectedInvitation?.email}</span>? The user will not be able to join using this token.
+              আপনি কি নিশ্চিত যে{" "}
+              <span className="font-bold text-on-surface">{selectedInvitation?.email}</span>
+              -এর আমন্ত্রণ বাতিল করতে চান? ব্যবহারকারী আর এই টোকেন ব্যবহার করে যোগ দিতে পারবেন না।
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4 gap-2">
             <AlertDialogCancel className="rounded-lg border border-outline-variant px-4 py-2 text-xs font-semibold">
-              Keep Active
+              সক্রিয় রাখুন
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleRevoke}
               className="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700"
             >
-              Revoke Access
+              অ্যাক্সেস বাতিল করুন
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

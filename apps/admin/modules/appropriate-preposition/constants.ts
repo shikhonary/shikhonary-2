@@ -1,0 +1,11 @@
+import {
+  QUESTION_SOURCE_OPTIONS,
+  type QuestionSource,
+  DEFAULT_SOURCE,
+  DEFAULT_QUESTION_SOURCE,
+} from "@workspace/utils"
+
+export const APPROPRIATE_PREPOSITION_SOURCE_OPTIONS = QUESTION_SOURCE_OPTIONS
+export type AppropriatePrepositionSource = QuestionSource
+export const DEFAULT_APPROPRIATE_PREPOSITION_SOURCE = DEFAULT_QUESTION_SOURCE
+export { DEFAULT_SOURCE }

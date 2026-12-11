@@ -1,5 +1,5 @@
 import React from "react";
-import { PaperBlock, isBlockCompletelyHidden } from "../../../types";
+import { PaperBlock, isBlockCompletelyHidden, resolveSectionTitle } from "../../../types";
 import { useBuilderStore } from "../../../store/use-builder-store";
 import { toBengaliDigits } from "@workspace/utils";
 import { MCQBlock } from "../blocks/mcq-block";
@@ -17,9 +17,13 @@ import { SummaryBlock } from "../blocks/summary-block";
 import { AmplificationBlock } from "../blocks/amplification-block";
 import { LetterBlock } from "../blocks/letter-block";
 import { ApplicationBlock } from "../blocks/application-block";
+import { EmailBlock } from "../blocks/email-block";
 import { MathQuestionBlock } from "../blocks/math-question-block";
 import { GrammarQuestionBlock } from "../blocks/grammar-question-block";
 import { SeenComprehensionBlock } from "../blocks/seen-comprehension-block";
+import { UnseenComprehensionBlock } from "../blocks/unseen-comprehension-block";
+import { PoemQuestionBlock } from "../blocks/poem-question-block";
+import { StoryQuestionBlock } from "../blocks/story-question-block";
 import { NewsReportBlock } from "../blocks/news-report-block";
 import { EssayBlock } from "../blocks/essay-block";
 import { NumberInWordsBlock } from "../blocks/number-in-words-block";
@@ -37,6 +41,10 @@ import { VerbTenseBlock } from "../blocks/verb-tense-block";
 import { PartsOfSpeechBlock } from "../blocks/parts-of-speech-block";
 import { RightFormOfVerbBlock } from "../blocks/right-form-of-verb-block";
 import { ChangingSentenceBlock } from "../blocks/changing-sentence-block";
+import { TagQuestionBlock } from "../blocks/tag-question-block";
+import { SuffixPrefixBlock } from "../blocks/suffix-prefix-block";
+import { AppropriatePrepositionBlock } from "../blocks/appropriate-preposition-block";
+import { ConnectorBlock } from "../blocks/connector-block";
 import { FillInTheBlanksWithCluesBlock } from "../blocks/fill-in-the-blanks-with-clues-block";
 import { FillInTheBlanksWithoutCluesBlock } from "../blocks/fill-in-the-blanks-without-clues-block";
 import { SubstitutionTableBlock } from "../blocks/substitution-table-block";
@@ -49,6 +57,7 @@ import { DanBamMilkoronBlock } from "../blocks/dan-bam-milkoron-block";
 import { RearrangeBlock } from "../blocks/rearrange-block";
 import { CorrectAnswerBlock } from "../blocks/correct-answer-block";
 import { HeaderBlock } from "../blocks/header-block";
+import { useBuilderRenderMode } from "../blocks/mcq-option-label";
 import { DistActionBlock } from "./dist-action-block";
 import { X, Target, Eye, EyeOff } from "lucide-react";
 import { useDeleteSubSection } from "@/modules/question-paper/services/use-question-paper";
@@ -58,6 +67,7 @@ import { cn } from "@workspace/ui/lib/utils";
 const SectionTitleBlock = ({ data }: { data: any }) => {
   const { id, sectionId, title, titleBn, instructions, hasQuestions, isSectionFilled, isFirstSection } = data || {};
   const secId = id || sectionId;
+  const isFlowMode = useBuilderRenderMode() === "flow";
   const isExporting = useBuilderStore((state) => state.isExporting);
   const activeSectionId = useBuilderStore((state) => state.activeSectionId);
   const activeSubSectionId = useBuilderStore((state) => state.activeSubSectionId);
@@ -67,7 +77,7 @@ const SectionTitleBlock = ({ data }: { data: any }) => {
 
   const isActive = !isSectionFilled && activeSectionId === secId && !activeSubSectionId;
 
-  const rawTitle = (titleBn || title)?.trim() || "";
+  const rawTitle = resolveSectionTitle(data);
   const isGenericSection = rawTitle.toLowerCase() === "section";
   const hasTitle = Boolean(rawTitle && !isGenericSection);
 
@@ -118,10 +128,12 @@ const SectionTitleBlock = ({ data }: { data: any }) => {
   const renderActionControls = (mode: "floating" | "inline") => (
     <div
       className={cn(
-        "z-20 flex items-center gap-1 transition-all print:hidden select-none",
+        "z-20 items-center gap-1 transition-all print:hidden select-none",
         mode === "floating"
-          ? "absolute -top-3.5 right-1 opacity-0 group-hover:opacity-100 bg-card/95 backdrop-blur-md border border-border shadow-md px-1.5 py-0.5 rounded-full text-[11px]"
-          : "text-[11px]"
+          ? isFlowMode
+            ? "flex self-end mb-1 bg-card/95 border border-border shadow-2xs px-1.5 py-0.5 rounded-full text-[11px]"
+            : "hidden xl:flex absolute -top-3.5 right-1 opacity-0 group-hover:opacity-100 bg-card/95 backdrop-blur-md border border-border shadow-md px-1.5 py-0.5 rounded-full text-[11px]"
+          : "flex text-[11px]"
       )}
       onClick={(e) => e.stopPropagation()}
     >
@@ -279,6 +291,7 @@ const SubSectionTitleBlock = ({ data }: { data: any }) => {
     isSharedQuestionType,
   } = data || {};
   const subId = id || subSectionId;
+  const isFlowMode = useBuilderRenderMode() === "flow";
   const isExporting = useBuilderStore((state) => state.isExporting);
   const activeSubSectionId = useBuilderStore((state) => state.activeSubSectionId);
   const setActiveTarget = useBuilderStore((state) => state.setActiveTarget);
@@ -409,7 +422,10 @@ const SubSectionTitleBlock = ({ data }: { data: any }) => {
                   }
                 }
               }}
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded print:hidden"
+              className={cn(
+                "transition-opacity p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded print:hidden",
+                isFlowMode ? "opacity-100" : "hidden xl:inline-flex opacity-0 group-hover:opacity-100"
+              )}
               title="সাব-সেকশন ডিলিট"
             >
               <X className="h-3.5 w-3.5" />
@@ -461,7 +477,9 @@ const SubSectionTitleBlock = ({ data }: { data: any }) => {
               className={cn(
                 "p-1 rounded print:hidden transition-all flex items-center gap-0.5 cursor-pointer",
                 showSubTitle
-                  ? "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                  ? isFlowMode
+                    ? "opacity-100 text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                    : "hidden xl:flex opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground hover:bg-muted/60"
                   : "opacity-100 text-amber-600 bg-amber-50 dark:bg-amber-950/60 font-bold"
               )}
             >
@@ -475,7 +493,9 @@ const SubSectionTitleBlock = ({ data }: { data: any }) => {
                 className={cn(
                   "p-1 rounded print:hidden transition-all flex items-center gap-0.5 cursor-pointer",
                   showSubInstruction
-                    ? "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                    ? isFlowMode
+                      ? "opacity-100 text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                      : "hidden xl:flex opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground hover:bg-muted/60"
                     : "opacity-100 text-amber-600 bg-amber-50 dark:bg-amber-950/60 font-bold"
                 )}
               >
@@ -503,7 +523,10 @@ const SubSectionTitleBlock = ({ data }: { data: any }) => {
                     }
                   }
                 }}
-                className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded print:hidden"
+                className={cn(
+                  "transition-opacity p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded print:hidden",
+                  isFlowMode ? "opacity-100" : "hidden xl:inline-flex opacity-0 group-hover:opacity-100"
+                )}
                 title="সাব-সেকশন ডিলিট"
               >
                 <X className="h-3.5 w-3.5" />
@@ -538,7 +561,10 @@ const SubSectionTitleBlock = ({ data }: { data: any }) => {
                   }
                 }
               }}
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded print:hidden"
+              className={cn(
+                "transition-opacity p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded print:hidden",
+                isFlowMode ? "opacity-100" : "hidden xl:inline-flex opacity-0 group-hover:opacity-100"
+              )}
               title="সাব-সেকশন ডিলিট"
             >
               <X className="h-3.5 w-3.5" />
@@ -569,12 +595,15 @@ const DistTitleBlock = (_props: { data?: any }) => {
 };
 
 const SubjectTitleBlock = ({ data }: { data: any }) => {
-  const { nameBn, nameEn, subjectTotal } = data || {};
+  const { nameBn, nameEn, subjectTotal, isFirstSubject } = data || {};
   const title = nameBn || nameEn || "";
   const totalMarksText = typeof subjectTotal === "number" || subjectTotal ? ` - ${toBengaliDigits(subjectTotal)}` : "";
   return (
     <h3
-      className="font-bold text-center text-[21px] text-black"
+      className={cn(
+        "font-bold text-center text-[21px] text-black",
+        isFirstSubject === false && "pt-6"
+      )}
       style={{ fontSize: "21px", color: "#000000" }}
     >
       {title}{totalMarksText}
@@ -605,7 +634,7 @@ export const BlockRenderer = ({ block }: { block: PaperBlock }) => {
     switch (block.type) {
     case "header-full":
     case "header-column":
-      return <HeaderBlock />;
+      return <HeaderBlock data={block.data} />;
     case "subject-title":
       return <SubjectTitleBlock data={block.data} />;
     case "section-title":
@@ -689,17 +718,98 @@ export const BlockRenderer = ({ block }: { block: PaperBlock }) => {
     case "question-parts-of-speech":
       return <PartsOfSpeechBlock item={block.data.item} />;
     case "question-right-form-of-verb":
-      return <RightFormOfVerbBlock item={block.data.item} />;
+      return (
+        <RightFormOfVerbBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          optionsSlice={block.data.optionsSlice}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
     case "question-changing-sentence":
-      return <ChangingSentenceBlock item={block.data.item} />;
+      return (
+        <ChangingSentenceBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          optionsSlice={block.data.optionsSlice}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
+    case "question-tag-question":
+      return (
+        <TagQuestionBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          optionsSlice={block.data.optionsSlice}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
+    case "question-suffix-prefix":
+      return (
+        <SuffixPrefixBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          optionsSlice={block.data.optionsSlice}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
+    case "question-appropriate-preposition":
+      return (
+        <AppropriatePrepositionBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          optionsSlice={block.data.optionsSlice}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
+    case "question-connector":
+      return (
+        <ConnectorBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          optionsSlice={block.data.optionsSlice}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
+    case "question-email":
+      return <EmailBlock item={block.data.item} />;
     case "question-fill-in-the-blanks-with-clues":
-      return <FillInTheBlanksWithCluesBlock item={block.data.item} />;
+      return (
+        <FillInTheBlanksWithCluesBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          optionsSlice={block.data.optionsSlice}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
     case "question-fill-in-the-blanks-without-clues":
-      return <FillInTheBlanksWithoutCluesBlock item={block.data.item} />;
+      return (
+        <FillInTheBlanksWithoutCluesBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
     case "question-substitution-table":
       return <SubstitutionTableBlock item={block.data.item} />;
     case "question-punctuation":
-      return <PunctuationBlock item={block.data.item} />;
+      return (
+        <PunctuationBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          optionsSlice={block.data.optionsSlice}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
     case "question-short-composition":
       return <ShortCompositionBlock item={block.data.item} />;
     case "question-descriptive-question":
@@ -711,13 +821,62 @@ export const BlockRenderer = ({ block }: { block: PaperBlock }) => {
     case "question-dan-bam-milkoron":
       return <DanBamMilkoronBlock item={block.data.item} />;
     case "question-rearrange":
-      return <RearrangeBlock item={block.data.item} />;
+      return (
+        <RearrangeBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          optionsSlice={block.data.optionsSlice}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
     case "question-math-question":
       return <MathQuestionBlock item={block.data.item} />;
     case "question-grammar-question":
       return <GrammarQuestionBlock item={block.data.item} />;
     case "question-seen-comprehension":
-      return <SeenComprehensionBlock item={block.data.item} />;
+      return (
+        <SeenComprehensionBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          showHeaderAndPassage={block.data.showHeaderAndPassage}
+          passageOverride={block.data.passageOverride}
+          hidePassageHeader={block.data.hidePassageHeader}
+          visibleSubQuestionIds={block.data.visibleSubQuestionIds}
+          visibleGroupHeaderNums={block.data.visibleGroupHeaderNums}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
+    case "question-unseen-comprehension":
+      return (
+        <UnseenComprehensionBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          showHeaderAndPassage={block.data.showHeaderAndPassage}
+          passageOverride={block.data.passageOverride}
+          hidePassageHeader={block.data.hidePassageHeader}
+          visibleSubQuestionIds={block.data.visibleSubQuestionIds}
+          visibleGroupHeaderNums={block.data.visibleGroupHeaderNums}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
+    case "question-poem-question":
+      return (
+        <PoemQuestionBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
+    case "question-story-question":
+      return (
+        <StoryQuestionBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
     case "question-correct-answer":
       return <CorrectAnswerBlock item={block.data.item} hideContext={block.data.hideContext} contextInstruction={block.data.contextInstruction} />;
     case "dist-action":

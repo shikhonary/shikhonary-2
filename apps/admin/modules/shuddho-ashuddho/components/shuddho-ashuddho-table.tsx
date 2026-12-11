@@ -1,391 +1,327 @@
-"use client"
+﻿"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
-import { RenderMath } from "@workspace/ui/components/render-math"
-import "katex/dist/katex.min.css"
-import { ChevronLeft, ChevronRight, Edit3, Trash2, CheckCircle2, XCircle } from "lucide-react"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
+
+import { useState } from "react";
+import Link from "next/link";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
+  FileQuestion,
+  CheckCircle2,
+  XCircle,
+  Plus,
+  Trash2,
+} from "lucide-react";
+
+import { Button } from "@workspace/ui/components/button";
+import { Checkbox } from "@workspace/ui/components/checkbox";
+import { Badge } from "@workspace/ui/components/badge";
+import { toast } from "@workspace/ui/components/sonner";
+import {
+  ConfirmDeleteDialog,
+  QuestionCardHeader,
+  QuestionCardFooter,
+  QuestionCardActions,
+} from "@/components/shared";
+import { cn } from "@workspace/ui/lib/utils";
+import { QUESTION_DIFFICULTY } from "@workspace/utils";
+import {
+  useDeleteShuddhoAshuddho,
+  useBulkDeleteShuddhoAshuddho,
+  useBulkToggleShuddhoAshuddhoActive,
+} from "../services/use-shuddho-ashuddho";
 
 export interface ShuddhoAshuddhoItem {
-  id: string
-  sentence: string
-  answer?: string | null
-  difficulty: string
-  reference: string[]
-  popularityCount: number
-  source?: string | null
-  session?: string | null
-  isActive: boolean
-  createdAt: Date | string
-  updatedAt: Date | string
+  id: string;
+  sentence: string;
+  answer: string | null;
+  difficulty: string;
+  reference?: string[];
+  popularityCount?: number;
+  source?: string | null;
+  session?: string | null;
+  isActive: boolean;
   subject?: {
-    id: string
-    nameEn: string
-    nameBn?: string
-  } | null
+    id?: string;
+    name?: string;
+    nameEn?: string;
+    nameBn?: string;
+  } | null;
   academicChapter?: {
-    id: string
-    nameEn: string
-    nameBn?: string
-  } | null
+    id?: string;
+    name?: string;
+    nameEn?: string;
+    nameBn?: string;
+  } | null;
 }
 
 interface ShuddhoAshuddhoTableProps {
-  items: ShuddhoAshuddhoItem[]
-  isLoading: boolean
-  isError: boolean
-  onDelete: (id: string, sentenceSnippet: string) => void
-  onBulkDelete: (selectedIds: string[]) => void
-  currentPage: number
-  itemsPerPage: number
-  totalItems: number
-  totalPages: number
-  onPageChange: (page: number) => void
-  onLimitChange?: (limit: number) => void
+  items: ShuddhoAshuddhoItem[];
+  isLoading: boolean;
+  page?: number;
+  limit?: number;
+  listQueryString?: string;
 }
+
+const DIFFICULTY_STYLES: Record<string, string> = {
+  [QUESTION_DIFFICULTY.EASY]:
+    "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+  [QUESTION_DIFFICULTY.MEDIUM]:
+    "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
+  [QUESTION_DIFFICULTY.HARD]:
+    "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
+};
 
 export function ShuddhoAshuddhoTable({
   items,
   isLoading,
-  isError,
-  onDelete,
-  onBulkDelete,
-  currentPage,
-  itemsPerPage,
-  totalItems,
-  totalPages,
-  onPageChange,
-  onLimitChange,
+  page = 1,
+  limit = 20,
+  listQueryString = "",
 }: ShuddhoAshuddhoTableProps) {
-  const displayStart = totalItems > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0
-  const displayEnd = Math.min(currentPage * itemsPerPage, totalItems)
-  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    sentence: string;
+  } | null>(null)
+  const [bulkDeleteTarget, setBulkDeleteTarget] = useState<string[] | null>(null);
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedIds(items.map((item) => item.id))
+  const deleteMutation = useDeleteShuddhoAshuddho();
+  const bulkDeleteMutation = useBulkDeleteShuddhoAshuddho()
+  const bulkToggleActiveMutation = useBulkToggleShuddhoAshuddhoActive();
+
+  const buildEditHref = (id: string) =>
+    listQueryString
+      ? `/shuddho-ashuddho/${id}/edit?${listQueryString}`
+      : `/shuddho-ashuddho/${id}/edit`;
+
+  const toggleSelectAll = () => {
+    if (selectedIds.length === items.length) {
+      setSelectedIds([]);
     } else {
-      setSelectedIds([])
+      setSelectedIds(items.map((item) => item.id));
     }
+  };
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    if (ids.length === 0) return
+    await bulkToggleActiveMutation.mutateAsync(
+      { ids, isActive },
+      {
+        onSuccess: (res: any) => {
+          toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+          setSelectedIds([])
+        },
+        onError: (err: any) => {
+          toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+        },
+      }
+    )
   }
 
-  const handleSelectOne = (id: string, checked: boolean) => {
-    if (checked) {
-      setSelectedIds((prev) => [...prev, id])
-    } else {
-      setSelectedIds((prev) => prev.filter((item) => item !== id))
-    }
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0) return
+    setBulkDeleteTarget(selectedIds)
   }
 
-  const allSelected =
-    items.length > 0 && items.every((item) => selectedIds.includes(item.id))
+  const handleConfirmBulkDelete = () => {
+    if (!bulkDeleteTarget || bulkDeleteTarget.length === 0) return
 
-  const isShuddho = (ans?: string | null) => ans?.trim() === "শুদ্ধ" || ans?.trim() === "true" || ans?.trim() === "TRUE"
-  const isAshuddho = (ans?: string | null) => ans?.trim() === "অশুদ্ধ" || ans?.trim() === "false" || ans?.trim() === "FALSE"
+    bulkDeleteMutation.mutate(
+      { ids: bulkDeleteTarget },
+      {
+        onSuccess: (res) => {
+          toast.success(`${res.deletedCount}টি প্রশ্ন সফলভাবে ডিলিট করা হয়েছে`)
+          setSelectedIds([])
+          setBulkDeleteTarget(null)
+        },
+        onError: (err) => {
+          toast.error(err.message || "ডিলিট করতে সমস্যা হয়েছে")
+        },
+      }
+    )
+  }
+
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    deleteMutation.mutate(
+      { id: deleteTarget.id },
+      {
+        onSuccess: () => {
+          toast.success("Question deleted successfully");
+          setDeleteTarget(null);
+        },
+        onError: (err) => {
+          toast.error(err.message || "Failed to delete question");
+        },
+      }
+    );
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        {[...Array(5)].map((_, i) => (
+          <div
+            key={i}
+            className="h-32 w-full rounded-xl border border-border/50 bg-muted/20 animate-pulse"
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/60 bg-muted/10 p-12 text-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mb-4">
+          <FileQuestion className="h-6 w-6" />
+        </div>
+        <h3 className="text-lg font-semibold">No questions found</h3>
+        <p className="mt-1 text-sm text-muted-foreground max-w-sm">
+          No Shuddho-Ashuddho questions match your current filters. Try
+          adjusting your search or create a new question.
+        </p>
+        <Button asChild className="mt-6" size="sm">
+          <Link href="/shuddho-ashuddho/create">
+            <Plus className="mr-2 h-4 w-4" />
+            Create Question
+          </Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full space-y-6">
-      {/* Selection Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-outline-variant/30 bg-surface-container-low p-4">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={allSelected}
-              onChange={(e) => handleSelectAll(e.target.checked)}
-              className="h-4 w-4 rounded-sm border-outline-variant text-primary focus:ring-primary cursor-pointer"
-            />
-            <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline">
-              Select All ({items.length})
-            </span>
-          </div>
+    <div className="space-y-4">
+      <QuestionBulkToolbar
+        totalCount={items.length}
+        selectedIds={selectedIds}
+        allSelected={items.length > 0 && selectedIds.length === items.length}
+        onSelectAll={() => toggleSelectAll()}
+        onBulkDelete={() => handleBulkDelete()}
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
+      />
 
-          {selectedIds.length > 0 && (
-            <div className="flex items-center gap-3 pl-4 border-l border-outline-variant">
-              <span className="font-label-sm text-xs font-semibold text-primary">
-                {selectedIds.length} items selected
-              </span>
-              <Button
-                type="button"
-                onClick={() => {
-                  onBulkDelete(selectedIds)
-                  setSelectedIds([])
-                }}
-                className="flex items-center gap-1.5 rounded-lg bg-error px-3 py-1 text-xs font-bold text-white shadow-xs hover:bg-error/90 cursor-pointer h-auto"
-              >
-                <Trash2 className="size-3.5" />
-                <span>Delete Selected</span>
-              </Button>
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Question Cards */}
+      <div className="space-y-3">
+        {items.map((item, idx) => {
+          const globalIndex = (page - 1) * limit + idx + 1;
+          const isSelected = selectedIds.includes(item.id);
+          const subjectName =
+            item.subject?.nameBn || item.subject?.nameEn || item.subject?.name;
+          const chapterName =
+            item.academicChapter?.nameBn ||
+            item.academicChapter?.nameEn ||
+            item.academicChapter?.name;
 
-      {/* Loading State */}
-      {isLoading && (
-        <div className="py-16 text-center text-on-surface-variant rounded-xl border border-outline-variant bg-white">
-          <div className="flex flex-col items-center justify-center gap-3">
-            <span className="animate-spin text-primary text-sm font-bold">
-              Loading...
-            </span>
-            <span className="font-body-md text-sm font-medium">Loading Shuddho Ashuddho Sentences...</span>
-          </div>
-        </div>
-      )}
-
-      {/* Error State */}
-      {isError && !isLoading && (
-        <div className="py-16 text-center text-error rounded-xl border border-error/30 bg-error-container/20">
-          <div className="flex flex-col items-center justify-center gap-3">
-            <span className="text-xl font-bold">⚠️ Error</span>
-            <span className="font-body-md text-sm font-medium">
-              Error loading sentence items. Please try refreshing.
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!isLoading && !isError && items.length === 0 && (
-        <div className="py-16 text-center text-on-surface-variant rounded-xl border border-outline-variant bg-white">
-          <div className="flex flex-col items-center justify-center gap-3">
-            <span className="text-2xl">✍️</span>
-            <p className="font-headline-md text-xl font-bold text-on-surface">
-              No Sentences Found
-            </p>
-            <p className="font-body-md text-sm text-outline max-w-md">
-              Try adjusting filters or add a new sentence to the bank.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* CARD VIEW LAYOUT */}
-      {!isLoading && !isError && items.length > 0 && (
-        <div className="grid grid-cols-1 gap-6">
-          {items.map((item, idx) => {
-            const isSelected = selectedIds.includes(item.id)
-            const globalIndex = (currentPage - 1) * itemsPerPage + idx + 1
-            const snippet = item.sentence
-
-            return (
-              <div
-                key={item.id}
-                className={cn(
-                  "bg-surface-container-lowest border rounded-2xl p-6 transition-all hover:border-primary/40 hover:shadow-md relative group",
-                  isSelected ? "border-primary ring-2 ring-primary/20 bg-primary-container/5" : "border-outline-variant/60"
-                )}
-              >
-                <div className="flex flex-col md:flex-row justify-between items-start gap-6">
-                  {/* Selection Checkbox & Main Info */}
-                  <div className="flex items-start gap-3 md:gap-4 flex-1 min-w-0 w-full relative md:static">
-                    <input
-                      type="checkbox"
+          return (
+            <div
+              key={item.id}
+              className={cn(
+                "group relative rounded-xl border bg-card transition-all duration-200 hover:shadow-md",
+                isSelected
+                  ? "border-primary/50 bg-primary/[0.02] ring-1 ring-primary/20"
+                  : "border-border/60 hover:border-border"
+              )}
+            >
+              <div className="p-4 sm:p-5">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="pt-0.5">
+                    <Checkbox
                       checked={isSelected}
-                      onChange={(e) => handleSelectOne(item.id, e.target.checked)}
-                      className="absolute top-[6px] left-0 md:relative md:top-0 md:left-0 md:mt-1 h-4 w-4 rounded-sm border-outline-variant text-primary focus:ring-primary cursor-pointer shrink-0"
+                      onCheckedChange={() => toggleSelect(item.id)}
+                      aria-label={`Select question ${globalIndex}`}
                     />
+                  </div>
 
-                    <div className="flex-1 space-y-4 min-w-0">
-                      {/* Badges Row */}
-                      <div className="flex flex-wrap items-center gap-2 pl-7 md:pl-0">
-                        {/* Global Index Badge */}
-                        <span className="px-2 py-0.5 bg-surface-container-high font-mono text-[11px] font-bold text-on-surface-variant rounded">
-                          #{globalIndex}
-                        </span>
+                  <div className="flex-1 min-w-0 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <QuestionCardHeader
+                        globalIndex={globalIndex}
+                        academicClassName={(item as any).subject?.classSubjects?.[0]?.academicClass?.nameBn || (item as any).subject?.classSubjects?.[0]?.academicClass?.nameEn || ""}
+                        subjectName={subjectName}
+                        chapterName={chapterName}
+                       />
 
-                        {/* Subject Badge */}
-                        {item.subject && (
-                          <span className="px-2.5 py-0.5 bg-primary/10 text-primary rounded font-label-sm text-xs font-bold border border-primary/20">
-                            {item.subject.nameBn || item.subject.nameEn}
-                          </span>
-                        )}
+                      <QuestionCardActions
+                        editHref={buildEditHref(item.id)}
+                        onDelete={() =>
+                          setDeleteTarget({
+                            id: item.id,
+                            sentence: item.sentence,
+                          })
+                        }
+                        editTitle="Edit Question"
+                        deleteTitle="Delete Question"
+                      />
+                    </div>
 
-                        {/* Chapter Badge */}
-                        {item.academicChapter && (
-                          <span className="px-2.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded font-label-sm text-xs font-semibold">
-                            {item.academicChapter.nameBn || item.academicChapter.nameEn}
-                          </span>
-                        )}
+                    {/* Sentence */}
+                    <div className="text-base font-medium leading-relaxed text-foreground">
+                      {item.sentence}
+                    </div>
 
-                        {/* Popularity Badge */}
-                        <span className="px-2.5 py-0.5 bg-blue-50 text-blue-700 rounded font-label-sm text-[11px] font-bold border border-blue-100 uppercase">
-                          👁️ {item.popularityCount} Views
-                        </span>
-
-                        {/* Difficulty Badge */}
-                        <span className={cn(
-                          "px-2.5 py-0.5 rounded font-label-sm text-[11px] font-bold border uppercase",
-                          item.difficulty === "EASY" && "bg-emerald-50 text-emerald-700 border-emerald-200",
-                          item.difficulty === "MEDIUM" && "bg-amber-50 text-amber-700 border-amber-200",
-                          item.difficulty === "HARD" && "bg-red-50 text-red-700 border-red-200"
-                        )}>
-                          {item.difficulty}
-                        </span>
-                      </div>
-
-                      {/* Sentence & Answer Box */}
-                      <div className="rounded-xl border border-secondary/20 bg-secondary-container/10 p-4 text-sm text-on-surface leading-relaxed space-y-3">
-                        <div className={cn(
-                          "whitespace-pre-wrap font-medium text-base text-on-surface leading-relaxed",
-                          /[\u0980-\u09FF]/.test(item.sentence) && "font-solaiman text-lg"
-                        )}>
-                          <RenderMath text={item.sentence} isMath={true} />
-                        </div>
-
-                        {/* Answer Badge & Display */}
-                        {item.answer && (
-                          <div className="flex items-center gap-2 pt-2 border-t border-secondary/15">
-                            <span className="font-bold text-outline text-xs uppercase tracking-wider">উত্তর:</span>
-                            {isShuddho(item.answer) ? (
-                              <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300">
-                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                                {item.answer}
-                              </span>
-                            ) : isAshuddho(item.answer) ? (
-                              <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-red-100 text-red-800 text-xs font-bold border border-red-300">
-                                <XCircle className="h-3.5 w-3.5 text-red-600" />
-                                {item.answer}
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded bg-primary/10 text-primary text-xs font-bold border border-primary/20">
-                                {item.answer}
-                              </span>
-                            )}
+                    {/* Answer */}
+                    {item.answer && (
+                      <div className="pt-1">
+                        {item.answer === "শুদ্ধ" ? (
+                          <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                            <span>উত্তর: শুদ্ধ</span>
+                          </div>
+                        ) : item.answer === "অশুদ্ধ" ? (
+                          <div className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-400 border border-rose-500/20">
+                            <XCircle className="h-3.5 w-3.5 shrink-0" />
+                            <span>উত্তর: অশুদ্ধ</span>
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                            <span>উত্তর: {item.answer}</span>
                           </div>
                         )}
                       </div>
+                    )}
 
-                      {/* Reference Tags & ID Footer */}
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/30 pt-3">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {((item as any).source || (item as any).session) && (
-                            <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[11px] font-semibold border border-primary/20">
-                              📚 {(item as any).source || "N/A"}{(item as any).session ? ` (${(item as any).session})` : ""}
-                            </span>
-                          )}
-                          {Array.isArray(item.reference) && item.reference.length > 0 ? (
-                            item.reference.map((ref, rIdx) => (
-                              <span
-                                key={rIdx}
-                                className="px-2 py-0.5 bg-surface-container-high text-on-surface-variant rounded text-[11px] font-medium"
-                              >
-                                🏷️ {ref}
-                              </span>
-                            ))
-                          ) : (
-                            !((item as any).source || (item as any).session) && (
-                              <span className="text-[11px] text-muted-foreground italic">No reference tags</span>
-                            )
-                          )}
-                        </div>
-
-                        <span className="text-[11px] font-mono text-outline/60">
-                          ID: {item.id}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Actions Column */}
-                  <div className="flex md:flex-col justify-end items-center gap-2 shrink-0 border-t md:border-t-0 border-outline-variant/40 pt-3 md:pt-0 w-full md:w-auto">
-                    <Link
-                      href={`/shuddho-ashuddho/${item.id}/edit`}
-                      className="p-2.5 hover:bg-surface-container-high rounded-xl text-primary transition-all cursor-pointer border border-outline-variant/40 hover:border-primary/40 text-center flex-1 md:flex-initial"
-                      title="Edit Sentence Question"
-                    >
-                      <Edit3 className="size-5 mx-auto" />
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={() => onDelete(item.id, snippet)}
-                      className="p-2.5 hover:bg-error-container/30 rounded-xl text-error transition-all cursor-pointer border border-outline-variant/40 hover:border-error/40 flex-1 md:flex-initial"
-                      title="Delete Sentence Question"
-                    >
-                      <Trash2 className="size-5 mx-auto" />
-                    </button>
+                    <QuestionCardFooter
+                      source={item.source}
+                      session={item.session}
+                      references={item.reference}
+                    />
                   </div>
                 </div>
               </div>
-            )
-          })}
-        </div>
-      )}
+            </div>
+          );
+        })}
+      </div>
 
-      {/* Pagination Footer */}
-      {!isLoading && !isError && totalItems > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border border-outline-variant bg-surface-container-low rounded-xl p-4">
-          <div className="flex items-center gap-4 flex-wrap justify-center sm:justify-start">
-            <p className="font-body-md text-xs sm:text-sm text-on-surface-variant">
-              Showing <span className="font-bold">{displayStart}-{displayEnd}</span> of <span className="font-bold">{totalItems}</span> sentences
-            </p>
-            {onLimitChange && (
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-outline font-medium">Rows per page:</span>
-                <Select
-                  value={String(itemsPerPage)}
-                  onValueChange={(val) => onLimitChange(Number(val) || 10)}
-                >
-                  <SelectTrigger className="h-8 rounded-lg border border-outline-variant bg-white px-2.5 font-body-md text-xs outline-hidden focus:ring-2 focus:ring-primary/10 w-auto gap-1 cursor-pointer">
-                    <SelectValue placeholder="Per Page" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md rounded-lg min-w-[80px]">
-                    <SelectItem value="10" className="text-neutral-900">10</SelectItem>
-                    <SelectItem value="20" className="text-neutral-900">20</SelectItem>
-                    <SelectItem value="50" className="text-neutral-900">50</SelectItem>
-                    <SelectItem value="100" className="text-neutral-900">100</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-          </div>
+      <ConfirmDeleteDialog
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        title="শুদ্ধ-অশুদ্ধ প্রশ্ন ডিলিট করতে চান?"
+        itemName={deleteTarget?.sentence}
+        warningText="এই প্রশ্নটি ডিলিট করলে এটি স্থায়ীভাবে মুছে যাবে। এটি আর ফেরানো সম্ভব নয়।"
+        isLoading={deleteMutation.isPending}
+      />
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              disabled={currentPage <= 1}
-              onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-              className="size-8 sm:size-10 rounded-lg border border-outline-variant bg-white transition-colors hover:bg-surface-container-high disabled:opacity-30 cursor-pointer animate-fade-in"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-              <Button
-                key={pageNum}
-                variant={currentPage === pageNum ? "default" : "ghost"}
-                onClick={() => onPageChange(pageNum)}
-                className={`size-8 sm:size-10 rounded-lg font-body-md text-xs sm:text-sm transition-colors cursor-pointer ${
-                  currentPage === pageNum
-                    ? "bg-primary font-bold text-white hover:bg-primary"
-                    : "hover:bg-surface-container-high text-on-surface"
-                }`}
-              >
-                {pageNum}
-              </Button>
-            ))}
-            <Button
-              variant="outline"
-              size="icon"
-              disabled={currentPage >= totalPages}
-              onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-              className="size-8 sm:size-10 rounded-lg border border-outline-variant bg-white transition-colors hover:bg-surface-container-high disabled:opacity-30 cursor-pointer animate-fade-in"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
+      <ConfirmDeleteDialog
+        isOpen={Boolean(bulkDeleteTarget && bulkDeleteTarget.length > 0)}
+        onClose={() => setBulkDeleteTarget(null)}
+        onConfirm={handleConfirmBulkDelete}
+        title={`${bulkDeleteTarget?.length ?? 0}টি শুদ্ধ-অশুদ্ধ প্রশ্ন ডিলিট নিশ্চিত করুন`}
+        itemName={`${bulkDeleteTarget?.length ?? 0}টি নির্বাচিত প্রশ্ন`}
+        warningText="নির্বাচিত সকল প্রশ্ন স্থায়ীভাবে মুছে যাবে। এটি আর ফেরানো সম্ভব নয়।"
+        isLoading={bulkDeleteMutation.isPending}
+      />
     </div>
-  )
+  );
 }

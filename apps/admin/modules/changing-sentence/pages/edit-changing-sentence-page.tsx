@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+﻿import { Suspense } from "react"
 import { EditChangingSentenceView } from "../components/edit-changing-sentence-view"
 
 interface EditChangingSentencePageProps {

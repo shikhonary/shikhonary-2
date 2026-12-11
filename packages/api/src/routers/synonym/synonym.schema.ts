@@ -9,6 +9,7 @@ export const listSynonymSchema = paginationSchema.extend({
   difficulty: z.string().optional(),
   source: z.string().optional(),
   session: z.string().optional(),
+  isActive: z.union([z.boolean(), z.string()]).optional(),
   sort: z.string().optional(),
   page: z.number().int().min(1).optional(),
   query: z.string().optional(),

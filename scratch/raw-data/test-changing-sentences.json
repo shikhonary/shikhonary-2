@@ -1,0 +1,1287 @@
+[
+  {
+    "options": [
+      "(a) Success is the result of hard work. (Make Interrogative sentence)",
+      "(b) Everyone wants success. (Make Negative sentence)",
+      "(c) Hard work leads to success. (Make Complex sentence)",
+      "(d) Success is earned through perseverance and determination. (Make Compound sentence)",
+      "(e) Success requires dedication and everyone knows it. (Make Complex sentence)",
+      "(f) We must continue working hard so that we can achieve success. (Make Simple sentence)",
+      "(g) Success is not assured without effort. (Make Affirmative sentence)",
+      "(h) The journey to success is very difficult. (Make Exclamatory sentence)",
+      "(i) It takes time if we want to achieve success. (Make Simple sentence)",
+      "(j) Success requires both patience and effort. (Make Negative sentence)"
+    ],
+    "reference": [
+      "Dhaka Board-2026"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Life is nothing but a struggle. (Interrogative)",
+      "(b) If we can adopt correct strategies, we can win in this struggle. (Simple)",
+      "(c) We must make proper plans in every stage of life. (Negative)",
+      "(d) Successful people use their time in the most beneficial way. (Complex)",
+      "(e) How fast time flies! (Assertive)",
+      "(f) Though we all know this, we waste our valuable time being indifferent to it. (Compound)",
+      "(g) In the consequence, we invite only problems in our life. (Negative)",
+      "(h) Life becomes very difficult then. (Exclamatory)",
+      "(i) Be wise to plan your life otherwise you will lag behind. (Simple)",
+      "(j) You will find a beautiful life if you use your wisdom to shape it. (Compound)"
+    ],
+    "reference": [
+      "Mymensingh Board-2026"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Copying in the exam is nothing but a social crime. (Affirmative)",
+      "(b) It is an extremely serious crime. (Exclamatory)",
+      "(c) A student who copies in the exam only deceives himself. (Simple)",
+      "(d) Copying in the exam cannot bring any benefit. (Interrogative)",
+      "(e) What a shameful practice it is! (Assertive)",
+      "(f) By resisting this malady, we can strengthen our education. (Complex)",
+      "(g) We all should come forward to stop it and save our students. (Simple)",
+      "(h) By moderating our exam system, we can stop copying easily. (Compound)",
+      "(i) Nothing is as harmful as copying in the exam. (Affirmative)",
+      "(j) The Government is sincere in removing this crime. (Negative)"
+    ],
+    "reference": [
+      "Rajshahi Board-2026"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Everyone appreciates the beauty of birds. (Make it negative)",
+      "(b) Birds do not harm us at all. (Make it affirmative)",
+      "(c) How greatly birds help to keep ecological balance! (Make it assertive)",
+      "(d) The insects which are harmful to our crops are eaten up by birds. (Make it compound)",
+      "(e) Birds beautify nature greatly. (Make it exclamatory)",
+      "(f) We must protect all species of birds for the sake of ecological balance. (Make it complex)",
+      "(g) The crow is a little ugly bird but it cleans the environment greatly. (Make it complex)",
+      "(h) It is our moral duty to preserve birds. (Make it complex)",
+      "(i) Farmers get a lot of benefits from birds. (Make it interrogative)",
+      "(j) We must be kind to them. (Make it negative)"
+    ],
+    "reference": [
+      "Dinajpur Board-2026"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) How pleasant a rainy day is! (Assertive sentence)",
+      "(b) It creates a very calm and refreshing atmosphere. (Exclamatory sentence)",
+      "(c) It rejuvenates nature and pleases the soul. (Interrogative sentence)",
+      "(d) People of all ages enjoy a rainy day. (Interrogative sentence)",
+      "(e) Little boys and girls play in the rain and enjoy themselves. (Simple sentence)",
+      "(f) We know that poets of all ages have described the beauty of rainy day. (Compound sentence)",
+      "(g) The sound of raindrops falling on leaves makes the day magical. (Complex sentence)",
+      "(h) During the monsoon, a rainy day seems the most enchanting. (Negative sentence)",
+      "(i) Without experiencing the beauty of a rainy day, one cannot describe it. (Complex sentence)",
+      "(j) In a word, a rainy day is very refreshing. (Negative sentence)"
+    ],
+    "reference": [
+      "Jashore Board-2026"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Jui cannot pass a single day without reading books. (Interrogative)",
+      "(b) When she gets free time, she reads storybooks. (Simple)",
+      "(c) Her parents always encourage her to read more books. (Negative)",
+      "(d) They also collect a lot of books for her to make her happy. (Complex)",
+      "(e) She usually buys storybooks saving her pocket allowance. (Compound)",
+      "(f) Her friends dislike that work very much. (Negative)",
+      "(g) They often criticize her for not making fun with them. (Complex)",
+      "(h) They think she is a very boring girl. (Exclamatory)",
+      "(i) What a wrong notion about her they possess! (Assertive)",
+      "(j) However, she should not give up her good habit. (Affirmative)"
+    ],
+    "reference": [
+      "Cumilla Board-2026"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) We need to use more renewable energy so that we can reduce carbon emission. (Simple)",
+      "(b) He speaks as he thinks. (Simple)",
+      "(c) He was not as young as Raihan. (Affirmative)",
+      "(d) We should develop the habit of buying books. (Interrogative)",
+      "(e) He tried very hard but he could not save the boy. (Simple)",
+      "(f) Earthquake is a natural disaster. (Interrogative)",
+      "(g) Earthquake is a destructive natural phenomenon. (Compound)",
+      "(h) The history of Dhaka is very rich. (Exclamatory)",
+      "(i) Dhaka stands on the famous Buriganga river. (Complex)",
+      "(j) Everybody avoids a corrupt man. (Negative)"
+    ],
+    "reference": [
+      "Chattogram Board-2026"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Telling lies is the greatest of all sins. (Negative)",
+      "(b) A liar can never get any permanent success. (Interrogative)",
+      "(c) We know that a lie breeds thousands of lies. (Compound)",
+      "(d) Some people know the consequences of telling lies but they continue it. (Simple)",
+      "(e) They tell lies with a view to gaining some benefits. (Complex)",
+      "(f) They are very unfortunate. (Exclamatory)",
+      "(g) They should realize the fact. (Interrogative)",
+      "(h) The Creator always dislikes a liar. (Negative)",
+      "(i) Don't we want everyone to speak the truth? (Assertive)",
+      "(j) So, we should never tell a lie. (Affirmative)"
+    ],
+    "reference": [
+      "Sylhet Board-2026"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Self-study means learning something by yourself. (Interrogative)",
+      "(b) It helps you so that you can understand things at your own speed. (Simple)",
+      "(c) So, no other way of learning is so good as self-study. (Affirmative)",
+      "(d) By reading books, you can learn many things. (Complex)",
+      "(e) Self-study makes you more confident because you solve problems on your own. (Simple)",
+      "(f) When you read alone, you can choose the area of your study. (Compound)",
+      "(g) Regular self-study can make you successful in school and in life. (Complex)",
+      "(h) It is a very effective way of knowing something. (Exclamatory)",
+      "(i) Every student should practise self-study regularly. (Negative)",
+      "(j) How important self-study is! (Assertive)"
+    ],
+    "reference": [
+      "Barishal Board-2026"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Optimism is a great quality. (Compound)",
+      "(b) It leads one to be happy. (Interrogative)",
+      "(c) Only the optimistic people are accepted by all. (Negative)",
+      "(d) We should be optimistic about life. (Complex)",
+      "(e) Most of the people are not optimistic. (Affirmative)",
+      "(f) An optimistic person is fortunate. (Negative)",
+      "(g) We can attract the attention of others when we are optimistic. (Simple)",
+      "(h) Optimism makes life easier when we are surrounded by problems. (Simple)",
+      "(i) It is a vivid quality. (Exclamatory)",
+      "(j) Who does not believe this truth? (Assertive)"
+    ],
+    "reference": [
+      "Mymensingh Board-2025"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) War is a curse for the human civilization. (Negative sentence)",
+      "(b) It is not constructive. (Affirmative sentence)",
+      "(c) It destroys civilization. (Interrogative sentence)",
+      "(d) It is a great curse. (Exclamatory)",
+      "(e) Those who are warmongers make the trouble for all. (Simple sentence)",
+      "(f) We know that war brings destructions. (Compound)",
+      "(g) Shouldn't a man learn to live in peace? (Assertive sentence)",
+      "(h) How devastating the war is! (Assertive sentence)",
+      "(i) Nothing is as corrosive as the war. (Affirmative)",
+      "(j) The evil-minded leaders must be avoided. (Complex)"
+    ],
+    "reference": [
+      "Chattogram Board-2025"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) The Sundarbans is one of the largest Mangrove forests in the world. (Interrogative)",
+      "(b) How nice the forest is! (Assertive)",
+      "(c) As soon as I saw the tiger, I climbed upon the tree. (Negative)",
+      "(d) I did not shout. (Affirmative)",
+      "(e) Everybody knows this. (Interrogative)",
+      "(f) If we destroy mangrove forest, we will lose our ecological balance. (Simple)",
+      "(g) By visiting the forest, we can enjoy beautiful sights. (Complex)",
+      "(h) So, we should save the useful forest. (Imperative)",
+      "(i) The forest looks very nice during spring. (Exclamatory)",
+      "(j) Going to the Sundarbans, we saw many animals there. (Compound)"
+    ],
+    "reference": [
+      "Barishal Board-2025"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Everybody wants to make a good result in the examination. (Interrogative Sentence)",
+      "(b) It is not an easy task. (Affirmative Sentence)",
+      "(c) Being industrious, every student can make a good result. (Negative Sentence)",
+      "(d) The idle always lag behind. (Complex Sentence)",
+      "(e) They must work hard so that they can prosper in life. (Simple Sentence)",
+      "(f) Can't girls work as much as boys? (Assertive)",
+      "(g) Students should observe the rules of health. (Interrogative)",
+      "(h) An idle student leads a very miserable life. (Exclamatory Sentence)",
+      "(i) A hard-working person can see the light of prosperity. (Complex)",
+      "(j) By working hard, you can also change your condition. (Compound Sentence)"
+    ],
+    "reference": [
+      "Jashore Board-2025"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) The bee is one of the busiest insects. (Interrogative)",
+      "(b) It lives together. (Negative)",
+      "(c) Bees collect nectar from the flowers and make honey. (Simple)",
+      "(d) They dance most vigorously to find the nectar plentiful. (Exclamatory)",
+      "(e) Bees store honey in the hive to eat during winter. (Compound)",
+      "(f) They work hard in spring. (Complex)",
+      "(g) No insect is as industrious as the bee. (Affirmative)",
+      "(h) How greatly they inspire us to work hard! (Assertive)",
+      "(i) Seeing the bees, we think of the importance of activity. (Complex)",
+      "(j) Let's be industrious like the bee. (Assertive)"
+    ],
+    "reference": [
+      "Dhaka Board-2025"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) A successful man is an asset to a country. (Interrogative)",
+      "(b) However, being a successful man is a complicated task. (Negative)",
+      "(c) Let us be industrious to prosper in life. (Assertive)",
+      "(d) The idle always lag behind. (Complex)",
+      "(e) We must work hard so that we can earn money. (Simple)",
+      "(f) By working hard, we can improve our lot. (Compound)",
+      "(g) None but a hard-working man can see the light of prosperity. (Affirmative)",
+      "(h) Women should work as much as men. (Negative)",
+      "(i) We should remember that industry is the key to success. (Compound)",
+      "(j) An idle man leads a very miserable life. (Exclamatory)"
+    ],
+    "reference": [
+      "Sylhet Board-2025"
+    ],
+    "difficulty": "MEDIUM"
+  },
+{
+    "options": [
+      "(a) English is not a native language. (Affirmative)",
+      "(b) Without learning English we cannot hope to get any good job. (Complex)",
+      "(c) The man who knows English well, can go abroad. (Simple)",
+      "(d) He becomes a very valuable person. (Exclamatory)",
+      "(e) You must learn English. (Negative)",
+      "(f) Who doesn't know this truth? (Assertive)",
+      "(g) Our students practice English more and more. (Interrogative)",
+      "(h) Only the foolish can disobey the true importance of English. (Interrogative)",
+      "(i) So, let not any more time be wasted. (Assertive)",
+      "(j) If you study well, you will be able to learn it. (Compound)"
+    ],
+    "reference": [
+      "Dinajpur Board-2025"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) We have faced a very severe flood recently. (Exclamatory)",
+      "(b) Wasn't it one of the most devastating floods in our country? (Assertive)",
+      "(c) Many people of the flood affected area became homeless. (Interrogative)",
+      "(d) Many conscious people came forward to help the flood victims. (Complex)",
+      "(e) The young generation showed very positive attitude in this regard. (Negative)",
+      "(f) They extended their helping hands to mitigate the sufferings of the flood victims. (Complex)",
+      "(g) In fact, they could not but come forward. (Affirmative)",
+      "(h) Collecting subscription, they bought relief goods for the flood affected people. (Compound)",
+      "(i) They took part in the rescue mission as skillfully as the trained workers. (Interrogative)",
+      "(j) They did a great job and were praised highly by the people of the whole country. (Simple)"
+    ],
+    "reference": [
+      "Cumilla Board-2025"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Who does not want to succeed in life? (Assertive)",
+      "(b) Being industrious, everyone can prosper in life. (Negative)",
+      "(c) It is not an easy thing. (Affirmative)",
+      "(d) The idle always lag behind. (Complex)",
+      "(e) We must work hard so that we can earn money. (Simple)",
+      "(f) By working hard, we can improve our lot. (Compound)",
+      "(g) Only a hard working person can see the light of prosperity. (Negative)",
+      "(h) Women should work as much as men. (Interrogative)",
+      "(i) Industry is the key to success. (Complex)",
+      "(j) An idle man leads a very miserable life. (Exclamatory)"
+    ],
+    "reference": [
+      "Rajshahi Board-2025",
+      "Sylhet Board-2024",
+      "Chattogram Board-2017"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Water is one of the most useful elements in nature. (Interrogative)",
+      "(b) It is a very important asset. (Exclamatory)",
+      "(c) We cannot pass a single day without water. (Interrogative)",
+      "(d) Its main source is the rain that creates streams, lakes and rivers. (Compound)",
+      "(e) We have rain during the monsoon. (Complex)",
+      "(f) Heavy rainfall often causes flood. (Interrogative)",
+      "(g) Crops are damaged. (Complex)",
+      "(h) Our winter is dry and rainless. (Negative)",
+      "(i) Does rainless winter bring good harvest? (Assertive)",
+      "(j) We can grow more crops if we can make the best use of rain. (Simple)"
+    ],
+    "reference": [
+      "Rajshahi Board-2024"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Corruption is one of the worst evils. (Compound)",
+      "(b) A corrupt person can do anything against morality. (Complex)",
+      "(c) People hate a corrupt person. (Complex)",
+      "(d) Nobody respects him. (Interrogative)",
+      "(e) Though we have strict laws, we are still affected by this evil. (Compound)",
+      "(f) No other person is as hated as a corrupt person. (Affirmative)",
+      "(g) We hope that Bangladesh will be free from this evil. (Simple)",
+      "(h) Everybody avoids a corrupt person. (Negative)",
+      "(i) A corrupt person leads a very unhappy life. (Exclamatory)",
+      "(j) Let us all work together to make Bangladesh a corruption-free country. (Assertive)"
+    ],
+    "reference": [
+      "Mymensingh Board-2024",
+      "Sylhet Board-2019"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Strategy is the most important thing in the examination. (Complex)",
+      "(b) Let us not elaborate any answer unnecessarily. (Assertive)",
+      "(c) When a student gets the question paper, he should read it attentively. (Simple)",
+      "(d) Initially the questions may seem difficult. (Negative)",
+      "(e) A student should try to answer all the questions to do good in the exam. (Complex)",
+      "(f) If a student answers all the questions correctly, he will get good marks. (Simple)",
+      "(g) A student should not write irrelevant answers. (Affirmative)",
+      "(h) How irritated the examiners become to see such irrelevant answers! (Assertive)",
+      "(i) The examinee should not waste time by doing so. (Affirmative)",
+      "(j) By following the process, every student can achieve a good result in an examination. (Negative)"
+    ],
+    "reference": [
+      "Cumilla Board-2024"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) The Internet is a computer-based networking system. (Interrogative)",
+      "(b) It is a speedy transmitting system of information. (Complex)",
+      "(c) Its functions are not only smooth but also rapid. (Affirmative)",
+      "(d) A man has an Internet connection and gets a link soon. (Simple)",
+      "(e) Many educational institutions are greatly benefited through the use of the Internet. (Complex)",
+      "(f) A student can visit all the renowned libraries of the world without going there. (Interrogative)",
+      "(g) It plays an effective role in the field of trade and commerce. (Exclamatory)",
+      "(h) E-commerce is now very popular to the customers. (Interrogative)",
+      "(i) It helps the customers to buy anything easily without going to market. (Compound)",
+      "(j) What an amazing milestone it is in the modern world of communication! (Assertive)"
+    ],
+    "reference": [
+      "Chattogram Board-2024",
+      "Barishal Board-2019"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) How charming a moonlit night is! (Assertive)",
+      "(b) It presents a very beautiful sight. (Exclamatory)",
+      "(c) It dazzles our eyes and soothes our heart. (Negative)",
+      "(d) People of all ages enjoy a moonlit night. (Interrogative)",
+      "(e) Little boys and girls make merriment to enjoy themselves. (Complex)",
+      "(f) Everybody likes a moonlit night. (Interrogative)",
+      "(g) Though the moon gives us light, it does not have the light of its own. (Compound)",
+      "(h) The beauty of a moonlit night is very charming. (Exclamatory)",
+      "(i) Unless one enjoys the beauty of a moonlit night, one cannot explain it properly. (Simple)",
+      "(j) In fact, a moonlit night is very pleasant. (Negative)"
+    ],
+    "reference": [
+      "Dhaka Board-2024"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) The Padma is one of the mightiest rivers of Bangladesh. (Interrogative)",
+      "(b) It is a very turbulent river. (Exclamatory)",
+      "(c) When it is winter, the river remains calm and tranquil. (Simple)",
+      "(d) But during the rainy season, the river assumes a terrible shape. (Compound)",
+      "(e) Everybody knows this. (Interrogative)",
+      "(f) The river is very useful to our farmers. (Exclamatory)",
+      "(g) As our farmers use its water for irrigation purpose, they can grow plenty of crops. (Compound)",
+      "(h) Everyone likes the Hilsa fish of the river. (Negative)",
+      "(i) The river destroys the houses of men but it is still very useful to us. (Complex)",
+      "(j) So, let us save this useful river. (Assertive)"
+    ],
+    "reference": [
+      "Barishal Board-2024"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Water is a liquid substance. (Interrogative)",
+      "(b) It is used for various purposes in our daily life. (Negative)",
+      "(c) We drink water to satisfy our thirst. (Complex)",
+      "(d) We get water from many sources. (Negative)",
+      "(e) Surface water is not safe for drinking. (Affirmative)",
+      "(f) Let us drink tube-well water. (Assertive)",
+      "(g) Polluted water is very dangerous for our life. (Exclamatory)",
+      "(h) If we throw wastage and dirt into water, we make it polluted. (Simple)",
+      "(i) Pure water is one of the most valuable things for our lives. (Interrogative)",
+      "(j) Who can live without water? (Negative)"
+    ],
+    "reference": [
+      "Jashore Board-2024"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) A journey by train is always enjoyable. (Negative)",
+      "(b) People are fond of a journey by train. (Interrogative)",
+      "(c) It is not unpleasant. (Affirmative)",
+      "(d) When a man makes a journey by train, he can enjoy natural scenery. (Simple)",
+      "(e) People like it as it is cheap. (Compound)",
+      "(f) There are class distinctions in a train and people can buy tickets of various classes. (Complex)",
+      "(g) Train is one of the most comfortable vehicles. (Interrogative)",
+      "(h) A man must enjoy a train journey. (Negative)",
+      "(i) It was introduced by the British govt. (Interrogative)",
+      "(j) A train journey is very safe. (Exclamatory)"
+    ],
+    "reference": [
+      "Dinajpur Board-2024"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) I am sure that man is the maker of his own fortune. (Negative)",
+      "(b) A man has to make a proper use of his time to shine in life. (Complex)",
+      "(c) Who doesn't know it? (Assertive)",
+      "(d) The lazy suffer miserably in the long run. (Exclamatory)",
+      "(e) To kill time is as harmful as to commit suicide. (Interrogative)",
+      "(f) Our life is only a sum total of hours, days and years. (Negative)",
+      "(g) It is youth which is the most valuable season of life. (Simple)",
+      "(h) In youth, our mind can be shaped easily. (Complex)",
+      "(i) Unless you utilize your time properly in youth, you have to pay a heavy price. (Compound)",
+      "(j) It is called the seed time of life. (Interrogative)"
+    ],
+    "reference": [
+      "Jashore Board-2023"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Simplicity is a great virtue. (Exclamatory)",
+      "(b) Everybody appreciates this quality. (Negative)",
+      "(c) It is one of the best qualities. (Interrogative)",
+      "(d) One should practise this virtue. (Negative)",
+      "(e) A simple man is one of the happiest men. (Interrogative)",
+      "(f) By practising simplicity, one can earn people's favour. (Negative)",
+      "(g) A simple man leads a very carefree life. (Exclamatory)",
+      "(h) No other person among us is as happy as a simple man. (Affirmative)",
+      "(i) Everybody should like simplicity. (Complex)",
+      "(j) So, let us lead a simple life. (Assertive)"
+    ],
+    "reference": [
+      "Mymensingh Board-2023"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) We are grateful to the freedom fighters. (Negative)",
+      "(b) Their contribution is greater than any other thing. (Interrogative)",
+      "(c) You should never disrespect or forget our martyrs. (Affirmative)",
+      "(d) The National Memorial has been built with a view to paying tribute to their memories. (Complex)",
+      "(e) A freedom fighter is the greatest son of the soil. (Interrogative)",
+      "(f) We got our independence for their sacrifice. (Compound)",
+      "(g) They fought very bravely and snatch the red sun of independence. (Exclamatory)",
+      "(h) Their courage was more powerful than their weapons. (Negative)",
+      "(i) Their contribution will never be forgotten. (Affirmative)",
+      "(j) The government has taken some steps to improve their condition. (Complex)"
+    ],
+    "reference": [
+      "Cumilla Board-2023"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) The moon is the only sub-planet of the earth. (Interrogative)",
+      "(b) It is very charming to look at. (Exclamatory)",
+      "(c) Everybody is charmed with its beauty. (Compound)",
+      "(d) Who doesn't like the moon? (Affirmative)",
+      "(e) The moon is the most beautiful thing. (Complex)",
+      "(f) Only the moon shines at night. (Negative)",
+      "(g) Poets have composed many poems about the beauty of it. (Interrogative)",
+      "(h) What an exciting scene the full-moon presents! (Assertive)",
+      "(i) The moon is not as big as the earth. (Affirmative)",
+      "(j) We should go out at night to enjoy a moonlit night. (Complex)"
+    ],
+    "reference": [
+      "Dhaka Board-2023"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Newspaper is one of the most useful sources of knowledge. (Interrogative)",
+      "(b) It carries both local and international news. (Negative)",
+      "(c) It reflects the whole world like a mirror. (Interrogative)",
+      "(d) We cannot help reading newspaper daily. (Affirmative)",
+      "(e) It contains authentic news. (Negative)",
+      "(f) Newspaper is very helpful. (Exclamatory)",
+      "(g) If we read newspapers, we can enrich our knowledge. (Simple)",
+      "(h) It is called the people's parliament. (Interrogative)",
+      "(i) Certainly, newspaper is very important. (Compound)",
+      "(j) We should read newspaper to know the outside world more. (Complex)"
+    ],
+    "reference": [
+      "Rajshahi Board-2023"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Jackfruit is one of the largest fruits of Bangladesh. (Interrogative)",
+      "(b) The fruit is very juicy. (Make an Exclamatory sentence)",
+      "(c) It tastes very sweet. (Negative)",
+      "(d) It contains high calories. (Make Negative sentence)",
+      "(e) Everyone knows it as our national fruit. (Interrogative sentence)",
+      "(f) In summer, this fruit is very available. (Negative sentence)",
+      "(g) Jackfruit is mainly found in the month of Jaishtha. (Complex)",
+      "(h) It is not as costly as the mango. (Affirmative)",
+      "(i) We should eat the fruit to ensure nutrition. (Complex)",
+      "(j) How beautiful jackfruits look in the trees! (Make Assertive)"
+    ],
+    "reference": [
+      "Barishal Board-2023"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Computer is one of the greatest inventions of modern science. (Make it Interrogative)",
+      "(b) In fact, it is a blessing of science. (Make it negative without changing the original meaning)",
+      "(c) It has facilitated the world very greatly. (Make it exclamatory)",
+      "(d) Moreover, it has lessened our workloads very sharply. (Make it Exclamatory)",
+      "(e) We must learn how to use computer. (Negative)",
+      "(f) Computer helps us a lot. (Interrogative)",
+      "(g) Because of its usefulness, it has become very popular. (Exclamatory)",
+      "(h) So, let us use it in our everyday life. (Assertive)",
+      "(i) People who are good at computer are in great demand in the job market. (Change it into simple sentence)",
+      "(j) By learning computer well, we can build our career. (Change it into complex sentence)"
+    ],
+    "reference": [
+      "Mymensingh Board-2022",
+      "Chattogram Board-2022"
+    ],
+    "difficulty": "MEDIUM"
+  },
+{
+    "options": [
+      "(a) Honesty is the best way of leading life. (Negative)",
+      "(b) This noble virtue is much praising. (Exclamatory)",
+      "(c) Honesty can open a door of peace before a person. (Negative)",
+      "(d) Honesty is a very important virtue. (Exclamatory)",
+      "(e) So, we should never be dishonest. (Affirmative)",
+      "(f) Those who are honest are respected everywhere. (Change it into simple sentence)",
+      "(g) Almost everybody knows the importance of honesty. (Change it into interrogative sentence)",
+      "(h) An honest man never causes harm to anybody. (Change it into complex sentence)",
+      "(i) It is unfortunate that honest people are rare in our society. (Change it into compound sentence)",
+      "(j) An honest person always chooses the path of truth. (Complex)"
+    ],
+    "reference": [
+      "Sylhet Board-2022"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) The freedom fighters, the real heroes of our country, fought for the country with a patriotic zeal. (Compound)",
+      "(b) Their contribution will never be forgotten. (Affirmative)",
+      "(c) We are proud of them. (Interrogative)",
+      "(d) By taking proper steps, we can improve their condition. (Negative)",
+      "(e) But today they lead a very miserable life. (Exclamatory)",
+      "(f) The freedom fighters who died in the Liberation War are called martyrs. (Make it a compound sentence)",
+      "(g) The National Memorial has been built with a view to paying tribute to their memories. (Make it a complex sentence)",
+      "(h) We got our independence for their sacrifice. (Make it an interrogative sentence)",
+      "(i) They fought bravely and snatched the red sun of independence. (Make it a simple sentence)",
+      "(j) Though their weapons were ordinary, they had much courage in their mind. (Make it a compound sentence)"
+    ],
+    "reference": [
+      "Jashore Board-2022"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Flower cultivation is very profitable now. (Exclamatory)",
+      "(b) Many people cultivate flowers for earning money. (Complex)",
+      "(c) At present, there is a great demand of flowers. (Interrogative)",
+      "(d) Everybody becomes glad to get flowers. (Negative)",
+      "(e) In some cases, flowers are more welcoming than any other gift. (Negative)",
+      "(f) An uncultured person may not like flowers. (Change it into complex sentence)",
+      "(g) Many exotic flowers can be grown in our country as the climate is tropical. (Change it into simple sentence)",
+      "(h) Flower cultivators are very industrious. (Exclamatory)",
+      "(i) Flower is a unique creation of Allah. (Change it into interrogative)",
+      "(j) People all over the world realize that flowers enhance the quality of life. (Change it into compound sentence)"
+    ],
+    "reference": [
+      "Barishal Board-2022"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) In order to acquire knowledge, we should read books. (Compound)",
+      "(b) They give us both knowledge and pleasure. (Negative)",
+      "(c) The books of great writers contain noble thoughts and great ideas. (Complex)",
+      "(d) They are our real friends and so they remain with us in time of danger. (Simple)",
+      "(e) Reading books is the noblest habit. (Interrogative)",
+      "(f) Books give us not only knowledge but also pleasure. (Affirmative)",
+      "(g) Those who do not read books keep themselves aloof from the realm of knowledge. (Compound)",
+      "(h) To make a civilized society, there is no alternative to reading books. (Interrogative)",
+      "(i) We read books and enrich our minds. (Complex)",
+      "(j) We must create social movement about reading books. (Negative)"
+    ],
+    "reference": [
+      "Dinajpur Board-2020"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Terrorism is a devastating phenomenon of the modern world. (Exclamatory)",
+      "(b) It is called a challenge to fight against it. (Interrogative)",
+      "(c) Who is not now in the threat of violence? (Assertive)",
+      "(d) Terrorism is a disastrous thing. (Interrogative)",
+      "(e) It is a very corrosive problem of the modern world. (Exclamatory)",
+      "(f) Nobody wants his children to be terrorist in future. (Interrogative)",
+      "(g) Though there is law to punish the terrorists, it is not properly applied. (Simple)",
+      "(h) By applying the law properly, we can get rid of it. (Complex)",
+      "(i) We have to create social awareness to fight against corruption. (Compound)",
+      "(j) We all should avoid the killers of mankind. (Negative)"
+    ],
+    "reference": [
+      "Rajshahi Board-2020"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Health is wealth. (Make complex sentence.)",
+      "(b) Health education is important for everyone. (Interrogative)",
+      "(c) Though a healthy man is an asset to his family, an unhealthy man is a liability. (Make compound sentence.)",
+      "(d) He can succeed in life. (Make interrogative sentence.)",
+      "(e) So, everybody cannot but be conscious of his health. (Make affirmative sentence.)",
+      "(f) Everybody must take care of his health all the time. (Make negative sentence)",
+      "(g) We should take regular physical exercise and a balanced diet to improve our health. (Complex)",
+      "(h) The people who are poor cannot afford to take a balanced diet. (Make simple sentence.)",
+      "(i) They are very concerned with the quantity of food. (Make exclamatory sentence.)",
+      "(j) Eating a balanced diet is essential for good health. (Negative)"
+    ],
+    "reference": [
+      "Cumilla Board-2020 & 2015"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Man is the maker of his own fortune. (Interrogative)",
+      "(b) If he makes a proper use of his time, he is sure to prosper in life. (Simple)",
+      "(c) The person doing otherwise is sure to repent later. (Complex)",
+      "(d) The lazy suffer miserably in the long run. (Exclamatory)",
+      "(e) To kill time is to commit suicide. (Interrogative)",
+      "(f) Our life is nothing but the sum total of hours, days and years. (Affirmative)",
+      "(g) Youth is the most valuable season of life. (Complex)",
+      "(h) In youth mind is soft and it can be shaped easily. (Simple)",
+      "(i) Unless you use the morning hours of life, you have to pay a heavy price afterwards. (Compound)",
+      "(j) It is called the seed time of life. (Interrogative)"
+    ],
+    "reference": [
+      "Barishal Board-2020"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) People in general are fond of glittering things. (Complex)",
+      "(b) They are the lovers of surface. (Interrogative)",
+      "(c) They are concerned at the outer show of things and beings. (Interrogative)",
+      "(d) They do not bother about intrinsic value. (Affirmative)",
+      "(e) Gold is a precious metal. (Complex)",
+      "(f) But there are some other metals looking like gold. (Compound)",
+      "(g) They fade soon and lose their beauty. (Simple)",
+      "(h) Similarly, there are some people acting like the wise. (Complex)",
+      "(i) As soon as their real identity gets revealed, people leave them. (Negative)",
+      "(j) We are very foolish believing in them. (Exclamatory)"
+    ],
+    "reference": [
+      "Jashore Board-2020"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Wherever we may cast our eyes, we notice the achievement of science. (Make it simple.)",
+      "(b) The electricity lights both the streets and the houses. (Make it negative.)",
+      "(c) It is very difficult to imagine a world without electricity. (Interrogative)",
+      "(d) There is a cinema to delight in the evening. (Make it complex.)",
+      "(e) A computer is a blessing on earth. (Negative)",
+      "(f) Who can go without it? (Make it assertive.)",
+      "(g) Though it is a blessing, it has dark sides. (Simple)",
+      "(h) It helps us to know about the world. (Make it compound.)",
+      "(i) We cannot but depend on it. (Affirmative)",
+      "(j) The invention of computer is a great miraculous event. (Make it exclamatory.)"
+    ],
+    "reference": [
+      "Chattogram Board-2020"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Cricket is a very exciting game. (Exclamatory sentence)",
+      "(b) People of all ages enjoy this game. (Interrogative)",
+      "(c) It is played all over the world. (Negative without changing meaning)",
+      "(d) It is a very popular game in our country. (Exclamatory)",
+      "(e) Though cricket is a costly game, people of all classes enjoy playing it. (Simple sentence)",
+      "(f) The game is played between two teams each consisting of eleven players. (Complex sentence)",
+      "(g) There are two umpires who conduct the game. (Simple sentence)",
+      "(h) It is full of thrill and excitement for the spectators. (Interrogative sentence)",
+      "(i) Bangladesh is a test-playing country developing its standard day by day. (Compound sentence)",
+      "(j) We must try our best to improve its present position. (Negative sentence without changing meaning)"
+    ],
+    "reference": [
+      "Mymensingh Board-2020"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Once upon a time, there was a little girl named Tarin. (Compound)",
+      "(b) Though she was a nice little girl, she was not an ordinary child. (Simple)",
+      "(c) She passed her time in reading and writing. (Interrogative)",
+      "(d) Her parents liked her very much. (Negative)",
+      "(e) Everyone praised her. (Negative)",
+      "(f) She was very attentive to her studies. (Exclamatory)",
+      "(g) She also helped her mother in her free time. (Complex)",
+      "(h) She never told a lie. (Interrogative)",
+      "(i) She was the most intelligent girl in the school. (Interrogative)",
+      "(j) She worked hard to shine in life. (Complex)"
+    ],
+    "reference": [
+      "Dhaka Board-2020"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Haji Mohammad Mohsin was a very gracious man in this subcontinent. (Exclamatory)",
+      "(b) He was born in Hoogli. (Complex)",
+      "(c) He inherited a vast property from his father and sister. (Interrogative without changing meaning)",
+      "(d) He did not misuse this wealth. (Affirmative)",
+      "(e) He is called a friend of humanity. (Interrogative)",
+      "(f) He did not marry. (Affirmative)",
+      "(g) During his lifetime, he spent money lavishly to help the poor. (Compound)",
+      "(h) He was very kind to the poor. (Negative without changing meaning)",
+      "(i) One day when a thief entered his room, he caught him. (Simple)",
+      "(j) He caught the thief but did not punish him. (Complex)"
+    ],
+    "reference": [
+      "Sylhet Board-2020"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Computer is one of the greatest inventions of modern science. (Interrogative)",
+      "(b) Computer is a blessing on earth. (Negative)",
+      "(c) Though it is a blessing, it has dark sides. (Simple)",
+      "(d) Computer is nowadays a very useful tool. (Exclamatory)",
+      "(e) We cannot but depend on it. (Affirmative)",
+      "(f) No one can deny its necessity. (Interrogative)",
+      "(g) It is a very useful device to have now. (Complex)",
+      "(h) It helps us very widely. (Exclamatory)",
+      "(i) Because of its usefulness, it has become very popular. (Compound)",
+      "(j) Without computer, we cannot imagine our modern life. (Complex)"
+    ],
+    "reference": [
+      "Cumilla Board-2019"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Man is the best creation of God. (Negative)",
+      "(b) Isn't it our responsibility to do good deeds? (Assertive)",
+      "(c) Our life is very short. (Exclamatory)",
+      "(d) Honest people lead a happy life. (Complex)",
+      "(e) It matters little if a man lives many years or not. (Interrogative)",
+      "(f) Nobody is absolutely happy on earth. (Affirmative)",
+      "(g) So, we should not waste time in vain. (Interrogative)",
+      "(h) If we use time properly, we can be benefited. (Simple)",
+      "(i) All men must die. (Negative)",
+      "(j) Though we take utmost care, we cannot avoid death. (Compound)"
+    ],
+    "reference": [
+      "Dhaka Board-2019"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Facebook is a common social network. (Make it a negative sentence)",
+      "(b) Now, it is not being used nationally. (Make it an affirmative)",
+      "(c) Everybody uses it. (Make it an interrogative sentence)",
+      "(d) There is no student without a smart phone. (Make it an affirmative sentence)",
+      "(e) Who does not like social network? (Make it an assertive sentence)",
+      "(f) Facebook is a very popular social network. (Make it Exclamatory)",
+      "(g) It gives pleasure but we cannot get freedom to use it. (Make it a simple sentence)",
+      "(h) Use it or you cannot keep pace with the modern world. (Make it a complex sentence)",
+      "(i) We can get many new pieces of information by using it. (Make it a compound sentence)",
+      "(j) Would that I could open a Facebook account. (Make it an assertive sentence)"
+    ],
+    "reference": [
+      "Dinajpur Board-2019"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Terrorism is a devastating phenomenon of the modern world. (Exclamatory)",
+      "(b) At present, it is increasing alarmingly. (Interrogative)",
+      "(c) Terrorism is a tendency which is very disastrous. (Simple)",
+      "(d) It is one of the most corrosive problems of the modern world. (Negative)",
+      "(e) A terrorist is always hated by people. (Negative)",
+      "(f) Who is not now in the threat of violence? (Assertive)",
+      "(g) Though there are laws to punish the terrorists, they are not properly applied. (Compound)",
+      "(h) By applying the laws properly, we can get rid of terrorism. (Complex)",
+      "(i) What a miserable life a terrorist leads! (Assertive)",
+      "(j) They should be brought to book. (Interrogative)"
+    ],
+    "reference": [
+      "Jashore Board-2019"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Haji Mohammad Mohsin was a kind man. (Negative)",
+      "(b) He did not marry. (Affirmative)",
+      "(c) He loved the people very cordially. (Exclamatory)",
+      "(d) He never thought of his own happiness. (Interrogative)",
+      "(e) He led a very simple life. (Exclamatory)",
+      "(f) He always helped the needy. (Complex)",
+      "(g) He contributed much money for education to educate the poor students. (Complex)",
+      "(h) Though he had a vast wealth, he didn't spend for his own. (Compound)",
+      "(i) Who does not know of his kindness? (Assertive)",
+      "(j) Haji Mohammad Mohsin was the man who was very kind. (Simple)"
+    ],
+    "reference": [
+      "Chattogram Board-2019"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Patriotism is a noble virtue. (Interrogative)",
+      "(b) He was a great patriot. (Exclamatory)",
+      "(c) It persuades a man to do everything just. (Negative)",
+      "(d) This quality highly motivates a man so that he can sacrifice his life for the country. (Simple)",
+      "(e) What an outstanding quality it is! (Assertive)",
+      "(f) A man having patriotic zeal is called a patriot. (Complex)",
+      "(g) A patriot fears none but the Creator. (Affirmative)",
+      "(h) By paying taxes he obeys the law. (Compound)",
+      "(i) He is a man who is respected by all. (Simple)",
+      "(j) So, let's be patriot. (Assertive)"
+    ],
+    "reference": [
+      "Rajshahi Board-2019"
+    ],
+    "difficulty": "MEDIUM"
+  },
+{
+    "options": [
+      "(a) Taimur was a great conqueror of the world. (Exclamatory)",
+      "(b) It was the province of a powerful prince which was once attacked by young Taimur. (Simple)",
+      "(c) Entering the kingdom of the prince, he captured a large village. (Compound)",
+      "(d) The army didn't spare any soldier of Taimur. (Affirmative)",
+      "(e) He disguised himself as a poor traveller to survive. (Complex)",
+      "(f) He came to a house and asked for something to eat. (Simple)",
+      "(g) There lived an old woman in the house. (Complex)",
+      "(h) The woman became sympathetic to see Taimur. (Interrogative)",
+      "(i) The food was very hot. (Exclamatory)",
+      "(j) Taimur was too hungry to wait. (Negative)"
+    ],
+    "reference": [
+      "SSC Examination-2018"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) We should read books to acquire knowledge. (Make complex sentence)",
+      "(b) Don't books introduce us to the realm of knowledge? (Make assertive sentence)",
+      "(c) The books of great writers contain noble thoughts and great ideas. (Make interrogative sentence)",
+      "(d) By reading good books, we can enrich our mind. (Make compound sentence)",
+      "(e) Reading books is a very good habit. (Make exclamatory sentence)",
+      "(f) This habit is rarely disliked. (Affirmative)",
+      "(g) Shouldn't we develop the habit of reading books? (Make it assertive)",
+      "(h) How interesting reading books is! (Assertive)",
+      "(i) When we read good books, we discover new worlds. (Make simple sentence)",
+      "(j) Reading good books is always beneficial for us. (Negative)"
+    ],
+    "reference": [
+      "Rajshahi Board-2017",
+      "Chattogram Board-2015"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) There was an old man in a village. (Interrogative)",
+      "(b) He was very poor but honest. (Complex)",
+      "(c) He was one of the best cap makers with palm leaves. (Interrogative)",
+      "(d) He sold them in a nearby market. (Negative)",
+      "(e) Earning money in this way, he thus maintained his family. (Compound)",
+      "(f) One day he could not but go to a market. (Affirmative)",
+      "(g) The market was far from his house. (Negative)",
+      "(h) He had a basket full of caps. (Complex)",
+      "(i) He was too tired to walk. (Compound)",
+      "(j) He sat under the tree and fell asleep. (Simple)"
+    ],
+    "reference": [
+      "Barishal Board-2017"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) My friend invited me to pay a visit to Cox's Bazar. (Make complex sentence)",
+      "(b) I was very glad. (Make negative sentence)",
+      "(c) I accepted the invitation. (Make negative sentence)",
+      "(d) When I reached there, my friend received me cordially. (Make simple sentence)",
+      "(e) I was very excited to see the seabeach. (Make exclamatory sentence)",
+      "(f) It is the largest seabeach in the world. (Make interrogative sentence)",
+      "(g) It is a very beautiful seabeach. (Make exclamatory sentence)",
+      "(h) None but the pleasure-seekers go to this seabeach. (Make affirmative sentence)",
+      "(i) Every year a lot of people come to visit it. (Make compound sentence)",
+      "(j) If I could visit the seabeach! (Make assertive sentence)"
+    ],
+    "reference": [
+      "Rajshahi Board-2017",
+      "Chattogram Board-2015"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Mother Teresa is an icon to many people. (Make it interrogative)",
+      "(b) Everybody respects her. (Make it negative)",
+      "(c) She was one of the greatest persons of the world. (Make it interrogative)",
+      "(d) She was very kind to the needy and the ill-fated. (Make it exclamatory)",
+      "(e) She believes that charity is a great virtue. (Make it compound sentence)",
+      "(f) Actually Mother Teresa was a noble hearted person. (Make it a complex)",
+      "(g) Mother Teresa was a very passionate woman. (Make it an exclamatory)",
+      "(h) She helped those who were helpless. (Make it a simple)",
+      "(i) She set up \"Nirmal Hridoy\" at Kolkata. (Make it a compound)",
+      "(j) Who does not know about the charity of Mother Teresa? (Make it assertive)"
+    ],
+    "reference": [
+      "Dhaka Board-2017"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) We should read books to gain knowledge. (Make it a complex sentence)",
+      "(b) Books introduce us to the realm of knowledge. (Make it interrogative)",
+      "(c) The books of great writers contain noble thoughts and great ideas. (Make it an interrogative sentence)",
+      "(d) If we read books, we can enrich our minds. (Make it a simple sentence)",
+      "(e) Books are our real friends. (Make it a negative sentence)",
+      "(f) They give us both knowledge and pleasure. (Make it a negative sentence)",
+      "(g) As they are our real friends, they remain with us in time of danger. (Make it a compound sentence)",
+      "(h) Some books are very interesting. (Make it an exclamatory sentence)",
+      "(i) We can build up a developed society by reading books. (Make it a complex sentence)",
+      "(j) Nothing but books can remove the darkness of ignorance. (Make it an affirmative sentence)"
+    ],
+    "reference": [
+      "Sylhet Board-2017"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) A flower is a glowing gift of nature. (Interrogative)",
+      "(b) Isn't it the symbol of love and beauty? (Affirmative)",
+      "(c) Don't people use flowers on different occasions. (Assertive)",
+      "(d) We present flower to our nearest and dearest persons. (Complex)",
+      "(e) We need flowers to decorate a place. (Complex)",
+      "(f) The rose is the best of all flowers. (Negative)",
+      "(g) Having sweet scent and beauty, we love it very much. (Compound)",
+      "(h) How beautiful the rose is! (Assertive)",
+      "(i) The rose is a very nice flower. (Exclamatory)",
+      "(j) As the demand for flowers is increasing day by day, we should cultivate flowers on a commercial basis. (Simple)"
+    ],
+    "reference": [
+      "Sylhet Board-2016"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Television is a very wonderful invention of modern science. (Make exclamatory sentence)",
+      "(b) It was not invented overnight. (Make interrogative sentence)",
+      "(c) Scientists spent many years and worked hard to invent television. (Make complex sentence)",
+      "(d) Nowadays, almost every family has a television set. (Make negative sentence)",
+      "(e) People of all ages like to watch television. (Make interrogative sentence)",
+      "(f) The programmes telecast by television are very interesting. (Make complex sentence)",
+      "(g) Shouldn't television telecast educative programmes? (Make assertive sentence)",
+      "(h) If you watch television, you can learn many things. (Make simple sentence)",
+      "(i) People spend their free time by watching television. (Make compound sentence)",
+      "(j) How useful television is! (Make assertive sentence)"
+    ],
+    "reference": [
+      "Sylhet Board-2016"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Is there anybody who does not want to succeed in life? (Assertive)",
+      "(b) Though all desire for a happy and prosperous life, many cannot attain it. (Compound)",
+      "(c) An industrious man will shine in life. (Complex)",
+      "(d) Hard work is needed for success. (Interrogative)",
+      "(e) A life with an assignment is an actual life. (Negative)",
+      "(f) No one can receive any reward unless he works hard. (Simple)",
+      "(g) One can't be successful without it. (Interrogative)",
+      "(h) A successful man is very happy. (Exclamatory)",
+      "(i) So, we cannot but be industrious. (Affirmative)",
+      "(j) A hard-working man is healthier than an idle man. (Negative)"
+    ],
+    "reference": [
+      "Chattogram Board-2016"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) William Wordsworth is one of the best well-known poets in English literature. (Interrogative)",
+      "(b) He was the second of his father's five sons. (Negative)",
+      "(c) He was born at Cumberland on April 4, 1770. (Complex)",
+      "(d) When he was eight years old, his mother died. (Simple)",
+      "(e) In the same year, he was sent to the Grammar School of Hawkshead for education. (Compound)",
+      "(f) He was only 13 years old when his father died. (Interrogative)",
+      "(g) Fundamental education had been given to him at the school. (Complex)",
+      "(h) The education that he learnt from this institution played better role in his life. (Simple)",
+      "(i) The readers called for a new edition of his famous book \"The Lyrical Ballads\" in 1800. (Complex)",
+      "(j) This book brought a huge name and fame in his life. (Exclamatory)"
+    ],
+    "reference": [
+      "Dinajpur Board-2016"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) The students studying regularly can expect a good result. (Make it a complex sentence)",
+      "(b) But most of our students are inattentive to their studies. (Make it a negative sentence)",
+      "(c) Don't they waste their valuable time idly? (Make it an affirmative sentence)",
+      "(d) Wasting time is harmful for them. (Make it an interrogative sentence)",
+      "(e) By repeating this activity, they make a poor result. (Make it a complex sentence)",
+      "(f) Who loves them then? (Make it an assertive sentence)",
+      "(g) Even their family members treat them badly. (Make it a negative sentence)",
+      "(h) If a student fails in the examination, he suffers from inferiority complex. (Make a simple sentence)",
+      "(i) No other student in the class is as bad as a failed student. (Make it an affirmative sentence)",
+      "(j) So a student should be aware of studying regularly and attentively so that he can do well in the examination. (Make it a simple sentence)"
+    ],
+    "reference": [
+      "Sylhet Board-2015"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Madhusudan Dutt was a very popular poet. (Make it an exclamatory sentence)",
+      "(b) He was one of the greatest dramatists in Bangla literature. (Make it an interrogative sentence)",
+      "(c) He was born at Sagordari on the bank of the Kapotaksho. (Make it a complex sentence)",
+      "(d) When he was a boy, he desired to be an Englishman. (Make it a simple sentence)",
+      "(e) His teachers recognized him as a precious child. (Make it complex sentence)",
+      "(f) He thought that he was born on the wrong side of the planet. (Make it an interrogative sentence)",
+      "(g) He also thought that his society was unable to appreciate his intellect. (Make it a negative sentence)",
+      "(h) Again, he believed that none but the West would be more receptive to his creative genius. (Make it an affirmative sentence)",
+      "(i) He was an ardent follower of Lord Byron. (Make it an interrogative sentence)",
+      "(j) He went to Europe and started composing poems. (Make it a simple sentence)"
+    ],
+    "reference": [
+      "Dinajpur Board-2015"
+    ],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Day-to-day life in the city is very expensive. (Make it exclamatory sentence)",
+      "(b) People living below the poverty line lead a miserable life. (Make it complex sentence)",
+      "(c) Isn't price hike one of the biggest problems for them? (Make it assertive sentence)",
+      "(d) The government has taken necessary steps to keep the price hike under control. (Make it interrogative sentence)",
+      "(e) The people who are greedy are responsible for price spiral. (Make it simple sentence)",
+      "(f) It is not easy to control price hike. (Make it affirmative sentence)",
+      "(g) The government has to ensure the supply of products. (Make it negative sentence)",
+      "(h) The culprits should be punished. (Make it complex sentence)",
+      "(i) The culprits raise the price to earn more profits. (Make it compound sentence)",
+      "(j) We should be aware of these culprits. (Make it negative sentence)"
+    ],
+    "reference": [],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Unemployment is a state when a man has no work to earn money. (Simple)",
+      "(b) It is a social evil which hampers the progress of social life. (Compound)",
+      "(c) The prosperity of a society depends upon the reasonable income of its able-bodied persons. (Complex)",
+      "(d) Can anything increase the per capita income like them? (Assertive)",
+      "(e) Unemployment is a social evil which must be cured at any cost. (Negative)",
+      "(f) It is a great problem. (Exclamatory)",
+      "(g) The government alone cannot solve this problem. (Interrogative)",
+      "(h) The young people should find some ways to be employed. (Complex)",
+      "(i) Only perseverance of the young people can solve this problem. (Negative)",
+      "(j) We cannot but solve this problem. (Affirmative)"
+    ],
+    "reference": [],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) English is one of the most used languages in the world. (Negative)",
+      "(b) It is spoken all over the world. (Interrogative)",
+      "(c) English helps the international community to communicate across national borders. (Complex)",
+      "(d) People who have good knowledge of English, get good jobs. (Simple)",
+      "(e) If we do not learn English, we cannot prosper. (Simple)",
+      "(f) We cannot acquire knowledge without learning English. (Complex)",
+      "(g) We cannot but learn English. (Affirmative)",
+      "(h) We should learn it so that we can get good jobs. (Compound)",
+      "(i) English opens a door to knowledge. (Interrogative)",
+      "(j) How easy it is to communicate across national borders by learning English! (Assertive)"
+    ],
+    "reference": [],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Waterlogging is a very painful problem in Dhaka city. (Exclamatory)",
+      "(b) People suffer a lot from waterlogging. (Interrogative)",
+      "(c) The city dwellers are the worst victim. (Complex)",
+      "(d) The government has taken some measures to solve this problem. (Compound)",
+      "(e) The government must address the problem properly. (Negative)",
+      "(f) What a miserable life we lead in the rainy season! (Assertive)",
+      "(g) We cannot but go with this problem. (Affirmative)",
+      "(h) No other phenomenon is as intolerable as this problem. (Affirmative)",
+      "(i) The people who live in the slum suffer terribly. (Simple)",
+      "(j) What a bad problem it is for the city dwellers! (Assertive)"
+    ],
+    "reference": [],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Truthfulness is an admirable quality. (Make exclamatory sentence)",
+      "(b) This virtue makes a man really great. (Make complex sentence)",
+      "(c) If we do not cultivate the habit of speaking the truth, we cannot command the confidence of others. (Make simple sentence)",
+      "(d) A lie never lies hidden. (Make affirmative sentence)",
+      "(e) All hate him. (Make negative sentence)",
+      "(f) Nobody likes him. (Make interrogative sentence)",
+      "(g) So all despise him without considering his social status. (Make complex sentence)",
+      "(h) The habit of speaking the truth, therefore, must be formed from the very childhood. (Make compound sentence)",
+      "(i) What a powerful trait truthfulness is! (Make assertive sentence)",
+      "(j) Only truth lasts long. (Make negative sentence)"
+    ],
+    "reference": [],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) An ideal teacher is one who teaches both lessons from books and values for life. (Negative)",
+      "(b) He inspires his students so that they may become honest, disciplined and responsible citizens. (Compound)",
+      "(c) A teacher is considered ideal when he guides his students as his own children. (Simple)",
+      "(d) Although he is strict in discipline, he is kind and sympathetic at heart. (Compound)",
+      "(e) What a system an ideal teacher carries to explain his lessons! (Assertive)",
+      "(f) Since he loves his profession deeply, he always tries to give his best to the learners. (Negative)",
+      "(g) An ideal teacher does not encourage students to ask questions with fear. (Affirmative)",
+      "(h) An ideal teacher enters the class just after hearing the ringing of the bell. (Complex)",
+      "(i) May a teacher be decent to show his good personality to students. (Assertive)",
+      "(j) Every teacher should try his best to be an ideal one. (Imperative)"
+    ],
+    "reference": [],
+    "difficulty": "MEDIUM"
+  },
+{
+    "options": [
+      "(a) How profoundly touching the smile of a hungry child is! (Assertive)",
+      "(b) A hungry child's innocent smile carries a message of hope and resilience. (Exclamatory)",
+      "(c) The smile of a hungry child reminds us of the suffering hidden behind innocent faces. (Interrogative)",
+      "(d) People can hardly remain unmoved by the smile of a child who has nothing to eat. (Interrogative)",
+      "(e) Though poverty has deprived the child of many comforts, it has not taken away the child's smile. (Simple)",
+      "(f) We see a hungry child smiling, and our hearts fill with compassion. (Complex)",
+      "(g) The smile of a hungry child is so touching that it awakens the conscience of society. (Simple)",
+      "(h) Few sights are as heartbreaking as the smile of a hungry child. (Negative)",
+      "(i) When we look into the smiling face of a hungry child, we realise how precious a little hope can be. (Compound)",
+      "(j) No one can deny the emotional power of a hungry child's smile. (Affirmative)"
+    ],
+    "reference": [],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Tree plantation is a noble task. (Negative)",
+      "(b) Through planting trees, we can add beauty to nature. (Complex)",
+      "(c) We must plant trees more, for they protect us from natural disasters. (Simple)",
+      "(d) Many people are not aware of the consequences of deforestation. (Affirmative)",
+      "(e) Although they cut down trees, they never plant a single tree. (Compound)",
+      "(f) The causes of deforestation are not a few. (Affirmative)",
+      "(g) Trees play a vital role in our life. (Exclamatory)",
+      "(h) What a wonderful gift of nature trees are! (Assertive)",
+      "(i) There is no alternative to trees in our life. (Interrogative)",
+      "(j) The rainy season is the best time for tree plantation. (Negative)"
+    ],
+    "reference": [],
+    "difficulty": "MEDIUM"
+  },
+  {
+    "options": [
+      "(a) Flowers are the best gift of nature. (Interrogative)",
+      "(b) Flowers are the symbol of love. (Negative)",
+      "(c) People use flowers on different occasions. (Compound)",
+      "(d) People present flowers to their near and dear ones. (Complex)",
+      "(e) Houses are decorated and flowers are used for it. (Simple)",
+      "(f) The rose looks wonderfully beautiful. (Exclamatory)",
+      "(g) People love rose for its amazing beauty. (Compound)",
+      "(h) Now, flowers are cultivated commercially. (Interrogative)",
+      "(i) Who isn't attracted by the beauty of rose? (Assertive)",
+      "(j) There is nobody but loves a rose. (Affirmative)"
+    ],
+    "reference": [],
+    "difficulty": "MEDIUM"
+  }
+]

@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { DataTableFilterBar, type ActiveFilterChip } from "@/components/shared/data-table-filter-bar"
 import {
@@ -170,10 +170,10 @@ export function RearrangeFilters({
             onBoardChange("All")
           }}
         >
-          <SelectTrigger className="h-9 bg-background border-input text-xs font-medium rounded-lg">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="শ্রেণি" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">সকল শ্রেণি</SelectItem>
             {classes.map((cls: any) => (
               <SelectItem key={cls.id} value={cls.id}>
@@ -194,10 +194,10 @@ export function RearrangeFilters({
             onBoardChange("All")
           }}
         >
-          <SelectTrigger className="h-9 bg-background border-input text-xs font-medium rounded-lg">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="বিষয়" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">সকল বিষয়</SelectItem>
             {subjects.map((sub: any) => (
               <SelectItem key={sub.id} value={sub.id}>
@@ -217,10 +217,10 @@ export function RearrangeFilters({
             onBoardChange("All")
           }}
         >
-          <SelectTrigger className="h-9 bg-background border-input text-xs font-medium rounded-lg">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="অধ্যায়" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">সকল অধ্যায়</SelectItem>
             {chapters.map((ch: any) => (
               <SelectItem key={ch.id} value={ch.id}>
@@ -233,10 +233,10 @@ export function RearrangeFilters({
 
       <div className="min-w-[130px]">
         <Select value={board} disabled={subjectId === "All"} onValueChange={onBoardChange}>
-          <SelectTrigger className="h-9 bg-background border-input text-xs font-medium rounded-lg">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="বোর্ড / সাল" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">সকল বোর্ড/সাল</SelectItem>
             {boardYears.map((by: any) => {
               const val = typeof by === "string" ? by : by.value || `${by.source}-${by.year}`
@@ -253,10 +253,10 @@ export function RearrangeFilters({
 
       <div className="min-w-[130px]">
         <Select value={difficulty} onValueChange={onDifficultyChange}>
-          <SelectTrigger className="h-9 bg-background border-input text-xs font-medium rounded-lg">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="কঠিন্য" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">সকল কঠিন্য</SelectItem>
             {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
               <SelectItem key={opt.value} value={opt.value}>
@@ -269,10 +269,10 @@ export function RearrangeFilters({
 
       <div className="min-w-[130px]">
         <Select value={sort} onValueChange={onSortChange}>
-          <SelectTrigger className="h-9 bg-background border-input text-xs font-medium rounded-lg">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সাজান" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="createdAt_desc">নতুন থেকে পুরাতন</SelectItem>
             <SelectItem value="createdAt_asc">পুরাতন থেকে নতুন</SelectItem>
             <SelectItem value="popularity_desc">জনপ্রিয়তা অনুসারে</SelectItem>

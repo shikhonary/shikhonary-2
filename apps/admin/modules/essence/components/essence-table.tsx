@@ -1,4 +1,5 @@
 "use client"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -73,7 +74,10 @@ interface EssenceTableProps {
   isLoading: boolean
   isError: boolean
   onDelete: (id: string, titleSnippet: string) => void
+  buildEditHref?: (id: string) => string
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   onResolveReport?: (item: EssenceItem) => void
   onAssignReport?: (item: EssenceItem) => void
   currentPage: number
@@ -86,10 +90,13 @@ interface EssenceTableProps {
 
 export function EssenceTable({
   items,
+  buildEditHref,
   isLoading,
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   onResolveReport,
   onAssignReport,
   currentPage,
@@ -122,43 +129,19 @@ export function EssenceTable({
 
   return (
     <div className="w-full space-y-4 sm:space-y-6">
-      {/* Selection Control Bar */}
-      {items.length > 0 && (
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-3 sm:p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              id="select-all-essence"
-              checked={allSelected}
-              onChange={(e) => handleSelectAll(e.target.checked)}
-              className="h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500/20 cursor-pointer"
-            />
-            <label
-              htmlFor="select-all-essence"
-              className="text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none font-body"
-            >
-              সব নির্বাচন করুন ({toBengaliDigits(items.length)}টি সারমর্ম)
-            </label>
-
-            {selectedIds.length > 0 && (
-              <div className="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-white/[0.08]">
-                <span className="text-xs font-semibold text-indigo-600 dark:text-primary font-body">
-                  {toBengaliDigits(selectedIds.length)}টি নির্বাচিত
-                </span>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => onBulkDelete(selectedIds)}
-                  className="h-8 px-3 rounded-xl text-xs font-bold gap-1.5 cursor-pointer shadow-xs"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>নির্বাচিতগুলো মুছুন</span>
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
+      {!isLoading && !isError && items.length > 0 && (
+        <QuestionBulkToolbar
+          totalCount={items.length}
+          selectedIds={selectedIds}
+          allSelected={allSelected}
+          onSelectAll={handleSelectAll}
+          onBulkDelete={(ids) => {
+            onBulkDelete(ids)
+            setSelectedIds([])
+          }}
+          onBulkToggleActive={onBulkToggleActive ? async (ids, isActive) => { await onBulkToggleActive(ids, isActive); setSelectedIds([]); } : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+        />
       )}
 
       {/* Loading Skeleton State */}
@@ -324,13 +307,11 @@ export function EssenceTable({
 
                       {/* Essence Poem / Passage Text Content */}
                       <Link
-                        href={`/essences/${item.id}/edit`}
+                        href={buildEditHref ? buildEditHref(item.id) : `/essences/${item.id}/edit`}
                         prefetch={true}
-                        className="block rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-4 text-slate-900 dark:text-foreground hover:border-indigo-300 dark:hover:border-indigo-500/40 transition-colors"
+                        className="block font-headline text-base sm:text-lg font-bold text-slate-900 dark:text-foreground leading-snug whitespace-pre-wrap group-hover:text-indigo-600 transition-colors"
                       >
-                        <div className="font-body text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
-                          <RenderMath text={item.title} isMath={true} />
-                        </div>
+                        <RenderMath text={item.title} isMath={true} />
                       </Link>
 
                       {/* Shared Footer */}
@@ -344,7 +325,7 @@ export function EssenceTable({
 
                   {/* Actions Column */}
                   <QuestionCardActions
-                    editHref={`/essences/${item.id}/edit`}
+                    editHref={buildEditHref ? buildEditHref(item.id) : `/essences/${item.id}/edit`}
                     onDelete={() => onDelete(item.id, snippet)}
                     editTitle="সারমর্ম সম্পাদনা করুন"
                     deleteTitle="সারমর্ম মুছুন"

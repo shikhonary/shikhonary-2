@@ -1,24 +1,20 @@
-"use client"
+﻿"use client"
 
-import { useState, useEffect } from "react"
-import { useRouter, useParams } from "next/navigation"
+import { useMemo, useState } from "react"
 import Link from "next/link"
-import { useForm, Controller } from "react-hook-form"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
+import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
+import { ArrowLeft, Save, PenTool, AlertCircle } from "lucide-react"
 import { toast } from "@workspace/ui/components/sonner"
-import {
-  useShortCompositionById,
-  useUpdateShortComposition,
-  useSubjectsForSelection,
-  useAcademicClassesForSelection,
-} from "../services/use-short-composition"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
+import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { PenTool, ArrowLeft, Loader2 } from "lucide-react"
+import { Label } from "@workspace/ui/components/label"
+import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import {
   Select,
   SelectContent,
@@ -26,47 +22,93 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
+import { PageHeader } from "@/components/shared/page-header"
+import {
+  useShortCompositionById,
+  useUpdateShortComposition,
+  useAcademicClassesForSelection,
+  useSubjectsForSelection,
+} from "../services/use-short-composition"
 
-const editShortCompositionFormSchema = z.object({
-  classId: z.string().min(1, "Please select an academic class"),
-  subjectId: z.string().min(1, "Please select a subject"),
-  title: z.string().min(1, "Short Composition topic / title prompt is required"),
+const editShortCompositionSchema = z.object({
+  classId: z.string().min(1, "শ্রেণি নির্বাচন করুন"),
+  subjectId: z.string().min(1, "বিষয় নির্বাচন করুন"),
+  title: z.string().min(1, "Short Composition বিষয় / শিরোনাম আবশ্যক"),
   wordLimit: z
     .string()
     .optional()
     .refine((val) => !val || (!isNaN(Number(val)) && Number(val) > 0), {
-      message: "Word limit must be a positive integer",
+      message: "শব্দ সীমা অবশ্যই একটি ধনাত্মক পূর্ণসংখ্যা হতে হবে",
     }),
   referenceText: z.string().optional(),
-  difficulty: z.nativeEnum(QUESTION_DIFFICULTY),
+  difficulty: z.enum([
+    QUESTION_DIFFICULTY.EASY,
+    QUESTION_DIFFICULTY.MEDIUM,
+    QUESTION_DIFFICULTY.HARD,
+  ]),
   popularityCount: z.string().refine((val) => !isNaN(Number(val)), {
-    message: "Popularity count must be a number",
+    message: "জনপ্রিয়তা সংখ্যা হতে হবে",
   }),
 })
 
-type EditShortCompositionFormData = z.infer<typeof editShortCompositionFormSchema>
+type EditShortCompositionFormData = z.infer<typeof editShortCompositionSchema>
+
+const difficultyLabels: Record<string, string> = {
+  EASY: "সহজ (Easy)",
+  MEDIUM: "মাঝারি (Medium)",
+  HARD: "কঠিন (Hard)",
+}
 
 export function EditShortCompositionView({ id: propId }: { id?: string } = {}) {
   const router = useRouter()
-  const params = useParams()
-  const shortCompositionId = propId || (typeof params?.id === "string" ? params.id : "")
+  const routeParams = useParams()
+  const shortCompositionId = propId || (typeof routeParams?.id === "string" ? routeParams.id : "")
+  const searchParams = useSearchParams()
+  const qs = searchParams.toString()
+  const listHref = qs ? `/short-composition?${qs}` : "/short-composition"
 
-  const { data: itemData, isLoading: isItemLoading, isError } = useShortCompositionById(shortCompositionId)
-  const updateMutation = useUpdateShortComposition()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const { data: rawItem, isLoading: isItemLoading, isError: isItemError } =
+    useShortCompositionById(shortCompositionId)
+  const item = rawItem as any
+  const updateMutation = useUpdateShortComposition()
 
-  const { data: academicClasses = [] } = useAcademicClassesForSelection()
+  const initialClassId =
+    (item as any)?.subject?.classSubjects?.[0]?.classId ||
+    (item as any)?.subject?.academicClassId ||
+    ""
+
+  const formValues = useMemo<EditShortCompositionFormData | undefined>(() => {
+    if (!item) return undefined
+
+    const itemAny = item as any
+    const rawDifficulty = item.difficulty as string
+    const validDifficulty =
+      rawDifficulty === QUESTION_DIFFICULTY.EASY ||
+      rawDifficulty === QUESTION_DIFFICULTY.MEDIUM ||
+      rawDifficulty === QUESTION_DIFFICULTY.HARD
+        ? rawDifficulty
+        : QUESTION_DIFFICULTY.MEDIUM
+
+    return {
+      classId: initialClassId,
+      subjectId: item.subjectId || "",
+      title: item.title || "",
+      wordLimit: itemAny.wordLimit ? String(itemAny.wordLimit) : "",
+      referenceText: Array.isArray(item.reference) ? item.reference.join(", ") : "",
+      difficulty: validDifficulty,
+      popularityCount: String(item.popularityCount ?? 0),
+    }
+  }, [item, initialClassId])
 
   const {
     register,
     handleSubmit,
-    control,
     watch,
-    reset,
+    setValue,
     formState: { errors, isSubmitting: isFormSubmitting },
   } = useForm<EditShortCompositionFormData>({
-    resolver: zodResolver(editShortCompositionFormSchema),
+    resolver: zodResolver(editShortCompositionSchema),
     defaultValues: {
       classId: "",
       subjectId: "",
@@ -76,28 +118,39 @@ export function EditShortCompositionView({ id: propId }: { id?: string } = {}) {
       difficulty: QUESTION_DIFFICULTY.MEDIUM,
       popularityCount: "0",
     },
+    values: formValues,
+    resetOptions: { keepDirtyValues: true },
   })
 
-  // Load existing data
-  useEffect(() => {
-    if (itemData) {
-      const item = itemData as any
-      reset({
-        classId: item.subject?.classSubjects?.[0]?.classId || "",
-        subjectId: item.subjectId || "",
-        title: item.title || "",
-        wordLimit: item.wordLimit ? String(item.wordLimit) : "",
-        referenceText: Array.isArray(item.reference) ? item.reference.join(", ") : "",
-        difficulty: item.difficulty || QUESTION_DIFFICULTY.MEDIUM,
-        popularityCount: String(item.popularityCount ?? 0),
-      })
-    }
-  }, [itemData, reset])
-
   const selectedClassId = watch("classId")
-  const { data: subjects = [] } = useSubjectsForSelection(
-    selectedClassId ? { academicClassId: selectedClassId } : undefined
+  const selectedSubjectId = watch("subjectId")
+  const selectedDifficulty = watch("difficulty")
+
+  const activeClassId = selectedClassId || formValues?.classId || ""
+  const activeSubjectId = selectedSubjectId || formValues?.subjectId || ""
+
+  const { data: classesData } = useAcademicClassesForSelection()
+  const { data: subjectsData } = useSubjectsForSelection(
+    activeClassId ? { academicClassId: activeClassId } : undefined
   )
+
+  const combinedClasses = useMemo(() => {
+    const list = Array.isArray(classesData) ? [...classesData] : []
+    const itemCls = (item as any)?.subject?.academicClass
+    if (activeClassId && itemCls && !list.some((c: any) => c.id === activeClassId)) {
+      list.unshift(itemCls)
+    }
+    return list
+  }, [classesData, activeClassId, item])
+
+  const combinedSubjects = useMemo(() => {
+    const list = Array.isArray(subjectsData) ? [...subjectsData] : []
+    const itemSub = item?.subject
+    if (activeSubjectId && itemSub && !list.some((s: any) => s.id === activeSubjectId)) {
+      list.unshift(itemSub as any)
+    }
+    return list
+  }, [subjectsData, activeSubjectId, item])
 
   const isSubmitting = updateMutation.isPending || isFormSubmitting
 
@@ -112,9 +165,8 @@ export function EditShortCompositionView({ id: propId }: { id?: string } = {}) {
             .filter((r) => r.length > 0)
         : []
 
-      const parsedWordLimit = data.wordLimit && data.wordLimit.trim() !== ""
-        ? parseInt(data.wordLimit, 10)
-        : null
+      const parsedWordLimit =
+        data.wordLimit && data.wordLimit.trim() !== "" ? parseInt(data.wordLimit, 10) : null
 
       await updateMutation.mutateAsync({
         id: shortCompositionId,
@@ -126,294 +178,198 @@ export function EditShortCompositionView({ id: propId }: { id?: string } = {}) {
         reference: referenceArray,
       })
 
-      toast.success("Short Composition updated successfully.")
-      setTimeout(() => {
-        router.push("/short-composition")
-      }, 500)
+      toast.success("Short Composition সফলভাবে আপডেট করা হয়েছে।")
+      router.push(listHref)
     } catch (err: any) {
-      setErrorMessage(err.message || "Failed to update Short Composition")
-      toast.error(err.message || "Failed to update Short Composition")
+      const msg = err?.message || "Short Composition আপডেট করতে সমস্যা হয়েছে।"
+      setErrorMessage(msg)
+      toast.error(msg)
     }
   }
 
   if (isItemLoading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-6 pb-12">
-        <div className="h-8 w-48 animate-pulse rounded-lg bg-surface-container-high" />
-        <div className="h-96 w-full animate-pulse rounded-2xl bg-surface-container-low" />
+      <div className="space-y-6">
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-44 w-full rounded-xl" />
+        <Skeleton className="h-44 w-full rounded-xl" />
       </div>
     )
   }
 
-  if (isError || !itemData) {
+  if (isItemError || !item) {
     return (
-      <div className="mx-auto max-w-4xl py-12 text-center">
-        <div className="rounded-2xl border border-dashed border-error/40 bg-error/5 p-12">
-          <h2 className="font-headline-md text-xl font-bold text-error">
-            Short Composition Not Found
-          </h2>
-          <p className="mt-1 font-body-md text-sm text-outline">
-            The short composition question you are trying to edit does not exist or has been removed.
-          </p>
-          <div className="mt-6">
-            <Button asChild className="rounded-xl font-bold bg-primary text-white">
-              <Link href="/short-composition">Back to Short Compositions</Link>
-            </Button>
-          </div>
-        </div>
+      <div className="bg-destructive/5 border border-destructive/20 rounded-2xl p-10 text-center space-y-4">
+        <AlertCircle className="size-10 text-destructive mx-auto" />
+        <h3 className="text-lg font-bold text-destructive">প্রশ্নটি খুঁজে পাওয়া যায়নি</h3>
+        <Button asChild variant="outline">
+          <Link href={listHref}>তালিকায় ফিরে যান</Link>
+        </Button>
       </div>
     )
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-12">
-      {/* Top Breadcrumb / Action Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <Link
-            href="/short-composition"
-            className="inline-flex items-center gap-1.5 font-label-md text-xs font-semibold text-outline hover:text-primary transition-colors cursor-pointer mb-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Short Compositions</span>
+    <div className="space-y-6">
+      <PageHeader
+        title="Short Composition সম্পাদনা"
+        description="বিষয়বস্তু, শব্দ সীমা এবং মেটাডেটা আপডেট করুন।"
+        icon={PenTool}
+        breadcrumbs={[
+          { label: "Short Composition", href: listHref },
+          { label: "সম্পাদনা" },
+        ]}
+      >
+        <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-lg">
+          <Link href={listHref}>
+            <ArrowLeft className="size-4" />
+            <span>ফিরে যান</span>
           </Link>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <PenTool className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="font-headline-md text-xl sm:text-2xl font-extrabold text-on-surface">
-                Edit Short Composition
-              </h1>
-              <p className="font-body-md text-xs text-on-surface-variant">
-                Modify topic, word limit, examination references, and metadata.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+        </Button>
+      </PageHeader>
 
       {errorMessage && (
-        <div className="rounded-xl border border-error/30 bg-error/10 p-4 text-sm font-semibold text-error">
-          {errorMessage}
+        <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-medium">
+          <AlertCircle className="size-5 shrink-0" />
+          <span>{errorMessage}</span>
         </div>
       )}
 
-      {/* Main Form Card */}
-      <Card className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-sm">
-        <CardHeader className="border-b border-outline-variant/30 pb-4">
-          <CardTitle className="font-headline-sm text-base font-bold text-on-surface">
-            Short Composition Details
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Academic Class & Subject Cascading Selectors */}
-            <div className="space-y-4">
-              <h3 className="font-headline-sm text-sm font-bold uppercase tracking-wider text-outline">
-                Academic Association
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Academic Class */}
-                <div className="space-y-2">
-                  <Label htmlFor="classId" className="text-sm font-bold text-on-surface">
-                    Academic Class <span className="text-red-500">*</span>
-                  </Label>
-                  <Controller
-                    name="classId"
-                    control={control}
-                    render={({ field }) => (
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:ring-2 focus:ring-primary/10 h-auto">
-                          <SelectValue placeholder="Select Class" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md rounded-lg max-h-64">
-                          {academicClasses.map((c) => (
-                            <SelectItem key={c.id} value={c.id} className="text-neutral-900">
-                              {c.nameEn} {c.nameBn ? `(${c.nameBn})` : ""}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                  {errors.classId && (
-                    <p className="text-xs font-semibold text-red-500">{errors.classId.message}</p>
-                  )}
-                </div>
-
-                {/* Academic Subject */}
-                <div className="space-y-2">
-                  <Label htmlFor="subjectId" className="text-sm font-bold text-on-surface">
-                    Academic Subject <span className="text-red-500">*</span>
-                  </Label>
-                  <Controller
-                    name="subjectId"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        disabled={!selectedClassId}
-                      >
-                        <SelectTrigger className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:ring-2 focus:ring-primary/10 h-auto disabled:opacity-50">
-                          <SelectValue placeholder={selectedClassId ? "Select Subject" : "Choose class first"} />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md rounded-lg max-h-64">
-                          {subjects.map((s) => (
-                            <SelectItem key={s.id} value={s.id} className="text-neutral-900">
-                              {s.nameEn} {s.nameBn ? `(${s.nameBn})` : ""}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                  {errors.subjectId && (
-                    <p className="text-xs font-semibold text-red-500">{errors.subjectId.message}</p>
-                  )}
-                </div>
-              </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <Card className="border-border shadow-xs">
+          <CardHeader className="border-b border-border/60 pb-4">
+            <CardTitle className="text-base font-bold">শ্রেণি ও বিষয়</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>
+                শ্রেণি <span className="text-destructive">*</span>
+              </Label>
+              <Select
+                key={`cls-${activeClassId || "empty"}-${combinedClasses.length}`}
+                value={activeClassId}
+                onValueChange={(val) => {
+                  setValue("classId", val, { shouldValidate: true, shouldDirty: true })
+                  setValue("subjectId", "", { shouldDirty: true })
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="শ্রেণি নির্বাচন করুন" />
+                </SelectTrigger>
+                <SelectContent>
+                  {combinedClasses.map((cls: any) => (
+                    <SelectItem key={cls.id} value={cls.id}>
+                      {cls.nameBn || cls.nameEn}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.classId && <p className="text-xs text-destructive">{errors.classId.message}</p>}
             </div>
 
-            {/* Composition Topic / Title Statement */}
             <div className="space-y-2">
-              <Label htmlFor="title" className="text-sm font-bold text-on-surface">
-                Composition Topic / Prompt <span className="text-red-500">*</span>
+              <Label>
+                বিষয় <span className="text-destructive">*</span>
               </Label>
-              <Textarea
-                id="title"
-                rows={5}
-                placeholder={`e.g. Write a short composition on "Discipline" or "A Journey by Boat".`}
-                {...register("title")}
-                className="w-full rounded-xl border border-outline-variant bg-white p-3 font-body-md text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10"
-              />
-              {errors.title && (
-                <p className="text-xs font-semibold text-red-500">{errors.title.message}</p>
+              <Select
+                key={`sub-${activeSubjectId || "empty"}-${combinedSubjects.length}`}
+                value={activeSubjectId}
+                disabled={!activeClassId}
+                onValueChange={(val) =>
+                  setValue("subjectId", val, { shouldValidate: true, shouldDirty: true })
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="বিষয় নির্বাচন করুন" />
+                </SelectTrigger>
+                <SelectContent>
+                  {combinedSubjects.map((sub: any) => (
+                    <SelectItem key={sub.id} value={sub.id}>
+                      {sub.nameBn || sub.nameEn}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.subjectId && <p className="text-xs text-destructive">{errors.subjectId.message}</p>}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border shadow-xs">
+          <CardHeader className="border-b border-border/60 pb-4">
+            <CardTitle className="text-base font-bold">বিষয়বস্তু ও শব্দ সীমা</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="title">
+                বিষয় / প্রশ্ন <span className="text-destructive">*</span>
+              </Label>
+              <Textarea id="title" rows={4} {...register("title")} />
+              {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
+            </div>
+
+            <div className="space-y-2 max-w-xs">
+              <Label htmlFor="wordLimit">শব্দ সীমা (Word Limit - ঐচ্ছিক)</Label>
+              <Input id="wordLimit" type="number" {...register("wordLimit")} />
+              {errors.wordLimit && (
+                <p className="text-xs text-destructive">{errors.wordLimit.message}</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border shadow-xs">
+          <CardHeader className="border-b border-border/60 pb-4">
+            <CardTitle className="text-base font-bold">মেটাডেটা ও রেফারেন্স</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label>কঠিন্য</Label>
+              <Select
+                key={`diff-${selectedDifficulty || formValues?.difficulty || "MEDIUM"}`}
+                value={selectedDifficulty || formValues?.difficulty || QUESTION_DIFFICULTY.MEDIUM}
+                onValueChange={(val) =>
+                  setValue("difficulty", val as any, { shouldDirty: true })
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="কঠিন্য নির্বাচন করুন" />
+                </SelectTrigger>
+                <SelectContent>
+                  {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {difficultyLabels[opt.value] || opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="popularityCount">জনপ্রিয়তা</Label>
+              <Input id="popularityCount" type="number" {...register("popularityCount")} />
+              {errors.popularityCount && (
+                <p className="text-xs text-destructive">{errors.popularityCount.message}</p>
               )}
             </div>
 
-            {/* Word Limit, Reference Tags & Metadata */}
-            <div className="space-y-4">
-              <h3 className="font-headline-sm text-sm font-bold uppercase tracking-wider text-outline">
-                Parameters & Classification
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {/* Word Limit (Optional) */}
-                <div className="space-y-2">
-                  <Label htmlFor="wordLimit" className="text-sm font-bold text-on-surface">
-                    Word Limit (Optional)
-                  </Label>
-                  <Input
-                    id="wordLimit"
-                    type="number"
-                    min="1"
-                    placeholder="e.g. 200 (in 200 words)"
-                    {...register("wordLimit")}
-                    className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10 h-auto"
-                  />
-                  {errors.wordLimit && (
-                    <p className="text-xs font-semibold text-red-500">{errors.wordLimit.message}</p>
-                  )}
-                  <p className="text-xs text-outline">
-                    Leave blank if no specific word limit.
-                  </p>
-                </div>
-
-                {/* Difficulty */}
-                <div className="space-y-2">
-                  <Label htmlFor="difficulty" className="text-sm font-bold text-on-surface">
-                    Difficulty Level
-                  </Label>
-                  <Controller
-                    name="difficulty"
-                    control={control}
-                    render={({ field }) => (
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:ring-2 focus:ring-primary/10 h-auto">
-                          <SelectValue placeholder="Difficulty" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white border border-outline-variant shadow-md rounded-lg">
-                          {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                  {errors.difficulty && (
-                    <p className="text-xs font-semibold text-red-500">{errors.difficulty.message}</p>
-                  )}
-                </div>
-
-                {/* Popularity Count */}
-                <div className="space-y-2">
-                  <Label htmlFor="popularityCount" className="text-sm font-bold text-on-surface">
-                    Initial Popularity / Views
-                  </Label>
-                  <Input
-                    id="popularityCount"
-                    type="number"
-                    min="0"
-                    {...register("popularityCount")}
-                    className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10 h-auto"
-                  />
-                  {errors.popularityCount && (
-                    <p className="text-xs font-semibold text-red-500">{errors.popularityCount.message}</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Reference Citations */}
-              <div className="space-y-2">
-                <Label htmlFor="referenceText" className="text-sm font-bold text-on-surface">
-                  Reference Tags / Exam Citations
-                </Label>
-                <Input
-                  id="referenceText"
-                  placeholder="e.g. Dhaka Board 2024, Rajshahi Board 2023, SSC 2022"
-                  {...register("referenceText")}
-                  className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10 h-auto"
-                />
-                <p className="text-xs text-outline">
-                  Separate multiple citations with commas.
-                </p>
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="referenceText">রেফারেন্স (কমা দিয়ে আলাদা করুন)</Label>
+              <Input id="referenceText" {...register("referenceText")} />
             </div>
+          </CardContent>
+        </Card>
 
-            {/* Submit Buttons */}
-            <div className="flex items-center justify-end gap-3 border-t border-outline-variant/30 pt-6">
-              <Button
-                type="button"
-                variant="outline"
-                asChild
-                className="rounded-xl border-outline-variant font-bold text-on-surface hover:bg-surface-container-high px-5 h-11 cursor-pointer"
-              >
-                <Link href="/short-composition">Cancel</Link>
-              </Button>
-
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="rounded-xl bg-primary hover:bg-primary/90 text-white font-bold px-6 h-11 gap-2 shadow-sm cursor-pointer"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Saving...</span>
-                  </>
-                ) : (
-                  <span>Save Changes</span>
-                )}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+        <div className="flex items-center justify-end gap-3 pt-2">
+          <Button asChild type="button" variant="outline" className="rounded-lg">
+            <Link href={listHref}>বাতিল করুন</Link>
+          </Button>
+          <Button type="submit" disabled={isSubmitting} className="gap-2 rounded-lg font-semibold">
+            <Save className="size-4" />
+            <span>{isSubmitting ? "আপডেট হচ্ছে..." : "আপডেট করুন"}</span>
+          </Button>
+        </div>
+      </form>
     </div>
   )
 }

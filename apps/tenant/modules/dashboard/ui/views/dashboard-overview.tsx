@@ -10,7 +10,10 @@ import { AcademicQuickLaunch } from "../components/academic-quick-launch";
 import { ClassDistributionChart } from "../components/class-distribution-chart";
 import { CreditPlanCard } from "../components/credit-plan-card";
 import { RecentActivityTimeline } from "../components/recent-activity-timeline";
-import { Skeleton } from "@workspace/ui/components/skeleton";
+import {
+  KpiStatsSkeleton,
+  DataTableSkeleton,
+} from "@/components/skeletons/benchmark-skeletons";
 
 export function DashboardOverview() {
   const { data, isLoading } = useQuery(
@@ -19,28 +22,47 @@ export function DashboardOverview() {
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-3.5 md:space-y-6">
+      <div className="w-full space-y-3.5 md:space-y-6 animate-pulse select-none">
         {/* Hero skeleton */}
-        <Skeleton className="h-24 md:h-32 w-full rounded-xl md:rounded-3xl" />
-
-        {/* Stat cards skeleton */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-4">
-          <Skeleton className="h-20 md:h-24 rounded-xl md:rounded-2xl" />
-          <Skeleton className="h-20 md:h-24 rounded-xl md:rounded-2xl" />
-          <Skeleton className="h-20 md:h-24 rounded-xl md:rounded-2xl" />
-          <Skeleton className="h-20 md:h-24 rounded-xl md:rounded-2xl" />
+        <div className="rounded-xl md:rounded-3xl bg-card border border-slate-200/80 dark:border-white/[0.06] p-4 sm:p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div className="space-y-2.5 flex-1">
+            <div className="h-5 w-28 rounded-full bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20" />
+            <div className="h-6 md:h-8 w-56 md:w-72 rounded-lg bg-slate-200/80 dark:bg-white/10" />
+            <div className="h-3.5 w-64 md:w-96 max-w-full rounded bg-slate-100 dark:bg-white/[0.06]" />
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="h-9 md:h-11 w-28 md:w-36 rounded-xl md:rounded-2xl bg-slate-100 dark:bg-white/[0.06]" />
+            <div className="h-9 md:h-11 w-32 md:w-44 rounded-xl md:rounded-2xl bg-indigo-200/60 dark:bg-primary/20" />
+          </div>
         </div>
+
+        {/* Stat cards skeleton (Benchmark Mobile 2x2 + Desktop 4-col) */}
+        <KpiStatsSkeleton count={4} />
 
         {/* Content grid skeleton */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 md:gap-6">
           <div className="lg:col-span-2 space-y-3.5 md:space-y-5">
-            <Skeleton className="h-64 md:h-72 rounded-xl md:rounded-3xl" />
-            <Skeleton className="h-40 md:h-44 rounded-xl md:rounded-3xl" />
+            <DataTableSkeleton rows={4} />
+            <div className="rounded-xl md:rounded-3xl bg-card border border-slate-200/80 dark:border-white/[0.06] p-4 md:p-6 space-y-3 shadow-xs">
+              <div className="h-5 w-40 bg-slate-200/80 dark:bg-white/10 rounded" />
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="h-20 rounded-xl bg-slate-100/80 dark:bg-white/[0.04]" />
+                ))}
+              </div>
+            </div>
           </div>
           <div className="space-y-3.5 md:space-y-5">
-            <Skeleton className="h-40 md:h-44 rounded-xl md:rounded-3xl" />
-            <Skeleton className="h-40 md:h-44 rounded-xl md:rounded-3xl" />
-            <Skeleton className="h-44 md:h-48 rounded-xl md:rounded-3xl" />
+            <div className="rounded-xl md:rounded-3xl bg-card border border-slate-200/80 dark:border-white/[0.06] p-4 md:p-6 space-y-3 shadow-xs">
+              <div className="h-5 w-36 bg-slate-200/80 dark:bg-white/10 rounded" />
+              <div className="h-32 rounded-xl bg-slate-100/80 dark:bg-white/[0.04]" />
+            </div>
+            <div className="rounded-xl md:rounded-3xl bg-card border border-slate-200/80 dark:border-white/[0.06] p-4 md:p-6 space-y-3 shadow-xs">
+              <div className="h-5 w-32 bg-slate-200/80 dark:bg-white/10 rounded" />
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-12 rounded-xl bg-slate-100/80 dark:bg-white/[0.04]" />
+              ))}
+            </div>
           </div>
         </div>
       </div>

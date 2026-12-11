@@ -1,4 +1,5 @@
-"use client"
+﻿"use client"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
 
 import { useState } from "react"
 import { useSearchParams } from "next/navigation"
@@ -37,6 +38,8 @@ interface PoemTableProps {
   isError: boolean
   onDelete: (id: string, titleSnippet: string) => void
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   currentPage: number
   itemsPerPage: number
   totalItems: number
@@ -50,6 +53,8 @@ export function PoemTable({
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   currentPage,
   itemsPerPage,
   totalItems,
@@ -134,42 +139,18 @@ export function PoemTable({
 
   return (
     <div className="space-y-4">
-      {/* Selection & Bulk Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card px-4 py-2.5 rounded-xl border border-border shadow-xs">
-        <div className="flex items-center gap-3">
-          <Checkbox
-            id="select-all-poem"
-            checked={isAllSelected}
-            onCheckedChange={(checked) => handleSelectAll(checked === true)}
-          />
-          <label
-            htmlFor="select-all-poem"
-            className="text-xs font-semibold text-foreground cursor-pointer select-none"
-          >
-            সবগুলো নির্বাচন করুন ({items.length})
-          </label>
-          {selectedIds.length > 0 && (
-            <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
-              {selectedIds.length} টি নির্বাচিত
-            </span>
-          )}
-        </div>
-
-        {selectedIds.length > 0 && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => {
-              onBulkDelete(selectedIds)
-              setSelectedIds([])
-            }}
-            className="h-8 gap-1.5 text-xs font-bold rounded-lg cursor-pointer"
-          >
-            <Trash2 className="size-3.5" />
-            নির্বাচিতগুলো মুছুন ({selectedIds.length})
-          </Button>
-        )}
-      </div>
+      <QuestionBulkToolbar
+        totalCount={items.length}
+        selectedIds={selectedIds}
+        allSelected={isAllSelected}
+        onSelectAll={handleSelectAll}
+        onBulkDelete={(ids) => {
+          onBulkDelete(ids)
+          setSelectedIds([])
+        }}
+          onBulkToggleActive={onBulkToggleActive ? async (ids, isActive) => { await onBulkToggleActive(ids, isActive); setSelectedIds([]); } : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+      />
 
       {/* Cards List */}
       <div className="space-y-4">
@@ -199,42 +180,24 @@ export function PoemTable({
                     <div className="flex flex-wrap items-center justify-between gap-3 pl-7 md:pl-0">
                       <QuestionCardHeader
                         globalIndex={globalIndex}
+                        academicClassName={(item as any).subject?.classSubjects?.[0]?.academicClass?.nameBn || (item as any).subject?.classSubjects?.[0]?.academicClass?.nameEn || ""}
                         subjectName={item.subject?.nameBn || item.subject?.nameEn}
-                      >
-                        <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 rounded-lg text-[11px] font-bold border border-blue-200/60 dark:border-blue-800/40">
-                          👁️ {item.popularityCount} Views
-                        </span>
-                        <span
-                          className={cn(
-                            "px-2 py-0.5 rounded-lg text-[11px] font-bold border uppercase",
-                            item.difficulty === "EASY" &&
-                              "bg-emerald-50 text-emerald-700 border-emerald-200",
-                            item.difficulty === "MEDIUM" &&
-                              "bg-amber-50 text-amber-700 border-amber-200",
-                            item.difficulty === "HARD" && "bg-red-50 text-red-700 border-red-200"
-                          )}
-                        >
-                          {item.difficulty}
-                        </span>
-                      </QuestionCardHeader>
+                       />
                     </div>
 
                     {/* Poem Content */}
-                    <Link
-                      href={buildEditHref(item.id)}
-                      className="block rounded-xl border border-border bg-muted/30 p-4 text-sm text-foreground leading-relaxed hover:border-primary/40 transition-colors pl-7 md:pl-4"
-                    >
-                      <div
-                        className={cn(
-                          "whitespace-pre-wrap font-medium",
-                          /[\u0980-\u09FF]/.test(item.title)
-                            ? "font-solaiman text-base leading-loose"
-                            : "leading-relaxed"
-                        )}
+                    {item.title && (
+                      <Link
+                        href={buildEditHref(item.id)}
+                        prefetch={true}
+                        className="block font-headline text-lg sm:text-xl font-bold text-slate-900 dark:text-foreground leading-snug group-hover:text-indigo-600 transition-colors whitespace-pre-wrap pl-7 md:pl-0"
                       >
-                        <RenderMath text={item.title?.replace(/\\n/g, "\n")} isMath={true} />
-                      </div>
-                    </Link>
+                        <RenderMath
+                          text={item.title.replace(/\\n/g, "\n")}
+                          isMath={/[\$\\]/.test(item.title)}
+                        />
+                      </Link>
+                    )}
 
                     {/* Footer Meta */}
                     <div className="pl-7 md:pl-0">

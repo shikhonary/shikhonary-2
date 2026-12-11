@@ -1,513 +1,43 @@
 {
-  "subjectId": "cmxahlr8y0000egtoc1l7smr0",
+  "subjectId": "cmxhfh3an0000rktoakllcu1o",
   "className": "Nine",
-  "chapterTitle": "জীবনীশক্তি",
+  "chapterTitle": "পোশাকের যত্ন ও পারিপাট্য",
   "questions": [
     {
-      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{সূর্যালোক}} Q + 6H_2O + 6O_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + R$",
-      "questionA": "জীবনীশক্তি কী?",
-      "questionB": "মুথা ঘাসকে '$C_4$' উদ্ভিদ বলা হয় কেন?",
-      "questionC": "(ii) নং প্রক্রিয়ায় 'R' উৎপাদনের হিসাব ছক আকারে দেখাও।",
-      "questionD": "উদ্দীপকের (i) ও (ii) প্রক্রিয়া দুটি একে অপরের পরিপূরক— মূল্যায়ন করো।",
-      "reference": [
-        "ঢাকা বোর্ড ২০২৬"
-      ],
-      "difficulty": "HARD",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6H_2O + 6O_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + E$",
-      "questionA": "ফটোলাইসিস কী?",
-      "questionB": "$C_3$ উদ্ভিদ বলতে কী বোঝায়?",
-      "questionC": "(ii) নং বিক্রিয়ার প্রক্রিয়াটির E তৈরির প্রবাহচিত্র অঙ্কন করো।",
-      "questionD": "(i) নং বিক্রিয়ার প্রক্রিয়াটি জীবজগতের জন্য অত্যন্ত গুরুত্বপূর্ণ— বিশ্লেষণ করো।",
-      "reference": [
-        "ময়মনসিংহ বোর্ড ২০২৬"
-      ],
-      "difficulty": "HARD",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) $CO_2 + H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} \\overline{X} + O_2 + H_2O$\n(ii) $\\overline{X} + O_2 \\xrightarrow{\\text{এনজাইম}} CO_2 + H_2O + ATP$",
-      "questionA": "অবাত শ্বসন কাকে বলে?",
-      "questionB": "সালোকসংশ্লেষণে কার্বন ডাইঅক্সাইডের ভূমিকা কী? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের 'X' এর উৎপাদন প্রক্রিয়া ব্যাখ্যা করো।",
-      "questionD": "জীবের অস্তিত্ব রক্ষায় উদ্দীপকের উভয় প্রক্রিয়া একে অপরের উপর নির্ভরশীল— বিশ্লেষণ করো।",
-      "reference": [
-        "রাজশাহী বোর্ড ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) \"G\" $\\xrightarrow{\\text{এনজাইম}} C_2H_5OH + 2CO_2 + ATP$\n(ii) $CO_2 + H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} \"X\" + H_2O + O_2$\n(iii) \"X\" $+ O_2 \\longrightarrow CO_2 + H_2O + \\text{শক্তি}$",
-      "questionA": "ফটোলাইসিস কাকে বলে?",
-      "questionB": "নটে গাছে সালোকসংশ্লেষণের হার বেশি হয় কেন?",
-      "questionC": "উদ্দীপকের (i) নং প্রক্রিয়াটিতে 'G' এর অসম্পূর্ণ জারণ ঘটে— ব্যাখ্যা করো।",
-      "questionD": "(ii) ও (iii) নং প্রক্রিয়ার মধ্যে বৈসাদৃশ্য বিশ্লেষণ করো।",
-      "reference": [
-        "দিনাজপুর বোর্ড ২০২৬"
-      ],
-      "difficulty": "HARD",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
       "context": null,
-      "questionA": "প্রকরণ কাকে বলে?",
-      "questionB": "ক্রোমাটিডের মেরুমুখী চলন ব্যাখ্যা করো।",
-      "questionC": "C ধাপের বর্ণনা দাও।",
-      "questionD": "উদ্দীপকের প্রক্রিয়াদ্বয়ের শক্তি উৎপাদনের পরিমাণ একই হবে কি? তোমার মতামত দাও।",
+      "questionA": "উষ্ণ রং কী?",
+      "questionB": "শিফন পোশাকের জমিন কেমন প্রকৃতির— ব্যাখ্যা করো।",
+      "questionC": "১নং চিত্রের কাজটি কী নামে পরিচিত? ব্যাখ্যা করো।",
+      "questionD": "২নং চিত্রের কাজের যৌক্তিকতা বিশ্লেষণ করো।",
       "reference": [
-        "কুমিল্লা বোর্ড ২০২৬"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: গ্লুকোজ থেকে সবাত ও অবাত শ্বসনের ধাপসমূহ",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$[A] + 6O_2 \\xrightarrow{\\text{Enzyme}} 6CO_2 + 6H_2O + [B]$",
-      "questionA": "অবাত শ্বসন কাকে বলে?",
-      "questionB": "মাটিতে পানির পরিমাণ কমে গেলে সালোকসংশ্লেষণের উপর কী প্রভাব পড়বে? ব্যাখ্যা করো।",
-      "questionC": "'A' ভেঙে 'B' তৈরির কোন কোন ধাপ মিলে ৩০টি ATP উৎপন্ন হয়— ব্যাখ্যা করো।",
-      "questionD": "বিক্রিয়ার জৈব অণুগুলোর সঠিক অনুপাত পরিবেশের ভারসাম্য রক্ষায় গুরুত্বপূর্ণ ভূমিকা পালন করে— বিশ্লেষণ করো।",
-      "reference": [
-        "চট্টগ্রাম বোর্ড ২০২৬"
-      ],
-      "difficulty": "HARD",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "আবির তার কৃষি খামারের পুকুরে কলমি, পাশের জমিতে মুথা ঘাস এবং উঁচু ভিটি জমিতে লাউ চাষ করেন।",
-      "questionA": "সালোকসংশ্লেষণ কাকে বলে?",
-      "questionB": "অবাত শ্বসনে প্রতি অণু গ্লুকোজ থেকে কী পরিমাণ ATP উৎপন্ন হয়? ব্যাখ্যা করো।",
-      "questionC": "খামারের উৎপাদনের জন্য আলোর ভূমিকা ব্যাখ্যা করো।",
-      "questionD": "আবিরের চাষকৃত উদ্ভিদগুলোর মধ্যে কোনটির ফলন বেশি হবে— বিশ্লেষণ করো।",
-      "reference": [
-        "সিলেট বোর্ড ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) $C_6H_{12}O_6 + 6O_2 \\rightarrow 6CO_2 + 6H_2O + E$\n(ii) $6CO_2 + 12H_2O \\rightarrow A + 6H_2O + 6O_2$",
-      "questionA": "জৈব মুদ্রা কী?",
-      "questionB": "আখকে $C_4$ উদ্ভিদ বলা হয় কেন?",
-      "questionC": "উদ্দীপকে A উৎপাদনের প্রথম পর্যায় ব্যাখ্যা করো।",
-      "questionD": "জীবজগতের অস্তিত্ব রক্ষায় উদ্দীপকের (i) ও (ii) নং বিক্রিয়া দুটি গুরুত্বপূর্ণ ভূমিকা রাখে— বিশ্লেষণ করো।",
-      "reference": [
-        "যশোর বোর্ড ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{N}]{\\text{M}} C_6H_{12}O_6 + 6H_2O + 6O_2$\n(ii) $X + 6CO_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + Y$",
-      "questionA": "ফসফোরাইলেশন কী?",
-      "questionB": "ক্যালভিন চক্রকে $C_3$ গতিপথ বলা হয় কেন?",
-      "questionC": "(ii) নং প্রক্রিয়ায় ২ অণু X জারিত হয়ে উক্ত প্রক্রিয়ার দ্বিতীয় ও তৃতীয় ধাপে নিট কত অণু Y উৎপন্ন করবে, হিসাব করে দেখাও।",
-      "questionD": "'M' ও 'N' ব্যতীত আরো কিছু প্রভাবক (i) নং প্রক্রিয়ার গতি নিয়ন্ত্রণে গুরুত্বপূর্ণ ভূমিকা পালন করে— উক্তিটির তাৎপর্য বিশ্লেষণ করো।",
-      "reference": [
-        "বরিশাল বোর্ড ২০২৬"
-      ],
-      "difficulty": "HARD",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6H_2O + 6CO_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{বিভিন্ন এনজাইম}} 6CO_2 + 6H_2O + \\text{শক্তি}$",
-      "questionA": "রাফেজ কী?",
-      "questionB": "ডিফসফোরাইলেশন কী? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকে উল্লিখিত (ii) নং বিক্রিয়ার তৃতীয় ধাপটি বর্ণনা করো।",
-      "questionD": "জীবজগতের বেঁচে থাকার জন্য উভয় বিক্রিয়ার পারস্পরিক নির্ভরশীলতা বিশ্লেষণ করো।",
-      "reference": [
-        "রাজশাহী বোর্ড ২০২৫"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6H_2O + 6CO_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{বিভিন্ন এনজাইম}} 6CO_2 + 6H_2O + \\text{শক্তি}$",
-      "questionA": "খনিজ পুষ্টি কী?",
-      "questionB": "আলু কোন ধরনের শর্করা? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকে উল্লিখিত (ii) নং বিক্রিয়ার তৃতীয় ধাপটি বর্ণনা করো।",
-      "questionD": "জীবজগতের বেঁচে থাকার জন্য উভয় বিক্রিয়ার পারস্পরিক নির্ভরশীলতা বিশ্লেষণ করো।",
-      "reference": [
-        "চট্টগ্রাম বোর্ড ২০২৫"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "মৌল বিপাক শক্তি কী?",
-      "questionB": "প্রস্বেদনকে প্রয়োজনীয় অমঙ্গল বলা হয় কেন?",
-      "questionC": "চিত্র 'X' এ সংঘটিত প্রক্রিয়াটির সাইটোপ্লাজমিক ধাপের ব্যাখ্যা করো।",
-      "questionD": "জীবে 'X' ও 'Y' প্রক্রিয়া দুটি পরস্পর সম্পর্কযুক্ত— বিশ্লেষণ করো।",
-      "reference": [
-        "যশোর বোর্ড ২০২৫"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পাতায় O₂ গ্রহণ ও CO₂ ত্যাগ (চিত্র: X) এবং CO₂ গ্রহণ ও O₂ ত্যাগ (চিত্র: Y)",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "ফটোলাইসিস কাকে বলে?",
-      "questionB": "মুথা ঘাসকে $C_4$ উদ্ভিদ বলা হয় কেন?",
-      "questionC": "চিত্র 'Y' প্রক্রিয়ার যে ধাপগুলো মাইটোকন্ড্রিয়াতে সংঘটিত হয় তা ব্যাখ্যা করো।",
-      "questionD": "চিত্রের 'X' প্রক্রিয়া সঠিকভাবে সম্পন্ন না হলে জীবজগতের বিলুপ্তি ঘটবে— বিশ্লেষণ করো।",
-      "reference": [
+        "ঢাকা বোর্ড ২০২৫",
+        "কুমিল্লা বোর্ড ২০২৫",
+        "চট্টগ্রাম বোর্ড ২০২৫",
         "বরিশাল বোর্ড ২০২৫"
       ],
-      "difficulty": "HARD",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: সূর্যালোকের উপস্থিতিতে পাতায় CO₂ গ্রহণ ও O₂ ত্যাগ (চিত্র-X) এবং পাতায় O₂ গ্রহণ ও CO₂ ত্যাগ (চিত্র-Y)",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "হৃৎস্পন্দন কাকে বলে?",
-      "questionB": "সঠিক জীবনধারা হৃদযন্ত্রকে সুস্থ রাখে— ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের 'S' উচ্চ ও নিম্নশ্রেণির সকল জীবে সংঘটিত হয়— ব্যাখ্যা করো।",
-      "questionD": "উল্লিখিত 'P' প্রক্রিয়াটি বাধাগ্রস্ত হলে 'S' এর ক্ষেত্রে জীবজগতে কী কী প্রভাব পড়বে? বিশ্লেষণ করো।",
-      "reference": [
-        "ঢাকা বোর্ড ২০২৪"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: P প্রক্রিয়ায় রাসায়নিক শক্তি উৎপাদন এবং S প্রক্রিয়ায় গ্লুকোজ থেকে পাইরুভিক এসিড উৎপাদন",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) $6CO_2 + 12H_2O \\longrightarrow C_6H_{12}O_6 + 6H_2O + 6O_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\longrightarrow 6CO_2 + 6H_2O + \\text{শক্তি}$",
-      "questionA": "জীবনীশক্তি কী?",
-      "questionB": "সব আলোতে সালোকসংশ্লেষণ সমান হয় না— ব্যাখ্যা করো।",
-      "questionC": "(ii) নং বিক্রিয়ায় ১ অণু গ্লুকোজ ভেঙে কত অণু ATP উৎপন্ন হয়? হিসাবসহ দেখাও।",
-      "questionD": "উদ্দীপকের (i) ও (ii) প্রক্রিয়া দুটির তুলনামূলক পার্থক্য বিশ্লেষণ করো।",
-      "reference": [
-        "ময়মনসিংহ বোর্ড ২০২৪"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$C_6H_{12}O_6 + M \\xrightarrow{\\text{Enzyme}} 6CO_2 + 6H_2O + \\text{শক্তি}$",
-      "questionA": "ফসফোরাইলেশন কী?",
-      "questionB": "জীবের জিনগত বৈচিত্র্য সৃষ্টিতে মিয়োসিস গুরুত্বপূর্ণ কেন?",
-      "questionC": "উদ্দীপকে 'M'-এর অনুপস্থিতিতে প্রক্রিয়াটি কীভাবে সংঘটিত হয়? ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের প্রক্রিয়াটির গুরুত্ব বিশ্লেষণ করো।",
-      "reference": [
-        "দিনাজপুর বোর্ড ২০২৪"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "জীবনীশক্তি কী?",
-      "questionB": "মূলে শ্বসনক্রিয়ার হার বেশি কেন?",
-      "questionC": "উদ্দীপকে 'X' কীভাবে উৎপন্ন হয়? বর্ণনা করো।",
-      "questionD": "'Y'-এ সংঘটিত প্রক্রিয়াটি জীব জগতের জন্য গুরুত্বপূর্ণ— বিশ্লেষণ করো।",
-      "reference": [
-        "কুমিল্লা বোর্ড ২০২৪"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পাতায় আলোক ও অন্ধকার পর্যায়ে X উৎপাদন এবং মাইটোকন্ড্রিয়া (Y)",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + \\text{শক্তি}$\n(ii) $6CO_2 + 12H_2O + \\text{শক্তি} \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{A}} C_6H_{12}O_6 + 6H_2O + 6O_2$",
-      "questionA": "ফটোলাইসিস কী?",
-      "questionB": "নটে গাছকে কেন $C_4$ উদ্ভিদ বলা হয়? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকে উল্লিখিত (i) নং প্রক্রিয়ার ১ম ধাপটি ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকে উল্লিখিত (ii) নং প্রক্রিয়াটিতে A এর ভূমিকা বিশ্লেষণ করো।",
-      "reference": [
-        "সিলেট বোর্ড ২০২৪"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "অ্যাডিনোসিন কী?",
-      "questionB": "ATP একটি জৈবশক্তি— কেন?",
-      "questionC": "S নির্ভর P প্রক্রিয়াটির ধাপ বর্ণনা করো।",
-      "questionD": "উল্লিখিত Q প্রক্রিয়াটির গুরুত্ব বিশ্লেষণ করো।",
-      "reference": [
-        "যশোর বোর্ড ২০২৪"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: সূর্য (S) নির্ভর P প্রক্রিয়া এবং O₂ ও CO₂ বিনিময়কারী Q প্রক্রিয়া",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "খাদ্য উৎপাদনের দুটি পর্যায়ের মধ্যে P একটি যেখানে আলো অপরিহার্য। দ্বিতীয় পর্যায়টি Q যেখানে আলোর প্রত্যক্ষ প্রয়োজন পড়ে না।",
-      "questionA": "জৈবমুদ্রা কী?",
-      "questionB": "সবাত ও অবাত উভয় প্রকার শ্বসনের প্রথম পর্যায়— ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকে উল্লিখিত 'P' পর্যায় ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের 'Q' এর $CO_2$ বিজারণের দুটি গতিপথের মধ্যে সাদৃশ্য ও বৈসাদৃশ্য বিশ্লেষণ করো।",
-      "reference": [
-        "ময়মনসিংহ বোর্ড ২০২৩"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{A}} C_6H_{12}O_6 + 6H_2O + 6O_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + B$",
-      "questionA": "সালোকসংশ্লেষণ কাকে বলে?",
-      "questionB": "মধ্যবয়সী পাতায় সালোকসংশ্লেষণ বেশি ঘটে কেন?",
-      "questionC": "উদ্দীপকের (i) নং প্রক্রিয়ায় A এর ভূমিকা ব্যাখ্যা করো।",
-      "questionD": "(ii) নং প্রক্রিয়ায় B এর উৎপাদন ছকের মাধ্যমে দেখাও।",
-      "reference": [
-        "দিনাজপুর বোর্ড ২০২৩"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + E$",
-      "questionA": "জৈবমুদ্রা কী?",
-      "questionB": "ভুট্টাকে কেন $C_4$ উদ্ভিদ বলে?",
-      "questionC": "উদ্দীপকে E উৎপাদনের প্রবাহ চিত্রটি ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের প্রক্রিয়াটি পরোক্ষভাবে সৌরশক্তির উপর নির্ভরশীল— বিশ্লেষণ করো।",
-      "reference": [
-        "বরিশাল বোর্ড ২০২৩"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "কিউটিকল কাকে বলে?",
-      "questionB": "নিষ্ক্রিয় শোষণ থেকে সক্রিয় শোষণ আলাদা কেন?",
-      "questionC": "চিত্র 'F'-এ উৎপন্ন শক্তির প্রবাহ চিত্র লেখো।",
-      "questionD": "জীবজগতে চিত্র 'E' ও 'F' এর প্রক্রিয়া দুটি একে অপরের পরিপূরক- মূল্যায়ন করো।",
-      "reference": [
-        "ঢাকা বোর্ড ২০২২"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পাতায় CO₂ ও H₂O গ্রহণ (চিত্র: E) এবং পাতায় CO₂ ও O₂ বিনিময় (চিত্র: F)",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$C_6H_{12}O_6 \\xrightarrow{\\text{এনজাইম}} C_2H_5OH + CO_2 + ATP$",
-      "questionA": "$C_3$ উদ্ভিদ কী?",
-      "questionB": "ফটোলাইসিস বলতে কী বোঝায়?",
-      "questionC": "উদ্দীপকের প্রক্রিয়াটি ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের প্রক্রিয়াটি $O_2$ এর উপস্থিতিতে ঘটলে ATP উৎপাদনে কীরূপ পরিবর্তন হবে? বিশ্লেষণ করো।",
-      "reference": [
-        "চট্টগ্রাম বোর্ড ২০২২"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$P + H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{Q}} C_6H_{12}O_6 + H_2O + O_2$",
-      "questionA": "সালোকসংশ্লেষণ কী?",
-      "questionB": "ATP কে জৈব মুদ্রা বলা হয় কেন?",
-      "questionC": "উদ্দীপকের প্রক্রিয়াটির আলোকনির্ভর পর্যায়টি বর্ণনা করো।",
-      "questionD": "“উদ্দীপকের Q এর অনুপস্থিতি এবং P এর ঘাটতি উক্ত প্রক্রিয়ায় বিঘ্ন সৃষ্টি করতে পারে”— বিশ্লেষণ করো।",
-      "reference": [
-        "ঢাকা বোর্ড ২০২১"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "(i) $C_6H_{12}O_6 + 6O_2 \\longrightarrow 6CO_2 + 6H_2O + \\text{শক্তি}$\n(ii) $C_6H_{12}O_6 \\longrightarrow 2C_2H_5OH + 2CO_2 + \\text{শক্তি}$",
-      "questionA": "ATP কী?",
-      "questionB": "$C_3$ ও $C_4$ উদ্ভিদের মধ্যে দুটি পার্থক্য লেখো।",
-      "questionC": "উদ্দীপকের (ii) নং বিক্রিয়াটি ব্যাখ্যা করো।",
-      "questionD": "(ii) নং থেকে (i) নং বিক্রিয়ায় অধিক শক্তি উৎপন্ন হয়— যুক্তি দেখাও।",
-      "reference": [
-        "চট্টগ্রাম বোর্ড ২০২১"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6O_2 + 6H_2O$",
-      "questionA": "ডিফসফোরাইলেশন কাকে বলে?",
-      "questionB": "ATP কে শক্তি মুদ্রা বলা হয় কেন?",
-      "questionC": "উদ্দীপকে উল্লিখিত প্রক্রিয়াটি ব্যাখ্যা করো।",
-      "questionD": "পরিবেশের ভারসাম্য রক্ষায় উদ্দীপকের প্রক্রিয়াটির গুরুত্ব বিশ্লেষণ করো।",
-      "reference": [
-        "সিলেট বোর্ড ২০২১"
-      ],
-      "difficulty": "EASY",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$6CO_2 + 12H_2O \\xrightarrow[\\text{Y}]{\\text{X}} \\text{C} + 6H_2O + 6O_2$",
-      "questionA": "আকর্ষণ তন্তু কী?",
-      "questionB": "খাদ্যদ্রব্যে ফরমালিন ব্যবহার কীরূপ স্বাস্থ্যঝুঁকি তৈরি করতে পারে? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকের প্রক্রিয়ায় 'C' উৎপাদনে 'X' ও 'Y' এর কার্যকারিতা ব্যাখ্যা করো।",
-      "questionD": "\"উদ্দীপকের প্রক্রিয়াটির উপর জীবজগতের অস্তিত্ব নির্ভর করে\"— তোমার উত্তরের স্বপক্ষে যুক্তি দাও।",
-      "reference": [
-        "দিনাজপুর বোর্ড ২০২০"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "জৈবমুদ্রা কী?",
-      "questionB": "অবাত শ্বসন অপেক্ষা সবাত শ্বসনে বেশি শক্তি তৈরি হয় কেন?",
-      "questionC": "চিত্র: X এ সংঘটিত প্রক্রিয়া ব্যাখ্যা করো।",
-      "questionD": "জীবজগতে উক্ত প্রক্রিয়ার গুরুত্ব বিশ্লেষণ করো।",
-      "reference": [
-        "দিনাজপুর বোর্ড ২০১৯",
-        "বরিশাল বোর্ড ২০১৯"
-      ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: X (একটি সপুষ্পক উদ্ভিদের পাতায় $CO_2$ প্রবেশের চিহ্নিত চিত্র)",
+      "attachmentType": "IMAGE",
+      "attachmentDescription": "চিত্র: ১নং চিত্রে কাপড় রিফু করার প্রক্রিয়া এবং ২নং চিত্রে কাগজের উপর পোশাকের আকৃতি বা নকশা অঙ্কন",
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "$\\text{A} + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6H_2O + 6O_2$",
-      "questionA": "AMP এর পূর্ণরূপ কী?",
-      "questionB": "মুথা ঘাসকে $C_4$ উদ্ভিদ বলা হয় কেন?",
-      "questionC": "উদ্দীপকে A এর তারতম্য কীভাবে বিক্রিয়াকে প্রভাবিত করে? ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের “বিক্রিয়ায় উৎপন্ন পদার্থের উপরই প্রাণীকুল টিকে আছে”— উক্তিটি বিশ্লেষণ করো।",
+      "context": "সেঁজুতি একজন পেশাজীবী নারী। প্রচুর কাজের মধ্যেও সে কিছু সময় বের করে নেয় তার পরিধেয় বস্ত্রের যত্নের জন্য। ছুটির দিনে সে তার রেশমি বস্ত্রগুলো অত্যন্ত গুরুত্ব সহকারে পরিষ্কার করে। পোশাকের পাশাপাশি সে তার দৈহিক পরিচ্ছন্নতার দিকেও সমানভাবে মনোযোগী। একারণে সবাই তাকে পছন্দ করে ও প্রশংসা করে।",
+      "questionA": "পশমি কাপড় ধোয়ার জন্য কোন ধরনের পানি ব্যবহার করতে হয়?",
+      "questionB": "উজ্জ্বল রং কে কেন আনন্দদায়ক রং বলা হয়?",
+      "questionC": "কোন কোন বিষয়কে গুরুত্ব দিয়ে সেঁজুতি তার পশমি বস্ত্র পরিষ্কার করে তা চিহ্নিত করো।",
+      "questionD": "\"নিজের প্রতি যত্নশীলতা সেঁজুতিকে প্রশংসার দাবিদার করেছে।\"— বিশ্লেষণ করো।",
       "reference": [
-        "কুমিল্লা বোর্ড ২০১৯"
+        "ময়মনসিংহ বোর্ড ২০২৫",
+        "রাজশাহী বোর্ড ২০২৫",
+        "দিনাজপুর বোর্ড ২০২৫",
+        "সিলেট বোর্ড ২০২৫",
+        "যশোর বোর্ড ২০২৫"
       ],
       "difficulty": "MEDIUM",
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -515,67 +45,23 @@
       "bottomContent": null
     },
     {
-      "context": null,
-      "questionA": "শক্তিমুদ্রা কী?",
-      "questionB": "নতুন সৃষ্ট পাতাতে সালোকসংশ্লেষণের হার কীরূপ, ব্যাখ্যা দাও।",
-      "questionC": "চিত্র 'M' তে সংঘটিত প্রক্রিয়াটির সাইটোপ্লাজমিক ধাপের বর্ণনা দাও।",
-      "questionD": "'X' এর উপস্থিতি চিত্র 'M' এর শারীরবৃত্তীয় উপচিতিমূলক কার্যক্রমকে সচল রাখে।— বিশ্লেষণ করো।",
+      "context": "রজনীর স্কুলের পোশাক সব সময় পরিচ্ছন্ন ও পরিপাটি থাকে। এজন্য সকলেই রজনীর প্রশংসা করে। রজনী বলে, তার মা বস্ত্র ধৌতকরণের পদ্ধতি সঠিকভাবে অনুসরণ করেন এবং পোশাকের সৌন্দর্য ফিরিয়ে আনার জন্য পরিষ্কার কাপড়ে আনুষঙ্গিক দ্রব্যাদি ব্যবহার করেন। কাপড় শুকানোর পর তা মসৃণ ও পরিপাটি করার জন্য সঠিক নিয়মে ইস্ত্রিও করেন।",
+      "questionA": "পোশাক ব্যক্তির কোন পরিচয় তুলে ধরে?",
+      "questionB": "পোশাকের যত্ন নেওয়া প্রয়োজন কেন?",
+      "questionC": "উদ্দীপকে রজনীর মা বস্ত্র ধৌতকরণে পদ্ধতিটি কীভাবে অনুসরণ করেন বলে তুমি মনে করো? ব্যাখ্যা করো।",
+      "questionD": "তোমার স্কুলের পোশাকে পারিপাট্যতা আনয়নের জন্য ধৌতকরণের পর আর কী কী ব্যবস্থা অবলম্বন করবে? উদ্দীপকের আলোকে বিশ্লেষণ করো।",
       "reference": [
-        "সকল বোর্ড ২০১৮"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: M (পাতায় $CO_2$ গ্রহণ ও $O_2$ ত্যাগ) এবং চিত্র: X (সূর্য)",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "ফটোফসফোরাইলেশন কী?",
-      "questionB": "প্রস্বেদনকে প্রয়োজনীয় অমঙ্গল বলা হয় কেন?",
-      "questionC": "'X' চিহ্নিত শক্তিটি কীভাবে 'Y' চিহ্নিত বস্তু তৈরিতে সহায়তা করে— ব্যাখ্যা করো।",
-      "questionD": "উল্লিখিত প্রক্রিয়াটির গুরুত্ব বিশ্লেষণ করো।",
-      "reference": [
-        "কুমিল্লা বোর্ড ২০১৭"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পাতায় আলোক পর্যায়ে $H_2O$ ভেঙে $O_2$, $H^+$, $e^-$ এবং আত্তীকরণ শক্তি (X) সৃষ্টি ও অন্ধকার পর্যায়ে শর্করা (Y) উৎপাদনের প্রবাহচিত্র",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "ফটোলাইসিস কী?",
-      "questionB": "$C_4$ উদ্ভিদ বলতে কী বোঝ?",
-      "questionC": "Fig: N এর ১ম ধাপটি ব্যাখ্যা করো।",
-      "questionD": "Fig: M ও N পরস্পরের উপর নির্ভরশীল- বিশ্লেষণ করো।",
-      "reference": [
-        "যশোর বোর্ড ২০১৭"
-      ],
-      "difficulty": "HARD",
-      "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: সূর্যালোকের উপস্থিতিতে পাতায় $CO_2$ গ্রহণ ও $O_2$ ত্যাগ (Fig: M) এবং পাতায় $O_2$ গ্রহণ ও $CO_2$ ত্যাগ (Fig: N)",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$C_6H_{12}O_6 + 6O_2 \\xrightarrow{\\text{বিভিন্ন এনজাইম}} 6\\text{X} + 6H_2O + \\text{Y}$",
-      "questionA": "শক্তির মূল উৎস কী?",
-      "questionB": "রাত্রিবেলা বড় গাছের নিচে ঘুমালে শ্বাসকষ্ট দেখা দেয় কেন?",
-      "questionC": "'Y' উদ্ভিদদেহে কোথায় এবং কীভাবে তৈরি হয়? ব্যাখ্যা করো।",
-      "questionD": "বিক্রিয়াটির শেষে উৎপন্ন X এবং Y এর প্রয়োজনীয়তা বিশ্লেষণ করো।",
-      "reference": [
-        "যশোর বোর্ড ২০১৬"
+        "ঢাকা বোর্ড ২০২৪",
+        "ময়মনসিংহ বোর্ড ২০২৪",
+        "রাজশাহী বোর্ড ২০২৪",
+        "দিনাজপুর বোর্ড ২০২৪",
+        "চট্টগ্রাম বোর্ড ২০২৪",
+        "সিলেট বোর্ড ২০২৪",
+        "যশোর বোর্ড ২০২৪",
+        "বরিশাল বোর্ড ২০২৪"
       ],
       "difficulty": "MEDIUM",
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -583,16 +69,20 @@
       "bottomContent": null
     },
     {
-      "context": "উদ্দীপক X: $6CO_2 + 6H_2O \\xrightarrow[\\text{B}]{\\text{A}} C_6H_{12}O_6 + 6O_2 + 6H_2O$\nউদ্দীপক Y: $C_6H_{12}O_6 + 6O_2 \\longrightarrow 6CO_2 + 6H_2O + \\text{শক্তি}$",
-      "questionA": "সিস্টার ক্রোমাটিড কী?",
-      "questionB": "ক্রেবস চক্র ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপক X এর ক্ষেত্রে A ও B এর ভূমিকা ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের X ও Y প্রক্রিয়াদ্বয়ের গুরুত্ব বর্ণনা করো।",
+      "context": "শম্পার বিবাহ বার্ষিকীতে তার স্বামী একটা সিল্কের শাড়ি উপহার দেয়। কিছুদিন পর সে আলমারি থেকে শাড়িটি বের করে দেখল সেটি পোকায় কেটেছে। মেরামত না করেই শাড়িটি সাবান দিয়ে পরিষ্কার করে সে দেখল যে শাড়ির রং নষ্ট হয়ে গেছে। এমনকি ছেঁড়া জায়গাটা আরও বড় হয়ে গেছে। ফলে সেটি আর ব্যবহারের উপযোগী নেই।",
+      "questionA": "রিঠা কী?",
+      "questionB": "প্রক্ষালন বলতে কী বোঝ?",
+      "questionC": "শম্পার শাড়ির ছিদ্র মেরামতের জন্য কোন ধরনের পদক্ষেপ নেয়ার প্রয়োজন ছিল? ব্যাখ্যা করো।",
+      "questionD": "শম্পার শাড়ির জন্য উপযুক্ত ধৌতকরণ পদ্ধতিটি বিশ্লেষণ করো।",
       "reference": [
-        "ময়মনসিংহ গার্লস ক্যাডেট কলেজ"
+        "ঢাকা বোর্ড ২০২৩",
+        "ময়মনসিংহ বোর্ড ২০২৩",
+        "সিলেট বোর্ড ২০২৩",
+        "যশোর বোর্ড ২০২৩",
+        "সকল বোর্ড ২০১৭"
       ],
       "difficulty": "MEDIUM",
-      "isMath": true,
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -600,169 +90,76 @@
       "bottomContent": null
     },
     {
-      "context": null,
-      "questionA": "গ্লাইকোলাইসিস কী?",
-      "questionB": "লাইসোজোমের কাজ লেখো।",
-      "questionC": "উদ্দীপকের X স্থানে সংঘটিত সালোকসংশ্লেষণের পর্যায়টি ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের X ও Y স্থানে সংঘটিত সালোকসংশ্লেষণের পর্যায় দুটির মধ্যে পার্থক্য বিশ্লেষণ করো।",
+      "context": "রুমি ও তার দাদু দুজনেই খুব সৌখিন। রুমি তার দাদুর সাদা কাপড়গুলো ধুয়ে এতটাই যত্ন করে রাখে যে, তার দাদুর কাপড়ের উজ্জ্বলতা সাধারণত কমে না। এদিকে তার নিজের রেশমি কাপড়গুলো পেট্রল, বেনজল ও টেট্রাক্লোরাইড জাতীয় দ্রব্যাদি দিয়ে ধৌত করে।",
+      "questionA": "রিঠা কী?",
+      "questionB": "কাপড়ের অতিরিক্ত নীল দূর করার উপায় ব্যাখ্যা করো।",
+      "questionC": "রুমি কীভাবে তার দাদুর কাপড়ের যত্ন নেয়? ব্যাখ্যা করো।",
+      "questionD": "রুমির ব্যবহৃত দ্রব্যাদির মাধ্যমে কাপড় ধৌতকরণ কৌশলটি কতটা যুক্তিযুক্ত তা মূল্যায়ন করো।",
       "reference": [
-        "রাজউক উত্তরা মডেল কলেজ, ঢাকা"
+        "ঢাকা বোর্ড ২০২২",
+        "কুমিল্লা বোর্ড ২০২২",
+        "সিলেট বোর্ড ২০২২"
       ],
-      "difficulty": "HARD",
+      "difficulty": "MEDIUM",
       "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: ক্লোরোপ্লাস্টের অভ্যন্তরে গ্রানাম/থাইলাকয়েড (X) এবং স্ট্রোমা (Y) চিহ্নিত চিত্র",
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "$\\text{M} \\rightarrow C_6H_{12}O_6 + CO_2 \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + \\text{শক্তি}$\n$\\text{N} \\rightarrow 6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} C_6H_{12}O_6 + 6H_2O + 6O_2$",
-      "questionA": "জাইগোট কী?",
-      "questionB": "ATP কে জৈব মুদ্রা বলে কেন?",
-      "questionC": "উদ্দীপকের 'M' প্রক্রিয়াটির প্রথম ধাপটি উচ্চ এবং নিম্ন শ্রেণির সকল জীবে সংঘটিত হয়— ব্যাখ্যা করো।",
-      "questionD": "উল্লিখিত 'N' প্রক্রিয়াটি বাধাগ্রস্ত হলে 'M' এর ক্ষেত্রে জীবজগতে কী কী প্রভাব পড়বে? বিশ্লেষণ করো।",
+      "context": "মিতা খুব সৌখিন এবং মেধাবী। সে নিজে খুব পরিপাটি থাকে এবং তার কাপড়চোপড়ের অনেক যত্ন নেয়। সে তার ব্যবহৃত কাপড়গুলো আলমারিতে ভাঁজ করে ন্যাপথলিন দিয়ে গুছিয়ে রাখে। ইদানিং মিতার ছোট বোনের চুল পড়ে যাচ্ছে। তাই মিতা ছোট বোনকে চুলের যত্নের কতগুলো উপায় বলে দেয়।",
+      "questionA": "প্রক্ষালন কাকে বলে?",
+      "questionB": "ব্যক্তিগত স্বাস্থ্যরক্ষায় দৈহিক পরিচ্ছন্নতার প্রভাব কী?",
+      "questionC": "উদ্দীপকে মিতা কীভাবে তার কাপড়-চোপড়ের যত্ন নেয় তা ব্যাখ্যা করো।",
+      "questionD": "চুলের যত্নে মিতার বোনকে দেয়া পরামর্শগুলো কেমন হতে পারে তা নিজের ভাষায় লেখো।",
+      "reference": [
+        "ঢাকা বোর্ড ২০২০",
+        "কুমিল্লা বোর্ড ২০২০",
+        "সিলেট বোর্ড ২০২০",
+        "যশোর বোর্ড ২০২০"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "রেবা জন্মদিনে তার বাবার দেওয়া সিল্ক শাড়িটি পরে এবং পরের দিন শাড়িটিকে আলমারিতে তুলে রাখে। কিছুদিন পর আলমারি থেকে শাড়ি বের করে দেখে, শাড়িটি পোকায় কাটা ও ময়লা। রেবা সাবান দিয়ে শাড়িটি পরিষ্কার করে দেখলো যে, শাড়ির রং নষ্ট হয়ে ছেঁড়া অংশটা আরো বড় হয়েছে। রেবার মা শাড়িটি দেখে বলেন, তোমার শাড়ি ধোয়ার পদ্ধতি সঠিক হয়নি। শাড়িটির ক্ষেত্রে পেট্রোলিয়াম ইথার, বেনজল ও পেট্রোল ব্যবহারের পদ্ধতিটি সর্বোত্তম।",
+      "questionA": "রিফু কাকে বলে?",
+      "questionB": "পানিতে কাপড় বার বার ধোয়াকে কী বলা হয়? ব্যাখ্যা করো।",
+      "questionC": "রেবার শাড়ি ছিদ্র হওয়ার কারণ ব্যাখ্যা করো।",
+      "questionD": "রেবার শাড়ি ধোয়ার ক্ষেত্রে মায়ের বলা পদ্ধতি বিশ্লেষণ করো।",
+      "reference": [
+        "ময়মনসিংহ বোর্ড ২০২০",
+        "রাজশাহী বোর্ড ২০২০",
+        "দিনাজপুর বোর্ড ২০২০",
+        "চট্টগ্রাম বোর্ড ২০২০",
+        "বরিশাল বোর্ড ২০২০"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "শীতের শেষে নিশাত পারভীন পোশাকের প্রকৃতি ও ধরন অনুযায়ী পোশাক বুঝে সংরক্ষণ করতে চান। এজন্য তিনি কিছু পোশাক বাসায় ডিটারজেন্ট পাউডার দিয়ে ধুয়ে নেন। আর ভারী মোটা পশমি কাপড়গুলো ধোয়ার জন্য লন্ড্রিতে পাঠিয়ে দেন। এছাড়া বাসায় ধোয়া কাপড়ে তিনি কিছু আনুষঙ্গিক দ্রব্যাদি প্রয়োগ করেন এবং নির্দিষ্ট স্থানে সংরক্ষণ করে রাখেন।",
+      "questionA": "প্রক্ষালন কী?",
+      "questionB": "কাপড়ে হাওয়া লাগাতে হয় কেন?",
+      "questionC": "নিশাত পারভীনের শীতের পোশাক সমূহ শুষ্ক পদ্ধতিতে ধোয়ার নিয়মটি ব্যাখ্যা করো।",
+      "questionD": "নিশাত পারভীনের পোশাকে ব্যবহৃত আনুষঙ্গিক দ্রব্যাদির বিস্তারিত আলোচনা করো।",
       "reference": [
         "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা"
       ],
       "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "উদ্ভিদের তৈরিকৃত খাদ্য একটি বিশেষ প্রক্রিয়ায় সম্পূর্ণরূপে জারিত হয়ে $CO_2$, $H_2O$ ও ATP তৈরি করে। উন্নত জীবে $O_2$ এর উপস্থিতি ছাড়া এই জারণ সম্ভব নয়। অন্যদিকে অণুজীবে অক্সিজেনের অনুপস্থিতিতে ATP তৈরি করে।",
-      "questionA": "অ্যাডিনোসিন কী?",
-      "questionB": "কচুরিপানাতে $C_6H_{12}O_6$ উৎপাদন বেশি কেন?",
-      "questionC": "অণুজীবে ATP তৈরির ধাপ বর্ণনা করো।",
-      "questionD": "উদ্দীপকে উল্লিখিত প্রক্রিয়াটির গুরুত্ব মূল্যায়ন করো।",
-      "reference": [
-        "আদমজী ক্যান্টনমেন্ট পাবলিক স্কুল, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "উদ্ভিদের খাদ্য উৎপাদনের দুইটি পর্যায়ের মধ্যে X একটি পর্যায় যেখানে আলোর প্রয়োজনীয়তা অপরিহার্য। ২য় পর্যায় Y যে ক্ষেত্রে আলোর সরাসরি প্রয়োজন পড়ে না।",
-      "questionA": "ফটোলাইসিস কী?",
-      "questionB": "ATP কে জৈব মুদ্রা বলা হয় কেন?",
-      "questionC": "উদ্দীপকের X পর্যায়টির ব্যাখ্যা করো।",
-      "questionD": "উদ্দীপকের ২য় পর্যায়ে $CO_2$ বিজারণের দুটি গতিপথের সাদৃশ্য ও বৈসাদৃশ্য বিশ্লেষণ করো।",
-      "reference": [
-        "সরকারি প্রমথনাথ বালিকা উচ্চ বিদ্যালয়, রাজশাহী"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$\\text{A} \\rightarrow 6CO_2 + 12H_2O \\longrightarrow C_6H_{12}O_6 + 6H_2O + 6O_2$\n$\\text{B} \\rightarrow C_6H_{12}O_6 + 6O_2 \\longrightarrow 6CO_2 + 6H_2O + \\text{শক্তি}$",
-      "questionA": "শ্বসন কী?",
-      "questionB": "সালোকসংশ্লেষণে ক্লোরোফিলের ভূমিকা লেখো।",
-      "questionC": "B নং বিক্রিয়ার মাধ্যমে এক অণু গ্লুকোজ হতে কত অণু ATP উৎপন্ন হয় তা ছকের মাধ্যমে দেখাও।",
-      "questionD": "উদ্দীপকের প্রক্রিয়া দুটোর গুরুত্ব বিশ্লেষণ করো।",
-      "reference": [
-        "সরকারি প্রমথনাথ বালিকা উচ্চ বিদ্যালয়, রাজশাহী"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "ইথাইল অ্যালকোহলের সংকেত কী?",
-      "questionB": "অবাত শ্বসন ও সবাত শ্বসনের মধ্যে পার্থক্য লেখো।",
-      "questionC": "উক্ত প্রক্রিয়ার মাধ্যমে ATP ও $NADPH_2$ তৈরির প্রক্রিয়া ব্যাখ্যা করো।",
-      "questionD": "উপরোক্ত প্রক্রিয়াটির জন্য আলো যে প্রয়োজন তা পরীক্ষার মাধ্যমে প্রমাণ করো।",
-      "reference": [
-        "দিনাজপুর জিলা স্কুল"
-      ],
-      "difficulty": "HARD",
-      "isMath": true,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: পাতার অভ্যন্তরে আলোক পর্যায়ে পানি বিভাজন ($O_2$, $H^+$, $e^-$), PS-II, PS-I এবং ATP ও $NADPH_2$ উৎপাদনের প্রবাহচিত্র (চিত্র-X)",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "i) $\\text{গ্লুকোজ} + \\text{অক্সিজেন} \\longrightarrow \\text{E} + CO_2 + H_2O$\nii) $CO_2 + H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{সূর্যালোক}} \\text{খাদ্য} + O_2$",
-      "questionA": "ডিফসফোরাইলেশন কী?",
-      "questionB": "ব্যাকটেরিয়াতে অবাত শ্বসন হয় কেন?",
-      "questionC": "(i) নং বিক্রিয়ায় E উৎপন্ন হওয়ার ধাপগুলো প্রবাহচিত্রের মাধ্যমে দেখাও।",
-      "questionD": "জীবজগতের অস্তিত্ব রক্ষায় (ii) নং প্রক্রিয়ার গুরুত্ব বিশ্লেষণ করো।",
-      "reference": [
-        "কুমিল্লা জিলা স্কুল"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "$C_6H_{12}O_6 + O_2 \\xrightarrow{\\text{এনজাইম}} H_2O + CO_2 + \\text{E}$",
-      "questionA": "ডিফসফোরাইলেশন কাকে বলে?",
-      "questionB": "অণুজীবে অবাত শ্বসন ঘটে কেন? ব্যাখ্যা করো।",
-      "questionC": "উদ্দীপকে উল্লিখিত প্রক্রিয়াটিতে 'E' উৎপন্ন হওয়ার প্রবাহচিত্র আঁকো।",
-      "questionD": "উদ্দীপকের প্রক্রিয়াটির ২ অণু গ্লুকোজ থেকে কত অণু 'E' উৎপন্ন হয় তা নির্ণয় করো।",
-      "reference": [
-        "চট্টগ্রাম সরকারি উচ্চ বিদ্যালয়"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "জীবনীশক্তি কী?",
-      "questionB": "মূলে শ্বসন ক্রিয়ার হার বেশি কেন?",
-      "questionC": "'S' নির্ভর 'P' প্রক্রিয়াটির ধাপ বর্ণনা করো।",
-      "questionD": "উল্লিখিত 'Q' প্রক্রিয়াটির গুরুত্ব বিশ্লেষণ করো।",
-      "reference": [
-        "সরকারি অগ্রগামী বালিকা উচ্চ বিদ্যালয় ও কলেজ, সিলেট"
-      ],
-      "difficulty": "HARD",
       "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: সূর্য (S) ও 'P' প্রক্রিয়ায় $O_2$ উৎপাদন এবং 'Q' প্রক্রিয়ায় $CO_2$ উৎপাদনের পারস্পরিক চক্রাকার সম্পর্ক",
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": "i. $6CO_2 + 12H_2O \\xrightarrow[\\text{ক্লোরোফিল}]{\\text{আলো}} \\text{A} + 6H_2O + \\text{B}$\nii. $\\text{A} + \\text{B} \\xrightarrow{\\text{এনজাইম}} 6CO_2 + 6H_2O + \\text{শক্তি}$",
-      "questionA": "ফটোফসফোরাইলেশন কী?",
-      "questionB": "জলজ উদ্ভিদে সালোকসংশ্লেষণ বেশি হয় কেন?",
-      "questionC": "(ii) এর ধাপগুলো ব্যাখ্যা করো।",
-      "questionD": "পরিবেশের ভারসাম্য ও মানবসম্পদ রক্ষায় (i) ও (ii) এর গুরুত্ব ব্যাখ্যা করো।",
-      "reference": [
-        "যশোর জিলা স্কুল"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,
@@ -770,50 +167,101 @@
       "bottomContent": null
     },
     {
-      "context": "(i) $6CO_2 + 12H_2O \\longrightarrow C_6H_{12}O_6 + 6H_2O + 6O_2$\n(ii) $C_6H_{12}O_6 + 6O_2 \\longrightarrow 6CO_2 + 6H_2O + \\text{শক্তি}$",
-      "questionA": "ফটোলাইসিস কী?",
-      "questionB": "'ATP' মুক্ত শক্তির বাহক-ব্যাখ্যা করো।",
-      "questionC": "(ii) নং বিক্রিয়ায় ১ অণু গ্লুকোজ ভেঙে কত অণু ATP উৎপন্ন হয়? হিসাবসহ দেখাও।",
-      "questionD": "উদ্দীপকের (i) ও (ii) নং প্রক্রিয়া পরস্পর সম্পর্কযুক্ত বিশ্লেষণ করো।",
+      "context": "শিপ্রার নিজের একটি বুটিক্সের ব্যবসা আছে। তিনি প্রচুর ব্যস্ততার মাঝেও নিজের শরীরের যত্ন নিয়ে থাকেন তার মসৃণ চুল ও উজ্জ্বল ত্বকের সবাই প্রশংসা করে থাকে। শিপ্রা পোশাকের ব্যাপারেও বেশ সৌখিন। তিনি বলেন, পোশাক মানুষের ব্যক্তিত্বের বহিঃপ্রকাশের মাধ্যম।",
+      "questionA": "বয়ন তন্তু কাকে বলে?",
+      "questionB": "পোশাকের ক্ষেত্রে অনুপাত মেনে চলা আবশ্যক কেন? ব্যাখ্যা করো।",
+      "questionC": "শিপ্রা কীভাবে তার দেহের যত্ন নেন, উদ্দীপকের আলোকে ব্যাখ্যা করো।",
+      "questionD": "শিপ্রার শেষ উক্তিটি বিশ্লেষণ করো।",
       "reference": [
-        "বরিশাল জিলা স্কুল"
+        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
       ],
       "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null,
-      "table": null,
-      "bottomContent": null
-    },
-    {
-      "context": null,
-      "questionA": "প্লাজমিড কী?",
-      "questionB": "বৃক্ক বিকল হওয়ার কারণ কী?",
-      "questionC": "চিহ্নিত B প্রক্রিয়ার প্রকারভেদ বর্ণনা করো।",
-      "questionD": "উদ্দীপকের A প্রক্রিয়া ব্যতীত B-প্রক্রিয়া চালু হবে না— কারণ বিশ্লেষণ করো।",
-      "reference": [
-        "ঢাকা রেসিডেনসিয়াল মডেল কলেজ"
-      ],
-      "difficulty": "HARD",
       "isMath": false,
-      "hasAttachment": true,
-      "attachmentType": "DIAGRAM",
-      "attachmentDescription": "চিত্র: ক্লোরোপ্লাস্টের অভ্যন্তরে সূর্যালোক ও পানির উপস্থিতিতে আলোক পর্যায় (A) থেকে ATP ও $NADPH_2$ তৈরি এবং অন্ধকার পর্যায়ে (B) $CO_2$ থেকে $C_6H_{12}O_6$ উৎপাদনের চিত্র",
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
       "table": null,
       "bottomContent": null
     },
     {
-      "context": "$C_6H_{12}O_6 + \\boxed{\\text{A}} \\xrightarrow{\\text{এনজাইম}} CO_2 + H_2O + \\text{শক্তি}$",
-      "questionA": "শ্বসনিক বস্তু কী?",
-      "questionB": "$C_3$ ও $C_4$ উদ্ভিদের মধ্যে পার্থক্য লেখো।",
-      "questionC": "উদ্দীপকের বিশেষ প্রক্রিয়ার ২য় ও ৩য় ধাপ বর্ণনা করো।",
-      "questionD": "উদ্দীপকের বিক্রিয়াটির প্রভাবকসমূহ বর্ণনা করো।",
+      "context": "মনিকা তার পোশাকের সৌন্দর্য রক্ষা, ব্যবহারোপযোগিতা ও স্থায়িত্ব বজায় রাখার জন্য যথাযথ যত্ন নেন। কেননা তিনি মনে করেন, পরিষ্কার-পরিচ্ছন্ন পোশাক দেহ ও মনের সুস্থতা বজায় রাখে। এছাড়াও যথাযথ যত্নের ফলে পোশাক যেমন দীর্ঘস্থায়ী হয় তেমনি অর্থেরও সাশ্রয় হয়।",
+      "questionA": "রিঠা কী?",
+      "questionB": "শুষ্ক ধৌতকরণ বলতে কী বোঝায়?",
+      "questionC": "মনিকা কীভাবে পোশাকের যত্ন নেন? ব্যাখ্যা করো।",
+      "questionD": "মনিকার মতামতের সাথে তুমি কি একমত? যুক্তি দাও।",
       "reference": [
-        "লক্ষ্মীপুর আদর্শ সামাদ সরকারি উচ্চ বিদ্যালয়"
+        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা"
       ],
       "difficulty": "MEDIUM",
-      "isMath": true,
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "লুনা পারিপাট্যের ব্যাপারে খুব উদাসীন। পরিবেশ বুঝে পোশাক-পরিচ্ছদ পরতে পারে না। সে মনে করে পারিপাট্য মানে দামি পোশাক। তাছাড়া সে শরীরের প্রতি যত্নশীল নয়। দীর্ঘদিন অযত্নের ফলে তার হাত ও পায়ের চামড়া ফেটে গেছে।",
+      "questionA": "রিঠা কী?",
+      "questionB": "সুতি বস্ত্রে নীল ব্যবহার করা হয় কেন?",
+      "questionC": "দীর্ঘদিন অযত্নে লুনার ফেটে যাওয়া হাত ও পায়ের যত্নে কী কী নিয়ম পালন করা উচিত ব্যাখ্যা করো।",
+      "questionD": "লুনার পারিপাট্যের ধারণাটির সাথে তুমি কি একমত? মতামত দাও।",
+      "reference": [
+        "মনিপুর উচ্চ বিদ্যালয় ও কলেজ, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "সেতুর জন্মদিনে মামার দেওয়া সিল্ক শাড়িটি পরে এবং পরের দিন শাড়িটিকে আলমারিতে তুলে রাখে। কিছুদিন পর আলমারি থেকে বের করে দেখে শাড়িটি পোকায় কাটা ও ময়লা। সেতু শাড়িটি পরিষ্কার করে দেখলো শাড়ির রং নষ্ট হয়ে ছেঁড়া অংশটা বড় হয়েছে। সেতুর মা শাড়িটি দেখে বলেন, তোমার শাড়ি ধোয়ার পদ্ধতি সঠিক হয়নি। শাড়িটির ক্ষেত্রে পেট্রোলিয়াম, ইথার ও বেনজল ব্যবহারের পদ্ধতিটি সর্বোত্তম।",
+      "questionA": "প্রক্ষালন কাকে বলে?",
+      "questionB": "আরাম ও বিশ্রামের অনুভূতি আসে কোন রেখায়? ব্যাখ্যা করো।",
+      "questionC": "সেতুর শাড়ি ছিদ্র হওয়ার কারণ ব্যাখ্যা করো।",
+      "questionD": "শাড়ি ধোয়ার ক্ষেত্রে মায়ের বলা পদ্ধতি বিশ্লেষণ করো।",
+      "reference": [
+        "শেরপুর সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "মণি একজন পেশাজীবী নারী। প্রচুর কাজের মধ্যেও সে কিছু সময় বের করে নেয় তার পরিধেয় বস্ত্রের যত্নের জন্য। ছুটির দিনগুলো সে রেশমি বস্ত্রগুলো অত্যন্ত গুরুত্ব সহকারে পরিষ্কার করে। পোশাকের পাশাপাশি সে তার দৈহিক পরিচ্ছন্নতার দিকেও সমানভাবে মনোযোগী এ কারণে সবাই তাকে পছন্দ করে এবং তার প্রশংসা করে।",
+      "questionA": "পশমি কাপড় ধোয়ার জন্য কোন ধরনের পানি ব্যবহার করতে হয়?",
+      "questionB": "উজ্জ্বল রংকে কেন আনন্দদায়ক রং বলা হয়?",
+      "questionC": "কোন কোন বিষয় গুরুত্ব দিয়ে মণি তার পশমি বস্ত্র পরিষ্কার করে তা বর্ণনা করো।",
+      "questionD": "\"নিজের প্রতি যত্নশীলতা মণিকে প্রশংসার দাবিদার করেছে\"— বিশ্লেষণ করো।",
+      "reference": [
+        "বিয়াম মডেল স্কুল ও কলেজ, বগুড়া"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null,
+      "table": null,
+      "bottomContent": null
+    },
+    {
+      "context": "সাবিহা একটি গায়ে হলুদের অনুষ্ঠানে যাওয়ার জন্য সাদা রঙের সালোয়ার-কামিজ পরে সাজসজ্জা করে উপস্থিত হয়। অনুষ্ঠানে যাওয়ার পর তাকে বেশ বিমর্ষ দেখাচ্ছিল। তার মন খারাপ দেখে বাবা তাকে বললেন, 'পরিবেশের সাথে মানানসই পোশাক ও সাজসজ্জা ব্যক্তিকে আকর্ষণীয় করে।'",
+      "questionA": "রেশম বস্ত্রের কাঠিন্য ঠিক করতে কী ব্যবহার করা হয়?",
+      "questionB": "কাপড়ে রিফু করা হয় কেন?",
+      "questionC": "সাবিহাকে বিমর্ষ দেখানোর কারণ ব্যাখ্যা করো।",
+      "questionD": "সাবিহার জন্য বাবার মন্তব্যটির যথার্থতা মূল্যায়ন করো।",
+      "reference": [
+        "সরকারি করোনেশন মাধ্যমিক বালিকা বিদ্যালয়, খুলনা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null,

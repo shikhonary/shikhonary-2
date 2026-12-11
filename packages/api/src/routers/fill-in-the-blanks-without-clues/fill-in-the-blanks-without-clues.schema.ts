@@ -10,6 +10,7 @@ export const listFillInTheBlanksWithoutCluesSchema = paginationSchema.extend({
   source: z.string().optional(),
   session: z.string().optional(),
   isMath: z.boolean().optional(),
+  isActive: z.union([z.boolean(), z.string()]).optional(),
   sort: z.string().optional(),
   page: z.number().int().min(1).optional(),
   query: z.string().optional(),

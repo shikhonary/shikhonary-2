@@ -137,3 +137,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: Boolean(subjectId),
   })
 }
+
+export function useBulkTogglePodNirnoyActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.podNirnoy.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.podNirnoy.pathFilter())
+    },
+  })
+}

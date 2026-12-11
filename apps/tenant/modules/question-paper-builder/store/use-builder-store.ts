@@ -1,6 +1,19 @@
 import { create } from "zustand";
 import { toast } from "@workspace/ui/components/sonner";
-import { PaperItem, PaperSettings, MCQItem, CQItem, PaperHeaderItem, ElementStyle, PaperBlock, BlockBreakType } from "../types";
+import {
+  PaperItem,
+  PaperSettings,
+  MCQItem,
+  CQItem,
+  PaperHeaderItem,
+  ElementStyle,
+  PaperBlock,
+  BlockBreakType,
+  isSingleEnglishSubjectPaper,
+  formatPaperDuration,
+  convertBengaliTimeToEnglish,
+  toEnglishDigitsText,
+} from "../types";
 
 export interface HistorySnapshot {
   settings: PaperSettings;
@@ -18,6 +31,7 @@ interface BuilderState {
   paperId: string | null;
   paperStatus: string | null;
   isPublished: boolean;
+  canRemoveFooterBranding: boolean;
   items: PaperItem[];
   settings: PaperSettings;
   
@@ -42,6 +56,7 @@ interface BuilderState {
   setPaperId: (id: string) => void;
   setPaperStatus: (status: string) => void;
   setIsPublished: (isPublished: boolean) => void;
+  setCanRemoveFooterBranding: (allowed: boolean) => void;
   setItems: (items: PaperItem[]) => void;
   updateItem: (id: string, updates: Partial<PaperItem>) => void;
   deleteItem: (id: string) => void;
@@ -86,7 +101,14 @@ interface BuilderState {
   pushHistoryEntry: (entry: HistoryEntry) => void;
   
   // Hydration
-  hydratePaper: (id: string, settings: Partial<PaperSettings>, paperData?: any, tenantNameBn?: string | null) => void;
+  hydratePaper: (
+    id: string,
+    settings: Partial<PaperSettings>,
+    paperData?: any,
+    tenantNameBn?: string | null,
+    tenantLogo?: string | null,
+    tenantNameEn?: string | null
+  ) => void;
 }
 
 const defaultSettings: PaperSettings = {
@@ -214,6 +236,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
   paperId: null,
   paperStatus: null,
   isPublished: false,
+  canRemoveFooterBranding: false,
   items: [],
   settings: defaultSettings,
 
@@ -348,6 +371,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
   setPaperId: (id) => set({ paperId: id }),
   setPaperStatus: (status) => set({ paperStatus: status, isPublished: status === "Published" }),
   setIsPublished: (isPublished) => set({ isPublished }),
+  setCanRemoveFooterBranding: (allowed) => set({ canRemoveFooterBranding: allowed }),
   
   setItems: (items) => set({ items, hasUnsavedChanges: true }),
   
@@ -385,6 +409,9 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
     } else if (updates.bookFoldLayout) {
       finalUpdates.duplicateSinglePage = false;
     }
+    if (finalUpdates.showAppBranding === false && !get().canRemoveFooterBranding) {
+      finalUpdates.showAppBranding = true;
+    }
     recordSettingsChange("সেটিংস পরিবর্তন", (curr) => ({
       settings: { ...curr, ...finalUpdates },
     }));
@@ -396,6 +423,9 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
       finalUpdates.bookFoldLayout = false;
     } else if (updates.bookFoldLayout) {
       finalUpdates.duplicateSinglePage = false;
+    }
+    if (finalUpdates.showAppBranding === false && !state.canRemoveFooterBranding) {
+      finalUpdates.showAppBranding = true;
     }
     return {
       settings: { ...state.settings, ...finalUpdates },
@@ -510,40 +540,68 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
     }));
   },
   
-  hydratePaper: (id, dbSettings, paperData, tenantNameBn) => set((state) => {
+  hydratePaper: (id, dbSettings, paperData, tenantNameBn, tenantLogo, tenantNameEn) => set((state) => {
     // If items are present in the JSON (e.g. for generated sets), load them overriding relational data
     const overrideItems = (dbSettings as any)?.items;
-    
+    const normalizedTenantLogo = typeof tenantLogo === "string" ? tenantLogo.trim() : "";
+    const isEnglishPaper = isSingleEnglishSubjectPaper(paperData);
+    const preferredTenantName = isEnglishPaper
+      ? tenantNameEn || tenantNameBn
+      : tenantNameBn || tenantNameEn;
+
+    const englishToBengali: Record<string, string> = {
+      '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪',
+      '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯'
+    };
+    const toBn = (num: number | string) => num.toString().replace(/\d/g, match => englishToBengali[match] || match);
+
+    const resolveClassName = (data: any): string | null => {
+      const value = isEnglishPaper
+        ? data?.academicClass?.nameEn || data?.academicClass?.nameBn || data?.className
+        : data?.academicClass?.nameBn || data?.academicClass?.nameEn || data?.className;
+      return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+    };
+
+    const resolveSubjectsLabel = (data: any, preferSnapshotForBengali: boolean): string | null => {
+      if (!data?.subjects?.length) return null;
+      const list = data.subjects
+        .map((s: any) =>
+          isEnglishPaper
+            ? s.subject?.nameEn || s.subjectName || s.subject?.nameBn
+            : preferSnapshotForBengali
+            ? s.subjectName || s.subject?.nameBn || s.subject?.nameEn
+            : s.subject?.nameBn || s.subject?.nameEn
+        )
+        .filter(Boolean);
+      return list.length > 0 ? list.join(", ") : null;
+    };
+
     const dynamicDefaults = { ...defaultSettings };
-    if (tenantNameBn) {
-      dynamicDefaults.institutionName = tenantNameBn;
+    if (preferredTenantName) {
+      dynamicDefaults.institutionName = preferredTenantName;
+    }
+    if (normalizedTenantLogo) {
+      dynamicDefaults.logoUrl = normalizedTenantLogo;
+      dynamicDefaults.showLogo = true;
     }
     if (paperData) {
       if (paperData.examName || paperData.title) dynamicDefaults.examName = paperData.examName || paperData.title;
-      if (paperData.academicClass?.nameBn || paperData.academicClass?.nameEn) {
-        dynamicDefaults.className = paperData.academicClass.nameBn || paperData.academicClass.nameEn;
+      const defaultClassName = resolveClassName(paperData);
+      if (defaultClassName) {
+        dynamicDefaults.className = defaultClassName;
       }
-      if (paperData.subjects?.length > 0) {
-        dynamicDefaults.subjectName = paperData.subjects.map((s: any) => s.subject?.nameBn || s.subject?.nameEn).join(", ");
+      const defaultSubjectsLabel = resolveSubjectsLabel(paperData, false);
+      if (defaultSubjectsLabel) {
+        dynamicDefaults.subjectName = defaultSubjectsLabel;
       }
-      
-      const englishToBengali: Record<string, string> = {
-        '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪',
-        '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯'
-      };
-      const toBn = (num: number | string) => num.toString().replace(/\d/g, match => englishToBengali[match] || match);
 
-      if (paperData.timeInMinutes) {
-        const hrs = Math.floor(paperData.timeInMinutes / 60);
-        const mins = paperData.timeInMinutes % 60;
-        let timeStr = "";
-        if (hrs > 0) timeStr += `${toBn(hrs)} ঘণ্টা `;
-        if (mins > 0) timeStr += `${toBn(mins)} মিনিট`;
-        dynamicDefaults.time = timeStr.trim();
+      const defaultTime = formatPaperDuration(paperData.timeInMinutes, isEnglishPaper);
+      if (defaultTime) {
+        dynamicDefaults.time = defaultTime;
       }
-      
+
       if (paperData.total) {
-        dynamicDefaults.totalMarks = toBn(paperData.total);
+        dynamicDefaults.totalMarks = isEnglishPaper ? String(paperData.total) : toBn(paperData.total);
       }
     }
 
@@ -556,11 +614,27 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
       });
     }
 
-    if (tenantNameBn && (!finalSettings.institutionName || finalSettings.institutionName === "শিখনারী একাডেমি")) {
-      finalSettings.institutionName = tenantNameBn;
+    const savedSettings = dbSettings && typeof dbSettings === 'object' ? (dbSettings as any) : {};
+    const hasSavedInstitutionName = typeof savedSettings.institutionName === 'string' && savedSettings.institutionName.trim().length > 0;
+
+    if (preferredTenantName && (!finalSettings.institutionName || finalSettings.institutionName === "শিখনারী একাডেমি")) {
+      finalSettings.institutionName = preferredTenantName;
+    }
+    if (
+      isEnglishPaper &&
+      tenantNameEn &&
+      (!hasSavedInstitutionName || (tenantNameBn && finalSettings.institutionName === tenantNameBn))
+    ) {
+      finalSettings.institutionName = tenantNameEn;
     }
 
-    const savedSettings = dbSettings && typeof dbSettings === 'object' ? (dbSettings as any) : {};
+    const hasSavedLogoUrl =
+      typeof savedSettings.logoUrl === "string" &&
+      savedSettings.logoUrl.trim().length > 0 &&
+      !savedSettings.logoUrl.includes("placeholder");
+    if (normalizedTenantLogo && !hasSavedLogoUrl) {
+      finalSettings.logoUrl = normalizedTenantLogo;
+    }
     const hasSavedExamName = typeof savedSettings.examName === 'string' && savedSettings.examName.trim().length > 0;
     const hasSavedClassName = typeof savedSettings.className === 'string' && savedSettings.className.trim().length > 0;
     const hasSavedSubjectName = typeof savedSettings.subjectName === 'string' && savedSettings.subjectName.trim().length > 0;
@@ -569,35 +643,32 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
       if (!hasSavedExamName && (paperData.examName || paperData.title)) {
         finalSettings.examName = paperData.examName || paperData.title;
       }
-      if (!hasSavedClassName && (paperData.academicClass?.nameBn || paperData.academicClass?.nameEn)) {
-        finalSettings.className = paperData.academicClass.nameBn || paperData.academicClass.nameEn;
+      const resolvedClassName = resolveClassName(paperData);
+      const isSavedClassBengaliDefault =
+        isEnglishPaper &&
+        Boolean(paperData.academicClass?.nameEn) &&
+        (savedSettings.className === paperData.academicClass?.nameBn || savedSettings.className === "দশম শ্রেণি");
+      if (resolvedClassName && (!hasSavedClassName || isSavedClassBengaliDefault)) {
+        finalSettings.className = resolvedClassName;
       }
-      if (!hasSavedSubjectName && paperData.subjects?.length > 0) {
-        const resolvedSubjects = paperData.subjects
-          .map((s: any) => s.subjectName || s.subject?.nameBn || s.subject?.nameEn)
-          .filter(Boolean);
-        if (resolvedSubjects.length > 0) {
-          finalSettings.subjectName = resolvedSubjects.join(", ");
+      if (!hasSavedSubjectName || isEnglishPaper) {
+        const resolvedSubjectsLabel = resolveSubjectsLabel(paperData, true);
+        if (resolvedSubjectsLabel) {
+          finalSettings.subjectName = resolvedSubjectsLabel;
         }
       }
-      
-      const englishToBengali: Record<string, string> = {
-        '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪',
-        '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯'
-      };
-      const toBn = (num: number | string) => num.toString().replace(/\d/g, match => englishToBengali[match] || match);
 
-      if (paperData.timeInMinutes) {
-        const hrs = Math.floor(paperData.timeInMinutes / 60);
-        const mins = paperData.timeInMinutes % 60;
-        let timeStr = "";
-        if (hrs > 0) timeStr += `${toBn(hrs)} ঘণ্টা `;
-        if (mins > 0) timeStr += `${toBn(mins)} মিনিট`;
-        finalSettings.time = timeStr.trim();
+      const formattedTime = formatPaperDuration(paperData.timeInMinutes, isEnglishPaper);
+      if (formattedTime) {
+        finalSettings.time = formattedTime;
+      } else if (isEnglishPaper && finalSettings.time) {
+        finalSettings.time = convertBengaliTimeToEnglish(finalSettings.time);
       }
-      
+
       if (paperData.total) {
-        finalSettings.totalMarks = toBn(paperData.total);
+        finalSettings.totalMarks = isEnglishPaper ? String(paperData.total) : toBn(paperData.total);
+      } else if (isEnglishPaper && finalSettings.totalMarks !== undefined && finalSettings.totalMarks !== null) {
+        finalSettings.totalMarks = toEnglishDigitsText(finalSettings.totalMarks);
       }
     }
 

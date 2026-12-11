@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -209,7 +209,7 @@ function LoginContent() {
 
           {/* ── Right: Login Card ── */}
           <div className="w-full lg:w-[440px] shrink-0">
-            <div className="bg-card rounded-3xl p-8 md:p-10 border border-border shadow-[0_20px_60px_rgba(0,0,0,0.05)] text-card-foreground">
+            <div className="bg-card rounded-2xl p-8 md:p-10 border border-border shadow-[0_20px_60px_rgba(0,0,0,0.05)] text-card-foreground">
               <LoginForm
                 register={register}
                 errors={errors}

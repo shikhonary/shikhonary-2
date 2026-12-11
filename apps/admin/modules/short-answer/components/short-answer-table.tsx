@@ -295,7 +295,6 @@ export function ShortAnswerTable({
                         academicClassName={className}
                         subjectName={item.subject?.nameBn || item.subject?.nameEn || ""}
                         chapterName={item.chapter?.nameBn || item.chapter?.nameEn || ""}
-                        isMath={item.isMath}
                       >
                         <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 rounded-lg text-[11px] font-semibold border border-blue-200/60 dark:border-blue-800/40 font-body">
                           {item.questionType?.nameBn ||

@@ -1,13 +1,16 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { RenderMath } from "@workspace/ui/components/render-math";
 import { useBuilderStore } from "../../../store/use-builder-store";
-import { AlignLeft, AlignCenter, AlignRight, AlignJustify, Bold, Trash2, Loader2, Split } from "lucide-react";
+import { AlignLeft, AlignCenter, AlignRight, AlignJustify, Bold, Trash2, Loader2, Split, ArrowLeftRight } from "lucide-react";
 import { useRemoveQuestion, useQuestionPaperDistributionStatuses } from "@/modules/question-paper/services/use-question-paper";
 import { AlternativeQuestionRenderer } from "./alternative-question-renderer";
 import { AddAlternativeModal } from "../modals/add-alternative-modal";
 import { EditableSectionLabel } from "./editable-section-label";
+import { BlockBreakButton, BlockBreakIndicator } from "./block-break-control";
+import { QuestionPositionControl } from "./question-position-control";
 import { isResourceEnglish } from "@workspace/utils";
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -212,7 +215,18 @@ const RearrangeEditableOption = ({
   );
 };
 
-export const RearrangeBlock = ({ item }: { item: any }) => {
+export const RearrangeBlock = ({
+  item,
+  isContinuation = false,
+  optionsSlice,
+  hideAlternatives = false,
+}: {
+  item: any;
+  isContinuation?: boolean;
+  optionsSlice?: { start: number; end: number };
+  hideAlternatives?: boolean;
+}) => {
+  const router = useRouter();
   const paperId = useBuilderStore((state) => state.paperId);
   const settings = useBuilderStore((state) => state.settings);
   const data = item.data || {};
@@ -299,6 +313,24 @@ export const RearrangeBlock = ({ item }: { item: any }) => {
     1
   );
 
+  const handleExchange = () => {
+    if (!paperId) return;
+    const distId = item.distributionId || data.distributionId || item.distribution?.id || distStatus?.distributionId || "default";
+    const params = new URLSearchParams();
+    params.set("mode", "exchange");
+    params.set("questionPaperQuestionId", item.id);
+    if (data.id) params.set("currentQuestionId", data.id);
+    params.set("category", "REARRANGE");
+    const mNum = item.masterNumber || (item.orderIndex !== undefined ? item.orderIndex + 1 : 1);
+    if (mNum) params.set("masterNumber", String(mNum));
+    const secId = item.sectionId || distStatus?.sectionId || item.distribution?.sectionId;
+    const subId = item.subSectionId || distStatus?.subSectionId || item.distribution?.subSectionId;
+    if (secId) params.set("sectionId", secId);
+    if (subId) params.set("subSectionId", subId);
+
+    router.push(`/question-papers/${paperId}/distributions/${distId}/pick?${params.toString()}`);
+  };
+
   const handleRemove = () => {
     if (!paperId) return;
     removeQuestion({
@@ -308,11 +340,23 @@ export const RearrangeBlock = ({ item }: { item: any }) => {
     });
   };
 
+  const blockBreak = settings.blockBreaks?.[item.id] || "none";
+  const breakClass =
+    blockBreak === "page"
+      ? "break-before-page"
+      : blockBreak === "column"
+      ? "break-before-column"
+      : blockBreak === "page-after"
+      ? "break-after-page"
+      : blockBreak === "column-after"
+      ? "break-after-column"
+      : "";
+
   const getQuestionStyle = () => {
     return {
       fontSize: settings.fontSize ? `${settings.fontSize}pt` : undefined,
       fontFamily: settings.fontFamily,
-      textAlign: "left" as const,
+      textAlign: "justify" as const,
       lineHeight: settings.lineHeight,
       fontWeight: settings.fontWeight || "normal",
     };
@@ -337,8 +381,12 @@ export const RearrangeBlock = ({ item }: { item: any }) => {
     distStatus?.questionType?.nameEn ||
     item.distribution?.questionType?.nameEn;
 
-  const options: string[] = Array.isArray(data.options) ? data.options : [];
-  const combinedContent = options.join(" ");
+  const allOptions: string[] = Array.isArray(data.options) ? data.options : [];
+  const optionsStart = optionsSlice ? optionsSlice.start : 0;
+  const options: string[] = optionsSlice
+    ? allOptions.slice(optionsSlice.start, optionsSlice.end)
+    : allOptions;
+  const combinedContent = allOptions.join(" ");
 
   const isEnglish = isResourceEnglish({
     subjectName: distStatus?.subjectName || item.distribution?.subjectName || item.subjectName,
@@ -353,47 +401,71 @@ export const RearrangeBlock = ({ item }: { item: any }) => {
         ? defaultBnLabel
         : rawLabel;
 
-  // Mark distribution: total mark divided by number of question = total (e.g. 2 × 5 = 10)
+  // Mark distribution: total mark divided by number of question = total (e.g. 1 × 8 = 8)
   const total = marksPerQuestion;
-  const numQuestions = options.length;
+  const numQuestions = allOptions.length;
   const rawPerQuestionMark = numQuestions > 0 ? total / numQuestions : total;
   const perQuestionMark = Math.round(rawPerQuestionMark * 100) / 100;
 
   return (
     <div
-      className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${
-        isFirstItem ? "pt-0.5 pb-0" : "py-0 my-0"
+      className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${breakClass} ${
+        !isContinuation && isFirstItem ? "pt-0.5 pb-0" : "py-0 my-0"
       }`}
     >
       {/* Hover Controls */}
-      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md flex overflow-hidden z-10 print:hidden">
-        <button
-          type="button"
-          onClick={() => setShowAddAlternative(true)}
-          className="px-2 py-1 text-xs hover:bg-primary/10 transition-colors text-primary flex items-center gap-1 border-r"
-          title={isEnglish ? "Add alternative (Or) question" : "বিকল্প (অথবা) প্রশ্ন যুক্ত করুন"}
-        >
-          <Split className="w-3 h-3" />
-          {isEnglish ? "Or" : "অথবা"}
-        </button>
-        <button
-          onClick={handleRemove}
-          disabled={isRemoving}
-          className={`px-2 py-1 text-xs hover:bg-destructive/10 transition-colors text-destructive flex items-center gap-1 ${
-            isRemoving ? "opacity-50" : ""
-          }`}
-          title="Remove Question"
-        >
-          {isRemoving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
-          Remove
-        </button>
-      </div>
+      {!isContinuation && (
+        <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden items-center whitespace-nowrap">
+          <BlockBreakButton id={item.id} className="border-r" />
+          <QuestionPositionControl
+            paperId={paperId}
+            questionPaperQuestionId={item.id}
+            canMoveUp={item.canMoveUp}
+            canMoveDown={item.canMoveDown}
+            siblingQuestions={item.siblingQuestions}
+            alternatives={item.alternatives}
+            className="border-r"
+          />
+          <button
+            type="button"
+            onClick={handleExchange}
+            className="px-2 py-1 text-xs hover:bg-primary/10 transition-colors text-primary flex items-center gap-1 border-r cursor-pointer"
+            title="প্রশ্ন পরিবর্তন (এক্সচেঞ্জ) করুন"
+          >
+            <ArrowLeftRight className="w-3 h-3" />
+            পরিবর্তন
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAddAlternative(true)}
+            className="px-2 py-1 text-xs hover:bg-primary/10 transition-colors text-primary flex items-center gap-1 border-r cursor-pointer"
+            title="বিকল্প (অথবা) প্রশ্ন যুক্ত করুন"
+          >
+            <Split className="w-3 h-3" />
+            অথবা
+          </button>
+          <button
+            type="button"
+            onClick={handleRemove}
+            disabled={isRemoving}
+            className={`px-2 py-1 text-xs hover:bg-destructive/10 transition-colors text-destructive flex items-center gap-1 cursor-pointer ${
+              isRemoving ? "opacity-50" : ""
+            }`}
+            title="প্রশ্নটি ডিলিট করুন"
+          >
+            {isRemoving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
+            ডিলিট
+          </button>
+        </div>
+      )}
+
+      {!isContinuation && <BlockBreakIndicator id={item.id} />}
 
       {/* HEADER ROW WITH NUMBER, SECTION LABEL AND MARKS */}
-      {isFirstItem && (
-        <div className="flex justify-between items-start w-full mb-1">
+      {!isContinuation && isFirstItem && (
+        <div className="flex justify-between items-end w-full mb-1">
           <div
-            className="font-bold ml-[0px] flex items-baseline gap-2 flex-1"
+            className="font-bold ml-[0px] flex items-start gap-2 flex-1"
             style={{
               fontSize: questionStyle.fontSize,
               fontFamily: questionStyle.fontFamily,
@@ -424,9 +496,12 @@ export const RearrangeBlock = ({ item }: { item: any }) => {
                 item.distribution?.questionsToAttempt ??
                 attemptCount
               }
+              readOnly
+              className="flex-1 block text-justify"
               style={{
                 fontSize: questionStyle.fontSize,
                 fontFamily: questionStyle.fontFamily,
+                textAlign: "justify",
               }}
             />
           </div>
@@ -467,15 +542,17 @@ export const RearrangeBlock = ({ item }: { item: any }) => {
               {isEnglish ? `${masterNum}.` : `${toBengaliDigits(masterNum)}।`}
             </span>
 
-            <div className="flex-1 w-full min-w-0 flex flex-col space-y-1">
+            <div data-split-body={item.id} className="flex-1 w-full min-w-0 flex flex-col space-y-1">
               {options.map((option, idx) => {
-                const indicator = getRearrangeIndicator(idx, isEnglish);
+                const realIdx = optionsStart + idx;
+                const indicator = getRearrangeIndicator(realIdx, isEnglish);
+                const cleanOption = String(option || "").replace(/^\s*\(?[a-zA-Z0-9\u0980-\u09FF]{1,3}\)[\s.:-]*/, "").trim();
                 return (
                   <RearrangeEditableOption
-                    key={idx}
-                    text={option}
+                    key={realIdx}
+                    text={cleanOption || option}
                     indicator={indicator}
-                    itemKey={`${item.id}-rearrange-opt-${idx}`}
+                    itemKey={`${item.id}-rearrange-opt-${realIdx}`}
                     defaultStyle={questionStyle}
                     className="w-full text-justify"
                   />
@@ -487,7 +564,7 @@ export const RearrangeBlock = ({ item }: { item: any }) => {
       </div>
 
       {/* ALTERNATIVE QUESTIONS (OR Questions) */}
-      {item.alternatives && item.alternatives.length > 0 && (
+      {!hideAlternatives && item.alternatives && item.alternatives.length > 0 && (
         <div className="w-full mt-1">
           <AlternativeQuestionRenderer
             paperId={paperId || ""}
@@ -512,6 +589,8 @@ export const RearrangeBlock = ({ item }: { item: any }) => {
         masterNumber={masterNum}
         distributionId={item.distributionId || data.distributionId || distStatus?.distributionId}
       />
+
+      {!hideAlternatives && <BlockBreakIndicator id={item.id} position="after" />}
     </div>
   );
 };

@@ -2,16 +2,14 @@
 
 import React from "react"
 import {
-  Sparkles,
   Coins,
   FileSpreadsheet,
   Users,
-  HardDrive,
   Clock,
-  Zap,
-  CheckCircle2,
+  Lock,
 } from "lucide-react"
-import { toBengaliDigits, formatBengaliPrice, naturalizePlanName } from "@/modules/subscription-plan/utils"
+import { KpiStatsSkeleton } from "@/components/skeletons/benchmark-skeletons"
+import { toBengaliDigits, naturalizePlanName } from "@/modules/subscription-plan/utils"
 import type { TenantSubscriptionDetails } from "@/modules/subscription-plan/types"
 
 interface SubscriptionKpiStatsProps {
@@ -29,51 +27,61 @@ export const SubscriptionKpiStats: React.FC<SubscriptionKpiStatsProps> = ({
   const plan = sub?.plan
   const remainingDays = subscriptionDetails?.remainingDays ?? 0
   const quotas = subscriptionDetails?.quotas
+  const hasValidSub = subscriptionDetails?.hasValidSubscription ?? (sub?.status === "ACTIVE" || sub?.status === "TRIALING")
 
   const creditBalance =
-    quotas?.credits?.balance ?? subscriptionDetails?.usage?.credits ?? plan?.defaultCreditLimit ?? 500
+    quotas?.credits?.balance ?? subscriptionDetails?.usage?.credits ?? 0
+  const periodCreditsUsed =
+    subscriptionDetails?.creditBreakdown?.totalPeriodUsed ?? quotas?.credits?.usedThisPeriod ?? 0
 
-  const paperRemaining = quotas?.papers?.remaining ?? 50
-  const paperLimit = quotas?.papers?.limit ?? 50
-
-  const onlineExamLimit = quotas?.onlineExams?.limit ?? 5
-  const omrLimit = quotas?.omrSheets?.limit ?? 100
+  const teachersUsed = subscriptionDetails?.capacity?.teachers?.used ?? subscriptionDetails?.usage?.teachers ?? 1
+  const teacherLimit = subscriptionDetails?.capacity?.teachers?.limit ?? plan?.defaultTeacherLimit ?? 10
+  const studentLimit = subscriptionDetails?.capacity?.students?.limit ?? plan?.defaultStudentLimit ?? 1000
+  const examsCreated = subscriptionDetails?.usage?.exams ?? 0
 
   const stats = [
     {
       title: "বর্তমান প্ল্যান ও মেয়াদ",
       value: naturalizePlanName(plan?.displayName) || "শিক্ষক প্যাক",
-      subValue: `বাকি ${toBengaliDigits(remainingDays)} দিন • ${
-        sub?.billingCycle === "YEARLY" ? "বার্ষিক বিলিং" : "মাসিক বিলিং"
-      }`,
+      subValue: hasValidSub
+        ? `বাকি ${toBengaliDigits(remainingDays)} দিন • ${
+            sub?.billingCycle === "YEARLY" ? "বার্ষিক বিলিং" : "মাসিক বিলিং"
+          }`
+        : "সাবস্ক্রিপশন নবায়ন প্রয়োজন",
       icon: Clock,
       color: "text-indigo-600 dark:text-indigo-400",
       bg: "bg-indigo-500/10 dark:bg-indigo-500/20",
       border: "border-indigo-500/20",
     },
     {
-      title: "AI ও প্রশ্ন ক্রেডিট ওয়ালেট",
+      title: hasValidSub ? "মেয়াদহীন ক্রেডিট ওয়ালেট" : "সংরক্ষিত ক্রেডিট (লকড)",
       value: `${toBengaliDigits(creditBalance)} ক্রেডিট`,
-      subValue: `মাসিক অটো রিফ্রেশ: ${toBengaliDigits(quotas?.credits?.monthlyRefresh ?? plan?.defaultCreditLimit ?? 500)}টি`,
-      icon: Coins,
-      color: "text-amber-600 dark:text-amber-400",
-      bg: "bg-amber-500/10 dark:bg-amber-500/20",
-      border: "border-amber-500/20",
+      subValue: hasValidSub
+        ? "মেয়াদহীন • সক্রিয় প্ল্যানে ব্যবহারযোগ্য"
+        : "নিরাপদে সংরক্ষিত • ব্যবহার করতে প্ল্যান সচল করুন",
+      icon: hasValidSub ? Coins : Lock,
+      color: hasValidSub
+        ? "text-amber-600 dark:text-amber-400"
+        : "text-rose-600 dark:text-rose-400",
+      bg: hasValidSub
+        ? "bg-amber-500/10 dark:bg-amber-500/20"
+        : "bg-rose-500/10 dark:bg-rose-500/20",
+      border: hasValidSub ? "border-amber-500/20" : "border-rose-500/25",
     },
     {
-      title: "প্রশ্নপত্র তৈরি অবশিষ্ট কোটা",
-      value: `${toBengaliDigits(paperRemaining)}টি বাকি`,
-      subValue: `মোট নির্ধারিত কোটা: ${toBengaliDigits(paperLimit)}টি`,
+      title: "চলতি মেয়াদে ক্রেডিট খরচ",
+      value: `${toBengaliDigits(periodCreditsUsed)} ক্রেডিট`,
+      subValue: `মোট তৈরি প্রশ্নপত্র: ${toBengaliDigits(examsCreated)}টি`,
       icon: FileSpreadsheet,
       color: "text-emerald-600 dark:text-emerald-400",
       bg: "bg-emerald-500/10 dark:bg-emerald-500/20",
       border: "border-emerald-500/20",
     },
     {
-      title: "অনলাইন পরীক্ষা ও OMR কোটা",
-      value: `${toBengaliDigits(onlineExamLimit)}টি অনলাইন পরীক্ষা`,
-      subValue: `OMR মূল্যায়ন: ${toBengaliDigits(omrLimit)}টি খাতা`,
-      icon: Zap,
+      title: "টিম ও কোচিং ক্যাপাসিটি",
+      value: `${toBengaliDigits(teachersUsed)} / ${toBengaliDigits(teacherLimit)} জন`,
+      subValue: `শিক্ষার্থী স্লট: ${toBengaliDigits(studentLimit)} জন`,
+      icon: Users,
       color: "text-purple-600 dark:text-purple-400",
       bg: "bg-purple-500/10 dark:bg-purple-500/20",
       border: "border-purple-500/20",
@@ -81,29 +89,7 @@ export const SubscriptionKpiStats: React.FC<SubscriptionKpiStatsProps> = ({
   ]
 
   if (isLoading) {
-    return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className="rounded-2xl bg-card border border-border/70 p-4 sm:p-5 shadow-xs flex flex-col justify-between select-none animate-pulse space-y-4"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-2 flex-1 min-w-0">
-                <div className="h-3.5 w-24 bg-muted/70 rounded-md" />
-                <div className="h-6 w-32 bg-muted/90 rounded-md mt-1" />
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-muted/60 shrink-0" />
-            </div>
-
-            <div className="pt-2 border-t border-border/40 flex items-center justify-between">
-              <div className="h-3 w-36 bg-muted/50 rounded-md" />
-              {i === 2 && <div className="h-4 w-12 bg-amber-500/20 rounded-md" />}
-            </div>
-          </div>
-        ))}
-      </div>
-    )
+    return <KpiStatsSkeleton count={4} />
   }
 
   return (

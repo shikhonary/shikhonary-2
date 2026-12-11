@@ -1,5 +1,7 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { EditCsView } from "../components/edit-cs-view"
 
 interface EditCsPageProps {
@@ -7,5 +9,8 @@ interface EditCsPageProps {
 }
 
 export function EditCsPage({ id }: EditCsPageProps) {
-  return <EditCsView id={id} />
-}
+  return (
+    <Suspense>
+      <EditCsView id={id} />
+    </Suspense>
+  )}

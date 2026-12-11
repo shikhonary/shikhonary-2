@@ -629,3 +629,18 @@ export async function assignSummaryReport(
     assignee,
   }
 }
+
+export async function bulkToggleSummaryActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.summary.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

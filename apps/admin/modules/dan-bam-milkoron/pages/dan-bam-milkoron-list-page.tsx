@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { Suspense } from "react"
 import { DanBamMilkoronListView } from "../components/dan-bam-milkoron-list-view"

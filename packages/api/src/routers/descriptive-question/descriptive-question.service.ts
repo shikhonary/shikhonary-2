@@ -48,7 +48,7 @@ async function resolveDescriptiveQuestionTypeId(db: any) {
 }
 
 export async function listDescriptiveQuestions(db: PrismaClient, input: ListDescriptiveQuestionsInput) {
-  const { page, limit, query, subjectId, chapterId, difficulty, source, session, board, year, sort } = input
+  const { page, limit, query, subjectId, chapterId, difficulty, source, session, board, year, sort, isActive } = input
   const resolvedPage = page ?? 1
   const resolvedLimit = limit ?? 20
   const skip = (resolvedPage - 1) * resolvedLimit
@@ -369,4 +369,19 @@ export async function getDescriptiveQuestionBoardYears(
   }
 
   return Array.from(map.values())
+}
+
+export async function bulkToggleDescriptiveQuestionActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.descriptiveQuestion.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

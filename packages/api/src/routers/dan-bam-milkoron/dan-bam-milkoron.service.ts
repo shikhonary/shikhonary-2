@@ -47,12 +47,20 @@ async function resolveDanBamMilkoronQuestionTypeId(db: any) {
 }
 
 export async function listDanBamMilkoron(db: PrismaClient, input: ListDanBamMilkoronInput) {
-  const { page, limit, query, subjectId, chapterId, academicChapterId, difficulty, source, session, sort } = input
+  const { page, limit, query, subjectId, chapterId, academicChapterId, difficulty, source, session, sort, isActive } = input
   const resolvedPage = page ?? 1
   const resolvedLimit = limit ?? 20
   const skip = (resolvedPage - 1) * resolvedLimit
 
   const where: any = {}
+
+  if (isActive !== undefined && isActive !== "All" && isActive !== "ALL") {
+    if (isActive === true || isActive === "true" || isActive === "ACTIVE") {
+      where.isActive = true
+    } else if (isActive === false || isActive === "false" || isActive === "INACTIVE") {
+      where.isActive = false
+    }
+  }
   const targetChapterId = academicChapterId || chapterId
 
   if (subjectId) where.subjectId = subjectId
@@ -298,8 +306,15 @@ export async function getDanBamMilkoronStats(db: PrismaClient, input: DanBamMilk
     db.danBamMilkoron.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.danBamMilkoron.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.danBamMilkoron.count({ where: { ...where, isActive: true } }),
+    db.danBamMilkoron.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -307,4 +322,19 @@ export async function getDanBamMilkoronStats(db: PrismaClient, input: DanBamMilk
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkToggleDanBamMilkoronActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.danBamMilkoron.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

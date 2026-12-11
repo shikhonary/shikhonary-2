@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { ClipboardList, CheckCircle2, AlertCircle, BarChart2 } from "lucide-react"
 import { StatsCards, type StatCardItem } from "@/components/shared/stats-cards"

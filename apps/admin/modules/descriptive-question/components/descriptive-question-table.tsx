@@ -1,4 +1,5 @@
 "use client"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -64,7 +65,10 @@ interface DescriptiveQuestionTableProps {
   isLoading: boolean
   isError: boolean
   onDelete: (id: string, questionSnippet: string) => void
+  buildEditHref?: (id: string) => string
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   currentPage: number
   itemsPerPage: number
   totalItems: number
@@ -75,10 +79,13 @@ interface DescriptiveQuestionTableProps {
 
 export function DescriptiveQuestionTable({
   items,
+  buildEditHref,
   isLoading,
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   currentPage,
   itemsPerPage,
   totalItems,
@@ -109,44 +116,19 @@ export function DescriptiveQuestionTable({
 
   return (
     <div className="w-full space-y-6">
-      {/* Selection Toolbar */}
-      {items.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-3 sm:p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={allSelected}
-                onChange={(e) => handleSelectAll(e.target.checked)}
-                className="h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500/20 cursor-pointer"
-              />
-              <span className="text-xs font-bold text-foreground font-headline">
-                সবগুলো নির্বাচন করুন ({toBengaliDigits(items.length)}টি)
-              </span>
-            </label>
-
-            {selectedIds.length > 0 && (
-              <div className="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-white/[0.08]">
-                <span className="text-xs font-semibold text-indigo-600 dark:text-primary font-body">
-                  {toBengaliDigits(selectedIds.length)}টি নির্বাচিত
-                </span>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => {
-                    onBulkDelete(selectedIds)
-                    setSelectedIds([])
-                  }}
-                  className="h-8 px-3 rounded-xl text-xs font-bold gap-1.5 cursor-pointer shadow-xs"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>নির্বাচিতগুলো মুছুন</span>
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
+      {!isLoading && !isError && items.length > 0 && (
+        <QuestionBulkToolbar
+          totalCount={items.length}
+          selectedIds={selectedIds}
+          allSelected={allSelected}
+          onSelectAll={handleSelectAll}
+          onBulkDelete={(ids) => {
+            onBulkDelete(ids)
+            setSelectedIds([])
+          }}
+          onBulkToggleActive={onBulkToggleActive ? async (ids, isActive) => { await onBulkToggleActive(ids, isActive); setSelectedIds([]); } : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+        />
       )}
 
       {/* Loading Skeleton State */}
@@ -251,14 +233,7 @@ export function DescriptiveQuestionTable({
                         academicClassName={className}
                         subjectName={item.subject?.nameBn || item.subject?.nameEn || ""}
                         chapterName={item.chapter?.nameBn || item.chapter?.nameEn || ""}
-                      >
-                        {/* Popularity Badge */}
-                        {item.popularityCount > 0 && (
-                          <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 rounded-lg text-[11px] font-bold border border-blue-200/60 font-body">
-                            👁️ {toBengaliDigits(item.popularityCount)} ভিউ
-                          </span>
-                        )}
-                      </QuestionCardHeader>
+                       />
 
                       {/* Question Stem Link */}
                       <Link
@@ -290,7 +265,7 @@ export function DescriptiveQuestionTable({
 
                   {/* Actions Column */}
                   <QuestionCardActions
-                    editHref={`/descriptive-questions/${item.id}/edit`}
+                    editHref={buildEditHref ? buildEditHref(item.id) : `/descriptive-questions/${item.id}/edit`}
                     onDelete={() => onDelete(item.id, snippet)}
                     editTitle="রচনামূলক প্রশ্ন সম্পাদনা করুন"
                     deleteTitle="রচনামূলক প্রশ্ন মুছুন"
@@ -311,6 +286,7 @@ export function DescriptiveQuestionTable({
           onPageChange={onPageChange}
           onLimitChange={onLimitChange}
           entityName="রচনামূলক প্রশ্ন"
+          pageSizeOptions={[10, 20, 50, 100]}
         />
       )}
     </div>

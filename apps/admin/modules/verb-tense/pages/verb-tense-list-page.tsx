@@ -1,7 +1,11 @@
-"use client"
+﻿import { Suspense } from "react"
 
 import { VerbTenseListView } from "../components/verb-tense-list-view"
 
 export function VerbTenseListPage() {
-  return <VerbTenseListView />
+  return (
+    <Suspense>
+      <VerbTenseListView />
+    </Suspense>
+  )
 }

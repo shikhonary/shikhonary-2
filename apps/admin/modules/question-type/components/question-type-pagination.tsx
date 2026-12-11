@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useTransition } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { useQuestionTypeSearchParams } from "../hooks/use-question-type-search-params"
+import { toBengaliDigits } from "@workspace/utils"
 
 interface QuestionTypePaginationProps {
   totalItems: number
@@ -39,21 +40,21 @@ export function QuestionTypePagination({ totalItems }: QuestionTypePaginationPro
   }
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-outline-variant bg-surface-container-low px-4 sm:px-6 py-4">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-border/80 bg-muted/40 px-4 sm:px-6 py-4">
       <div className="flex items-center gap-4 flex-wrap justify-center sm:justify-start">
-        <p className="font-body-md text-xs sm:text-sm text-on-surface-variant">
-          Showing <span className="font-bold">{displayStart}-{displayEnd}</span> of <span className="font-bold">{totalItems}</span> question types
+        <p className=" text-xs sm:text-sm text-muted-foreground">
+          মোট <span className="font-bold">{toBengaliDigits(String(totalItems))}</span>টি প্রশ্নের ধরনের মধ্যে <span className="font-bold">{toBengaliDigits(`${displayStart}-${displayEnd}`)}</span> দেখানো হচ্ছে
         </p>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-outline font-medium">Rows per page:</span>
+          <span className="text-xs text-outline font-medium">প্রতি পৃষ্ঠায়:</span>
           <Select value={String(limit)} onValueChange={setLimit}>
-            <SelectTrigger className="h-8 rounded-lg border border-outline-variant bg-white px-2.5 font-body-md text-xs outline-hidden focus:ring-2 focus:ring-primary/10 w-auto gap-1 cursor-pointer">
-              <SelectValue placeholder="Per Page" />
+            <SelectTrigger className="h-8 rounded-lg border border-border/80 bg-white px-2.5  text-xs outline-hidden focus:ring-2 focus:ring-primary/10 w-auto gap-1 cursor-pointer">
+              <SelectValue placeholder="সংখ্যা" />
             </SelectTrigger>
-            <SelectContent className="bg-white border border-outline-variant shadow-md rounded-lg min-w-[80px]">
+            <SelectContent className="bg-white border border-border/80 shadow-md rounded-lg min-w-[80px]">
               {PAGE_SIZE_OPTIONS.map((size) => (
                 <SelectItem key={size} value={String(size)}>
-                  {size}
+                  {toBengaliDigits(String(size))}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -67,7 +68,7 @@ export function QuestionTypePagination({ totalItems }: QuestionTypePaginationPro
           size="icon"
           disabled={page <= 1 || isPending}
           onClick={() => goTo(Math.max(1, page - 1))}
-          className="size-8 sm:size-10 rounded-lg border border-outline-variant transition-colors hover:bg-surface-container-high disabled:opacity-30 cursor-pointer"
+          className="size-8 sm:size-10 rounded-lg border border-border/80 transition-colors hover:bg-muted disabled:opacity-30 cursor-pointer"
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -77,13 +78,13 @@ export function QuestionTypePagination({ totalItems }: QuestionTypePaginationPro
             variant={page === pageNum ? "default" : "ghost"}
             onClick={() => goTo(pageNum)}
             disabled={isPending}
-            className={`size-8 sm:size-10 rounded-lg font-body-md text-xs sm:text-sm transition-colors cursor-pointer ${
+            className={`size-8 sm:size-10 rounded-lg  text-xs sm:text-sm transition-colors cursor-pointer ${
               page === pageNum
                 ? "bg-primary font-bold text-white hover:bg-primary"
-                : "hover:bg-surface-container-high text-on-surface"
+                : "hover:bg-muted text-foreground"
             }`}
           >
-            {pageNum}
+            {toBengaliDigits(String(pageNum))}
           </Button>
         ))}
         <Button
@@ -91,7 +92,7 @@ export function QuestionTypePagination({ totalItems }: QuestionTypePaginationPro
           size="icon"
           disabled={page >= totalPages || isPending}
           onClick={() => goTo(Math.min(totalPages, page + 1))}
-          className="size-8 sm:size-10 rounded-lg border border-outline-variant transition-colors hover:bg-surface-container-high disabled:opacity-30 cursor-pointer"
+          className="size-8 sm:size-10 rounded-lg border border-border/80 transition-colors hover:bg-muted disabled:opacity-30 cursor-pointer"
         >
           <ChevronRight className="h-4 w-4" />
         </Button>

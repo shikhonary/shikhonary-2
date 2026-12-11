@@ -292,8 +292,15 @@ export async function getProseEssenceStats(db: PrismaClient, input: ProseEssence
     db.proseEssence.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.proseEssence.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.proseEssence.count({ where: { ...where, isActive: true } }),
+    db.proseEssence.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -301,4 +308,19 @@ export async function getProseEssenceStats(db: PrismaClient, input: ProseEssence
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkToggleProseEssenceActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.proseEssence.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

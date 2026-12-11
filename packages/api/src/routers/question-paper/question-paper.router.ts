@@ -20,6 +20,7 @@ import {
   addQuestionPaperQuestionSchema,
   removeQuestionPaperQuestionSchema,
   reorderQuestionPaperQuestionsSchema,
+  reorderSectionSlotsSchema,
   upsertQuestionPaperSectionSchema,
   deleteQuestionPaperSectionSchema,
   upsertQuestionPaperSubSectionSchema,
@@ -31,6 +32,7 @@ import {
   updateDistributionLabelSchema,
   getDistributionStatusesSchema,
   getAvailableQuestionsSchema,
+  getRandomAvailableQuestionsSchema,
   getAvailableBoardYearsSchema,
   getAvailableSourcesSchema,
   bulkAssignQuestionsSchema,
@@ -66,6 +68,7 @@ import {
   updateQuestionPaperQuestion,
   removeQuestionPaperQuestion,
   reorderQuestionPaperQuestions,
+  reorderSectionSlots,
   upsertQuestionPaperSection,
   deleteQuestionPaperSection,
   upsertQuestionPaperSubSection,
@@ -78,6 +81,7 @@ import {
   getQuestionPaperHistory,
   getQuestionPaperDistributionStatuses,
   getAvailableQuestions,
+  getRandomAvailableQuestions,
   getAvailableBoardYears,
   getAvailableSources,
   bulkAssignQuestions,
@@ -182,6 +186,28 @@ export const questionPaperRouter = createTRPCRouter({
       getAvailableQuestions(ctx.db, ctx.tenantDb, input, ctx.session?.user?.id, ctx.tenant?.id)
     ),
 
+  getRandomAvailableQuestions: tenantMemberProcedure
+    .use(
+      rateLimitMiddleware([
+        {
+          scope: "question-paper:random:user",
+          limit: 25,
+          windowMs: 60_000,
+          key: "tenant-user",
+        },
+        {
+          scope: "question-paper:available:tenant",
+          limit: 80,
+          windowMs: 60_000,
+          key: "tenant",
+        },
+      ]),
+    )
+    .input(getRandomAvailableQuestionsSchema)
+    .mutation(({ ctx, input }) =>
+      getRandomAvailableQuestions(ctx.db, ctx.tenantDb, input, ctx.session?.user?.id, ctx.tenant?.id)
+    ),
+
   getAvailableBoardYears: tenantMemberProcedure
     .use(
       rateLimitMiddleware({
@@ -240,13 +266,13 @@ export const questionPaperRouter = createTRPCRouter({
   updateSettings: tenantMemberProcedure
     .input(updateQuestionPaperSettingsSchema)
     .mutation(({ ctx, input }) =>
-      updateQuestionPaperSettings(ctx.tenantDb, input, ctx.session.user.id)
+      updateQuestionPaperSettings(ctx.db, ctx.tenantDb, input, ctx.tenant.id, ctx.session.user.id)
     ),
 
   patchSettings: tenantMemberProcedure
     .input(patchQuestionPaperSettingsSchema)
     .mutation(({ ctx, input }) =>
-      patchQuestionPaperSettings(ctx.tenantDb, input, ctx.session.user.id)
+      patchQuestionPaperSettings(ctx.db, ctx.tenantDb, input, ctx.tenant.id, ctx.session.user.id)
     ),
 
   delete: tenantMemberProcedure
@@ -380,6 +406,12 @@ export const questionPaperRouter = createTRPCRouter({
     .input(upsertQuestionPaperSectionSchema)
     .mutation(({ ctx, input }) =>
       upsertQuestionPaperSection(ctx.tenantDb, input, ctx.session.user.id)
+    ),
+
+  reorderSectionSlots: tenantMemberProcedure
+    .input(reorderSectionSlotsSchema)
+    .mutation(({ ctx, input }) =>
+      reorderSectionSlots(ctx.tenantDb, input, ctx.session.user.id)
     ),
 
   deleteSection: tenantMemberProcedure

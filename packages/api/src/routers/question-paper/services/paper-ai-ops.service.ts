@@ -24,6 +24,7 @@ const CATEGORY_TO_BULK_FIELD: Record<string, string> = {
   THOUGHT_EXPANSION: "thoughtExpansionIds",
   LETTER: "letterIds",
   APPLICATION: "applicationIds",
+  EMAIL: "emailIds",
   SUMMARY: "summaryIds",
   ESSENCE: "essenceIds",
   POEM_ESSENCE: "poemEssenceIds",
@@ -34,6 +35,10 @@ const CATEGORY_TO_BULK_FIELD: Record<string, string> = {
   PARTS_OF_SPEECH: "partsOfSpeechIds",
   RIGHT_FORM_OF_VERBS: "rightFormOfVerbIds",
   CHANGING_SENTENCES: "changingSentenceIds",
+  TAG_QUESTION: "tagQuestionIds",
+  SUFFIX_PREFIX: "suffixPrefixIds",
+  APPROPRIATE_PREPOSITION: "appropriatePrepositionIds",
+  CONNECTOR: "connectorIds",
   FILL_IN_THE_BLANKS_WITH_CLUES: "fillInTheBlanksWithCluesIds",
   FILL_IN_THE_BLANKS_WITHOUT_CLUES: "fillInTheBlanksWithoutCluesIds",
   SUBSTITUTION_TABLE: "substitutionTableIds",
@@ -62,6 +67,9 @@ const CATEGORY_TO_BULK_FIELD: Record<string, string> = {
   REARRANGE: "rearrangeIds",
   SEEN_COMPREHENSION_1: "seenComprehensionIds",
   SEEN_COMPREHENSION_2: "seenComprehensionIds",
+  UNSEEN_COMPREHENSION: "unseenComprehensionIds",
+  POEM_QUESTION: "poemQuestionIds",
+  STORY_QUESTION: "storyQuestionIds",
 };
 
 const CATEGORY_TO_SINGLE_FIELD: Record<string, string> = {
@@ -74,6 +82,7 @@ const CATEGORY_TO_SINGLE_FIELD: Record<string, string> = {
   THOUGHT_EXPANSION: "thoughtExpansionId",
   LETTER: "letterId",
   APPLICATION: "applicationId",
+  EMAIL: "emailId",
   SUMMARY: "summaryId",
   ESSENCE: "essenceId",
   POEM_ESSENCE: "poemEssenceId",
@@ -84,6 +93,10 @@ const CATEGORY_TO_SINGLE_FIELD: Record<string, string> = {
   PARTS_OF_SPEECH: "partsOfSpeechId",
   RIGHT_FORM_OF_VERBS: "rightFormOfVerbId",
   CHANGING_SENTENCES: "changingSentenceId",
+  TAG_QUESTION: "tagQuestionId",
+  SUFFIX_PREFIX: "suffixPrefixId",
+  APPROPRIATE_PREPOSITION: "appropriatePrepositionId",
+  CONNECTOR: "connectorId",
   FILL_IN_THE_BLANKS_WITH_CLUES: "fillInTheBlanksWithCluesId",
   FILL_IN_THE_BLANKS_WITHOUT_CLUES: "fillInTheBlanksWithoutCluesId",
   SUBSTITUTION_TABLE: "substitutionTableId",
@@ -112,6 +125,9 @@ const CATEGORY_TO_SINGLE_FIELD: Record<string, string> = {
   REARRANGE: "rearrangeId",
   SEEN_COMPREHENSION_1: "seenComprehensionId",
   SEEN_COMPREHENSION_2: "seenComprehensionId",
+  UNSEEN_COMPREHENSION: "unseenComprehensionId",
+  POEM_QUESTION: "poemQuestionId",
+  STORY_QUESTION: "storyQuestionId",
 };
 
 /**
@@ -260,6 +276,9 @@ export async function replaceQuestion(
         { shortQuestionId: input.questionPaperQuestionId },
         { descriptiveQuestionId: input.questionPaperQuestionId },
         { seenComprehensionId: input.questionPaperQuestionId },
+        { unseenComprehensionId: input.questionPaperQuestionId },
+        { poemQuestionId: input.questionPaperQuestionId },
+        { storyQuestionId: input.questionPaperQuestionId },
       ],
     },
     include: {

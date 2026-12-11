@@ -1,7 +1,12 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { DescriptiveQuestionListView } from "../components/descriptive-question-list-view"
 
 export function DescriptiveQuestionListPage() {
-  return <DescriptiveQuestionListView />
-}
+  return (
+    <Suspense>
+      <DescriptiveQuestionListView />
+    </Suspense>
+  )}

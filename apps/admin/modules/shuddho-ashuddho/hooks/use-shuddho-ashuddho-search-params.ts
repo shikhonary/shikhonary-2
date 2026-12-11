@@ -16,6 +16,7 @@ export const shuddhoAshuddhoSearchParamsParsers = {
   subjectId: parseAsString.withDefault("All"),
   chapterId: parseAsString.withDefault("All"),
   difficulty: parseAsString.withDefault("All"),
+  isActive: parseAsString.withDefault("All"),
   sort: parseAsStringEnum<ShuddhoAshuddhoSortOption>(Array.from(shuddhoAshuddhoSortOptions)).withDefault("All"),
   page: parseAsInteger.withDefault(1),
   limit: parseAsInteger.withDefault(10),

@@ -51,6 +51,8 @@ export async function listRightFormOfVerbs(db: PrismaClient, input: ListRightFor
   if (query) {
     where.OR = [
       { content: { contains: query, mode: "insensitive" } },
+      { words: { has: query } },
+      { answers: { has: query } },
       { reference: { has: query } },
     ]
   }
@@ -151,6 +153,8 @@ export async function createRightFormOfVerb(db: PrismaClient, input: CreateRight
   const created = await db.rightFormOfVerb.create({
     data: {
       content: data.content,
+      words: data.words ?? [],
+      answers: data.answers ?? [],
       reference: data.reference ?? [],
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -183,6 +187,8 @@ export async function updateRightFormOfVerb(db: PrismaClient, input: UpdateRight
     where: { id },
     data: {
       content: data.content,
+      words: data.words !== undefined ? data.words : undefined,
+      answers: data.answers !== undefined ? data.answers : undefined,
       reference: data.reference,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount,
@@ -233,6 +239,8 @@ export async function importRightFormOfVerbs(db: PrismaClient, input: ImportRigh
         const createdItem = await tx.rightFormOfVerb.create({
           data: {
             content: data.content,
+            words: data.words ?? [],
+            answers: data.answers ?? [],
             reference: data.reference || [],
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,
@@ -264,8 +272,15 @@ export async function getRightFormOfVerbsStats(db: PrismaClient, input: RightFor
     db.rightFormOfVerb.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.rightFormOfVerb.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.rightFormOfVerb.count({ where: { ...where, isActive: true } }),
+    db.rightFormOfVerb.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -273,4 +288,19 @@ export async function getRightFormOfVerbsStats(db: PrismaClient, input: RightFor
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkToggleRightFormOfVerbActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.rightFormOfVerb.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

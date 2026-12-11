@@ -7,6 +7,7 @@ import { resolveDistCategory, toBengaliDigits } from "@workspace/utils";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import { useDistLimits } from "./use-dist-limits";
+import { isSingleEnglishSubjectPaper } from "../../../types";
 
 export const DistActionBlock: React.FC<{ blockData: any }> = ({ blockData }) => {
   const isExporting = useBuilderStore((state) => state.isExporting);
@@ -53,6 +54,19 @@ export const DistActionBlock: React.FC<{ blockData: any }> = ({ blockData }) => 
   const pickUrl = `/question-papers/${paperId}/distributions/${dist?.id}/pick?${queryParams}`;
 
   const isCurrentActive = !subSectionId || activeSubSectionId === subSectionId;
+  const isSingleEnglish = isSingleEnglishSubjectPaper(paperQuery);
+  const questionTypeDisplayName = isSingleEnglish
+    ? dist?.questionType?.nameEn ||
+      (dist?.questionTypeName && !/[\u0980-\u09FF]/.test(dist.questionTypeName) ? dist.questionTypeName : null) ||
+      dist?.questionTypeName ||
+      dist?.questionTypeNameBn ||
+      dist?.questionType?.nameBn ||
+      dist?.questionTypeLabel
+    : dist?.questionTypeNameBn ||
+      dist?.questionTypeName ||
+      dist?.questionType?.nameBn ||
+      dist?.questionType?.nameEn ||
+      dist?.questionTypeLabel;
 
   return (
     <div
@@ -68,11 +82,7 @@ export const DistActionBlock: React.FC<{ blockData: any }> = ({ blockData }) => 
       {/* ── Badge ──────────────────────────────────────────────────────── */}
       <div className="flex items-center gap-2">
         <span className="text-xs sm:text-sm font-headline font-bold text-indigo-950 dark:text-indigo-200">
-          {dist?.questionTypeLabel ||
-            dist?.questionTypeNameBn ||
-            dist?.questionTypeName ||
-            dist?.questionType?.nameBn ||
-            dist?.questionType?.nameEn}
+          {questionTypeDisplayName}
         </span>
         <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-solaiman">
           {toBengaliDigits(addedCount)} / {toBengaliDigits(targetCount)}টি যুক্ত

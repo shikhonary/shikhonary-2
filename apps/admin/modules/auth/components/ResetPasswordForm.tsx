@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import Image from 'next/image';
 import * as z from 'zod';
 import { Button } from '@workspace/ui/components/button';
@@ -7,11 +7,11 @@ import { UseFormRegister, FieldErrors } from 'react-hook-form';
 
 export const resetPasswordSchema = z
   .object({
-    password: z.string().min(8, 'Password must be at least 8 characters long'),
+    password: z.string().min(8, 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে'),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
+    message: "পাসওয়ার্ড দুটি মিলছে না",
     path: ['confirmPassword'],
   });
 
@@ -48,11 +48,11 @@ export default function ResetPasswordForm({
           priority
           className="h-16 w-auto mb-8 object-contain"
         />
-        <h1 className="font-headline-md text-headline-md text-on-surface text-center mb-2">
-          New Password
+        <h1 className="font-headline text-2xl font-bold text-foreground text-center mb-2">
+          নতুন পাসওয়ার্ড
         </h1>
-        <p className="font-body-md text-on-surface-variant text-center">
-          Please enter your new secure password
+        <p className=" text-muted-foreground text-center">
+          অনুগ্রহ করে আপনার নতুন নিরাপদ পাসওয়ার্ড লিখুন
         </p>
       </div>
 
@@ -72,24 +72,24 @@ export default function ResetPasswordForm({
             <Input
               {...register('password')}
               disabled={loading}
-              className={`w-full h-14 pl-4 pr-12 border bg-card rounded-lg focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container transition-all duration-200 outline-none text-on-surface peer placeholder:text-transparent ${errors.password ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : 'border-outline-variant'
+              className={`w-full h-14 pl-4 pr-12 border bg-card rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all duration-200 outline-none text-foreground peer placeholder:text-transparent ${errors.password ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : 'border-border/80'
                 }`}
               id="password"
-              placeholder="New Password"
+              placeholder="নতুন পাসওয়ার্ড"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
             />
             <label
-              className="absolute left-4 top-4 text-on-surface-variant transition-all duration-200 pointer-events-none peer-focus:-top-2 peer-focus:left-2 peer-focus:text-xs peer-focus:text-primary-container peer-focus:bg-white peer-focus:px-1 peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:left-2 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-primary-container peer-[:not(:placeholder-shown)]:bg-white peer-[:not(:placeholder-shown)]:px-1"
+              className="absolute left-4 top-4 text-muted-foreground transition-all duration-200 pointer-events-none peer-focus:-top-2 peer-focus:left-2 peer-focus:text-xs peer-focus:text-indigo-600 peer-focus:bg-white peer-focus:px-1 peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:left-2 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-indigo-600 peer-[:not(:placeholder-shown)]:bg-white peer-[:not(:placeholder-shown)]:px-1"
               htmlFor="password"
             >
-              New Password
+              নতুন পাসওয়ার্ড
             </label>
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               disabled={loading}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface select-none focus:outline-none flex items-center justify-center cursor-pointer disabled:opacity-50"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground select-none focus:outline-none flex items-center justify-center cursor-pointer disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[20px]">
                 {showPassword ? 'visibility_off' : 'visibility'}
@@ -107,24 +107,24 @@ export default function ResetPasswordForm({
             <Input
               {...register('confirmPassword')}
               disabled={loading}
-              className={`w-full h-14 pl-4 pr-12 border bg-card rounded-lg focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container transition-all duration-200 outline-none text-on-surface peer placeholder:text-transparent ${errors.confirmPassword ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : 'border-outline-variant'
+              className={`w-full h-14 pl-4 pr-12 border bg-card rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all duration-200 outline-none text-foreground peer placeholder:text-transparent ${errors.confirmPassword ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : 'border-border/80'
                 }`}
               id="confirmPassword"
-              placeholder="Confirm New Password"
+              placeholder="পাসওয়ার্ড নিশ্চিত করুন"
               type={showConfirmPassword ? 'text' : 'password'}
               autoComplete="new-password"
             />
             <label
-              className="absolute left-4 top-4 text-on-surface-variant transition-all duration-200 pointer-events-none peer-focus:-top-2 peer-focus:left-2 peer-focus:text-xs peer-focus:text-primary-container peer-focus:bg-white peer-focus:px-1 peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:left-2 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-primary-container peer-[:not(:placeholder-shown)]:bg-white peer-[:not(:placeholder-shown)]:px-1"
+              className="absolute left-4 top-4 text-muted-foreground transition-all duration-200 pointer-events-none peer-focus:-top-2 peer-focus:left-2 peer-focus:text-xs peer-focus:text-indigo-600 peer-focus:bg-white peer-focus:px-1 peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:left-2 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-indigo-600 peer-[:not(:placeholder-shown)]:bg-white peer-[:not(:placeholder-shown)]:px-1"
               htmlFor="confirmPassword"
             >
-              Confirm New Password
+              পাসওয়ার্ড নিশ্চিত করুন
             </label>
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               disabled={loading}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface select-none focus:outline-none flex items-center justify-center cursor-pointer disabled:opacity-50"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground select-none focus:outline-none flex items-center justify-center cursor-pointer disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[20px]">
                 {showConfirmPassword ? 'visibility_off' : 'visibility'}
@@ -138,7 +138,7 @@ export default function ResetPasswordForm({
 
         {/* Submit Button */}
         <Button
-          className="w-full h-14 !text-white font-headline-md text-[18px] bg-primary-container rounded-lg hover:opacity-90 active:scale-[0.98] transition-all duration-200 shadow-sm flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+          className="w-full h-14 !text-white font-headline text-[18px] bg-indigo-600 rounded-lg hover:opacity-90 active:scale-[0.98] transition-all duration-200 shadow-sm flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
           type="submit"
           disabled={loading}
           variant="default"
@@ -146,11 +146,11 @@ export default function ResetPasswordForm({
           {loading ? (
             <>
               <span className="material-symbols-outlined animate-spin text-[20px]">sync</span>
-              <span>Updating...</span>
+              <span>আপডেট হচ্ছে...</span>
             </>
           ) : (
             <>
-              <span>Update Password</span>
+              <span>পাসওয়ার্ড আপডেট করুন</span>
               <span className="material-symbols-outlined text-[20px]">lock_reset</span>
             </>
           )}

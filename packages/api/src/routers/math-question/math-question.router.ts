@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import { z } from "zod"
@@ -23,6 +24,7 @@ import {
   getMathQuestionStats,
   getBoardYears,
   toggleMathQuestionActive,
+  bulkToggleMathQuestionActive,
 } from "./math-question.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_MATH)
@@ -73,4 +75,8 @@ export const mathQuestionRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importMathQuestionSchema)
     .mutation(({ ctx, input }) => importMathQuestion(ctx.db, input, ctx.session?.user?.id)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleMathQuestionActive(ctx.db, input)),
 })

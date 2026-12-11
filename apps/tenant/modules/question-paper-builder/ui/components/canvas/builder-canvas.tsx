@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useState, useRef, useMemo } from "re
 import { useRouter } from "next/navigation";
 import { useBuilderStore } from "../../../store/use-builder-store";
 import { BlockRenderer } from "./block-renderer";
+import { BuilderRenderModeProvider } from "../blocks/mcq-option-label";
 import { OMRBlock } from "../blocks/omr-block";
 import { BlockBreakButton, BlockBreakIndicator, LastItemBreakControl } from "../blocks/block-break-control";
 import { QuestionPositionControl } from "../blocks/question-position-control";
@@ -10,14 +11,16 @@ import {
   useQuestionPaperDistributionStatuses,
   useRemoveQuestion 
 } from "@/modules/question-paper/services/use-question-paper";
-import { LayoutList, FileText, ZoomIn, Eye, Sparkles, ArrowLeftRight, Trash2, Scissors, Lock, Unlock } from "lucide-react";
+import { LayoutList, FileText, ZoomIn, Eye, Sparkles, ArrowLeftRight, Trash2, Scissors, Lock, Unlock, Split, ListFilter } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 import { normalizeTableData } from "@workspace/ui/components/question-attachments";
-import { buildOmrSheetPages, getPaperMcqSummary, resolveEffectiveOmrColumns, toBengaliDigits, resolvePaperSlots, type ResolvedSlot } from "@workspace/utils";
+import { buildOmrSheetPages, getPaperMcqSummary, resolveEffectiveOmrColumns, toBengaliDigits, resolvePaperSlots, type ResolvedSlot, type QuestionTypeCode } from "@workspace/utils";
 import { 
   getQuestionCategoryFromBlockType, 
-  getQuestionTypeBengaliName 
+  getQuestionTypeBengaliName,
+  supportsAlternativeForBlockType,
 } from "./block-action-utils";
+import { AddAlternativeModal } from "../modals/add-alternative-modal";
 
 const PAPER_DIMENSIONS = {
   A4: { w: 210, h: 297 },
@@ -298,7 +301,7 @@ function getMcqStimulusKey(mcqItem: any): string | null {
   return null;
 }
 
-import { PaperBlock, isBlockCompletelyHidden } from "../../../types";
+import { PaperBlock, isBlockCompletelyHidden, isSingleEnglishSubjectPaper, splitPassageForPagination, type SectionSlotMoveInfo } from "../../../types";
 
 interface BuilderCanvasProps {
   paperId?: string;
@@ -310,6 +313,8 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
   const paperId = propPaperId || storePaperId;
   const zoom = useBuilderStore((state) => state.zoom);
   const settings = useBuilderStore((state) => state.settings);
+  const canRemoveFooterBranding = useBuilderStore((state) => state.canRemoveFooterBranding);
+  const effectiveShowAppBranding = canRemoveFooterBranding ? (settings.showAppBranding ?? true) : true;
   const activeSectionId = useBuilderStore((state) => state.activeSectionId);
   const activeSubSectionId = useBuilderStore((state) => state.activeSubSectionId);
   const isExporting = useBuilderStore((state) => state.isExporting);
@@ -322,11 +327,22 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
   const { data: statuses } = useQuestionPaperDistributionStatuses(paperId || "");
 
   const [measuredHeights, setMeasuredHeights] = useState<Record<string, number>>({});
+  const [measuredSplitHeaders, setMeasuredSplitHeaders] = useState<Record<string, number>>({});
+  const [measuredSeenParts, setMeasuredSeenParts] = useState<Record<string, Record<string, number>>>({});
   const [pageContentHeight, setPageContentHeight] = useState<number>(0);
   const [autoZoom, setAutoZoom] = useState(1);
   const [mobileViewMode, setMobileViewMode] = useState<"flow" | "sheet">("flow");
   const [is100PercentZoom, setIs100PercentZoom] = useState(false);
   const [pinchZoom, setPinchZoom] = useState<number | null>(null);
+  const [flowAltTarget, setFlowAltTarget] = useState<{
+    primaryQuestionId: string;
+    primaryQuestionContentId?: string;
+    primaryQuestionType: QuestionTypeCode;
+    subjectId: string;
+    primaryMarks?: number | null;
+    masterNumber?: number;
+    distributionId?: string;
+  } | null>(null);
   const setMcqOptionLayout = useBuilderStore((state) => state.setMcqOptionLayout);
   const setMcqStatementLayout = useBuilderStore((state) => state.setMcqStatementLayout);
   const { mutate: removeQuestion } = useRemoveQuestion();
@@ -472,10 +488,30 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
   }, [autoZoom]);
 
   const blocks = useMemo(() => {
+    const isSingleEnglishSubject = isSingleEnglishSubjectPaper(paperQuery);
+
     // 1. If this paper has pre-generated blocks (e.g. Generated Sets), keep MCQ OMR numbering continuous
     if (settings.blocks && settings.blocks.length > 0) {
       let seqMcq = 0;
       return settings.blocks.map((b) => {
+        if (b?.type === "header-full" || b?.type === "header-column") {
+          return {
+            ...b,
+            data: {
+              ...(b.data || {}),
+              isEnglishPaper: isSingleEnglishSubject,
+            },
+          };
+        }
+        if (b?.type === "section-title") {
+          return {
+            ...b,
+            data: {
+              ...(b.data || {}),
+              preferEnglishTitle: isSingleEnglishSubject,
+            },
+          };
+        }
         if (b?.type !== "question-mcq" || !b?.data?.item) return b;
         const seqNum = ++seqMcq;
         return {
@@ -502,9 +538,9 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
 
     const isColumnHeader = settings.paperOrientation === "landscape" && settings.columns === 2;
     if (!isColumnHeader) {
-      newBlocks.push({ id: "header-full", type: "header-full", data: null, gap: 0 });
+      newBlocks.push({ id: "header-full", type: "header-full", data: { isEnglishPaper: isSingleEnglishSubject }, gap: 0 });
     } else {
-      newBlocks.push({ id: "header-column", type: "header-column", data: null, gap: 0 });
+      newBlocks.push({ id: "header-column", type: "header-column", data: { isEnglishPaper: isSingleEnglishSubject }, gap: 0 });
     }
 
     if (paperQuery.subjects?.length === 0) {
@@ -516,7 +552,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       dismissedSubSectionIds,
     });
 
-    topology.subjects.forEach((resolvedSubject) => {
+    topology.subjects.forEach((resolvedSubject, subjectIdx) => {
       const subject = resolvedSubject.subject;
       if (paperQuery.subjects.length > 1) {
         newBlocks.push({
@@ -526,6 +562,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             nameBn: subject.subject?.nameBn || subject.subjectName,
             nameEn: subject.subject?.nameEn,
             subjectTotal: subject.subjectTotal,
+            isFirstSubject: subjectIdx === 0,
           },
           gap: 0,
         });
@@ -546,7 +583,17 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         return false;
       });
 
-      const renderSlot = (slot: ResolvedSlot, nav?: { prevSub?: any; nextSub?: any; subTitle?: string; showAction?: boolean }) => {
+      const renderSlot = (
+        slot: ResolvedSlot,
+        nav?: {
+          prevSub?: any;
+          nextSub?: any;
+          subTitle?: string;
+          showAction?: boolean;
+          sectionSlotMove?: SectionSlotMoveInfo;
+        }
+      ) => {
+        const slotStartIdx = newBlocks.length;
         const dist = slot.dist;
         const statusInfo = statuses?.find((s: any) => s.distributionId === dist.id);
         const questions = subjectQuestions
@@ -631,6 +678,11 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         let partsOfSpeechIdx = 0;
         let rightFormOfVerbIdx = 0;
         let changingSentenceIdx = 0;
+        let tagQuestionIdx = 0;
+        let suffixPrefixIdx = 0;
+        let appropriatePrepositionIdx = 0;
+        let connectorIdx = 0;
+        let emailIdx = 0;
         let fillInTheBlanksWithCluesIdx = 0;
         let fillInTheBlanksWithoutCluesIdx = 0;
         let danBamMilkoronIdx = 0;
@@ -644,11 +696,17 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         let mathQuestionIdx = 0;
         let grammarQuestionIdx = 0;
         let seenComprehensionIdx = 0;
+        let unseenComprehensionIdx = 0;
+        let poemQuestionIdx = 0;
+        let storyQuestionIdx = 0;
         let makeQuestionIdx = 0;
         let pbqIdx = 0;
         let mcqIdx = 0;
         const totalMcqs = questions.filter((q: any) => q.mcq).length;
         const totalSeenComprehensions = questions.filter((q: any) => q.seenComprehension).length;
+        const totalUnseenComprehensions = questions.filter((q: any) => q.unseenComprehension).length;
+        const totalPoemQuestions = questions.filter((q: any) => q.poemQuestion).length;
+        const totalStoryQuestions = questions.filter((q: any) => q.storyQuestion).length;
         const totalMathQuestions = questions.filter((q: any) => q.mathQuestion).length;
         const totalGrammarQuestions = questions.filter((q: any) => q.grammarQuestion).length;
         const totalEssences = questions.filter((q: any) => q.essence).length;
@@ -668,6 +726,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         const totalMakeQuestions = questions.filter((q: any) => q.makeQuestion).length;
         const totalLetters = questions.filter((q: any) => q.letter).length;
         const totalApplications = questions.filter((q: any) => q.application).length;
+        const totalEmails = questions.filter((q: any) => q.email).length;
         const totalNewsReports = questions.filter((q: any) => q.newsReport).length;
         const totalEssays = questions.filter((q: any) => q.essay).length;
         const totalMakeSentences = questions.filter((q: any) => q.makeSentences).length;
@@ -682,6 +741,10 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         const totalPartsOfSpeech = questions.filter((q: any) => q.partsOfSpeech).length;
         const totalRightFormOfVerbs = questions.filter((q: any) => q.rightFormOfVerb).length;
         const totalChangingSentences = questions.filter((q: any) => q.changingSentence).length;
+        const totalTagQuestions = questions.filter((q: any) => q.tagQuestion).length;
+        const totalSuffixPrefixes = questions.filter((q: any) => q.suffixPrefix).length;
+        const totalAppropriatePrepositions = questions.filter((q: any) => q.appropriatePreposition).length;
+        const totalConnectors = questions.filter((q: any) => q.connector).length;
         const totalFillInTheBlanksWithClues = questions.filter((q: any) => q.fillInTheBlanksWithClues).length;
         const totalFillInTheBlanksWithoutClues = questions.filter((q: any) => q.fillInTheBlanksWithoutClues).length;
         const totalDanBamMilkorons = questions.filter((q: any) => q.danBamMilkoron).length;
@@ -837,6 +900,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   totalQuestions: totalPbqs,
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "",
                   attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
@@ -889,6 +953,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   totalQuestions: totalSeenComprehensions,
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "",
                   attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
@@ -902,6 +967,131 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
               gap: seenComprehensionIdx === totalSeenComprehensions - 1 ? 4 : 0
             });
             seenComprehensionIdx++;
+          }
+          if (q.unseenComprehension) {
+            const passageId = q.unseenComprehension.id;
+            const previousOccurrenceNumber = renderedPassageIds.get(passageId);
+            const isPassageRepeated = previousOccurrenceNumber !== undefined;
+
+            const itemQuestions = Array.isArray(q.unseenComprehension.questions) ? q.unseenComprehension.questions : [];
+            const distinctGroupCount = new Set(itemQuestions.map((sq: any) => sq.groupNumber || 1)).size || 1;
+
+            const startQuestionNum = globalWrittenNumber + 1;
+            globalWrittenNumber += distinctGroupCount;
+
+            if (!isPassageRepeated) {
+              renderedPassageIds.set(passageId, startQuestionNum);
+            }
+
+            newBlocks.push({
+              id: `q-${q.id}`,
+              type: "question-unseen-comprehension",
+              data: {
+                item: {
+                  id: q.id,
+                  type: "UNSEEN_COMPREHENSION",
+                  data: q.unseenComprehension,
+                  unseenComprehension: q.unseenComprehension,
+                  selectedSubQuestionIds: q.selectedSubQuestionIds || [],
+                  orderIndex: unseenComprehensionIdx,
+                  masterNumber: startQuestionNum,
+                  startQuestionNumber: startQuestionNum,
+                  distinctGroupCount,
+                  isPassageRepeated,
+                  firstOccurrenceNumber: previousOccurrenceNumber,
+                  canMoveUp,
+                  canMoveDown,
+                  siblingQuestions,
+                  isFirstComprehension: !isPassageRepeated,
+                  totalQuestions: totalUnseenComprehensions,
+                  distributionId: dist.id,
+                  distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
+                  markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
+                  questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "",
+                  attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
+                  marksPerQuestion: dist.marksPerQuestion ?? statusInfo?.marksPerQuestion,
+                  alternatives: q.alternatives || [],
+                  subjectId: subject.subjectId,
+                  assignedMarks: q.assignedMarks,
+                  paperId,
+                },
+              },
+              gap: unseenComprehensionIdx === totalUnseenComprehensions - 1 ? 4 : 0,
+            });
+            unseenComprehensionIdx++;
+          }
+          if (q.poemQuestion) {
+            if (poemQuestionIdx === 0) {
+              globalWrittenNumber++;
+            }
+            newBlocks.push({
+              id: `q-${q.id}`,
+              type: "question-poem-question",
+              data: {
+                item: {
+                  id: q.id,
+                  type: "POEM_QUESTION",
+                  data: q.poemQuestion,
+                  orderIndex: poemQuestionIdx,
+                  masterNumber: globalWrittenNumber,
+                  canMoveUp,
+                  canMoveDown,
+                  siblingQuestions,
+                  isFirstPoemQuestion: poemQuestionIdx === 0,
+                  totalQuestions: totalPoemQuestions,
+                  attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
+                  marksPerQuestion: dist.marksPerQuestion ?? statusInfo?.marksPerQuestion,
+                  questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Answer any 5 of the following questions from poems:",
+                  distributionId: dist.id,
+                  distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
+                  markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
+                  alternatives: q.alternatives || [],
+                  subjectId: subject.subjectId,
+                  assignedMarks: q.assignedMarks,
+                  paperId,
+                },
+              },
+              gap: poemQuestionIdx === totalPoemQuestions - 1 ? 4 : 0,
+            });
+            poemQuestionIdx++;
+          }
+          if (q.storyQuestion) {
+            if (storyQuestionIdx === 0) {
+              globalWrittenNumber++;
+            }
+            newBlocks.push({
+              id: `q-${q.id}`,
+              type: "question-story-question",
+              data: {
+                item: {
+                  id: q.id,
+                  type: "STORY_QUESTION",
+                  data: q.storyQuestion,
+                  orderIndex: storyQuestionIdx,
+                  masterNumber: globalWrittenNumber,
+                  canMoveUp,
+                  canMoveDown,
+                  siblingQuestions,
+                  isFirstStoryQuestion: storyQuestionIdx === 0,
+                  totalQuestions: totalStoryQuestions,
+                  attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
+                  marksPerQuestion: dist.marksPerQuestion ?? statusInfo?.marksPerQuestion,
+                  questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Answer any 5 of the following questions from stories:",
+                  distributionId: dist.id,
+                  distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
+                  markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
+                  alternatives: q.alternatives || [],
+                  subjectId: subject.subjectId,
+                  assignedMarks: q.assignedMarks,
+                  paperId,
+                },
+              },
+              gap: storyQuestionIdx === totalStoryQuestions - 1 ? 4 : 0,
+            });
+            storyQuestionIdx++;
           }
           if (q.shortAnswer) {
             if (shortAnswerIdx === 0) {
@@ -927,6 +1117,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -962,6 +1153,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "রচনামূলক প্রশ্ন",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -997,6 +1189,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "শুদ্ধ অশুদ্ধ নির্ণয়",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -1032,6 +1225,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "সংক্ষিপ্ত প্রশ্ন",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -1067,6 +1261,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Make WH questions from the following statements:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -1502,6 +1697,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -1573,6 +1769,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "নিচের বাক্যগুলো থেকে পদ নির্ণয় করো:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -1725,6 +1922,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionTypeName || "এক কথায় প্রকাশ করো:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -1955,6 +2153,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Read the following text and identify the parts of speech of the underlined words:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -1990,6 +2189,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Fill in the blanks with the correct form of the verbs given in the brackets:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -2025,6 +2225,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Change the sentences according to directions:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -2035,6 +2236,186 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
               gap: changingSentenceIdx === totalChangingSentences - 1 ? 4 : 0,
             });
             changingSentenceIdx++;
+          }
+          if (q.tagQuestion) {
+            if (tagQuestionIdx === 0) {
+              globalWrittenNumber++;
+            }
+            newBlocks.push({
+              id: `q-${q.id}`,
+              type: "question-tag-question",
+              data: {
+                item: {
+                  id: q.id,
+                  type: "TAG_QUESTION",
+                  data: q.tagQuestion,
+                  orderIndex: tagQuestionIdx,
+                  masterNumber: globalWrittenNumber,
+                  canMoveUp,
+                  canMoveDown,
+                  siblingQuestions,
+                  isFirstTagQuestion: tagQuestionIdx === 0,
+                  totalQuestions: totalTagQuestions,
+                  attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
+                  marksPerQuestion: dist.marksPerQuestion ?? statusInfo?.marksPerQuestion,
+                  questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Make tag questions of these statements:",
+                  distributionId: dist.id,
+                  distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
+                  markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
+                  alternatives: q.alternatives || [],
+                  subjectId: subject.subjectId,
+                  assignedMarks: q.assignedMarks,
+                  paperId,
+                },
+              },
+              gap: tagQuestionIdx === totalTagQuestions - 1 ? 4 : 0,
+            });
+            tagQuestionIdx++;
+          }
+          if (q.suffixPrefix) {
+            if (suffixPrefixIdx === 0) {
+              globalWrittenNumber++;
+            }
+            newBlocks.push({
+              id: `q-${q.id}`,
+              type: "question-suffix-prefix",
+              data: {
+                item: {
+                  id: q.id,
+                  type: "SUFFIX_PREFIX",
+                  data: q.suffixPrefix,
+                  orderIndex: suffixPrefixIdx,
+                  masterNumber: globalWrittenNumber,
+                  canMoveUp,
+                  canMoveDown,
+                  siblingQuestions,
+                  isFirstSuffixPrefix: suffixPrefixIdx === 0,
+                  totalQuestions: totalSuffixPrefixes,
+                  attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
+                  marksPerQuestion: dist.marksPerQuestion ?? statusInfo?.marksPerQuestion,
+                  questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Complete the text adding suffixes, prefixes or the both with the root words given in the parenthesis:",
+                  distributionId: dist.id,
+                  distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
+                  markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
+                  alternatives: q.alternatives || [],
+                  subjectId: subject.subjectId,
+                  assignedMarks: q.assignedMarks,
+                  paperId,
+                },
+              },
+              gap: suffixPrefixIdx === totalSuffixPrefixes - 1 ? 4 : 0,
+            });
+            suffixPrefixIdx++;
+          }
+          if (q.appropriatePreposition) {
+            if (appropriatePrepositionIdx === 0) {
+              globalWrittenNumber++;
+            }
+            newBlocks.push({
+              id: `q-${q.id}`,
+              type: "question-appropriate-preposition",
+              data: {
+                item: {
+                  id: q.id,
+                  type: "APPROPRIATE_PREPOSITION",
+                  data: q.appropriatePreposition,
+                  orderIndex: appropriatePrepositionIdx,
+                  masterNumber: globalWrittenNumber,
+                  canMoveUp,
+                  canMoveDown,
+                  siblingQuestions,
+                  isFirstAppropriatePreposition: appropriatePrepositionIdx === 0,
+                  totalQuestions: totalAppropriatePrepositions,
+                  attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
+                  marksPerQuestion: dist.marksPerQuestion ?? statusInfo?.marksPerQuestion,
+                  questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Complete the text with suitable prepositions:",
+                  distributionId: dist.id,
+                  distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
+                  markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
+                  alternatives: q.alternatives || [],
+                  subjectId: subject.subjectId,
+                  assignedMarks: q.assignedMarks,
+                  paperId,
+                },
+              },
+              gap: appropriatePrepositionIdx === totalAppropriatePrepositions - 1 ? 4 : 0,
+            });
+            appropriatePrepositionIdx++;
+          }
+          if (q.connector) {
+            if (connectorIdx === 0) {
+              globalWrittenNumber++;
+            }
+            newBlocks.push({
+              id: `q-${q.id}`,
+              type: "question-connector",
+              data: {
+                item: {
+                  id: q.id,
+                  type: "CONNECTOR",
+                  data: q.connector,
+                  orderIndex: connectorIdx,
+                  masterNumber: globalWrittenNumber,
+                  canMoveUp,
+                  canMoveDown,
+                  siblingQuestions,
+                  isFirstConnector: connectorIdx === 0,
+                  totalQuestions: totalConnectors,
+                  attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
+                  marksPerQuestion: dist.marksPerQuestion ?? statusInfo?.marksPerQuestion,
+                  questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Complete the passage using suitable connectors:",
+                  distributionId: dist.id,
+                  distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
+                  markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
+                  alternatives: q.alternatives || [],
+                  subjectId: subject.subjectId,
+                  assignedMarks: q.assignedMarks,
+                  paperId,
+                },
+              },
+              gap: connectorIdx === totalConnectors - 1 ? 4 : 0,
+            });
+            connectorIdx++;
+          }
+          if (q.email) {
+            if (emailIdx === 0) {
+              globalWrittenNumber++;
+            }
+            newBlocks.push({
+              id: `q-${q.id}`,
+              type: "question-email",
+              data: {
+                item: {
+                  id: q.id,
+                  type: "EMAIL",
+                  data: q.email,
+                  orderIndex: emailIdx,
+                  masterNumber: globalWrittenNumber,
+                  canMoveUp,
+                  canMoveDown,
+                  siblingQuestions,
+                  isFirstEmail: emailIdx === 0,
+                  totalQuestions: totalEmails,
+                  attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
+                  marksPerQuestion: dist.marksPerQuestion ?? statusInfo?.marksPerQuestion,
+                  questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Write an e-mail on any one of the following:",
+                  distributionId: dist.id,
+                  distribution: dist,
+                  renderMethod: dist.renderMethod ?? (statusInfo as any)?.renderMethod ?? 1,
+                  markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
+                  alternatives: q.alternatives || [],
+                  subjectId: subject.subjectId,
+                  assignedMarks: q.assignedMarks,
+                  paperId,
+                },
+              },
+              gap: emailIdx === totalEmails - 1 ? 4 : 0,
+            });
+            emailIdx++;
           }
           if (q.fillInTheBlanksWithClues) {
             if (fillInTheBlanksWithCluesIdx === 0) {
@@ -2060,6 +2441,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Fill in the blanks with the words from the box. You may need to change the forms of some words. You may use one word more than once:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -2095,6 +2477,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "উপযুক্ত শব্দ বসিয়ে শূন্যস্থান পূরণ করো:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -2130,6 +2513,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "বাম পাশের বাক্যাংশের সাথে ডান পাশের বাক্যাংশ মিল করে বাক্য লেখো:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -2166,6 +2550,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "নিচের বাক্যগুলো সঠিকভাবে সাজিয়ে লেখো:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -2202,6 +2587,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Make meaningful sentences using parts of sentences given in the following substitution table:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -2237,6 +2623,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Use appropriate punctuation marks and capital letters where necessary in the following text:",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -2308,6 +2695,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "গণিত প্রশ্ন",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -2343,6 +2731,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "ব্যাকরণ প্রশ্ন",
                   distributionId: dist.id,
                   distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
                   markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
                   alternatives: q.alternatives || [],
                   subjectId: subject.subjectId,
@@ -2355,6 +2744,15 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             grammarQuestionIdx++;
           }
         });
+
+        if (nav?.sectionSlotMove) {
+          for (let bi = slotStartIdx; bi < newBlocks.length; bi++) {
+            const blk = newBlocks[bi];
+            if (blk?.type?.startsWith("question-") && blk.data?.item) {
+              blk.data.item.sectionSlotMove = nav.sectionSlotMove;
+            }
+          }
+        }
 
         const shouldShowAction = nav?.showAction !== false && !slot.isSlotCompleted;
         if (shouldShowAction) {
@@ -2400,6 +2798,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             sectionId: sec.id,
             title: sec.title,
             titleBn: sec.titleBn,
+            preferEnglishTitle: isSingleEnglishSubject,
             instructions: resolvedSec.instructions,
             hasQuestions: resolvedSec.hasQuestions,
             isSectionFilled: resolvedSec.isSectionFilled,
@@ -2409,6 +2808,10 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         });
 
         if (resolvedSec.subSections.length > 0) {
+          const activeSubs = resolvedSec.subSections.filter(
+            (rs) => rs.slots.length > 0 || rs.hasQuestions
+          );
+
           resolvedSec.subSections.forEach((resolvedSub, subIndex) => {
             if (resolvedSub.slots.length === 0 && !resolvedSub.hasQuestions) {
               return;
@@ -2416,6 +2819,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             const sub = resolvedSub.subSection;
             const prevSub = subIndex > 0 ? resolvedSec.subSections[subIndex - 1]?.subSection : null;
             const nextSub = subIndex < resolvedSec.subSections.length - 1 ? resolvedSec.subSections[subIndex + 1]?.subSection : null;
+            const activeSubIdx = activeSubs.findIndex((rs) => rs.subSection.id === sub.id);
 
             if (!resolvedSub.hideSubSection) {
               newBlocks.push({
@@ -2446,19 +2850,65 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
               });
             }
 
-            resolvedSub.slots.forEach((slot) => {
+            resolvedSub.slots.forEach((slot, slotIdx) => {
+              let sectionSlotMove: SectionSlotMoveInfo | undefined;
+              if (resolvedSub.slots.length > 1) {
+                sectionSlotMove = {
+                  sectionId: sec.id,
+                  targetType: "DISTRIBUTION",
+                  targetId: slot.distributionId,
+                  canMoveUp: slotIdx > 0,
+                  canMoveDown: slotIdx < resolvedSub.slots.length - 1,
+                  siblings: resolvedSub.slots.map((sl, i) => ({
+                    id: sl.distributionId,
+                    orderIndex: sl.dist.orderIndex ?? i,
+                  })),
+                };
+              } else if (activeSubs.length > 1 && activeSubIdx !== -1) {
+                sectionSlotMove = {
+                  sectionId: sec.id,
+                  targetType: "SUB_SECTION",
+                  targetId: sub.id,
+                  canMoveUp: activeSubIdx > 0,
+                  canMoveDown: activeSubIdx < activeSubs.length - 1,
+                  siblings: activeSubs.map((rs, i) => ({
+                    id: rs.subSection.id,
+                    orderIndex: rs.subSection.orderIndex ?? i,
+                  })),
+                };
+              }
+
               renderSlot(slot, {
                 prevSub,
                 nextSub,
                 subTitle: sub.titleBn || sub.title,
                 showAction: !resolvedSec.isSectionFilled,
+                sectionSlotMove,
               });
             });
           });
         }
 
-        resolvedSec.directSlots.forEach((slot) => {
-          renderSlot(slot, { showAction: !resolvedSec.isSectionFilled });
+        resolvedSec.directSlots.forEach((slot, slotIdx) => {
+          const sectionSlotMove: SectionSlotMoveInfo | undefined =
+            resolvedSec.directSlots.length > 1
+              ? {
+                  sectionId: sec.id,
+                  targetType: "DISTRIBUTION",
+                  targetId: slot.distributionId,
+                  canMoveUp: slotIdx > 0,
+                  canMoveDown: slotIdx < resolvedSec.directSlots.length - 1,
+                  siblings: resolvedSec.directSlots.map((sl, i) => ({
+                    id: sl.distributionId,
+                    orderIndex: sl.dist.orderIndex ?? i,
+                  })),
+                }
+              : undefined;
+
+          renderSlot(slot, {
+            showAction: !resolvedSec.isSectionFilled,
+            sectionSlotMove,
+          });
         });
       });
 
@@ -2500,6 +2950,8 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
 
     // Measure blocks
     const newHeights: Record<string, number> = {};
+    const newHeaderHeights: Record<string, number> = {};
+    const newSeenParts: Record<string, Record<string, number>> = {};
     blocks.forEach((b) => {
       if (isBlockCompletelyHidden(b, settings)) {
         newHeights[b.id] = 0;
@@ -2507,11 +2959,32 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       }
       const el = document.getElementById(`measure-block-${b.id}`);
       if (el) {
+        const totalH = el.getBoundingClientRect().height;
         // add a small buffer for safety to prevent actual overflow
-        newHeights[b.id] = el.getBoundingClientRect().height + 1;
+        newHeights[b.id] = totalH + 1;
+        const bodyEl = el.querySelector("[data-split-body]");
+        if (bodyEl) {
+          const bodyH = bodyEl.getBoundingClientRect().height;
+          newHeaderHeights[b.id] = Math.max(30, totalH - bodyH);
+        }
+        if (b.type === "question-seen-comprehension" || b.type === "question-unseen-comprehension") {
+          const partEls = el.querySelectorAll<HTMLElement>("[data-seen-part]");
+          if (partEls.length > 0) {
+            const partMap: Record<string, number> = {};
+            partEls.forEach((pEl) => {
+              const key = pEl.getAttribute("data-seen-part");
+              if (key) {
+                partMap[key] = pEl.getBoundingClientRect().height + 2;
+              }
+            });
+            newSeenParts[b.id] = partMap;
+          }
+        }
       }
     });
     setMeasuredHeights(newHeights);
+    setMeasuredSplitHeaders(newHeaderHeights);
+    setMeasuredSeenParts(newSeenParts);
   }, [blocks, settings.fontSize, settings.fontFamily, settings.margins, canvasMinHeight, settings.mcqOptionLayouts, settings.mcqOptionColumns, settings.mcqStatementLayouts, settings.mcqStatementColumns, settings.itemStyles, settings.columns, settings.hiddenSectionTitleIds, settings.hiddenSectionInstructionIds]);
 
   const pages = useMemo(() => {
@@ -2539,6 +3012,43 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       currentPage.fullHeader = fullHeaderBlock;
       availableHeight -= (measuredHeights[fullHeaderBlock.id] || 80) + 12; // 12px for mb-3
     }
+
+    const PASSAGE_SPLITTABLE_TYPES = new Set([
+      "question-fill-in-the-blanks-with-clues",
+      "question-right-form-of-verb",
+      "question-fill-in-the-blanks-without-clues",
+      "question-changing-sentence",
+      "question-tag-question",
+      "question-suffix-prefix",
+      "question-appropriate-preposition",
+      "question-connector",
+      "question-punctuation",
+      "question-rearrange",
+      "question-poem-question",
+      "question-story-question",
+    ]);
+
+    const pushSplitParts = (
+      part1Block: PaperBlock,
+      hPart1: number,
+      part2Block: PaperBlock,
+      hPart2: number
+    ) => {
+      currentPage.columns[currentColumnIdx]?.push(part1Block);
+      currentColumnHeight += hPart1;
+
+      currentColumnIdx++;
+      currentColumnHeight = 0;
+      if (currentColumnIdx >= colCount) {
+        result.push(currentPage);
+        currentPage = { columns: Array.from({ length: colCount }, () => []) };
+        currentColumnIdx = 0;
+        availableHeight = effectivePageHeight - PAGE_BOTTOM_BUFFER;
+      }
+
+      currentPage.columns[currentColumnIdx]?.push(part2Block);
+      currentColumnHeight += hPart2 + (part2Block.gap || 0);
+    };
 
     const contentBlocks = blocks.filter(b => b.type !== "header-full");
 
@@ -2594,11 +3104,19 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
           if (!ahead) break;
           if (ahead.type.startsWith("question-")) {
             const totalAheadH = measuredHeights[ahead.id] || (ahead.type.startsWith("question-") ? 80 : 40);
-            const isSplittable = ahead.type === "question-cq" || ahead.type === "question-cs";
-            // For splittable questions (CQ/CS), only the start (stem + first subquestion ~45% of height)
+            const isCqCs = ahead.type === "question-cq" || ahead.type === "question-cs";
+            const isSeenComp = ahead.type === "question-seen-comprehension" || ahead.type === "question-unseen-comprehension";
+            const isPassageSplittable = PASSAGE_SPLITTABLE_TYPES.has(ahead.type);
+            // For splittable questions, only the start (header + initial lines/subquestion)
             // is required to prevent an orphan heading. For non-splittable questions, the full question is required.
-            const minAheadStartH = isSplittable
+            const minAheadStartH = isCqCs
               ? Math.max(65, Math.round(totalAheadH * 0.45))
+              : isSeenComp
+              ? Math.min(totalAheadH, Math.min(measuredSeenParts[ahead.id]?.passage || 120, 140) + 40)
+              : isPassageSplittable
+              ? (measuredSplitHeaders[ahead.id]
+                  ? measuredSplitHeaders[ahead.id]! + 45
+                  : Math.max(85, Math.round(totalAheadH * 0.45)))
               : totalAheadH;
 
             if (currentColumnHeight + lookaheadH + minAheadStartH > availableHeight) {
@@ -2619,11 +3137,182 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       }
       // ── End orphan-heading guard ─────────────────────────────────────────────
 
-      // ── Splittable multi-part question flow (MS Word style) ──────────────────
-      // If a CQ or CS block cannot fit completely in the remaining column height,
-      // but its stimulus + initial subquestion(s) can fit, split it across the column/page boundary!
-      const isSplittableType = b.type === "question-cq" || b.type === "question-cs";
+      // ── Seen Comprehension multi-page/column flow splitting ──────────────────
+      // Splits a tall Seen Comprehension block cleanly across pages/columns at
+      // passage, group-header, and individual sub-question boundaries so Page 1
+      // is never left blank underneath the paper header.
       const hasManualBreak = Boolean(manualBreak && manualBreak !== "none");
+      if (
+        (b.type === "question-seen-comprehension" || b.type === "question-unseen-comprehension") &&
+        !hasManualBreak &&
+        currentColumnHeight + h > availableHeight
+      ) {
+        const scData = (b.data as any)?.item?.data || (b.data as any)?.item?.seenComprehension || (b.data as any)?.item?.unseenComprehension || {};
+        const scQuestions: any[] = Array.isArray(scData.questions) ? scData.questions : [];
+        const partMap = measuredSeenParts[b.id] || {};
+
+        if (scQuestions.length > 0 && Object.keys(partMap).length > 0) {
+          const grouped: Record<number, any[]> = {};
+          for (const sq of scQuestions) {
+            const gNum = sq.groupNumber || 1;
+            if (!grouped[gNum]) grouped[gNum] = [];
+            grouped[gNum].push(sq);
+          }
+          const gKeys = Object.keys(grouped).map(Number).sort((a, bNum) => a - bNum);
+
+          let chunkIdx = 0;
+          let chunkShowPassage = false;
+          let chunkPassageOverride: string | undefined = undefined;
+          let chunkHidePassageHeader = false;
+          let chunkSubIds: string[] = [];
+          let chunkGroupHeaders: number[] = [];
+          let chunkHasAlt = false;
+          let chunkHeight = 0;
+
+          const flushChunk = (isFinal: boolean) => {
+            if (!chunkShowPassage && chunkSubIds.length === 0 && !chunkHasAlt) {
+              if (!isFinal) {
+                currentColumnIdx++;
+                currentColumnHeight = 0;
+                if (currentColumnIdx >= colCount) {
+                  result.push(currentPage);
+                  currentPage = { columns: Array.from({ length: colCount }, () => []) };
+                  currentColumnIdx = 0;
+                  availableHeight = effectivePageHeight - PAGE_BOTTOM_BUFFER;
+                }
+              }
+              return;
+            }
+
+            const chunkBlock: PaperBlock = {
+              ...b,
+              id: `${b.id}-part${chunkIdx + 1}`,
+              data: {
+                ...b.data,
+                isContinuation: chunkIdx > 0,
+                showHeaderAndPassage: chunkShowPassage,
+                passageOverride: chunkPassageOverride,
+                hidePassageHeader: chunkHidePassageHeader,
+                visibleSubQuestionIds: [...chunkSubIds],
+                visibleGroupHeaderNums: [...chunkGroupHeaders],
+                hideAlternatives: !chunkHasAlt,
+              },
+              gap: isFinal ? b.gap : 0,
+            };
+
+            currentPage.columns[currentColumnIdx]?.push(chunkBlock);
+            currentColumnHeight += chunkHeight + (isFinal ? (b.gap || 0) : 0);
+            chunkIdx++;
+
+            chunkShowPassage = false;
+            chunkPassageOverride = undefined;
+            chunkHidePassageHeader = false;
+            chunkSubIds = [];
+            chunkGroupHeaders = [];
+            chunkHasAlt = false;
+            chunkHeight = 0;
+
+            if (!isFinal) {
+              currentColumnIdx++;
+              currentColumnHeight = 0;
+              if (currentColumnIdx >= colCount) {
+                result.push(currentPage);
+                currentPage = { columns: Array.from({ length: colCount }, () => []) };
+                currentColumnIdx = 0;
+                availableHeight = effectivePageHeight - PAGE_BOTTOM_BUFFER;
+              }
+            }
+          };
+
+          const passageH = partMap["passage"] || 0;
+          if (passageH > 0) {
+            if (currentColumnHeight + passageH > availableHeight) {
+              const remainingH = availableHeight - currentColumnHeight;
+              const passageHeaderH = partMap["passage-header"] || 28;
+              const passageBodyH = partMap["passage-body"] || Math.max(40, passageH - passageHeaderH);
+              const split =
+                typeof scData.passage === "string" &&
+                scData.passage.trim() &&
+                remainingH - passageHeaderH >= 60
+                  ? splitPassageForPagination(scData.passage, passageBodyH, remainingH - passageHeaderH)
+                  : null;
+
+              if (split) {
+                chunkShowPassage = true;
+                chunkPassageOverride = split.part1;
+                chunkHidePassageHeader = false;
+                chunkHeight += passageHeaderH + Math.round(passageBodyH * split.part1Ratio);
+                flushChunk(false);
+
+                chunkShowPassage = true;
+                chunkPassageOverride = split.part2;
+                chunkHidePassageHeader = true;
+                chunkHeight += Math.max(24, Math.round(passageBodyH * (1 - split.part1Ratio)));
+              } else {
+                if (currentColumnHeight > 0) {
+                  flushChunk(false);
+                }
+                chunkShowPassage = true;
+                chunkHeight += passageH;
+              }
+            } else {
+              chunkShowPassage = true;
+              chunkHeight += passageH;
+            }
+          }
+
+          for (const gNum of gKeys) {
+            const gItems = grouped[gNum] || [];
+            if (gItems.length === 0) continue;
+            const headerH = partMap[`group-header-${gNum}`] || 28;
+            const firstSubH = partMap[`sub-${gItems[0]?.id}`] || 28;
+
+            if (
+              (chunkHeight > 0 || currentColumnHeight > 0) &&
+              currentColumnHeight + chunkHeight + headerH + firstSubH > availableHeight
+            ) {
+              flushChunk(false);
+            }
+
+            chunkGroupHeaders.push(gNum);
+            chunkHeight += headerH;
+
+            for (const sq of gItems) {
+              const subH = partMap[`sub-${sq.id}`] || 28;
+              if (
+                (chunkSubIds.length > 0 || chunkShowPassage || currentColumnHeight > 0) &&
+                currentColumnHeight + chunkHeight + subH > availableHeight
+              ) {
+                flushChunk(false);
+              }
+              chunkSubIds.push(sq.id);
+              chunkHeight += subH;
+            }
+          }
+
+          const altH = partMap["alternatives"] || 0;
+          if (altH > 0) {
+            if (
+              (chunkHeight > 0 || currentColumnHeight > 0) &&
+              currentColumnHeight + chunkHeight + altH > availableHeight
+            ) {
+              flushChunk(false);
+            }
+            chunkHasAlt = true;
+            chunkHeight += altH;
+          }
+
+          flushChunk(true);
+          return;
+        }
+      }
+
+      // ── Splittable multi-part question flow (MS Word style) ──────────────────
+      // If a CQ, CS, or tall passage/options block cannot fit completely in the remaining
+      // column height, but its header/clues + initial part can fit, split it cleanly!
+      const isCqOrCs = b.type === "question-cq" || b.type === "question-cs";
+      const isPassageSplittable = PASSAGE_SPLITTABLE_TYPES.has(b.type);
+      const isSplittableType = isCqOrCs || isPassageSplittable;
 
       if (isSplittableType && !hasManualBreak && currentColumnHeight > 0 && currentColumnHeight + h > availableHeight) {
         const remainingH = availableHeight - currentColumnHeight;
@@ -2649,47 +3338,32 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             const hPart1 = hStem + fitCount * hSub;
             const hPart2 = Math.max(30, h - hPart1);
 
-            const part1Block: PaperBlock = {
-              ...b,
-              id: `${b.id}-part1`,
-              data: {
-                ...b.data,
-                isContinuation: false,
-                subQuestionsToRender: part1Keys,
-                hideStimulus: false,
+            pushSplitParts(
+              {
+                ...b,
+                id: `${b.id}-part1`,
+                data: {
+                  ...b.data,
+                  isContinuation: false,
+                  subQuestionsToRender: part1Keys,
+                  hideStimulus: false,
+                },
+                gap: 0,
               },
-              gap: 0,
-            };
-
-            const part2Block: PaperBlock = {
-              ...b,
-              id: `${b.id}-part2`,
-              data: {
-                ...b.data,
-                isContinuation: true,
-                subQuestionsToRender: part2Keys,
-                hideStimulus: true,
+              hPart1,
+              {
+                ...b,
+                id: `${b.id}-part2`,
+                data: {
+                  ...b.data,
+                  isContinuation: true,
+                  subQuestionsToRender: part2Keys,
+                  hideStimulus: true,
+                },
+                gap: b.gap,
               },
-              gap: b.gap,
-            };
-
-            // Place Part 1 on current column/page
-            currentPage.columns[currentColumnIdx]?.push(part1Block);
-            currentColumnHeight += hPart1;
-
-            // Wrap to next column/page
-            currentColumnIdx++;
-            currentColumnHeight = 0;
-            if (currentColumnIdx >= colCount) {
-              result.push(currentPage);
-              currentPage = { columns: Array.from({ length: colCount }, () => []) };
-              currentColumnIdx = 0;
-              availableHeight = effectivePageHeight - PAGE_BOTTOM_BUFFER;
-            }
-
-            // Place Part 2 on next column/page
-            currentPage.columns[currentColumnIdx]?.push(part2Block);
-            currentColumnHeight += hPart2 + (b.gap || 0);
+              hPart2
+            );
             return;
           }
         } else if (b.type === "question-cs") {
@@ -2700,45 +3374,124 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             const hPart1 = hStem + hSub;
             const hPart2 = Math.max(25, h - hPart1);
 
-            const part1Block: PaperBlock = {
-              ...b,
-              id: `${b.id}-part1`,
-              data: {
-                ...b.data,
-                isContinuation: false,
-                subQuestionsToRender: ["A"],
-                hideStimulus: false,
+            pushSplitParts(
+              {
+                ...b,
+                id: `${b.id}-part1`,
+                data: {
+                  ...b.data,
+                  isContinuation: false,
+                  subQuestionsToRender: ["A"],
+                  hideStimulus: false,
+                },
+                gap: 0,
               },
-              gap: 0,
-            };
-
-            const part2Block: PaperBlock = {
-              ...b,
-              id: `${b.id}-part2`,
-              data: {
-                ...b.data,
-                isContinuation: true,
-                subQuestionsToRender: ["B"],
-                hideStimulus: true,
+              hPart1,
+              {
+                ...b,
+                id: `${b.id}-part2`,
+                data: {
+                  ...b.data,
+                  isContinuation: true,
+                  subQuestionsToRender: ["B"],
+                  hideStimulus: true,
+                },
+                gap: b.gap,
               },
-              gap: b.gap,
-            };
-
-            currentPage.columns[currentColumnIdx]?.push(part1Block);
-            currentColumnHeight += hPart1;
-
-            currentColumnIdx++;
-            currentColumnHeight = 0;
-            if (currentColumnIdx >= colCount) {
-              result.push(currentPage);
-              currentPage = { columns: Array.from({ length: colCount }, () => []) };
-              currentColumnIdx = 0;
-              availableHeight = effectivePageHeight - PAGE_BOTTOM_BUFFER;
-            }
-
-            currentPage.columns[currentColumnIdx]?.push(part2Block);
-            currentColumnHeight += hPart2 + (b.gap || 0);
+              hPart2
+            );
             return;
+          }
+        } else if (isPassageSplittable) {
+          const qData = (b.data as any)?.item?.data || {};
+          const hHeader = measuredSplitHeaders[b.id] ?? Math.max(55, Math.round(h * 0.35));
+          const hBody = Math.max(24, h - hHeader);
+          const optionsList: string[] =
+            b.type !== "question-fill-in-the-blanks-without-clues" &&
+            !String(qData.content || "").trim() &&
+            Array.isArray(qData.options)
+              ? qData.options
+              : [];
+
+          if (optionsList.length >= 2) {
+            const hOpt = Math.max(20, Math.round(hBody / optionsList.length));
+            const minOptFit = optionsList.length >= 3 ? 2 : 1;
+            if (hHeader + hOpt * minOptFit <= remainingH) {
+              let fitCount = minOptFit;
+              for (let k = minOptFit + 1; k < optionsList.length; k++) {
+                if (hHeader + k * hOpt <= remainingH) {
+                  fitCount = k;
+                } else {
+                  break;
+                }
+              }
+              const hPart1 = hHeader + fitCount * hOpt;
+              const hPart2 = Math.max(24, h - hPart1);
+              pushSplitParts(
+                {
+                  ...b,
+                  id: `${b.id}-part1`,
+                  data: {
+                    ...b.data,
+                    isContinuation: false,
+                    optionsSlice: { start: 0, end: fitCount },
+                    hideAlternatives: true,
+                  },
+                  gap: 0,
+                },
+                hPart1,
+                {
+                  ...b,
+                  id: `${b.id}-part2`,
+                  data: {
+                    ...b.data,
+                    isContinuation: true,
+                    optionsSlice: { start: fitCount, end: optionsList.length },
+                    hideAlternatives: false,
+                  },
+                  gap: b.gap,
+                },
+                hPart2
+              );
+              return;
+            }
+          } else if (typeof qData.content === "string" && qData.content.trim()) {
+            const split = splitPassageForPagination(
+              qData.content,
+              hBody,
+              remainingH - hHeader
+            );
+            if (split) {
+              const hPart1 = hHeader + Math.round(hBody * split.part1Ratio);
+              const hPart2 = Math.max(24, h - hPart1);
+              pushSplitParts(
+                {
+                  ...b,
+                  id: `${b.id}-part1`,
+                  data: {
+                    ...b.data,
+                    isContinuation: false,
+                    contentOverride: split.part1,
+                    hideAlternatives: true,
+                  },
+                  gap: 0,
+                },
+                hPart1,
+                {
+                  ...b,
+                  id: `${b.id}-part2`,
+                  data: {
+                    ...b.data,
+                    isContinuation: true,
+                    contentOverride: split.part2,
+                    hideAlternatives: false,
+                  },
+                  gap: b.gap,
+                },
+                hPart2
+              );
+              return;
+            }
           }
         }
       }
@@ -2843,6 +3596,8 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
   }, [
     blocks,
     measuredHeights,
+    measuredSplitHeaders,
+    measuredSeenParts,
     pageContentHeight,
     settings.columns,
     settings.columnGap,
@@ -2999,7 +3754,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         </div>
 
         {/* WYSIWYG Marketing Footer (OMRBlock renders its own centered footer branding cleanly) */}
-        {!page.isOMRPage && (settings.showAppBranding ?? true) && (
+        {!page.isOMRPage && effectiveShowAppBranding && (
           <div 
             className="absolute left-0 right-0 text-center text-[10px] text-black/40 italic pointer-events-none select-none"
             style={{ bottom: '8px' }}
@@ -3071,6 +3826,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       </div>
 
       {/* ── Mobile Smart Flow Editor Mode (< xl only when mobileViewMode === "flow") ── */}
+      <BuilderRenderModeProvider mode="flow">
       <div
         className={cn(
           "w-full max-w-2xl mx-auto flex flex-col gap-3.5 print:hidden",
@@ -3129,6 +3885,30 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   const optColumns = settings.mcqOptionLayouts?.[item.id || b.id] || settings.mcqOptionColumns || 2;
                   const hasStatements = Boolean(data.statements && data.statements.length > 0);
                   const stmtColumns = settings.mcqStatementLayouts?.[item.id || b.id] || settings.mcqStatementColumns || 1;
+                  const isGroupedWordBlock =
+                    (Array.isArray(item.words) && item.words.length > 0) ||
+                    (Array.isArray(item.numbers) && item.numbers.length > 0);
+                  const canAddAlternative =
+                    !isPublished && !isGroupedWordBlock && supportsAlternativeForBlockType(b.type);
+                  const seenAllQuestions = Array.isArray(data.allQuestions)
+                    ? data.allQuestions
+                    : Array.isArray(data.questions)
+                    ? data.questions
+                    : [];
+                  const seenSelectedCount = Array.isArray(data.questions) ? data.questions.length : 0;
+                  const canConfigSeenSubQuestions =
+                    !isPublished && (b.type === "question-seen-comprehension" || b.type === "question-unseen-comprehension") && seenAllQuestions.length > 1;
+                  const distId = item.distributionId || data.distributionId || item.distribution?.id;
+                  const distStatus = statuses?.find((s: any) => s.distributionId === distId);
+                  const resolvedSubjectId =
+                    item.subjectId || distStatus?.subjectId || paperQuery?.subjects?.[0]?.subjectId || "";
+                  const resolvedMarks =
+                    item.assignedMarks ??
+                    item.distribution?.marksPerQuestion ??
+                    distStatus?.marksPerQuestion ??
+                    data.mark ??
+                    data.marks ??
+                    5;
 
                   const handleDirectRemove = (e: React.MouseEvent) => {
                     e.stopPropagation();
@@ -3260,8 +4040,60 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                           canMoveDown={item?.canMoveDown}
                           siblingQuestions={item?.siblingQuestions}
                           alternatives={item?.alternatives}
+                          sectionSlotMove={item?.sectionSlotMove}
                           className="h-7 px-2 rounded-lg border border-border/60 bg-card shadow-2xs hover:bg-muted/60"
                         />
+
+                        {/* Seen Comprehension Sub-Questions Button */}
+                        {canConfigSeenSubQuestions && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              window.dispatchEvent(
+                                new CustomEvent(
+                                  b.type === "question-unseen-comprehension"
+                                    ? "shikhonary:open-unseen-subquestions"
+                                    : "shikhonary:open-seen-subquestions",
+                                  {
+                                    detail: { itemId: item.id || b.id },
+                                  }
+                                )
+                              );
+                            }}
+                            className="h-7 px-2 rounded-lg bg-primary/10 hover:bg-primary/15 border border-primary/25 text-primary font-headline font-bold text-xs flex items-center gap-1 transition-all active:scale-95 cursor-pointer shadow-2xs"
+                            title="উপ-প্রশ্ন সিলেক্ট বা পরিবর্তন করুন"
+                          >
+                            <ListFilter className="w-3.5 h-3.5" />
+                            <span>
+                              উপ-প্রশ্ন ({toBengaliDigits(seenSelectedCount)}/{toBengaliDigits(seenAllQuestions.length)})
+                            </span>
+                          </button>
+                        )}
+
+                        {/* Add Alternative (অথবা) Button */}
+                        {canAddAlternative && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setFlowAltTarget({
+                                primaryQuestionId: item.id || b.id,
+                                primaryQuestionContentId: data.id,
+                                primaryQuestionType: category as QuestionTypeCode,
+                                subjectId: resolvedSubjectId,
+                                primaryMarks: resolvedMarks,
+                                masterNumber: mNum,
+                                distributionId: distId,
+                              });
+                            }}
+                            className="h-7 px-2 rounded-lg bg-primary/10 hover:bg-primary/15 border border-primary/25 text-primary font-headline font-bold text-xs flex items-center gap-1 transition-all active:scale-95 cursor-pointer shadow-2xs"
+                            title="বিকল্প (অথবা) প্রশ্ন যুক্ত করুন"
+                          >
+                            <Split className="w-3.5 h-3.5" />
+                            <span>অথবা</span>
+                          </button>
+                        )}
 
                         {/* Direct Exchange Button */}
                         {!isPublished && (
@@ -3309,6 +4141,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
           </div>
         )}
       </div>
+      </BuilderRenderModeProvider>
 
       {/* ── WYSIWYG Print Sheet Layout (Desktop or Mobile when mobileViewMode === "sheet" or when exporting) ── */}
       <div
@@ -3495,7 +4328,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
           <tfoot>
             <tr>
               <td style={{ height: `${settings.margins.bottom}mm`, verticalAlign: 'bottom', paddingBottom: '8px' }}>
-                {(settings.showAppBranding ?? true) && (
+                {effectiveShowAppBranding && (
                   <div className="text-center text-[10px] text-black/40 italic w-full">
                     Generated via Shikhonary
                   </div>
@@ -3512,6 +4345,23 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
           </div>
         )}
       </div>
+
+      {flowAltTarget && paperId && (
+        <AddAlternativeModal
+          open={Boolean(flowAltTarget)}
+          onOpenChange={(open) => {
+            if (!open) setFlowAltTarget(null);
+          }}
+          paperId={paperId}
+          primaryQuestionId={flowAltTarget.primaryQuestionId}
+          primaryQuestionContentId={flowAltTarget.primaryQuestionContentId}
+          primaryQuestionType={flowAltTarget.primaryQuestionType}
+          subjectId={flowAltTarget.subjectId}
+          primaryMarks={flowAltTarget.primaryMarks}
+          masterNumber={flowAltTarget.masterNumber}
+          distributionId={flowAltTarget.distributionId}
+        />
+      )}
     </div>
   );
 };

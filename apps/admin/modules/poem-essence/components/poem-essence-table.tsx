@@ -1,4 +1,5 @@
-"use client"
+﻿"use client"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
 
 import { useState } from "react"
 import { useSearchParams } from "next/navigation"
@@ -46,6 +47,8 @@ interface PoemEssenceTableProps {
   isError: boolean
   onDelete: (id: string, titleSnippet: string) => void
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   currentPage: number
   itemsPerPage: number
   totalItems: number
@@ -59,6 +62,8 @@ export function PoemEssenceTable({
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   currentPage,
   itemsPerPage,
   totalItems,
@@ -144,42 +149,18 @@ export function PoemEssenceTable({
 
   return (
     <div className="space-y-4">
-      {/* Selection & Bulk Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card px-4 py-2.5 rounded-xl border border-border shadow-xs">
-        <div className="flex items-center gap-3">
-          <Checkbox
-            id="select-all-poem-essence"
-            checked={isAllSelected}
-            onCheckedChange={(checked) => handleSelectAll(checked === true)}
-          />
-          <label
-            htmlFor="select-all-poem-essence"
-            className="text-xs font-semibold text-foreground cursor-pointer select-none"
-          >
-            সবগুলো নির্বাচন করুন ({items.length})
-          </label>
-          {selectedIds.length > 0 && (
-            <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
-              {selectedIds.length} টি নির্বাচিত
-            </span>
-          )}
-        </div>
-
-        {selectedIds.length > 0 && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => {
-              onBulkDelete(selectedIds)
-              setSelectedIds([])
-            }}
-            className="h-8 gap-1.5 text-xs font-bold rounded-lg cursor-pointer"
-          >
-            <Trash2 className="size-3.5" />
-            নির্বাচিতগুলো মুছুন ({selectedIds.length})
-          </Button>
-        )}
-      </div>
+      <QuestionBulkToolbar
+        totalCount={items.length}
+        selectedIds={selectedIds}
+        allSelected={isAllSelected}
+        onSelectAll={handleSelectAll}
+        onBulkDelete={(ids) => {
+          onBulkDelete(ids)
+          setSelectedIds([])
+        }}
+          onBulkToggleActive={onBulkToggleActive ? async (ids, isActive) => { await onBulkToggleActive(ids, isActive); setSelectedIds([]); } : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+      />
 
       {/* Cards List */}
       <div className="space-y-4">
@@ -209,60 +190,44 @@ export function PoemEssenceTable({
                     <div className="flex flex-wrap items-center justify-between gap-3 pl-7 md:pl-0">
                       <QuestionCardHeader
                         globalIndex={globalIndex}
+                        academicClassName={(item as any).subject?.classSubjects?.[0]?.academicClass?.nameBn || (item as any).subject?.classSubjects?.[0]?.academicClass?.nameEn || ""}
                         subjectName={item.subject?.nameBn || item.subject?.nameEn}
                         chapterName={item.academicChapter?.nameBn || item.academicChapter?.nameEn}
-                      >
-                        <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 rounded-lg text-[11px] font-bold border border-blue-200/60 dark:border-blue-800/40">
-                          👁️ {item.popularityCount} Views
-                        </span>
-                        <span
-                          className={cn(
-                            "px-2 py-0.5 rounded-lg text-[11px] font-bold border uppercase",
-                            item.difficulty === "EASY" &&
-                              "bg-emerald-50 text-emerald-700 border-emerald-200",
-                            item.difficulty === "MEDIUM" &&
-                              "bg-amber-50 text-amber-700 border-amber-200",
-                            item.difficulty === "HARD" && "bg-red-50 text-red-700 border-red-200"
-                          )}
-                        >
-                          {item.difficulty}
-                        </span>
-                      </QuestionCardHeader>
+                       />
                     </div>
 
                     {/* Title, Stanza & Main Theme */}
-                    <Link href={buildEditHref(item.id)} className="block pl-7 md:pl-0 space-y-3">
-                      <h3
-                        className={cn(
-                          "text-lg font-bold text-foreground whitespace-pre-wrap leading-relaxed group-hover:text-primary transition-colors",
-                          /[\u0980-\u09FF]/.test(item.title) && "font-solaiman"
-                        )}
+                    <div className="pl-7 md:pl-0 space-y-3">
+                      <Link
+                        href={buildEditHref(item.id)}
+                        prefetch={true}
+                        className="block font-headline text-base sm:text-lg font-bold text-slate-900 dark:text-foreground whitespace-pre-wrap leading-snug group-hover:text-indigo-600 transition-colors"
                       >
                         <RenderMath text={item.title} isMath={true} />
-                      </h3>
+                      </Link>
 
                       {item.poemStanza && (
-                        <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-foreground leading-relaxed border-l-4 border-l-primary/70">
-                          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary/80 mb-2">
-                            <span>📜 কবিতার চরণসমূহ / স্তবক</span>
+                        <div className="rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-3.5 text-xs text-foreground leading-relaxed">
+                          <div className="font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider text-[11px] font-headline mb-1.5">
+                            কবিতার চরণসমূহ / স্তবক:
                           </div>
-                          <div className="whitespace-pre-wrap font-solaiman text-base leading-loose">
+                          <div className="whitespace-pre-wrap font-medium font-body text-sm">
                             <RenderMath text={item.poemStanza} isMath={true} />
                           </div>
                         </div>
                       )}
 
                       {item.mainTheme && (
-                        <div className="rounded-xl border border-border bg-emerald-50/40 p-4 text-sm text-foreground leading-relaxed border-l-4 border-l-emerald-500">
-                          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-2">
-                            <span>💡 মূলভাব / সারমর্ম</span>
-                          </div>
-                          <div className="whitespace-pre-wrap font-solaiman text-base leading-loose">
+                        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 text-xs text-foreground leading-relaxed flex items-start gap-2">
+                          <span className="font-bold text-emerald-700 dark:text-emerald-400 shrink-0 uppercase tracking-wider text-[11px] font-headline">
+                            মূলভাব:
+                          </span>
+                          <div className="whitespace-pre-wrap font-medium font-body text-sm">
                             <RenderMath text={item.mainTheme} isMath={true} />
                           </div>
                         </div>
                       )}
-                    </Link>
+                    </div>
 
                     {/* Footer Meta */}
                     <div className="pl-7 md:pl-0">

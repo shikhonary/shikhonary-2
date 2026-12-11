@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -87,20 +87,20 @@ export function CreateQuestionTypeView() {
       {/* Header Section */}
       <div className="mb-6 sm:mb-10 flex flex-col gap-4 md:flex-row md:items-end justify-between">
         <div className="max-w-2xl">
-          <nav className="mb-3 flex items-center space-x-2 text-on-surface-variant">
+          <nav className="mb-3 flex items-center space-x-2 text-muted-foreground">
             <Link
               href="/question-types"
-              className="font-label-sm text-xs hover:text-primary transition-colors cursor-pointer"
+              className=" text-xs hover:text-primary transition-colors cursor-pointer"
             >
               Question Types
             </Link>
             <span className="material-symbols-outlined text-xs">chevron_right</span>
-            <span className="font-label-sm text-xs font-bold text-primary">Create New</span>
+            <span className=" text-xs font-bold text-primary">Create New</span>
           </nav>
-          <h2 className="mb-1.5 font-headline-md text-2xl sm:text-3xl font-extrabold text-primary">
+          <h2 className="mb-1.5 font-headline text-2xl sm:text-3xl font-extrabold text-primary">
             New Question Type
           </h2>
-          <p className="font-body-md text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+          <p className=" text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Configure question type titles, marks, position levels, and status templates.
           </p>
         </div>
@@ -108,23 +108,23 @@ export function CreateQuestionTypeView() {
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="mb-6 flex items-center gap-3 rounded-xl border border-error/30 bg-error-container/20 p-4 text-error">
+        <div className="mb-6 flex items-center gap-3 rounded-xl border border-error/30 bg-error-container/20 p-4 text-destructive">
           <span className="material-symbols-outlined text-lg">error</span>
-          <span className="font-body-md text-xs sm:text-sm font-medium">{errorMessage}</span>
+          <span className=" text-xs sm:text-sm font-medium">{errorMessage}</span>
         </div>
       )}
 
       {/* Form Card */}
-      <Card className="mx-auto max-w-4xl overflow-hidden rounded-xl border border-outline-variant bg-white p-0 shadow-xs ring-0">
-        <CardHeader className="border-b border-outline-variant/40 bg-surface-container-lowest p-4 sm:p-8 flex flex-row items-center gap-3 sm:gap-4">
+      <Card className="mx-auto max-w-4xl overflow-hidden rounded-xl border border-border/80 bg-white p-0 shadow-xs ring-0">
+        <CardHeader className="border-b border-border/80 bg-muted/30 p-4 sm:p-8 flex flex-row items-center gap-3 sm:gap-4">
           <div className="flex size-10 sm:size-12 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
             <HelpCircle className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
           <div>
-            <CardTitle className="font-headline-md text-base sm:text-[20px] font-extrabold text-on-surface normal-case tracking-normal">
+            <CardTitle className="font-headline text-base sm:text-[20px] font-extrabold text-foreground normal-case tracking-normal">
               Question Type Specifications
             </CardTitle>
-            <p className="text-[11px] sm:text-xs font-body-md text-on-surface-variant mt-0.5">
+            <p className="text-[11px] sm:text-xs  text-muted-foreground mt-0.5">
               Enter question format titles, identifier label, default mark, and visibility status.
             </p>
           </div>
@@ -133,7 +133,7 @@ export function CreateQuestionTypeView() {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 sm:space-y-8">
             <div className="space-y-6">
               {/* Standard Question Type Presets */}
-              <div className="space-y-2 rounded-xl bg-surface-container-lowest/60 border border-outline-variant/30 p-3 sm:p-4">
+              <div className="space-y-2 rounded-xl bg-muted/30/60 border border-border/60 p-3 sm:p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold text-primary">
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>Standard Question Type Presets (Click to autofill)</span>
@@ -155,10 +155,10 @@ export function CreateQuestionTypeView() {
                           setValue("position", meta.defaultPosition, { shouldValidate: true })
                         }
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg border border-outline-variant/50 bg-white px-2.5 py-1 text-xs font-medium text-on-surface hover:border-primary hover:bg-primary/5 hover:text-primary transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border/80/50 bg-white px-2.5 py-1 text-xs font-medium text-foreground hover:border-primary hover:bg-primary/5 hover:text-primary transition-colors cursor-pointer"
                     >
                       <span className="font-semibold">{opt.nameEn}</span>
-                      <span className="text-on-surface-variant text-[11px]">({opt.nameBn})</span>
+                      <span className="text-muted-foreground text-[11px]">({opt.nameBn})</span>
                     </button>
                   ))}
                 </div>
@@ -168,7 +168,7 @@ export function CreateQuestionTypeView() {
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 {/* Name EN */}
                 <div className="space-y-2">
-                  <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                  <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Question Type Name (English) *
                   </Label>
                   <div className="group relative">
@@ -178,17 +178,17 @@ export function CreateQuestionTypeView() {
                       disabled={isSubmitting}
                       placeholder="e.g. MCQ Single Choice"
                       {...register("nameEn")}
-                      className="w-full rounded-lg border border-outline-variant py-2.5 sm:py-3 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
+                      className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                     />
                   </div>
                   {errors.nameEn && (
-                    <p className="text-xs text-error">{errors.nameEn.message}</p>
+                    <p className="text-xs text-destructive">{errors.nameEn.message}</p>
                   )}
                 </div>
 
                 {/* Name BN */}
                 <div className="space-y-2">
-                  <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                  <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Question Type Name (Bangla) *
                   </Label>
                   <div className="group relative">
@@ -198,11 +198,11 @@ export function CreateQuestionTypeView() {
                       disabled={isSubmitting}
                       placeholder="যেমন: এমসিকিউ একক উত্তর"
                       {...register("nameBn")}
-                      className="w-full rounded-lg border border-outline-variant py-2.5 sm:py-3 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
+                      className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                     />
                   </div>
                   {errors.nameBn && (
-                    <p className="text-xs text-error">{errors.nameBn.message}</p>
+                    <p className="text-xs text-destructive">{errors.nameBn.message}</p>
                   )}
                 </div>
               </div>
@@ -211,7 +211,7 @@ export function CreateQuestionTypeView() {
               <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
                 {/* Label */}
                 <div className="space-y-2">
-                  <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                  <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     System Unique Label
                   </Label>
                   <div className="group relative">
@@ -221,17 +221,17 @@ export function CreateQuestionTypeView() {
                       disabled={isSubmitting}
                       placeholder="e.g. mcq"
                       {...register("label")}
-                      className="w-full rounded-lg border border-outline-variant py-2.5 sm:py-3 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
+                      className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                     />
                   </div>
                   {errors.label && (
-                    <p className="text-xs text-error">{errors.label.message}</p>
+                    <p className="text-xs text-destructive">{errors.label.message}</p>
                   )}
                 </div>
 
                 {/* Mark */}
                 <div className="space-y-2">
-                  <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                  <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Default Mark *
                   </Label>
                   <div className="group relative">
@@ -242,17 +242,17 @@ export function CreateQuestionTypeView() {
                       disabled={isSubmitting}
                       placeholder="e.g. 1"
                       {...register("mark")}
-                      className="w-full rounded-lg border border-outline-variant py-2.5 sm:py-3 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
+                      className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                     />
                   </div>
                   {errors.mark && (
-                    <p className="text-xs text-error">{errors.mark.message}</p>
+                    <p className="text-xs text-destructive">{errors.mark.message}</p>
                   )}
                 </div>
 
                 {/* Credit Cost */}
                 <div className="space-y-2">
-                  <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                  <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Credit Cost *
                   </Label>
                   <div className="group relative">
@@ -263,17 +263,17 @@ export function CreateQuestionTypeView() {
                       disabled={isSubmitting}
                       placeholder="e.g. 1"
                       {...register("creditCost")}
-                      className="w-full rounded-lg border border-outline-variant py-2.5 sm:py-3 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
+                      className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                     />
                   </div>
                   {errors.creditCost && (
-                    <p className="text-xs text-error">{errors.creditCost.message}</p>
+                    <p className="text-xs text-destructive">{errors.creditCost.message}</p>
                   )}
                 </div>
 
                 {/* Position */}
                 <div className="space-y-2">
-                  <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                  <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Sort Position Sequence
                   </Label>
                   <div className="group relative">
@@ -283,11 +283,11 @@ export function CreateQuestionTypeView() {
                       disabled={isSubmitting}
                       placeholder="e.g. 0"
                       {...register("position")}
-                      className="w-full rounded-lg border border-outline-variant py-2.5 sm:py-3 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
+                      className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                     />
                   </div>
                   {errors.position && (
-                    <p className="text-xs text-error">{errors.position.message}</p>
+                    <p className="text-xs text-destructive">{errors.position.message}</p>
                   )}
                 </div>
               </div>
@@ -296,49 +296,49 @@ export function CreateQuestionTypeView() {
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 {/* Description EN */}
                 <div className="space-y-2">
-                  <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                  <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Description (English)
                   </Label>
                   <Textarea
                     disabled={isSubmitting}
                     placeholder="Provide a brief explanation of how this format behaves..."
                     {...register("descriptionEn")}
-                    className="min-h-[100px] w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden resize-none"
+                    className="min-h-[100px] w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden resize-none"
                   />
                 </div>
 
                 {/* Description BN */}
                 <div className="space-y-2">
-                  <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                  <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Description (Bangla)
                   </Label>
                   <Textarea
                     disabled={isSubmitting}
                     placeholder="এই প্রশ্ন ফরম্যাটটির কাজ ও বিবরণ সংক্ষেপে লিখুন..."
                     {...register("descriptionBn")}
-                    className="min-h-[100px] w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden resize-none"
+                    className="min-h-[100px] w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden resize-none"
                   />
                 </div>
               </div>
 
               {/* Is Active Toggle */}
-              <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-4 bg-surface-container-low">
+              <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-4 bg-muted/40">
                 <input
                   type="checkbox"
                   id="isActive"
                   checked={isActive}
                   disabled={isSubmitting}
                   onChange={(e) => setValue("isActive", e.target.checked)}
-                  className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                  className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                 />
                 <div className="grid gap-0.5 leading-none">
                   <label
                     htmlFor="isActive"
-                    className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5 select-none"
+                    className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5 select-none"
                   >
                     Enable/Activate Question Type Template
                   </label>
-                  <p className="text-[11px] text-on-surface-variant mt-0.5">
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
                     Allows academic subject mapping, exams, and question papers to use this question type format.
                   </p>
                 </div>
@@ -346,13 +346,13 @@ export function CreateQuestionTypeView() {
             </div>
 
             {/* Actions Footer */}
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-outline-variant/40">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border/80">
               <Link href="/question-types">
                 <Button
                   type="button"
                   variant="outline"
                   disabled={isSubmitting}
-                  className="rounded-lg border border-outline px-6 py-2.5 font-bold text-primary hover:bg-surface-container-low transition-all cursor-pointer h-auto text-sm disabled:opacity-50"
+                  className="rounded-lg border border-border px-6 py-2.5 font-bold text-primary hover:bg-muted/40 transition-all cursor-pointer h-auto text-sm disabled:opacity-50"
                 >
                   Cancel
                 </Button>
@@ -360,7 +360,7 @@ export function CreateQuestionTypeView() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="rounded-lg bg-primary-container px-8 py-2.5 font-bold text-on-primary-container shadow-md hover:bg-primary hover:text-white transition-all cursor-pointer h-auto text-sm disabled:opacity-50"
+                className="rounded-lg bg-indigo-600 px-8 py-2.5 font-bold text-white shadow-md hover:bg-primary hover:text-white transition-all cursor-pointer h-auto text-sm disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <div className="flex items-center gap-2">

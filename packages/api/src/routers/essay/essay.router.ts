@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -27,6 +28,7 @@ import {
   toggleEssayActive,
   resolveEssayReport,
   assignEssayReport,
+  bulkToggleEssayActive,
 } from "./essay.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -77,6 +79,10 @@ export const essayRouter = createTRPCRouter({
     .mutation(({ ctx, input }) =>
       resolveEssayReport(ctx.db, input, ctx.session?.user?.id)
     ),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleEssayActive(ctx.db, input)),
 
   assignReport: qRbac.report
     .input(assignEssayReportSchema)

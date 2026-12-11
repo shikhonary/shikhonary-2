@@ -1,5 +1,6 @@
 import type { TenantPrismaClient } from "@workspace/db/tenant"
 import type { PrismaClient } from "@workspace/db/main"
+import { evaluateSubscriptionValidity } from "../question-paper/services/helpers/credit-charge"
 
 export async function getTenantDashboardStats(
   tenantDb: TenantPrismaClient,
@@ -95,6 +96,7 @@ export async function getTenantDashboardStats(
             status: true,
             currentPeriodStart: true,
             currentPeriodEnd: true,
+            trialEndsAt: true,
             plan: {
               select: {
                 name: true,
@@ -151,6 +153,7 @@ export async function getTenantDashboardStats(
           status: tenantWithSubscription.subscription.status,
           planName: tenantWithSubscription.subscription.plan.displayName || tenantWithSubscription.subscription.plan.name,
           currentPeriodEnd: tenantWithSubscription.subscription.currentPeriodEnd,
+          isCreditsEffective: evaluateSubscriptionValidity(tenantWithSubscription.subscription).isValid,
         }
       : null,
   }

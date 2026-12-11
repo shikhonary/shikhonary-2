@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import type { User } from "../types"
 import { MODULE_KEYS } from "@workspace/utils"
@@ -23,11 +23,11 @@ export function UserTableRow({ user, onEdit, onDelete }: UserTableRowProps) {
       case "Teacher":
         return "bg-primary-fixed-dim text-on-primary-fixed-variant"
       case "Student":
-        return "bg-surface-container-highest text-on-surface-variant"
+        return "bg-mutedest text-muted-foreground"
       case "Parent":
         return "bg-secondary-fixed text-on-secondary-fixed"
       default:
-        return "bg-surface-container-high text-on-surface"
+        return "bg-muted text-foreground"
     }
   }
 
@@ -43,7 +43,7 @@ export function UserTableRow({ user, onEdit, onDelete }: UserTableRowProps) {
             >
               check_circle
             </span>
-            <span className="font-body-md text-[14px] font-medium">Verified</span>
+            <span className=" text-[14px] font-medium">যাচাইকৃত</span>
           </div>
         )
       case "Pending":
@@ -55,30 +55,30 @@ export function UserTableRow({ user, onEdit, onDelete }: UserTableRowProps) {
             >
               pending
             </span>
-            <span className="font-body-md text-[14px] font-medium">Pending</span>
+            <span className=" text-[14px] font-medium">অপেক্ষমাণ</span>
           </div>
         )
       case "Blocked":
         return (
-          <div className="flex items-center gap-2 text-error">
+          <div className="flex items-center gap-2 text-destructive">
             <span
               className="material-symbols-outlined text-[18px]"
               style={{ fontVariationSettings: "'FILL' 1" }}
             >
               block
             </span>
-            <span className="font-body-md text-[14px] font-medium">Blocked</span>
+            <span className=" text-[14px] font-medium">ব্লকড</span>
           </div>
         )
     }
   }
 
   return (
-    <TableRow className="hover:bg-surface-container-low transition-all duration-200 ease-in-out group">
+    <TableRow className="hover:bg-muted/40 transition-all duration-200 ease-in-out group">
       {/* User Details */}
       <TableCell className="py-5 group-hover:py-6 px-6 transition-all duration-200 ease-in-out">
         <div className="flex items-center gap-4">
-          <Avatar className="w-10 h-10 size-10 rounded-full border border-outline-variant/30">
+          <Avatar className="w-10 h-10 size-10 rounded-full border border-border/60">
             {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name} className="object-cover" />}
             <AvatarFallback
               className={`w-full h-full rounded-full ${user.avatarBgColor ?? "bg-primary-fixed"
@@ -89,10 +89,10 @@ export function UserTableRow({ user, onEdit, onDelete }: UserTableRowProps) {
             </AvatarFallback>
           </Avatar>
           <div>
-            <p className="font-body-md text-body-md font-semibold text-on-surface">
+            <p className=" text-body-md font-semibold text-foreground">
               {user.name}
             </p>
-            <p className="font-label-sm text-[13px] text-outline font-mono">
+            <p className=" text-[13px] text-outline font-mono">
               {user.email}
             </p>
           </div>
@@ -102,7 +102,7 @@ export function UserTableRow({ user, onEdit, onDelete }: UserTableRowProps) {
       {/* Role */}
       <TableCell className="py-5 group-hover:py-6 px-6 transition-all duration-200 ease-in-out">
         <Badge
-          className={`px-3 py-1 rounded-full font-label-sm text-[11px] uppercase tracking-wider font-bold h-auto border-0 ${getRoleBadgeStyle(
+          className={`px-3 py-1 rounded-full  text-[11px] uppercase tracking-wider font-bold h-auto border-0 ${getRoleBadgeStyle(
             user.role
           )}`}
         >
@@ -117,7 +117,7 @@ export function UserTableRow({ user, onEdit, onDelete }: UserTableRowProps) {
 
       {/* Joined Date */}
       <TableCell className="py-5 group-hover:py-6 px-6 transition-all duration-200 ease-in-out">
-        <p className="font-body-md text-[14px] text-on-surface-variant font-mono">
+        <p className=" text-[14px] text-muted-foreground font-mono">
           {user.joinedDate}
         </p>
       </TableCell>
@@ -130,7 +130,7 @@ export function UserTableRow({ user, onEdit, onDelete }: UserTableRowProps) {
               <Button
                 onClick={() => onEdit?.(user)}
                 type="button"
-                className="p-2 h-9 w-9 hover:bg-surface-container-high rounded-lg text-primary transition-colors cursor-pointer bg-transparent border-0 normal-case shadow-none"
+                className="p-2 h-9 w-9 hover:bg-muted rounded-lg text-primary transition-colors cursor-pointer bg-transparent border-0 normal-case shadow-none"
                 title="Edit User"
               >
                 <span className="material-symbols-outlined text-[20px]" data-icon="edit">
@@ -142,7 +142,7 @@ export function UserTableRow({ user, onEdit, onDelete }: UserTableRowProps) {
               <Button
                 onClick={() => onDelete?.(user)}
                 type="button"
-                className="p-2 h-9 w-9 hover:bg-error-container rounded-lg text-error transition-colors cursor-pointer bg-transparent border-0 normal-case shadow-none"
+                className="p-2 h-9 w-9 hover:bg-error-container rounded-lg text-destructive transition-colors cursor-pointer bg-transparent border-0 normal-case shadow-none"
                 title="Delete User"
               >
                 <span className="material-symbols-outlined text-[20px]" data-icon="delete">

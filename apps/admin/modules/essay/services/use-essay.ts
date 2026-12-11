@@ -164,3 +164,14 @@ export function useSubjectsForSelection(input?: { academicClassId?: string }) {
     select: (data) => data.academicSubjects ?? [],
   })
 }
+
+export function useBulkToggleEssayActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.essay.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.essay.pathFilter())
+    },
+  })
+}

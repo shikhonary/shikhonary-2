@@ -4,8 +4,10 @@ import { QUESTION_DIFFICULTY } from "@workspace/utils"
 
 export const listPunctuationSchema = paginationSchema.extend({
   subjectId: z.string().optional(),
+  chapterId: z.string().optional(),
   academicChapterId: z.string().optional(),
   difficulty: z.string().optional(),
+  isActive: z.union([z.boolean(), z.string()]).optional(),
   sort: z.string().optional(),
   page: z.number().int().min(1).optional(),
   query: z.string().optional(),
@@ -15,6 +17,7 @@ export type ListPunctuationInput = z.infer<typeof listPunctuationSchema>
 
 export const punctuationStatsSchema = z.object({
   subjectId: z.string().optional(),
+  chapterId: z.string().optional(),
   academicChapterId: z.string().optional(),
 })
 
@@ -24,16 +27,16 @@ export const getPunctuationSchema = idSchema
 export type GetPunctuationInput = z.infer<typeof getPunctuationSchema>
 
 export const createPunctuationSchema = z.object({
-  rawText: z.string().min(1, "Raw text is required"),
-  prompt: z.string().optional().nullable(),
-  answerText: z.string().optional().nullable(),
-  totalMarks: z.number().int().optional().default(5),
+  content: z.string().optional().nullable(),
+  options: z.array(z.string()).optional().default([]),
+  answers: z.array(z.string()).optional().default([]),
   reference: z.array(z.string()).optional().default([]),
   source: z.string().optional().nullable(),
   session: z.string().optional().nullable(),
   difficulty: z.nativeEnum(QUESTION_DIFFICULTY).default(QUESTION_DIFFICULTY.MEDIUM),
   popularityCount: z.number().int().optional().default(0),
   subjectId: z.string().min(1, "Subject is required"),
+  chapterId: z.string().optional().nullable(),
   academicChapterId: z.string().optional().nullable(),
 })
 
@@ -55,7 +58,7 @@ export const bulkDeletePunctuationSchema = z.object({
 export type BulkDeletePunctuationInput = z.infer<typeof bulkDeletePunctuationSchema>
 
 export const importPunctuationSchema = z.object({
-  punctuations: z.array(createPunctuationSchema).min(1, "At least one Punctuation item is required"),
+  items: z.array(createPunctuationSchema).min(1, "At least one Punctuation item is required"),
 })
 
 export type ImportPunctuationInput = z.infer<typeof importPunctuationSchema>

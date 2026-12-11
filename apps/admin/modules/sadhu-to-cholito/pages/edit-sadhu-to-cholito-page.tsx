@@ -1,5 +1,4 @@
-"use client"
-
+﻿import { Suspense } from "react"
 import { EditSadhuToCholitoView } from "../components/edit-sadhu-to-cholito-view"
 
 interface EditSadhuToCholitoPageProps {
@@ -8,8 +7,8 @@ interface EditSadhuToCholitoPageProps {
 
 export function EditSadhuToCholitoPage({ id }: EditSadhuToCholitoPageProps) {
   return (
-    <div className="p-4 sm:p-6 lg:p-8">
+    <Suspense fallback={<div className="p-8 text-center text-muted-foreground">লোড হচ্ছে...</div>}>
       <EditSadhuToCholitoView id={id} />
-    </div>
+    </Suspense>
   )
 }

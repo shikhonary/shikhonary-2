@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState, useEffect } from "react"
 import { useForm, Controller } from "react-hook-form"
@@ -23,9 +23,9 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { Shield, Loader2, Save } from "lucide-react"
 
 const updateRoleSchema = z.object({
-  name: z.string().min(1, "Role name is required"),
-  code: z.string().min(2, "Role code is required"),
-  description: z.string().max(500, "Description cannot exceed 500 characters").optional().or(z.literal("")),
+  name: z.string().min(1, "রোলের নাম আবশ্যক"),
+  code: z.string().min(2, "রোল কোড আবশ্যক"),
+  description: z.string().max(500, "বিবরণ ৫০০ অক্ষরের বেশি হতে পারবে না").optional().or(z.literal("")),
   isAdminAccess: z.boolean(),
 })
 
@@ -84,10 +84,10 @@ export function EditRoleModal() {
         description: data.description?.trim() || undefined,
       })
 
-      toast.success("Role updated successfully.")
+      toast.success("রোল সফলভাবে আপডেট হয়েছে।")
       closeModal()
     } catch (err: any) {
-      const msg = err.message || "Failed to update role"
+      const msg = err.message || "রোল আপডেট করতে সমস্যা হয়েছে"
       setErrorMessage(msg)
       toast.error(msg)
     }
@@ -106,106 +106,106 @@ export function EditRoleModal() {
       <DialogContent
         showCloseButton={false}
         style={{ minWidth: "320px", maxWidth: "600px", width: "calc(100vw - 2rem)" }}
-        className="overflow-hidden rounded-2xl border border-outline-variant/40 bg-white p-5 sm:p-6 shadow-xl text-left gap-4"
+        className="overflow-hidden rounded-2xl border border-border/80 bg-white p-5 sm:p-6 shadow-xl text-left gap-4"
       >
         <div className="flex items-center gap-3">
           <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
             <Shield className="h-5 w-5" />
           </div>
           <div>
-            <DialogTitle className="font-headline-md text-lg font-bold tracking-tight text-on-surface normal-case">
-              Edit Role: {role?.name || "Loading..."}
+            <DialogTitle className="font-headline text-lg font-bold tracking-tight text-foreground normal-case">
+              রোল সম্পাদনা: {role?.name || "লোড হচ্ছে..."}
             </DialogTitle>
             <p className="text-xs text-outline mt-0.5">
-              Update role metadata and admin portal access flag
+              রোলের তথ্য ও অ্যাডমিন পোর্টাল অ্যাক্সেস পরিবর্তন করুন
             </p>
           </div>
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center p-12 text-on-surface-variant">
+          <div className="flex items-center justify-center p-12 text-muted-foreground">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <span className="ml-3 font-body-md text-sm">Loading role details...</span>
+            <span className="ml-3  text-sm">রোলের তথ্য লোড হচ্ছে...</span>
           </div>
         ) : isError || !role ? (
-          <div className="p-8 text-center text-error">
+          <div className="p-8 text-center text-destructive">
             <span className="material-symbols-outlined text-4xl">error</span>
-            <p className="mt-2 font-body-md font-medium">Failed to load role details.</p>
+            <p className="mt-2  font-medium">রোলের তথ্য লোড করা সম্ভব হয়নি।</p>
             <div className="mt-6">
               <Button type="button" onClick={() => handleOpenChange(false)}>
-                Close
+                বন্ধ করুন
               </Button>
             </div>
           </div>
         ) : (
           <>
             <DialogHeader className="pt-1">
-              <DialogDescription className="font-body-md text-sm leading-relaxed text-on-surface-variant">
+              <DialogDescription className=" text-sm leading-relaxed text-muted-foreground">
                 {isSystemRole
-                  ? "System role name, code, and access flags are protected. You can update the description."
-                  : "Modify role details below. Changes take effect immediately across all RBAC layers."}
+                  ? "সিস্টেম রোলের নাম, কোড এবং অ্যাক্সেস সংরক্ষিত। আপনি শুধুমাত্র বিবরণ আপডেট করতে পারবেন।"
+                  : "নিচে রোলের তথ্য পরিবর্তন করুন। পরিবর্তনগুলো তাৎক্ষণিকভাবে সকল অ্যাক্সেস স্তরে কার্যকর হবে।"}
               </DialogDescription>
             </DialogHeader>
 
             {errorMessage && (
-              <div className="flex items-center gap-3 rounded-xl border border-error/30 bg-error-container/20 p-3 text-error">
+              <div className="flex items-center gap-3 rounded-xl border border-error/30 bg-error-container/20 p-3 text-destructive">
                 <span className="material-symbols-outlined text-lg">error</span>
-                <span className="font-body-md text-xs font-medium">{errorMessage}</span>
+                <span className=" text-xs font-medium">{errorMessage}</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pt-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
-                    Role Name
+                  <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    রোলের নাম
                   </Label>
                   <Input
                     type="text"
                     disabled={isSubmitting || isSystemRole}
-                    placeholder="e.g. Moderator"
+                    placeholder="যেমন: মডারেটর"
                     {...register("name")}
-                    className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface bg-white h-10"
+                    className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground bg-white h-10"
                   />
-                  {errors.name && <p className="text-xs text-error">{errors.name.message}</p>}
+                  {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
-                    Role Code
+                  <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    রোল কোড
                   </Label>
                   <Input
                     type="text"
                     disabled={isSubmitting || isSystemRole}
-                    placeholder="e.g. MODERATOR"
+                    placeholder="যেমন: MODERATOR"
                     {...register("code")}
-                    className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-mono text-xs text-on-surface bg-white h-10 uppercase"
+                    className="w-full rounded-lg border border-border/80 py-2.5 px-4 font-mono text-xs text-foreground bg-white h-10 uppercase"
                   />
-                  {errors.code && <p className="text-xs text-error">{errors.code.message}</p>}
+                  {errors.code && <p className="text-xs text-destructive">{errors.code.message}</p>}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
-                  Description
+                <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  বিবরণ
                 </Label>
                 <Textarea
                   disabled={isSubmitting}
-                  placeholder="Explain what access privileges users with this role possess..."
+                  placeholder="এই রোলের ব্যবহারকারীরা কী কী সুবিধা পাবেন তা লিখুন..."
                   {...register("description")}
                   rows={3}
-                  className="w-full rounded-lg border border-outline-variant py-2 px-3 font-body-md text-sm text-on-surface bg-white min-h-[80px]"
+                  className="w-full rounded-lg border border-border/80 py-2 px-3  text-sm text-foreground bg-white min-h-[80px]"
                 />
                 {errors.description && (
-                  <p className="text-xs text-error">{errors.description.message}</p>
+                  <p className="text-xs text-destructive">{errors.description.message}</p>
                 )}
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-outline-variant/50 bg-surface-container-low p-3.5">
+              <div className="flex items-center justify-between rounded-xl border border-border/80/50 bg-muted/40 p-3.5">
                 <div className="pr-4">
-                  <p className="text-sm font-semibold text-on-surface">Admin Panel Access</p>
-                  <p className="text-xs text-on-surface-variant">
-                    Allow users with this role to sign into the Admin portal
+                  <p className="text-sm font-semibold text-foreground">অ্যাডমিন প্যানেল অ্যাক্সেস</p>
+                  <p className="text-xs text-muted-foreground">
+                    এই রোলের ব্যবহারকারীদের অ্যাডমিন পোর্টালে সাইন ইন করার অনুমতি দিন
                   </p>
                 </div>
                 <Controller
@@ -221,15 +221,15 @@ export function EditRoleModal() {
                 />
               </div>
 
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-4 border-t border-outline-variant/30">
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-4 border-t border-border/60">
                 <Button
                   type="button"
                   variant="outline"
                   disabled={isSubmitting}
                   onClick={() => handleOpenChange(false)}
-                  className="w-full sm:w-auto rounded-lg border border-outline-variant px-5 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-high cursor-pointer h-10"
+                  className="w-full sm:w-auto rounded-lg border border-border/80 px-5 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer h-10"
                 >
-                  Cancel
+                  বাতিল
                 </Button>
                 <Button
                   type="submit"
@@ -239,12 +239,12 @@ export function EditRoleModal() {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Updating...</span>
+                      <span>আপডেট হচ্ছে...</span>
                     </>
                   ) : (
                     <>
                       <Save className="h-4 w-4" />
-                      <span>Update Role</span>
+                      <span>রোল আপডেট করুন</span>
                     </>
                   )}
                 </Button>

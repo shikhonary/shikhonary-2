@@ -1,7 +1,11 @@
-"use client"
+﻿import { Suspense } from "react"
 
 import { SynonymListView } from "../components/synonym-list-view"
 
 export function SynonymListPage() {
-  return <SynonymListView />
+  return (
+    <Suspense>
+      <SynonymListView />
+    </Suspense>
+  )
 }

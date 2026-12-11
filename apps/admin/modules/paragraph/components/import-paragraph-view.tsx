@@ -52,6 +52,8 @@ import { PageHeader } from "@/components/shared/page-header"
 
 export interface ImportParagraphItem {
   name: string
+  word?: number | null
+  questions?: string[]
   reference: string[]
   source: string
   session: string
@@ -62,14 +64,27 @@ export interface ImportParagraphItem {
 
 const sampleJsonTemplate = `[
   {
-    "name": "একটি কম্পিউটার হলো এমন একটি ইলেকট্রনিক যন্ত্র যা তথ্য বা উপাত্ত প্রক্রিয়াকরণ করতে সক্ষম। এটি প্রোগ্রামিং নির্দেশাবলি অনুযায়ী উপাত্ত সংরক্ষণ, পুনরুদ্ধার ও প্রক্রিয়াকরণ করে।",
+    "name": "A School Library",
+    "word": 150,
+    "questions": [
+      "What is a school library?",
+      "Where is it situated?",
+      "What kinds of books are there?",
+      "How is it useful to the students?"
+    ],
     "reference": ["ঢাকা বোর্ড ২০২৪", "রাজশাহী বোর্ড ২০২৩"],
     "source": "সহায়ক সংকলন",
     "session": "2026",
     "isActive": true
   },
   {
-    "name": "যানজট বর্তমান শহরাঞ্চলের একটি অন্যতম প্রধান সমস্যা। এটি প্রতিদিন নগরবাসীর মূল্যবান কর্মঘণ্টা নষ্ট করে এবং শারীরিক ও মানসিক ক্লান্তির কারণ হয়ে দাঁড়ায়।",
+    "name": "Traffic Jam",
+    "word": 200,
+    "questions": [
+      "What is traffic jam?",
+      "What are the causes of traffic jam?",
+      "How can it be solved?"
+    ],
     "reference": ["চট্টগ্রাম বোর্ড ২০২৪"],
     "source": "সহায়ক সংকলন",
     "session": "2026",
@@ -206,7 +221,12 @@ function ParsedParagraphCard({
             </h4>
             <div className="flex items-center gap-2 mt-0.5 flex-wrap">
               <span className="text-[11px] text-muted-foreground font-body">
-                দৈর্ঘ্য: {toBengaliDigits(item.name.length)} অক্ষর | উৎস: {item.source || DEFAULT_SOURCE}
+                দৈর্ঘ্য: {toBengaliDigits(item.name.length)} অক্ষর
+                {item.word ? ` | শব্দ সীমা: ${toBengaliDigits(item.word)}` : ""}
+                {item.questions && item.questions.length > 0
+                  ? ` | প্রশ্ন: ${toBengaliDigits(item.questions.length)}টি`
+                  : ""}
+                {" | "}উৎস: {item.source || DEFAULT_SOURCE}
               </span>
             </div>
           </div>
@@ -306,6 +326,46 @@ function ParsedParagraphCard({
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Word Limit & Guiding Questions */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 border-t border-slate-200/80 dark:border-white/[0.08] pt-6">
+            <div className="space-y-2">
+              <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground font-body">
+                শব্দ সীমা (Word — ঐচ্ছিক)
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                placeholder="যেমন: 150, 200..."
+                value={item.word !== undefined && item.word !== null ? String(item.word) : ""}
+                onChange={(e) => {
+                  const raw = e.target.value.trim()
+                  const parsed = raw !== "" && !isNaN(Number(raw)) ? Math.max(1, Math.trunc(Number(raw))) : null
+                  onChange({ ...item, word: parsed })
+                }}
+                className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] text-foreground text-sm h-11 px-4 font-body"
+              />
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground font-body">
+                সহায়ক প্রশ্নসমূহ (প্রতি লাইনে একটি প্রশ্ন — ঐচ্ছিক)
+              </Label>
+              <Textarea
+                rows={3}
+                placeholder="প্রতি লাইনে একটি করে প্রশ্ন লিখুন..."
+                value={Array.isArray(item.questions) ? item.questions.join("\n") : ""}
+                onChange={(e) => {
+                  const qs = e.target.value
+                    .split("\n")
+                    .map((s) => s.trim())
+                    .filter(Boolean)
+                  onChange({ ...item, questions: qs })
+                }}
+                className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] text-foreground text-sm p-3 font-body leading-relaxed"
+              />
+            </div>
           </div>
 
           {/* Active Status Flag */}
@@ -512,8 +572,18 @@ export function ImportParagraphView() {
         const itemSource = item.source ? String(item.source).trim() : fallbackSource
         const itemSession = item.session ? String(item.session).trim() : fallbackSession
 
+        const rawWord = item.word !== undefined && item.word !== null ? Number(item.word) : null
+        const parsedWord = rawWord !== null && !isNaN(rawWord) && rawWord > 0 ? Math.trunc(rawWord) : null
+        const questionsArray = Array.isArray(item.questions)
+          ? item.questions.map((q: any) => String(q).trim()).filter(Boolean)
+          : typeof item.questions === "string" && item.questions.trim()
+          ? item.questions.split("\n").map((s: string) => s.trim()).filter(Boolean)
+          : []
+
         validated.push({
           name: passageText,
+          word: parsedWord,
+          questions: questionsArray,
           reference: Array.isArray(item.reference)
             ? item.reference.map(String)
             : item.referenceText
@@ -640,6 +710,8 @@ export function ImportParagraphView() {
   const handleAddNewParagraphCard = () => {
     const newParagraph: ImportParagraphItem = {
       name: "",
+      word: null,
+      questions: [],
       reference: [],
       isActive: true,
       source: selectedSource || DEFAULT_SOURCE,
@@ -685,6 +757,8 @@ export function ImportParagraphView() {
     try {
       const payload = parsedItems.map((p) => ({
         name: p.name.trim(),
+        word: p.word ?? null,
+        questions: Array.isArray(p.questions) ? p.questions : [],
         reference: p.reference || [],
         source: p.source || null,
         session: p.session || null,

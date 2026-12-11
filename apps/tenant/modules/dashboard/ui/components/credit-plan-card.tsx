@@ -12,6 +12,7 @@ interface SubscriptionInfo {
   planName: string;
   badge?: string | null;
   currentPeriodEnd?: Date | string | null;
+  isCreditsEffective?: boolean;
 }
 
 interface CreditPlanCardProps {
@@ -68,9 +69,14 @@ export const CreditPlanCard: React.FC<CreditPlanCardProps> = ({
             {toBengaliDigits(creditBalance)}
           </span>
           <span className="text-[11px] font-bold text-amber-800/80 dark:text-amber-400/80 font-solaiman">
-            ক্রেডিট উপলব্ধ
+            ক্রেডিট (মেয়াদহীন)
           </span>
         </div>
+        {subscription && subscription.isCreditsEffective === false && (
+          <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 font-body">
+            নিরাপদে সংরক্ষিত • ব্যবহার করতে সক্রিয় সাবস্ক্রিপশন প্রয়োজন
+          </p>
+        )}
       </div>
 
       {/* Subscription Tier Info */}

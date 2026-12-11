@@ -131,6 +131,22 @@ model User {
   updatedMultiplications             Multiplication[]              @relation("MultiplicationUpdater")
   createdMathDivisions               MathDivision[]                @relation("MathDivisionCreator")
   updatedMathDivisions               MathDivision[]                @relation("MathDivisionUpdater")
+  createdTagQuestions                TagQuestion[]                 @relation("TagQuestionCreator")
+  updatedTagQuestions                TagQuestion[]                 @relation("TagQuestionUpdater")
+  createdSuffixPrefixes              SuffixPrefix[]                @relation("SuffixPrefixCreator")
+  updatedSuffixPrefixes              SuffixPrefix[]                @relation("SuffixPrefixUpdater")
+  createdAppropriatePrepositions     AppropriatePreposition[]      @relation("AppropriatePrepositionCreator")
+  updatedAppropriatePrepositions     AppropriatePreposition[]      @relation("AppropriatePrepositionUpdater")
+  createdConnectors                  Connector[]                   @relation("ConnectorCreator")
+  updatedConnectors                  Connector[]                   @relation("ConnectorUpdater")
+  createdEmails                      Email[]                       @relation("EmailCreator")
+  updatedEmails                      Email[]                       @relation("EmailUpdater")
+  createdUnseenComprehensions        UnseenComprehension[]         @relation("UnseenComprehensionCreator")
+  updatedUnseenComprehensions        UnseenComprehension[]         @relation("UnseenComprehensionUpdater")
+  createdPoemQuestions               PoemQuestion[]                @relation("PoemQuestionCreator")
+  updatedPoemQuestions               PoemQuestion[]                @relation("PoemQuestionUpdater")
+  createdStoryQuestions              StoryQuestion[]               @relation("StoryQuestionCreator")
+  updatedStoryQuestions              StoryQuestion[]               @relation("StoryQuestionUpdater")
 
   // ── Moderation / Reports ──
   reportedQuestions QuestionReport[] @relation("ReportedQuestions")
@@ -405,6 +421,14 @@ model Tenant {
   subtractions                Subtraction[]
   multiplications             Multiplication[]
   mathDivisions               MathDivision[]
+  tagQuestions                TagQuestion[]
+  suffixPrefixes              SuffixPrefix[]
+  appropriatePrepositions     AppropriatePreposition[]
+  connectors                  Connector[]
+  emails                      Email[]
+  unseenComprehensions        UnseenComprehension[]
+  poemQuestions               PoemQuestion[]
+  storyQuestions              StoryQuestion[]
   notifications               Notification[]
   deviceTokens                DeviceToken[]
   supportConversations        SupportConversation[]
@@ -936,6 +960,14 @@ model AcademicSubject {
   subtractions                Subtraction[]
   multiplications             Multiplication[]
   mathDivisions               MathDivision[]
+  tagQuestions                TagQuestion[]
+  suffixPrefixes              SuffixPrefix[]
+  appropriatePrepositions     AppropriatePreposition[]
+  connectors                  Connector[]
+  emails                      Email[]
+  unseenComprehensions        UnseenComprehension[]
+  poemQuestions               PoemQuestion[]
+  storyQuestions              StoryQuestion[]
 
   @@index([isActive])
   @@index([academicYearId])
@@ -1013,6 +1045,13 @@ model AcademicChapter {
   subtractions                Subtraction[]
   multiplications             Multiplication[]
   mathDivisions               MathDivision[]
+  tagQuestions                TagQuestion[]
+  suffixPrefixes              SuffixPrefix[]
+  appropriatePrepositions     AppropriatePreposition[]
+  connectors                  Connector[]
+  unseenComprehensions        UnseenComprehension[]
+  poemQuestions               PoemQuestion[]
+  storyQuestions              StoryQuestion[]
 
   @@unique([subjectId, position])
   @@index([isActive])
@@ -1092,6 +1131,14 @@ model QuestionType {
   subtractions                Subtraction[]
   multiplications             Multiplication[]
   mathDivisions               MathDivision[]
+  tagQuestions                TagQuestion[]
+  suffixPrefixes              SuffixPrefix[]
+  appropriatePrepositions     AppropriatePreposition[]
+  connectors                  Connector[]
+  emails                      Email[]
+  unseenComprehensions        UnseenComprehension[]
+  poemQuestions               PoemQuestion[]
+  storyQuestions              StoryQuestion[]
 
   @@index([label])
   @@index([isActive])
@@ -1570,6 +1617,8 @@ model ShortQuestion {
 model Paragraph {
   id        String   @id @default(cuid())
   name      String
+  word      Int?
+  questions String[] @default([])
   reference String[] @default([])
   source    String?
   session   String?
@@ -1761,6 +1810,51 @@ model Letter {
   @@index([subjectId])
   @@index([difficulty])
   @@map("letter")
+}
+
+model Email {
+  id        String   @id @default(cuid())
+  title     String
+  reference String[] @default([])
+  source    String?
+  session   String?
+
+  difficulty      String @default("MEDIUM")
+  popularityCount Int    @default(0)
+
+  subjectId String
+  subject   AcademicSubject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  // ── Question Type (required) ──
+  questionTypeId String
+  questionType   QuestionType @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
+
+  // ── Creator & Multi-Tenancy Tracking ──────────────────────
+  createdById String?
+  creator     User?   @relation("EmailCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  updatedById String?
+  updater     User?   @relation("EmailUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  isGlobal Boolean @default(true)
+  // ──────────────────────────────────────────────────────────
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([createdById])
+  @@index([tenantId, isGlobal])
+  @@index([questionTypeId])
+  @@index([deletedAt])
+  @@index([subjectId])
+  @@index([difficulty])
+  @@map("email")
 }
 
 model Application {
@@ -2183,10 +2277,215 @@ model Essay {
   @@map("essay")
 }
 
+model SuffixPrefix {
+  id        String   @id @default(cuid())
+  content   String?
+  options   String[] @default([])
+  answers   String[] @default([])
+  reference String[] @default([])
+  source    String?
+  session   String?
+
+  difficulty      String @default("MEDIUM")
+  popularityCount Int    @default(0)
+
+  subjectId String
+  subject   AcademicSubject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  academicChapterId String?
+  academicChapter   AcademicChapter? @relation(fields: [academicChapterId], references: [id], onDelete: SetNull)
+
+  // ── Question Type (required) ──
+  questionTypeId String
+  questionType   QuestionType @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
+
+  // ── Creator & Multi-Tenancy Tracking ──────────────────────
+  createdById String?
+  creator     User?   @relation("SuffixPrefixCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  updatedById String?
+  updater     User?   @relation("SuffixPrefixUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  isGlobal Boolean @default(true)
+  // ──────────────────────────────────────────────────────────
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([createdById])
+  @@index([tenantId, isGlobal])
+  @@index([questionTypeId])
+  @@index([deletedAt])
+  @@index([academicChapterId])
+  @@index([subjectId])
+  @@index([difficulty])
+  @@map("suffix_prefix")
+}
+
+model AppropriatePreposition {
+  id        String   @id @default(cuid())
+  content   String?
+  options   String[] @default([])
+  answers   String[] @default([])
+  reference String[] @default([])
+  source    String?
+  session   String?
+
+  difficulty      String @default("MEDIUM")
+  popularityCount Int    @default(0)
+
+  subjectId String
+  subject   AcademicSubject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  academicChapterId String?
+  academicChapter   AcademicChapter? @relation(fields: [academicChapterId], references: [id], onDelete: SetNull)
+
+  // ── Question Type (required) ──
+  questionTypeId String
+  questionType   QuestionType @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
+
+  // ── Creator & Multi-Tenancy Tracking ──────────────────────
+  createdById String?
+  creator     User?   @relation("AppropriatePrepositionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  updatedById String?
+  updater     User?   @relation("AppropriatePrepositionUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  isGlobal Boolean @default(true)
+  // ──────────────────────────────────────────────────────────
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([createdById])
+  @@index([tenantId, isGlobal])
+  @@index([questionTypeId])
+  @@index([deletedAt])
+  @@index([academicChapterId])
+  @@index([subjectId])
+  @@index([difficulty])
+  @@map("appropriate_preposition")
+}
+
+model Connector {
+  id        String   @id @default(cuid())
+  content   String?
+  options   String[] @default([])
+  answers   String[] @default([])
+  reference String[] @default([])
+  source    String?
+  session   String?
+
+  difficulty      String @default("MEDIUM")
+  popularityCount Int    @default(0)
+
+  subjectId String
+  subject   AcademicSubject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  academicChapterId String?
+  academicChapter   AcademicChapter? @relation(fields: [academicChapterId], references: [id], onDelete: SetNull)
+
+  // ── Question Type (required) ──
+  questionTypeId String
+  questionType   QuestionType @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
+
+  // ── Creator & Multi-Tenancy Tracking ──────────────────────
+  createdById String?
+  creator     User?   @relation("ConnectorCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  updatedById String?
+  updater     User?   @relation("ConnectorUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  isGlobal Boolean @default(true)
+  // ──────────────────────────────────────────────────────────
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([createdById])
+  @@index([tenantId, isGlobal])
+  @@index([questionTypeId])
+  @@index([deletedAt])
+  @@index([academicChapterId])
+  @@index([subjectId])
+  @@index([difficulty])
+  @@map("connector")
+}
+
+model Punctuation {
+  id        String   @id @default(cuid())
+  content   String?
+  options   String[] @default([])
+  answers   String[] @default([])
+  reference String[] @default([])
+  source    String?
+  session   String?
+
+  difficulty      String @default("MEDIUM")
+  popularityCount Int    @default(0)
+
+  subjectId String
+  subject   AcademicSubject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  academicChapterId String?
+  academicChapter   AcademicChapter? @relation(fields: [academicChapterId], references: [id], onDelete: SetNull)
+
+  // ── Question Type (required) ──
+  questionTypeId String
+  questionType   QuestionType @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
+
+  // ── Creator & Multi-Tenancy Tracking ──────────────────────
+  createdById String?
+  creator     User?   @relation("PunctuationCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  updatedById String?
+  updater     User?   @relation("PunctuationUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  isGlobal Boolean @default(true)
+  // ──────────────────────────────────────────────────────────
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([createdById])
+  @@index([tenantId, isGlobal])
+  @@index([questionTypeId])
+  @@index([deletedAt])
+  @@index([subjectId])
+  @@index([academicChapterId])
+  @@index([difficulty])
+  @@map("punctuation")
+}
+
 model ChangingSentence {
   id        String   @id @default(cuid())
   content   String?
   options   String[] @default([])
+  answers   String[] @default([])
   reference String[] @default([])
   source    String?
   session   String?
@@ -2232,6 +2531,8 @@ model ChangingSentence {
 model RightFormOfVerb {
   id        String   @id @default(cuid())
   content   String
+  words     String[] @default([])
+  answers   String[] @default([])
   reference String[] @default([])
   source    String?
   session   String?
@@ -2433,6 +2734,7 @@ model FillInTheBlanksWithClues {
   content   String?
   options   String[] @default([])
   clues     String[] @default([])
+  answers   String[] @default([])
   reference String[] @default([])
   source    String?
   session   String?
@@ -2536,6 +2838,7 @@ model SubstitutionTable {
   columnA   String[] @default([])
   columnB   String[] @default([])
   columnC   String[] @default([])
+  answers   String[] @default([])
   reference String[] @default([])
   source    String?
   session   String?
@@ -2576,59 +2879,6 @@ model SubstitutionTable {
   @@index([subjectId])
   @@index([difficulty])
   @@map("substitution_table")
-}
-
-model Punctuation {
-  id         String  @id @default(cuid())
-  prompt     String?
-  rawText    String
-  answerText String?
-  totalMarks Int?    @default(5)
-
-  reference String[] @default([])
-  source    String?
-  session   String?
-
-  difficulty      String @default("MEDIUM")
-  popularityCount Int    @default(0)
-
-  subjectId String
-  subject   AcademicSubject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
-
-  academicChapterId String?
-  academicChapter   AcademicChapter? @relation(fields: [academicChapterId], references: [id], onDelete: SetNull)
-
-  // ── Question Type (required) ──
-  questionTypeId String
-  questionType   QuestionType @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
-
-  // ── Creator & Multi-Tenancy Tracking ──────────────────────
-  createdById String?
-  creator     User?   @relation("PunctuationCreator", fields: [createdById], references: [id], onDelete: SetNull)
-
-  updatedById String?
-  updater     User?   @relation("PunctuationUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
-
-  tenantId String?
-  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
-
-  isGlobal Boolean @default(true)
-  // ──────────────────────────────────────────────────────────
-
-  isActive Boolean @default(true)
-
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
-
-  @@index([createdById])
-  @@index([tenantId, isGlobal])
-  @@index([questionTypeId])
-  @@index([deletedAt])
-  @@index([subjectId])
-  @@index([academicChapterId])
-  @@index([difficulty])
-  @@map("punctuation")
 }
 
 model ShortComposition {
@@ -2675,6 +2925,108 @@ model ShortComposition {
   @@index([subjectId])
   @@index([difficulty])
   @@map("short_composition")
+}
+
+model PoemQuestion {
+  id       String  @id @default(cuid())
+  question String
+  answer   String?
+
+  reference String[] @default([])
+  source    String?
+  session   String?
+
+  difficulty      String @default("MEDIUM")
+  popularityCount Int    @default(0)
+
+  subjectId String
+  subject   AcademicSubject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  academicChapterId String?
+  academicChapter   AcademicChapter? @relation(fields: [academicChapterId], references: [id], onDelete: SetNull)
+
+  // ── Question Type (required) ──
+  questionTypeId String
+  questionType   QuestionType @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
+
+  // ── Creator & Multi-Tenancy Tracking ──────────────────────
+  createdById String?
+  creator     User?   @relation("PoemQuestionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  updatedById String?
+  updater     User?   @relation("PoemQuestionUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  isGlobal Boolean @default(true)
+  // ──────────────────────────────────────────────────────────
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([createdById])
+  @@index([tenantId, isGlobal])
+  @@index([questionTypeId])
+  @@index([deletedAt])
+  @@index([subjectId])
+  @@index([academicChapterId])
+  @@index([difficulty])
+  @@map("poem_question")
+}
+
+model StoryQuestion {
+  id       String  @id @default(cuid())
+  question String
+  answer   String?
+
+  reference String[] @default([])
+  source    String?
+  session   String?
+
+  difficulty      String @default("MEDIUM")
+  popularityCount Int    @default(0)
+
+  subjectId String
+  subject   AcademicSubject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  academicChapterId String?
+  academicChapter   AcademicChapter? @relation(fields: [academicChapterId], references: [id], onDelete: SetNull)
+
+  // ── Question Type (required) ──
+  questionTypeId String
+  questionType   QuestionType @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
+
+  // ── Creator & Multi-Tenancy Tracking ──────────────────────
+  createdById String?
+  creator     User?   @relation("StoryQuestionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  updatedById String?
+  updater     User?   @relation("StoryQuestionUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  isGlobal Boolean @default(true)
+  // ──────────────────────────────────────────────────────────
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([createdById])
+  @@index([tenantId, isGlobal])
+  @@index([questionTypeId])
+  @@index([deletedAt])
+  @@index([subjectId])
+  @@index([academicChapterId])
+  @@index([difficulty])
+  @@map("story_question")
 }
 
 model Poem {
@@ -3469,6 +3821,82 @@ model GrammarQuestion {
   @@map("grammar_question")
 }
 
+model UnseenComprehension {
+  id                String   @id @default(cuid())
+  title             String?
+  passage           String
+  instruction       String?
+  source            String?
+  reference         String[] @default([])
+  session           String?
+
+  difficulty        String   @default("MEDIUM")
+  popularityCount   Int      @default(0)
+  totalMarks        Float?
+
+  subjectId         String
+  subject           AcademicSubject  @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  academicChapterId String?
+  academicChapter   AcademicChapter? @relation(fields: [academicChapterId], references: [id], onDelete: SetNull)
+
+  questionTypeId    String
+  questionType      QuestionType     @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
+
+  questions         UnseenComprehensionQuestion[]
+
+  createdById       String?
+  creator           User?    @relation("UnseenComprehensionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  updatedById       String?
+  updater           User?    @relation("UnseenComprehensionUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  tenantId          String?
+  tenant            Tenant?  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  isGlobal          Boolean  @default(true)
+  isActive          Boolean  @default(true)
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
+
+  @@index([createdById])
+  @@index([tenantId, isGlobal])
+  @@index([questionTypeId])
+  @@index([deletedAt])
+  @@index([academicChapterId])
+  @@index([subjectId])
+  @@index([difficulty])
+  @@map("unseen_comprehension")
+}
+
+model UnseenComprehensionQuestion {
+  id                    String              @id @default(cuid())
+  unseenComprehensionId String
+  unseenComprehension   UnseenComprehension @relation(fields: [unseenComprehensionId], references: [id], onDelete: Cascade)
+
+  groupNumber           Int                 @default(1)
+  groupTitle            String?
+  itemLabel             String?
+  orderIndex            Int                 @default(0)
+
+  type                  String              @default("INFORMATION_TRANSFER")
+  question              String
+  options               Json?               @default("[]")
+  answer                String?
+  answers               String[]            @default([])
+  explanation           String?
+  marks                 Float               @default(1.0)
+
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@index([unseenComprehensionId])
+  @@index([groupNumber])
+  @@map("unseen_comprehension_question")
+}
+
 model SeenComprehension {
   id                String   @id @default(cuid())
   title             String?
@@ -3536,6 +3964,7 @@ model SeenComprehensionQuestion {
   question            String
   options             Json?             @default("[]")
   answer              String?
+  answers             String[]          @default([])
   explanation         String?
   marks               Float             @default(1.0)
 
@@ -3820,6 +4249,56 @@ model MathDivision {
   @@index([isMath])
   @@index([difficulty])
   @@map("math_division")
+}
+
+model TagQuestion {
+  id        String   @id @default(cuid())
+  options   String[] @default([])
+  answers   String[] @default([])
+  reference String[] @default([])
+  source    String?
+  session   String?
+
+  difficulty      String @default("MEDIUM")
+  popularityCount Int    @default(0)
+
+  subjectId String
+  subject   AcademicSubject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  academicChapterId String?
+  academicChapter   AcademicChapter? @relation(fields: [academicChapterId], references: [id], onDelete: SetNull)
+
+  // ── Question Type (required) ──
+  questionTypeId String
+  questionType   QuestionType @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
+
+  // ── Creator & Multi-Tenancy Tracking ──────────────────────
+  createdById String?
+  creator     User?   @relation("TagQuestionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  updatedById String?
+  updater     User?   @relation("TagQuestionUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  isGlobal Boolean @default(true)
+  // ──────────────────────────────────────────────────────────
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([createdById])
+  @@index([tenantId, isGlobal])
+  @@index([questionTypeId])
+  @@index([deletedAt])
+  @@index([academicChapterId])
+  @@index([subjectId])
+  @@index([difficulty])
+  @@map("tag_question")
 }
 
 model QuestionReport {

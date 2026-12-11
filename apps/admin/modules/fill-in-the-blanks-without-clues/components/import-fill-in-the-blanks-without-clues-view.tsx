@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -217,7 +217,7 @@ function EditableField({
     <div className={cn("group relative transition-colors", className)}>
       {label && (
         <div className="flex items-center justify-between mb-1">
-          <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
+          <span className=" text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
             {label}
           </span>
           {badge}
@@ -264,13 +264,13 @@ function EditableField({
           onDoubleClick={() => setIsEditing(true)}
           title="Double click to edit"
           className={cn(
-            "group/edit min-h-9 cursor-pointer rounded-lg border border-transparent bg-surface-container-lowest/50 p-2.5 transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xs",
+            "group/edit min-h-9 cursor-pointer rounded-lg border border-transparent bg-card/50 p-2.5 transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xs",
             !value && "italic text-outline-variant",
             textClassName
           )}
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="flex-1 whitespace-pre-wrap font-medium text-on-surface text-sm leading-relaxed">
+            <span className="flex-1 whitespace-pre-wrap font-medium text-foreground text-sm leading-relaxed">
               {renderFormatted ? (
                 <RenderFormattedPassage text={value || placeholder} isMath={isMath} />
               ) : isMath ? (
@@ -285,7 +285,7 @@ function EditableField({
                 e.stopPropagation()
                 setIsEditing(true)
               }}
-              className="opacity-100 md:opacity-0 md:group-hover/edit:opacity-100 transition-opacity text-[10px] uppercase font-bold text-primary shrink-0 bg-primary-container/80 hover:bg-primary/20 px-2 py-0.5 rounded-full select-none cursor-pointer border-0 outline-hidden animate-fade-in"
+              className="opacity-100 md:opacity-0 md:group-hover/edit:opacity-100 transition-opacity text-[10px] uppercase font-bold text-primary shrink-0 bg-indigo-600/80 hover:bg-primary/20 px-2 py-0.5 rounded-full select-none cursor-pointer border-0 outline-hidden animate-fade-in"
             >
               Edit
             </button>
@@ -318,10 +318,10 @@ function EditableCard({
     <div
       className={cn(
         "relative rounded-2xl border bg-white p-5 transition-all duration-200 hover:shadow-md",
-        isInvalid ? "border-error/60 bg-error-container/5" : "border-outline-variant/60"
+        isInvalid ? "border-error/60 bg-error-container/5" : "border-border/80"
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 pb-3 mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-3 mb-4">
         <div className="flex items-center gap-2">
           <Badge className="bg-primary/10 text-primary hover:bg-primary/15 font-bold font-mono text-xs">
             #{index + 1}
@@ -376,7 +376,7 @@ function EditableCard({
             variant="ghost"
             size="sm"
             onClick={onDuplicate}
-            className="h-8 w-8 p-0 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg"
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg"
             title="Duplicate question"
           >
             <CopyIcon className="h-4 w-4" />
@@ -386,7 +386,7 @@ function EditableCard({
             variant="ghost"
             size="sm"
             onClick={onDelete}
-            className="h-8 w-8 p-0 text-error hover:bg-error/10 rounded-lg"
+            className="h-8 w-8 p-0 text-destructive hover:bg-error/10 rounded-lg"
             title="Delete question"
           >
             <Trash2Icon className="h-4 w-4" />
@@ -416,7 +416,7 @@ function EditableCard({
         />
 
         {/* Reference, Source & Difficulty Controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-outline-variant/30">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-border/60">
           <EditableField
             label="Reference Tags"
             value={Array.isArray(item.reference) ? item.reference.join(", ") : item.reference || ""}
@@ -428,14 +428,14 @@ function EditableCard({
           />
 
           <div>
-            <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline block mb-1">
+            <span className=" text-xs font-bold uppercase tracking-wider text-outline block mb-1">
               Source (উৎস)
             </span>
             <Select
               value={item.source || DEFAULT_SOURCE}
               onValueChange={(val) => onChange({ ...item, source: val })}
             >
-              <SelectTrigger className="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs font-semibold h-9 justify-between">
+              <SelectTrigger className="w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-xs font-semibold h-9 justify-between">
                 <SelectValue placeholder="Select Source">
                   {item.source || DEFAULT_SOURCE}
                 </SelectValue>
@@ -451,14 +451,14 @@ function EditableCard({
           </div>
 
           <div>
-            <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline block mb-1">
+            <span className=" text-xs font-bold uppercase tracking-wider text-outline block mb-1">
               Difficulty
             </span>
             <Select
               value={item.difficulty || "MEDIUM"}
               onValueChange={(val) => onChange({ ...item, difficulty: val })}
             >
-              <SelectTrigger className="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs font-semibold h-9 justify-between">
+              <SelectTrigger className="w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-xs font-semibold h-9 justify-between">
                 <SelectValue placeholder="Select Difficulty">
                   {item.difficulty || "MEDIUM"}
                 </SelectValue>
@@ -760,20 +760,20 @@ export function ImportFillInTheBlanksWithoutCluesView() {
       {/* Header Section */}
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end justify-between">
         <div>
-          <nav className="mb-3 flex items-center space-x-2 text-on-surface-variant">
+          <nav className="mb-3 flex items-center space-x-2 text-muted-foreground">
             <Link
               href="/fill-in-the-blanks-without-clues"
-              className="font-label-sm text-xs hover:text-primary transition-colors cursor-pointer"
+              className=" text-xs hover:text-primary transition-colors cursor-pointer"
             >
               Fill in the Blanks without Clues
             </Link>
-            <ChevronRightIcon className="size-3 text-on-surface-variant/70" />
-            <span className="font-label-sm text-xs font-bold text-primary">Import JSON</span>
+            <ChevronRightIcon className="size-3 text-muted-foreground/70" />
+            <span className=" text-xs font-bold text-primary">Import JSON</span>
           </nav>
-          <h2 className="mb-1.5 font-headline-md text-2xl sm:text-3xl font-extrabold text-primary">
+          <h2 className="mb-1.5 font-headline text-2xl sm:text-3xl font-extrabold text-primary">
             Import Fill in the Blanks Questions from JSON
           </h2>
-          <p className="font-body-md text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+          <p className=" text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Bulk upload questions without clues (শূন্যস্থান পূরণ) or edit individual cards before importing into the question bank.
           </p>
         </div>
@@ -782,7 +782,7 @@ export function ImportFillInTheBlanksWithoutCluesView() {
           type="button"
           variant="outline"
           onClick={() => setShowSample(!showSample)}
-          className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low cursor-pointer h-auto"
+          className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-primary hover:bg-muted/40 cursor-pointer h-auto"
         >
           <CodeIcon className="size-4" />
           <span>{showSample ? "Hide Template" : "View Sample JSON"}</span>
@@ -791,9 +791,9 @@ export function ImportFillInTheBlanksWithoutCluesView() {
 
       {/* Sample JSON Template Card */}
       {showSample && (
-        <Card className="mb-8 overflow-hidden rounded-xl border border-primary/20 bg-primary-container/10 p-4 sm:p-6 animate-fade-in">
+        <Card className="mb-8 overflow-hidden rounded-xl border border-primary/20 bg-indigo-600/10 p-4 sm:p-6 animate-fade-in">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-            <h4 className="font-headline-md text-base font-bold text-primary flex items-center gap-2">
+            <h4 className="font-headline text-base font-bold text-primary flex items-center gap-2">
               <FileCodeIcon className="size-5" />
               Expected JSON Structure
             </h4>
@@ -802,24 +802,24 @@ export function ImportFillInTheBlanksWithoutCluesView() {
               size="xs"
               variant="outline"
               onClick={handleCopyTemplate}
-              className="w-full sm:w-auto font-bold text-primary border-primary/30 hover:bg-primary-container cursor-pointer justify-center"
+              className="w-full sm:w-auto font-bold text-primary border-primary/30 hover:bg-indigo-600 cursor-pointer justify-center"
             >
               Copy Template
             </Button>
           </div>
-          <pre className="whitespace-pre-wrap break-all sm:break-normal overflow-x-auto rounded-lg bg-surface-container-lowest p-3 sm:p-4 font-mono text-xs text-on-surface leading-relaxed border border-outline-variant/50">
+          <pre className="whitespace-pre-wrap break-all sm:break-normal overflow-x-auto rounded-lg bg-card p-3 sm:p-4 font-mono text-xs text-foreground leading-relaxed border border-border/80/50">
             {sampleJsonTemplate}
           </pre>
         </Card>
       )}
 
       {/* Main Hierarchy & Input Section */}
-      <Card className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-xs">
-        <CardHeader className="border-b border-outline-variant/30 p-6 bg-surface-container-low/30">
-          <CardTitle className="font-headline-md text-lg font-semibold text-on-surface">
+      <Card className="rounded-2xl border border-border/80 bg-card shadow-xs">
+        <CardHeader className="border-b border-border/60 p-6 bg-muted/40/30">
+          <CardTitle className="font-headline text-lg font-semibold text-foreground">
             Class, Subject & Chapter Hierarchy (Default Assignee)
           </CardTitle>
-          <p className="font-body-md text-xs text-on-surface-variant mt-1">
+          <p className=" text-xs text-muted-foreground mt-1">
             Select Academic Class and Subject. Chapter is optional. Questions will be assigned subject and chapter from the selection below.
           </p>
         </CardHeader>
@@ -828,17 +828,17 @@ export function ImportFillInTheBlanksWithoutCluesView() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {/* Academic Class */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Academic Class
               </Label>
               <Select
                 value={selectedAcademicClassId || "all"}
                 onValueChange={handleAcademicClassChange}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
                   <SelectValue placeholder="Select Class (All Classes)..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   <SelectItem value="all" className="text-neutral-900">All Classes</SelectItem>
                   {academicClasses.map((ac) => (
                     <SelectItem key={ac.id} value={ac.id} className="text-neutral-900">
@@ -851,7 +851,7 @@ export function ImportFillInTheBlanksWithoutCluesView() {
 
             {/* Subject Select */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Academic Subject *
               </Label>
               <Select
@@ -859,10 +859,10 @@ export function ImportFillInTheBlanksWithoutCluesView() {
                 onValueChange={(val) => handleSubjectChange(val === "none" ? null : val)}
                 disabled={!selectedAcademicClassId}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer disabled:opacity-50">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer disabled:opacity-50">
                   <SelectValue placeholder={!selectedAcademicClassId ? "Select Class First" : "Select Subject..."} />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   <SelectItem value="none" className="text-neutral-900">-- Select Subject --</SelectItem>
                   {subjects.map((sub) => (
                     <SelectItem key={sub.id} value={sub.id} className="text-neutral-900">
@@ -875,7 +875,7 @@ export function ImportFillInTheBlanksWithoutCluesView() {
 
             {/* Chapter Select */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Academic Chapter
               </Label>
               <Select
@@ -883,10 +883,10 @@ export function ImportFillInTheBlanksWithoutCluesView() {
                 onValueChange={(val) => handleChapterChange(val === "none" ? null : val)}
                 disabled={!selectedSubjectId}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer disabled:opacity-50">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer disabled:opacity-50">
                   <SelectValue placeholder={!selectedSubjectId ? "Select Subject First" : "Select Chapter (Optional)..."} />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   <SelectItem value="none" className="text-neutral-900">-- No Chapter Assigned --</SelectItem>
                   {chapters.map((ch) => (
                     <SelectItem key={ch.id} value={ch.id} className="text-neutral-900">
@@ -899,17 +899,17 @@ export function ImportFillInTheBlanksWithoutCluesView() {
 
             {/* Default Source Select */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Source (উৎস) *
               </Label>
               <Select
                 value={selectedSource}
                 onValueChange={(val) => handleSourceChange(val ?? DEFAULT_SOURCE)}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
                   <SelectValue placeholder="Select Source..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   {FILL_IN_THE_BLANKS_WITHOUT_CLUES_SOURCE_OPTIONS.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value} className="text-neutral-900">
                       {opt.label}
@@ -923,7 +923,7 @@ export function ImportFillInTheBlanksWithoutCluesView() {
           {/* JSON Textarea & Upload Bar */}
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <Label className="font-label-sm text-xs font-bold uppercase tracking-wider text-on-surface">
+              <Label className=" text-xs font-bold uppercase tracking-wider text-foreground">
                 Paste Raw JSON Payload
               </Label>
 
@@ -958,21 +958,21 @@ export function ImportFillInTheBlanksWithoutCluesView() {
               value={jsonText}
               onChange={(e) => handleJsonChange(e.target.value)}
               placeholder="[\n  {\n    &quot;content&quot;: &quot;A poor woodcutter lived in a village. He was very (a) _________ and worked (b) _________ in the (c) _________ every day.&quot;,\n    &quot;clue&quot;: &quot;Fill in the blanks with suitable words&quot;,\n    &quot;reference&quot;: [&quot;ঢাকা বোর্ড ২০২৪&quot;],\n    &quot;difficulty&quot;: &quot;MEDIUM&quot;\n  }\n]"
-              className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest p-4 font-mono text-xs leading-relaxed text-on-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+              className="w-full rounded-xl border border-border/80 bg-card p-4 font-mono text-xs leading-relaxed text-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
             />
           </div>
 
           {/* Parse Error & Context Diagnostic */}
           {parseError && (
-            <div className="rounded-xl border border-error/40 bg-error-container/20 p-4 text-error space-y-3">
+            <div className="rounded-xl border border-error/40 bg-error-container/20 p-4 text-destructive space-y-3">
               <div className="flex items-center gap-2 font-bold text-sm">
                 <AlertTriangleIcon className="size-4 shrink-0" />
                 <span>{parseError}</span>
               </div>
 
               {errorContext && (
-                <div className="overflow-x-auto rounded-lg bg-surface-container-lowest p-3 font-mono text-xs text-on-surface border border-outline-variant/60">
-                  <div className="font-bold text-error mb-1">
+                <div className="overflow-x-auto rounded-lg bg-card p-3 font-mono text-xs text-foreground border border-border/80">
+                  <div className="font-bold text-destructive mb-1">
                     Error near Line {errorContext.line}, Column {errorContext.col}:
                   </div>
                   {errorContext.linesContext.map((l: any) => (
@@ -980,7 +980,7 @@ export function ImportFillInTheBlanksWithoutCluesView() {
                       key={l.num}
                       className={cn(
                         "flex items-start gap-3 px-2 py-0.5 rounded",
-                        l.isError && "bg-error/15 font-bold text-error"
+                        l.isError && "bg-error/15 font-bold text-destructive"
                       )}
                     >
                       <span className="w-8 text-right font-bold text-outline select-none shrink-0">
@@ -1000,7 +1000,7 @@ export function ImportFillInTheBlanksWithoutCluesView() {
       {parsedItems.length > 0 && !parseError && (
         <div className="space-y-6 animate-fade-in mt-8">
           <div className="flex items-center justify-between">
-            <h3 className="font-headline-md text-lg font-bold text-primary flex items-center gap-2">
+            <h3 className="font-headline text-lg font-bold text-primary flex items-center gap-2">
               <CheckCircle2Icon className="size-5 text-emerald-600" />
               Parsed Questions ({parsedItems.length} items ready for import)
             </h3>
@@ -1037,7 +1037,7 @@ export function ImportFillInTheBlanksWithoutCluesView() {
         <Button
           asChild
           variant="outline"
-          className="w-full sm:w-auto rounded-xl border border-outline px-6 py-2.5 text-sm font-semibold text-on-surface hover:bg-surface-container-high h-11 cursor-pointer"
+          className="w-full sm:w-auto rounded-xl border border-border px-6 py-2.5 text-sm font-semibold text-foreground hover:bg-muted h-11 cursor-pointer"
         >
           <Link href="/fill-in-the-blanks-without-clues">Cancel</Link>
         </Button>

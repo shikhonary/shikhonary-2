@@ -20,7 +20,7 @@ export function TenantDetailsHeaderCard({ tenant }: TenantDetailsHeaderCardProps
     ? `${tenant.subdomain}.shikhonary.com`
     : tenant.customDomain || `${tenant.slug}.shikhonary.com`
 
-  const formattedDate = new Date(tenant.createdAt).toLocaleDateString("en-US", {
+  const formattedDate = new Date(tenant.createdAt).toLocaleDateString("bn-BD", {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -36,9 +36,9 @@ export function TenantDetailsHeaderCard({ tenant }: TenantDetailsHeaderCardProps
         <div className="bg-destructive/10 border-b border-destructive/20 px-6 py-4 flex items-start gap-3">
           <AlertTriangle className="size-5 text-destructive shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-bold text-destructive">This institution is currently suspended</p>
+            <p className="text-sm font-bold text-destructive">এই প্রতিষ্ঠানটি বর্তমানে স্থগিত (Suspended)</p>
             {tenant.suspendReason && (
-              <p className="text-xs text-destructive/80 mt-1">Reason: {tenant.suspendReason}</p>
+              <p className="text-xs text-destructive/80 mt-1">কারণ: {tenant.suspendReason}</p>
             )}
           </div>
         </div>
@@ -81,19 +81,19 @@ export function TenantDetailsHeaderCard({ tenant }: TenantDetailsHeaderCardProps
                   {tenant.isSuspended ? (
                     <Badge className="bg-destructive/10 text-destructive border-destructive/20 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-xl h-auto border">
                       <XCircle className="h-3 w-3 mr-1" />
-                      Suspended
+                      স্থগিত
                     </Badge>
                   ) : tenant.isActive ? (
                     <Badge className="bg-green-500/10 text-green-600 border-green-500/20 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-xl h-auto border">
                       <CheckCircle className="h-3 w-3 mr-1" />
-                      Active
+                      সক্রিয়
                     </Badge>
                   ) : (
                     <Badge
                       variant="secondary"
                       className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-xl h-auto"
                     >
-                      Inactive
+                      নিষ্ক্রিয়
                     </Badge>
                   )}
                 </div>
@@ -114,29 +114,29 @@ export function TenantDetailsHeaderCard({ tenant }: TenantDetailsHeaderCardProps
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-6">
               <InfoRow
                 icon={MapPin}
-                label="Division / District"
-                value={`${tenant.divisionName || "N/A"}, ${tenant.districtName || "N/A"}`}
+                label="বিভাগ / জেলা"
+                value={`${tenant.divisionName || "প্রযোজ্য নয়"}, ${tenant.districtName || "প্রযোজ্য নয়"}`}
               />
               <InfoRow
                 icon={Globe}
-                label="Domain"
+                label="ডোমেইন"
                 value={domainDisplay}
                 mono
               />
               <InfoRow
                 icon={Clock}
-                label="Created"
+                label="তৈরির তারিখ"
                 value={formattedDate}
               />
               <InfoRow
                 icon={CreditCard}
-                label="Plan"
-                value={tenant.subscription?.plan?.displayName ?? "Free Tier"}
+                label="প্ল্যান"
+                value={tenant.subscription?.plan?.displayName ?? "ফ্রি টিয়ার"}
               />
               <InfoRow
                 icon={Calendar}
-                label="Fiscal Year"
-                value={tenant.currentFiscalYear?.year ? `FY ${tenant.currentFiscalYear.year}` : "Not Set"}
+                label="অর্থবছর"
+                value={tenant.currentFiscalYear?.year ? `অর্থবছর ${tenant.currentFiscalYear.year}` : "নির্ধারিত নয়"}
               />
             </div>
           </div>

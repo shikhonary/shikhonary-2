@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeleteFillInTheBlanksWithClues,
   importFillInTheBlanksWithClues,
   getFillInTheBlanksWithCluesStats,
+  bulkToggleFillInTheBlanksWithCluesActive,
 } from "./fill-in-the-blanks-with-clues.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,4 +57,8 @@ export const fillInTheBlanksWithCluesRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importFillInTheBlanksWithCluesSchema)
     .mutation(({ ctx, input }) => importFillInTheBlanksWithClues(ctx.db, input)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleFillInTheBlanksWithCluesActive(ctx.db, input)),
 })

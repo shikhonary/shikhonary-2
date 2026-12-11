@@ -23,6 +23,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { trpc } from "@/trpc/client"
 import { PageHeader } from "@/components/shared/page-header"
+import { StatsCards, type StatCardItem } from "@/components/shared/stats-cards"
 import { DataTablePagination } from "@/components/shared/data-table-pagination"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
@@ -155,6 +156,35 @@ export function NotificationListView() {
           onClick: () => markAllAsReadMutation.mutate(),
           icon: CheckCheck,
         }}
+      />
+
+      {/* Stats Cards */}
+      <StatsCards
+        cards={[
+          {
+            title: "মোট বিজ্ঞপ্তি",
+            value: totalItems,
+            icon: Bell,
+            iconColor: "text-indigo-600 dark:text-primary",
+            iconBg: "bg-indigo-50 dark:bg-primary/10 border border-indigo-100/80 dark:border-primary/20",
+          },
+          {
+            title: "অপঠিত বিজ্ঞপ্তি",
+            value: unreadCount,
+            icon: BellRing,
+            iconColor: "text-rose-600 dark:text-rose-400",
+            iconBg: "bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-800/40",
+          },
+          {
+            title: "পঠিত বিজ্ঞপ্তি",
+            value: Math.max(0, totalItems - unreadCount),
+            icon: CheckCheck,
+            iconColor: "text-emerald-600 dark:text-emerald-400",
+            iconBg: "bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40",
+          },
+        ] satisfies StatCardItem[]}
+        isLoading={isLoading}
+        ariaLabel="বিজ্ঞপ্তি পরিসংখ্যান ওভারভিউ"
       />
 
       {/* Push Notification Banner */}

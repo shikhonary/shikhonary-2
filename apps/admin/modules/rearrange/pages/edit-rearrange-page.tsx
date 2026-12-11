@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+﻿import { Suspense } from "react"
 import { EditRearrangeView } from "../components/edit-rearrange-view"
 
 interface EditRearrangePageProps {

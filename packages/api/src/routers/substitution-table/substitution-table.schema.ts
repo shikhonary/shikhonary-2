@@ -5,6 +5,7 @@ import { QUESTION_DIFFICULTY } from "@workspace/utils"
 export const listSubstitutionTablesSchema = paginationSchema.extend({
   subjectId: z.string().optional(),
   difficulty: z.string().optional(),
+  isActive: z.union([z.boolean(), z.string()]).optional(),
   sort: z.string().optional(),
   page: z.number().int().min(1).optional(),
   query: z.string().optional(),
@@ -25,6 +26,7 @@ export const createSubstitutionTableSchema = z.object({
   columnA: z.array(z.string()).default([]),
   columnB: z.array(z.string()).default([]),
   columnC: z.array(z.string()).default([]),
+  answers: z.array(z.string()).optional().default([]),
   reference: z.array(z.string()).optional().default([]),
   difficulty: z.nativeEnum(QUESTION_DIFFICULTY).default(QUESTION_DIFFICULTY.MEDIUM),
   popularityCount: z.number().int().optional().default(0),

@@ -137,3 +137,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: Boolean(subjectId),
   })
 }
+
+export function useBulkToggleVerbTenseActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.verbTense.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.verbTense.pathFilter())
+    },
+  })
+}

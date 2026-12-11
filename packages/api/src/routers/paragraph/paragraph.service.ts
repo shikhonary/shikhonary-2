@@ -135,6 +135,7 @@ export async function listParagraphs(db: PrismaClient, input: ListParagraphsInpu
   if (query) {
     where.OR = [
       { name: { contains: query, mode: "insensitive" } },
+      { questions: { has: query } },
       { reference: { has: query } },
     ]
   }
@@ -286,6 +287,8 @@ export async function createParagraph(db: PrismaClient, input: CreateParagraphIn
   const created = await db.paragraph.create({
     data: {
       name: data.name,
+      word: data.word ?? null,
+      questions: (data.questions ?? []).map((q) => q.trim()).filter(Boolean),
       reference: data.reference ?? [],
       source: data.source ?? null,
       session: data.session ?? null,
@@ -321,6 +324,11 @@ export async function updateParagraph(db: PrismaClient, input: UpdateParagraphIn
     where: { id },
     data: {
       name: data.name,
+      word: data.word !== undefined ? data.word : undefined,
+      questions:
+        data.questions !== undefined
+          ? data.questions.map((q) => q.trim()).filter(Boolean)
+          : undefined,
       reference: data.reference,
       source: data.source !== undefined ? data.source : undefined,
       session: data.session !== undefined ? data.session : undefined,
@@ -374,6 +382,8 @@ export async function importParagraphs(db: PrismaClient, input: ImportParagraphs
         const createdParagraph = await tx.paragraph.create({
           data: {
             name: data.name,
+            word: data.word ?? null,
+            questions: (data.questions ?? []).map((q) => q.trim()).filter(Boolean),
             reference: data.reference || [],
             source: data.source ?? null,
             session: data.session ?? null,
@@ -634,4 +644,19 @@ export async function assignParagraphReport(
     success: true,
     assignedCount: result.count,
   }
+}
+
+export async function bulkToggleParagraphActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.paragraph.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

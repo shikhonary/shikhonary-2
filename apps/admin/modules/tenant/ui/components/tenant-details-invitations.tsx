@@ -35,10 +35,10 @@ export function TenantDetailsInvitations({
             <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
               <Mail className="w-4 h-4" />
             </div>
-            Team & Admin Invitations
+            টিম ও অ্যাডমিন আমন্ত্রণ
           </CardTitle>
           <CardDescription className="font-body-md text-xs sm:text-sm text-on-surface-variant mt-1">
-            Manage administrative access credentials and pending invitations for {tenant.name}.
+            {tenant.name}-এর প্রশাসনিক অ্যাক্সেস ও অপেক্ষমাণ আমন্ত্রণসমূহ পরিচালনা করুন।
           </CardDescription>
         </div>
         <Button
@@ -46,7 +46,7 @@ export function TenantDetailsInvitations({
           className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90 transition-all cursor-pointer h-10 shrink-0"
         >
           <Mail className="w-4 h-4" />
-          <span>Invite Team Member</span>
+          <span>টিম সদস্য আমন্ত্রণ করুন</span>
         </Button>
       </CardHeader>
       <CardContent className="p-0">
@@ -58,10 +58,10 @@ export function TenantDetailsInvitations({
               <Mail className="h-8 w-8 text-outline" />
             </div>
             <h3 className="font-headline-md text-base font-bold text-on-surface mb-1">
-              No Active Team Invitations
+              কোনো সক্রিয় আমন্ত্রণ নেই
             </h3>
             <p className="font-body-md text-xs text-on-surface-variant mb-6 max-w-sm">
-              Grant administrative management access to institution officials by sending an invitation.
+              আমন্ত্রণ পাঠিয়ে প্রতিষ্ঠানের কর্মকর্তাদের প্রশাসনিক ব্যবস্থাপনার অ্যাক্সেস দিন।
             </p>
             <Button
               variant="outline"
@@ -69,7 +69,7 @@ export function TenantDetailsInvitations({
               className="rounded-xl border border-outline-variant px-5 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-high cursor-pointer h-10"
             >
               <Mail className="w-4 h-4 mr-2" />
-              <span>Send First Invitation</span>
+              <span>প্রথম আমন্ত্রণ পাঠান</span>
             </Button>
           </div>
         )}

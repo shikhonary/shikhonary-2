@@ -1,7 +1,12 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { ParagraphListView } from "../components/paragraph-list-view"
 
 export function ParagraphListPage() {
-  return <ParagraphListView />
-}
+  return (
+    <Suspense>
+      <ParagraphListView />
+    </Suspense>
+  )}

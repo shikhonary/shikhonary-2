@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeleteSubstitutionTables,
   importSubstitutionTables,
   getSubstitutionTableStats,
+  bulkToggleSubstitutionTableActive,
 } from "./substitution-table.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,4 +57,8 @@ export const substitutionTableRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importSubstitutionTablesSchema)
     .mutation(({ ctx, input }) => importSubstitutionTables(ctx.db, input)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleSubstitutionTableActive(ctx.db, input)),
 })

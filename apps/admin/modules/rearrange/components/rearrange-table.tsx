@@ -1,4 +1,5 @@
-"use client"
+﻿"use client"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
 
 import { useState } from "react"
 import { useSearchParams } from "next/navigation"
@@ -47,6 +48,8 @@ interface RearrangeTableProps {
   isError: boolean
   onDelete: (id: string, snippet: string) => void
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   currentPage: number
   itemsPerPage: number
   totalItems: number
@@ -63,6 +66,8 @@ export function RearrangeTable({
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   currentPage,
   itemsPerPage,
   totalItems,
@@ -161,42 +166,18 @@ export function RearrangeTable({
 
   return (
     <div className="space-y-4">
-      {/* Selection & Bulk Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card px-4 py-2.5 rounded-xl border border-border shadow-xs">
-        <div className="flex items-center gap-3">
-          <Checkbox
-            id="select-all-rearrange"
-            checked={isAllSelected}
-            onCheckedChange={(checked) => handleSelectAll(checked === true)}
-          />
-          <label
-            htmlFor="select-all-rearrange"
-            className="text-xs font-semibold text-foreground cursor-pointer select-none"
-          >
-            সবগুলো নির্বাচন করুন ({items.length})
-          </label>
-          {selectedIds.length > 0 && (
-            <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
-              {selectedIds.length} টি নির্বাচিত
-            </span>
-          )}
-        </div>
-
-        {selectedIds.length > 0 && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => {
-              onBulkDelete(selectedIds)
-              setSelectedIds([])
-            }}
-            className="h-8 gap-1.5 text-xs font-bold rounded-lg cursor-pointer"
-          >
-            <Trash2 className="size-3.5" />
-            নির্বাচিতগুলো মুছুন ({selectedIds.length})
-          </Button>
-        )}
-      </div>
+      <QuestionBulkToolbar
+        totalCount={items.length}
+        selectedIds={selectedIds}
+        allSelected={isAllSelected}
+        onSelectAll={handleSelectAll}
+        onBulkDelete={(ids) => {
+          onBulkDelete(ids)
+          setSelectedIds([])
+        }}
+          onBulkToggleActive={onBulkToggleActive ? async (ids, isActive) => { await onBulkToggleActive(ids, isActive); setSelectedIds([]); } : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+      />
 
       {/* Cards List */}
       <div className="space-y-4">
@@ -230,45 +211,19 @@ export function RearrangeTable({
                     <div className="flex flex-wrap items-center justify-between gap-3 pl-7 md:pl-0">
                       <QuestionCardHeader
                         globalIndex={globalIndex}
+                        academicClassName={(item as any).subject?.classSubjects?.[0]?.academicClass?.nameBn || (item as any).subject?.classSubjects?.[0]?.academicClass?.nameEn || ""}
                         subjectName={item.subject?.nameBn || item.subject?.nameEn}
                         chapterName={item.academicChapter?.nameBn || item.academicChapter?.nameEn}
-                      >
-                        <span className="px-2 py-0.5 bg-secondary/40 text-secondary-foreground rounded-lg text-[11px] font-bold border border-border">
-                          {item.options.length} Sentences
-                        </span>
-                        <span
-                          className={cn(
-                            "px-2 py-0.5 rounded-lg text-[11px] font-bold border uppercase",
-                            item.difficulty === "EASY" &&
-                              "bg-emerald-50 text-emerald-700 border-emerald-200",
-                            item.difficulty === "MEDIUM" &&
-                              "bg-amber-50 text-amber-700 border-amber-200",
-                            item.difficulty === "HARD" && "bg-red-50 text-red-700 border-red-200"
-                          )}
-                        >
-                          {item.difficulty}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleActive(item.id, item.isActive)}
-                          className={cn(
-                            "px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer",
-                            item.isActive
-                              ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                              : "bg-gray-100 text-gray-600 border border-gray-200"
-                          )}
-                        >
-                          {item.isActive ? "Active" : "Inactive"}
-                        </button>
-                      </QuestionCardHeader>
+                       />
                     </div>
 
                     {/* Sentences List */}
                     <Link
                       href={buildEditHref(item.id)}
-                      className="block space-y-2.5 pl-4 border-l-2 border-primary/40 bg-muted/30 rounded-r-xl p-4 hover:border-primary transition-colors"
+                      prefetch={true}
+                      className="block pl-7 md:pl-0 space-y-2.5 group/rearrange"
                     >
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block font-headline">
                         Jumbled Sentences to Rearrange ({item.options.length}):
                       </span>
                       <div className="space-y-2">
@@ -277,12 +232,12 @@ export function RearrangeTable({
                           return (
                             <div
                               key={oIdx}
-                              className="flex items-start gap-2.5 text-xs text-foreground font-medium leading-relaxed"
+                              className="flex items-start gap-2.5 text-sm sm:text-base text-slate-900 dark:text-foreground font-semibold leading-snug group-hover:text-indigo-600 transition-colors"
                             >
-                              <span className="font-mono font-bold text-primary shrink-0 min-w-[28px]">
+                              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 shrink-0 min-w-[28px]">
                                 {label}
                               </span>
-                              <div className={cn("flex-1", isBengali && "font-solaiman text-[13px]")}>
+                              <div className={cn("flex-1 font-headline", isBengali && "font-body")}>
                                 <RenderMath text={opt} />
                               </div>
                             </div>
@@ -320,9 +275,11 @@ export function RearrangeTable({
                         </Button>
 
                         {isAnswerVisible && (
-                          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-xs font-semibold text-emerald-800">
-                            <span className="font-bold mr-2">Answer Key:</span>
-                            <span className="font-mono">{item.answerKey}</span>
+                          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 text-xs text-foreground leading-relaxed flex items-start gap-2">
+                            <span className="font-bold text-emerald-700 dark:text-emerald-400 shrink-0 uppercase tracking-wider text-[11px] font-headline">
+                              উত্তর:
+                            </span>
+                            <span className="font-mono font-medium text-sm">{item.answerKey}</span>
                           </div>
                         )}
                       </div>

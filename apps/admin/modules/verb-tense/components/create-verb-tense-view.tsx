@@ -1,24 +1,25 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { useForm, Controller } from "react-hook-form"
+import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
+import { ArrowLeft, Feather, Plus, Loader2 } from "lucide-react"
+
 import { toast } from "@workspace/ui/components/sonner"
 import {
-  useCreateVerbTense,
-  useSubjectsForSelection,
-  useAcademicClassesForSelection,
-  useChaptersForSelection,
-} from "../services/use-verb-tense"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { Feather, ArrowLeft, Loader2 } from "lucide-react"
 import {
   Select,
   SelectContent,
@@ -26,8 +27,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { PageHeader } from "@/components/shared"
 import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
 import { VERB_TENSE_SOURCE_OPTIONS } from "../constants"
+import {
+  useCreateVerbTense,
+  useSubjectsForSelection,
+  useAcademicClassesForSelection,
+  useChaptersForSelection,
+} from "../services/use-verb-tense"
 
 const createVerbTenseFormSchema = z.object({
   classId: z.string().min(1, "Please select an academic class"),
@@ -41,7 +49,11 @@ const createVerbTenseFormSchema = z.object({
   referenceText: z.string().optional(),
   source: z.string().optional(),
   session: z.string().optional(),
-  difficulty: z.nativeEnum(QUESTION_DIFFICULTY),
+  difficulty: z.enum([
+    QUESTION_DIFFICULTY.EASY,
+    QUESTION_DIFFICULTY.MEDIUM,
+    QUESTION_DIFFICULTY.HARD,
+  ]),
   popularityCount: z.string().refine((val) => !isNaN(Number(val)), {
     message: "Popularity count must be a number",
   }),
@@ -59,7 +71,6 @@ export function CreateVerbTenseView() {
   const {
     register,
     handleSubmit,
-    control,
     watch,
     setValue,
     formState: { errors, isSubmitting: isFormSubmitting },
@@ -83,11 +94,14 @@ export function CreateVerbTenseView() {
   })
 
   const selectedClassId = watch("classId")
+  const selectedSubjectId = watch("subjectId")
+  const selectedChapterId = watch("chapterId")
+  const selectedDifficulty = watch("difficulty")
+  const selectedSource = watch("source")
+
   const { data: subjects = [] } = useSubjectsForSelection(
     selectedClassId ? { academicClassId: selectedClassId } : undefined
   )
-
-  const selectedSubjectId = watch("subjectId")
   const { data: chapters = [] } = useChaptersForSelection(
     selectedSubjectId ? { subjectId: selectedSubjectId } : undefined
   )
@@ -120,377 +134,326 @@ export function CreateVerbTenseView() {
         popularityCount: Number(data.popularityCount) || 0,
       })
 
-      toast.success("Verb Tense created successfully.")
-      setTimeout(() => {
-        router.push("/verb-tense")
-      }, 500)
+      toast.success("Verb Tense entry created successfully.")
+      router.push("/verb-tense")
     } catch (err: any) {
-      setErrorMessage(err.message || "Failed to create Verb Tense")
-      toast.error(err.message || "Failed to create Verb Tense")
+      const msg = err.message || "Failed to create verb tense entry"
+      setErrorMessage(msg)
+      toast.error(msg)
     }
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6">
-      {/* Back Link */}
-      <div className="flex items-center gap-2">
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          className="text-on-surface-variant hover:text-on-surface gap-1.5"
-        >
+    <div className="space-y-6 pb-12">
+      <PageHeader
+        title="নতুন ক্রিয়ার কাল যোগ করুন"
+        description="Add a base verb, its present/past/future conjugation forms, and notes."
+        icon={Feather}
+        breadcrumbs={[
+          { label: "ড্যাশবোর্ড", href: "/" },
+          { label: "Verb Tenses", href: "/verb-tense" },
+          { label: "নতুন যোগ" },
+        ]}
+      >
+        <Button variant="outline" size="sm" asChild className="gap-2">
           <Link href="/verb-tense">
-            <ArrowLeft className="size-4" />
-            <span>Back to Verb Tense List</span>
+            <ArrowLeft className="h-4 w-4" />
+            তালিকায় ফিরে যান
           </Link>
         </Button>
-      </div>
+      </PageHeader>
 
-      <Card className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-sm overflow-hidden">
-        <CardHeader className="bg-surface-container-low/50 border-b border-outline-variant/30 p-6">
-          <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-              <Feather className="size-5" />
-            </div>
-            <div>
-              <CardTitle className="font-headline-md text-xl font-bold text-on-surface">
-                Create New Verb Tense Entry
-              </CardTitle>
-              <p className="font-body-md text-xs sm:text-sm text-on-surface-variant mt-0.5">
-                Add a new base verb with present, past, and future tense forms (ক্রিয়ার কাল ও রূপ) and reference citations.
-              </p>
-            </div>
-          </div>
-        </CardHeader>
+      {errorMessage && (
+        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-xs font-semibold text-destructive">
+          {errorMessage}
+        </div>
+      )}
 
-        <CardContent className="p-6">
-          {errorMessage && (
-            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
-              {errorMessage}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Academic Classification */}
-            <div className="space-y-4">
-              <h3 className="font-headline-sm text-sm font-bold uppercase tracking-wider text-outline">
-                Academic Association
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {/* Academic Class */}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">মূল ক্রিয়া ও কাল রূপ</CardTitle>
+                <CardDescription>
+                  Enter the base verb and its tense conjugation forms
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="classId" className="text-sm font-bold text-on-surface">
-                    Academic Class <span className="text-red-500">*</span>
+                  <Label htmlFor="verb">
+                    Base Verb (মূল ক্রিয়া) <span className="text-destructive">*</span>
                   </Label>
-                  <Controller
-                    name="classId"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        onValueChange={(val) => {
-                          field.onChange(val)
-                          setValue("subjectId", "")
-                          setValue("chapterId", "")
-                        }}
-                      >
-                        <SelectTrigger className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:ring-2 focus:ring-primary/10 h-auto">
-                          <SelectValue placeholder="Select Class" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md rounded-lg max-h-64">
-                          {academicClasses.map((c) => (
-                            <SelectItem key={c.id} value={c.id} className="text-neutral-900">
-                              {c.nameEn} {c.nameBn ? `(${c.nameBn})` : ""}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
+                  <Input
+                    id="verb"
+                    placeholder="e.g., করা / do"
+                    {...register("verb")}
                   />
-                  {errors.classId && (
-                    <p className="text-xs font-semibold text-red-500">{errors.classId.message}</p>
+                  {errors.verb && (
+                    <p className="text-sm text-destructive">
+                      {errors.verb.message}
+                    </p>
                   )}
                 </div>
 
-                {/* Academic Subject */}
-                <div className="space-y-2">
-                  <Label htmlFor="subjectId" className="text-sm font-bold text-on-surface">
-                    Academic Subject <span className="text-red-500">*</span>
-                  </Label>
-                  <Controller
-                    name="subjectId"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        onValueChange={(val) => {
-                          field.onChange(val)
-                          setValue("chapterId", "")
-                        }}
-                        disabled={!selectedClassId}
-                      >
-                        <SelectTrigger className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:ring-2 focus:ring-primary/10 h-auto disabled:opacity-50 disabled:cursor-not-allowed">
-                          <SelectValue placeholder={selectedClassId ? "Select Subject" : "Select Class First"} />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md rounded-lg max-h-64">
-                          {subjects.map((s) => (
-                            <SelectItem key={s.id} value={s.id} className="text-neutral-900">
-                              {s.nameEn} {s.nameBn ? `(${s.nameBn})` : ""}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                  {errors.subjectId && (
-                    <p className="text-xs font-semibold text-red-500">{errors.subjectId.message}</p>
-                  )}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="presentForm">Present Form (বর্তমান)</Label>
+                    <Input
+                      id="presentForm"
+                      placeholder="e.g., করে / does"
+                      {...register("presentForm")}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="pastForm">Past Form (অতীত)</Label>
+                    <Input
+                      id="pastForm"
+                      placeholder="e.g., করেছিল / did"
+                      {...register("pastForm")}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="futureForm">Future Form (ভবিষ্যৎ)</Label>
+                    <Input
+                      id="futureForm"
+                      placeholder="e.g., করবে / will do"
+                      {...register("futureForm")}
+                    />
+                  </div>
                 </div>
 
-                {/* Academic Chapter */}
                 <div className="space-y-2">
-                  <Label htmlFor="chapterId" className="text-sm font-bold text-on-surface">
-                    Academic Chapter (Optional)
-                  </Label>
-                  <Controller
-                    name="chapterId"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        disabled={!selectedSubjectId}
-                      >
-                        <SelectTrigger className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:ring-2 focus:ring-primary/10 h-auto disabled:opacity-50 disabled:cursor-not-allowed">
-                          <SelectValue placeholder={selectedSubjectId ? "Select Chapter" : "Select Subject First"} />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md rounded-lg max-h-64">
-                          {chapters.map((ch) => (
-                            <SelectItem key={ch.id} value={ch.id} className="text-neutral-900">
-                              {ch.nameEn} {ch.nameBn ? `(${ch.nameBn})` : ""}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
+                  <Label htmlFor="content">Example Sentence / Notes</Label>
+                  <Textarea
+                    id="content"
+                    rows={3}
+                    placeholder="Optional example sentences or grammar notes..."
+                    {...register("content")}
                   />
                 </div>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
 
-            {/* Base Verb */}
-            <div className="space-y-2">
-              <Label htmlFor="verb" className="text-sm font-bold text-on-surface">
-                Base Verb / Root Word (মূল ক্রিয়া) <span className="text-red-500">*</span>
-              </Label>
-              <Input
-                id="verb"
-                placeholder="e.g. go, do, write, করা, যাওয়া"
-                {...register("verb")}
-                className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-solaiman text-base outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10 h-auto"
-              />
-              {errors.verb && (
-                <p className="text-xs font-semibold text-red-500">{errors.verb.message}</p>
-              )}
-            </div>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">উৎস ও রেফারেন্স</CardTitle>
+                <CardDescription>
+                  Optional exam source, session, and reference tags
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>উৎস (Source)</Label>
+                    <Select
+                      value={selectedSource || ""}
+                      onValueChange={(value) =>
+                        setValue("source", value, { shouldDirty: true })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="উৎস নির্বাচন করুন" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {VERB_TENSE_SOURCE_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-            {/* Conjugation Forms */}
-            <div className="space-y-4">
-              <h3 className="font-headline-sm text-sm font-bold uppercase tracking-wider text-outline">
-                Tense Conjugation Forms
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {/* Present Form */}
-                <div className="space-y-2">
-                  <Label htmlFor="presentForm" className="text-sm font-bold text-on-surface">
-                    Present Form (বর্তমান রূপ)
-                  </Label>
-                  <Input
-                    id="presentForm"
-                    placeholder="e.g. go / goes, করি"
-                    {...register("presentForm")}
-                    className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-solaiman text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10 h-auto"
-                  />
+                  <div className="space-y-2">
+                    <Label htmlFor="session">সেশন / সাল</Label>
+                    <Input
+                      id="session"
+                      placeholder="e.g., 2024"
+                      {...register("session")}
+                    />
+                  </div>
                 </div>
 
-                {/* Past Form */}
                 <div className="space-y-2">
-                  <Label htmlFor="pastForm" className="text-sm font-bold text-on-surface">
-                    Past Form (অতীত রূপ)
-                  </Label>
-                  <Input
-                    id="pastForm"
-                    placeholder="e.g. went, করলাম"
-                    {...register("pastForm")}
-                    className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-solaiman text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10 h-auto"
-                  />
-                </div>
-
-                {/* Future Form */}
-                <div className="space-y-2">
-                  <Label htmlFor="futureForm" className="text-sm font-bold text-on-surface">
-                    Future Form (ভবিষ্যৎ রূপ)
-                  </Label>
-                  <Input
-                    id="futureForm"
-                    placeholder="e.g. will go, করব"
-                    {...register("futureForm")}
-                    className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-solaiman text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10 h-auto"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Example Sentence / Notes */}
-            <div className="space-y-2">
-              <Label htmlFor="content" className="text-sm font-bold text-on-surface">
-                Example Sentence / Usage Notes (উদাহরণ / মন্তব্য)
-              </Label>
-              <Textarea
-                id="content"
-                rows={3}
-                placeholder="e.g. He goes to school every day."
-                {...register("content")}
-                className="w-full rounded-xl border border-outline-variant bg-white p-3.5 font-solaiman text-sm leading-relaxed outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10"
-              />
-            </div>
-
-            {/* Reference Tags & Metadata */}
-            <div className="space-y-4">
-              <h3 className="font-headline-sm text-sm font-bold uppercase tracking-wider text-outline">
-                Metadata & Classification
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {/* Reference Citations */}
-                <div className="space-y-2 sm:col-span-2">
-                  <Label htmlFor="referenceText" className="text-sm font-bold text-on-surface">
-                    Reference Tags / Exam Citations
-                  </Label>
+                  <Label htmlFor="referenceText">রেফারেন্স</Label>
                   <Input
                     id="referenceText"
-                    placeholder="e.g. Dhaka Board 2024, SSC 2023"
+                    placeholder="Comma-separated, e.g., ঢাঃ বোঃ ২৩, রাঃ বোঃ ২২"
                     {...register("referenceText")}
-                    className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10 h-auto"
-                  />
-                  <p className="text-xs text-outline">
-                    Separate multiple citations with commas.
-                  </p>
-                </div>
-
-                {/* Difficulty */}
-                <div className="space-y-2">
-                  <Label htmlFor="difficulty" className="text-sm font-bold text-on-surface">
-                    Difficulty Level
-                  </Label>
-                  <Controller
-                    name="difficulty"
-                    control={control}
-                    render={({ field }) => (
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:ring-2 focus:ring-primary/10 h-auto">
-                          <SelectValue placeholder="Difficulty" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white border border-outline-variant shadow-md rounded-lg">
-                          {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
                   />
                 </div>
-              </div>
+              </CardContent>
+            </Card>
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {/* Source */}
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">শ্রেণি ও বিষয় নির্বাচন</CardTitle>
+                <CardDescription>
+                  Assign class, subject, chapter, and difficulty
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="source" className="text-sm font-bold text-on-surface">
-                    Source (উৎস)
+                  <Label>
+                    Class <span className="text-destructive">*</span>
                   </Label>
-                  <Controller
-                    name="source"
-                    control={control}
-                    render={({ field }) => (
-                      <Select value={field.value || "গাইড বুক"} onValueChange={field.onChange}>
-                        <SelectTrigger className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:ring-2 focus:ring-primary/10 h-auto">
-                          <SelectValue placeholder="Select Source" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md rounded-lg">
-                          {VERB_TENSE_SOURCE_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value} className="text-neutral-900">
-                              {opt.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
+                  <Select
+                    value={selectedClassId}
+                    onValueChange={(value) => {
+                      setValue("classId", value, { shouldValidate: true })
+                      setValue("subjectId", "")
+                      setValue("chapterId", "")
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="শ্রেণি নির্বাচন করুন" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {academicClasses.map((c: any) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nameBn || c.nameEn}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.classId && (
+                    <p className="text-sm text-destructive">
+                      {errors.classId.message}
+                    </p>
+                  )}
                 </div>
 
-                {/* Session */}
                 <div className="space-y-2">
-                  <Label htmlFor="session" className="text-sm font-bold text-on-surface">
-                    Session / Year
+                  <Label>
+                    Subject <span className="text-destructive">*</span>
                   </Label>
-                  <Input
-                    id="session"
-                    placeholder="e.g. 2026"
-                    {...register("session")}
-                    className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10 h-auto"
-                  />
+                  <Select
+                    value={selectedSubjectId}
+                    onValueChange={(value) => {
+                      setValue("subjectId", value, { shouldValidate: true })
+                      setValue("chapterId", "")
+                    }}
+                    disabled={!selectedClassId}
+                  >
+                    <SelectTrigger>
+                      <SelectValue
+                        placeholder={
+                          !selectedClassId
+                            ? "প্রথমে শ্রেণি নির্বাচন করুন"
+                            : "Select subject"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {subjects.map((s: any) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.nameBn || s.nameEn}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.subjectId && (
+                    <p className="text-sm text-destructive">
+                      {errors.subjectId.message}
+                    </p>
+                  )}
                 </div>
 
-                {/* Popularity Count */}
                 <div className="space-y-2">
-                  <Label htmlFor="popularityCount" className="text-sm font-bold text-on-surface">
-                    Initial Popularity / Views
-                  </Label>
+                  <Label>Chapter (Optional)</Label>
+                  <Select
+                    value={selectedChapterId || ""}
+                    onValueChange={(value) =>
+                      setValue("chapterId", value, { shouldDirty: true })
+                    }
+                    disabled={!selectedSubjectId}
+                  >
+                    <SelectTrigger>
+                      <SelectValue
+                        placeholder={
+                          !selectedSubjectId
+                            ? "প্রথমে বিষয় নির্বাচন করুন"
+                            : "Select chapter"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {chapters.map((c: any) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nameBn || c.nameEn}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>কঠিন্য</Label>
+                  <Select
+                    value={selectedDifficulty}
+                    onValueChange={(value) =>
+                      setValue(
+                        "difficulty",
+                        value as CreateVerbTenseFormData["difficulty"],
+                        { shouldDirty: true }
+                      )
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="কঠিন্য নির্বাচন করুন" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="popularityCount">জনপ্রিয়তা সংখ্যা</Label>
                   <Input
                     id="popularityCount"
                     type="number"
                     min="0"
                     {...register("popularityCount")}
-                    className="w-full rounded-xl border border-outline-variant bg-white py-2.5 px-4 font-body-md text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/10 h-auto"
                   />
                 </div>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
 
-            {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-outline-variant/30">
-              <Button
-                asChild
-                type="button"
-                variant="outline"
-                className="rounded-xl border-outline-variant font-bold text-on-surface hover:bg-surface-container-high px-5 h-11"
-              >
-                <Link href="/verb-tense">Cancel</Link>
-              </Button>
-
+            <div className="flex flex-col gap-2">
               <Button
                 type="submit"
+                className="w-full gap-2"
                 disabled={isSubmitting}
-                className="rounded-xl bg-primary hover:bg-primary/90 text-white font-bold px-6 h-11 gap-2 shadow-sm"
               >
                 {isSubmitting ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Creating Verb Tense...</span>
-                  </>
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <span>Create Verb Tense</span>
+                  <Plus className="h-4 w-4" />
                 )}
+                ক্রিয়ার কাল সংরক্ষণ করুন
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => router.push("/verb-tense")}
+              >
+                Cancel
               </Button>
             </div>
-          </form>
-        </CardContent>
-      </Card>
+          </div>
+        </div>
+      </form>
     </div>
   )
 }

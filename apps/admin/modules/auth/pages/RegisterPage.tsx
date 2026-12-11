@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import { authClient } from '@workspace/auth/client';
@@ -210,7 +210,7 @@ export default function RegisterPage() {
 
           {/* ── Right: Register Card ── */}
           <div className="w-full lg:w-[440px] shrink-0">
-            <div className="bg-card rounded-3xl p-8 md:p-10 border border-border shadow-[0_20px_60px_rgba(0,0,0,0.05)] text-card-foreground">
+            <div className="bg-card rounded-2xl p-8 md:p-10 border border-border shadow-[0_20px_60px_rgba(0,0,0,0.05)] text-card-foreground">
               {signUpSuccess ? (
                 <VerificationStatusCard
                   registeredEmail={registeredEmail}

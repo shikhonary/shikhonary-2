@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+﻿import { Suspense } from "react"
 import { EditPunctuationView } from "../components/edit-punctuation-view"
 
 export function EditPunctuationPage({ id }: { id?: string } = {}) {

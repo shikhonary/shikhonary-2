@@ -11,6 +11,7 @@ import {
   QuestionCardHeader,
   QuestionCardFooter,
   QuestionCardActions,
+  QuestionBulkToolbar,
 } from "@/components/shared"
 import { BookOpen, Trash2 } from "lucide-react"
 
@@ -50,7 +51,10 @@ interface WordMeaningTableProps {
   isLoading: boolean
   isError: boolean
   onDelete: (id: string, wordSnippet: string) => void
+  buildEditHref?: (id: string) => string
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   currentPage: number
   itemsPerPage: number
   totalItems: number
@@ -61,10 +65,13 @@ interface WordMeaningTableProps {
 
 export function WordMeaningTable({
   items,
+  buildEditHref,
   isLoading,
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   currentPage,
   itemsPerPage,
   totalItems,
@@ -94,41 +101,19 @@ export function WordMeaningTable({
 
   return (
     <div className="w-full space-y-6">
-      {/* Selection Toolbar */}
       {!isLoading && !isError && items.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-3 sm:p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={allSelected}
-                onChange={(e) => handleSelectAll(e.target.checked)}
-                className="h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500/20 cursor-pointer"
-              />
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 font-headline">
-                সবগুলো নির্বাচন করুন
-              </span>
-            </label>
-
-            {selectedIds.length > 0 && (
-              <span className="text-xs font-bold text-indigo-600 dark:text-primary bg-indigo-50 dark:bg-primary/10 px-2.5 py-1 rounded-lg border border-indigo-100 dark:border-primary/20 font-headline">
-                {toBengaliDigits(selectedIds.length)}টি নির্বাচিত
-              </span>
-            )}
-          </div>
-
-          {selectedIds.length > 0 && (
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => onBulkDelete(selectedIds)}
-              className="rounded-xl h-9 px-3.5 text-xs font-bold gap-1.5 shadow-xs font-headline cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>নির্বাচিতগুলো মুছুন ({toBengaliDigits(selectedIds.length)})</span>
-            </Button>
-          )}
-        </div>
+        <QuestionBulkToolbar
+          totalCount={items.length}
+          selectedIds={selectedIds}
+          allSelected={allSelected}
+          onSelectAll={handleSelectAll}
+          onBulkDelete={(ids) => {
+            onBulkDelete(ids)
+            setSelectedIds([])
+          }}
+          onBulkToggleActive={onBulkToggleActive ? async (ids, isActive) => { await onBulkToggleActive(ids, isActive); setSelectedIds([]); } : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+        />
       )}
 
       {/* Skeleton Loading State */}
@@ -263,7 +248,7 @@ export function WordMeaningTable({
 
                   {/* Shared Actions Column */}
                   <QuestionCardActions
-                    editHref={`/word-meaning/${item.id}/edit`}
+                    editHref={buildEditHref ? buildEditHref(item.id) : `/word-meaning/${item.id}/edit`}
                     onDelete={() => onDelete(item.id, item.word)}
                     editLabel="এডিট"
                     deleteLabel="ডিলিট"

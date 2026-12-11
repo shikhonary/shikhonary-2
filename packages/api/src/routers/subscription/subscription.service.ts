@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { conflict, notFound } from "../../utils/errors"
-import { roundCredits } from "../question-paper/services/helpers/credit-charge"
+import { evaluateSubscriptionValidity, roundCredits } from "../question-paper/services/helpers/credit-charge"
 import { processReferralRewardOnFirstSubscription } from "../referral/referral.service"
 import type {
   CancelSubscriptionInput,
@@ -321,10 +321,11 @@ export async function getTenantSubscriptionDetails(
     ? (qbFeatures.creditsYearly ?? 6000)
     : (qbFeatures.creditsMonthly ?? 500)
 
-  // Query actual QuestionPaper & OMR usage if tenantDb is available
+  // Query actual QuestionPaper, OMR, & OnlineExam usage if tenantDb is available
   let papersUsed = 0
   let omrSheetsUsed = 0
   let aiChatbotPapersUsed = 0
+  let onlineExamsUsed = 0
   const periodStart = subscription?.currentPeriodStart ?? now
 
   if (tenantDb?.questionPaper) {
@@ -352,37 +353,95 @@ export async function getTenantSubscriptionDetails(
     }
   }
 
-  // Query tenant credit balance & total usage from main db
-  const [tenantRecord, lastCreditTransaction, pendingReferral] = await Promise.all([
-    db.tenant.findUnique({
-      where: { id: tenantId },
-      select: { creditBalance: true, totalCreditsUsed: true },
-    }),
-    db.creditTransaction.findFirst({
-      where: { tenantId },
-      orderBy: { createdAt: "desc" },
-      select: { balance: true },
-    }),
-    db.referral.findFirst({
-      where: {
-        referredTenantId: tenantId,
-        status: "PENDING",
-      },
-      include: {
-        referrerTenant: {
-          select: { name: true, nameBn: true },
+  if (tenantDb?.onlineExam) {
+    try {
+      onlineExamsUsed = await tenantDb.onlineExam.count({
+        where: {
+          createdAt: { gte: periodStart },
         },
-      },
-    }),
-  ])
+      })
+    } catch {
+      onlineExamsUsed = 0
+    }
+  }
+
+  // Query tenant credit balance, total usage, real team count, and credit usage breakdown from main db
+  const [tenantRecord, lastCreditTransaction, pendingReferral, teachersCount, periodUsageTxs] =
+    await Promise.all([
+      db.tenant.findUnique({
+        where: { id: tenantId },
+        select: { creditBalance: true, totalCreditsUsed: true },
+      }),
+      db.creditTransaction.findFirst({
+        where: { tenantId },
+        orderBy: { createdAt: "desc" },
+        select: { balance: true },
+      }),
+      db.referral.findFirst({
+        where: {
+          referredTenantId: tenantId,
+          status: "PENDING",
+        },
+        include: {
+          referrerTenant: {
+            select: { name: true, nameBn: true },
+          },
+        },
+      }),
+      db.tenantMember.count({
+        where: { tenantId },
+      }),
+      db.creditTransaction.findMany({
+        where: {
+          tenantId,
+          type: "USAGE",
+          createdAt: { gte: periodStart },
+        },
+        select: {
+          amount: true,
+          description: true,
+          metadata: true,
+        },
+      }),
+    ])
+
+  let questionPapersCredits = 0
+  let aiAssistantCredits = 0
+  let omrCredits = 0
+  let onlineExamCredits = 0
+  let otherCredits = 0
+
+  for (const tx of periodUsageTxs) {
+    const spent = Math.abs(tx.amount || 0)
+    const meta = (tx.metadata as Record<string, any> | null) || {}
+    const hint = `${meta.feature || ""} ${meta.source || ""} ${meta.type || ""} ${tx.description || ""}`.toLowerCase()
+
+    if (hint.includes("omr") || hint.includes("খাতা")) {
+      omrCredits += spent
+    } else if (hint.includes("online") || hint.includes("অনলাইন")) {
+      onlineExamCredits += spent
+    } else if (hint.includes("ai") || hint.includes("assistant") || hint.includes("চ্যাট")) {
+      aiAssistantCredits += spent
+    } else if (hint.includes("paper") || hint.includes("question") || hint.includes("প্রশ্ন") || hint.includes("পেপার")) {
+      questionPapersCredits += spent
+    } else {
+      otherCredits += spent
+    }
+  }
+
+  const totalPeriodCreditsUsed = roundCredits(
+    questionPapersCredits + aiAssistantCredits + omrCredits + onlineExamCredits + otherCredits
+  )
 
   const creditBalance = roundCredits(
     tenantRecord?.creditBalance ?? lastCreditTransaction?.balance ?? subscription?.plan.defaultCreditLimit ?? 500
   )
   const totalCreditsUsed = roundCredits(tenantRecord?.totalCreditsUsed ?? 0)
+  const validity = evaluateSubscriptionValidity(subscription, now.getTime())
 
-  // Estimated / Mocked count for upcoming Online Exams quota
-  const onlineExamsUsed = 0
+  const teacherLimit = subscription?.customTeacherLimit ?? subscription?.plan?.defaultTeacherLimit ?? 10
+  const studentLimit = subscription?.customStudentLimit ?? subscription?.plan?.defaultStudentLimit ?? 1000
+  const storageLimitMB = subscription?.customStorageLimit ?? subscription?.plan?.defaultStorageLimit ?? 500
 
   const buildQuota = (used: number, limit: number, unit: string) => ({
     used,
@@ -395,6 +454,26 @@ export async function getTenantSubscriptionDetails(
   return {
     subscription,
     remainingDays,
+    hasValidSubscription: validity.isValid,
+    creditPolicy: {
+      unlimitedValidity: true,
+      requiresActiveSubscription: true,
+      isEffective: validity.isValid,
+      lockReason: validity.reason,
+    },
+    capacity: {
+      teachers: buildQuota(teachersCount, teacherLimit, "জন"),
+      students: buildQuota(0, studentLimit, "জন"),
+      storageMB: buildQuota(25, storageLimitMB, "MB"),
+    },
+    creditBreakdown: {
+      questionPapers: roundCredits(questionPapersCredits),
+      aiAssistant: roundCredits(aiAssistantCredits),
+      omr: roundCredits(omrCredits),
+      onlineExam: roundCredits(onlineExamCredits),
+      other: roundCredits(otherCredits),
+      totalPeriodUsed: totalPeriodCreditsUsed,
+    },
     quotas: {
       papers: buildQuota(papersUsed, paperLimit, "টি"),
       aiChatbotPapers: buildQuota(aiChatbotPapersUsed, aiChatbotLimit, "টি"),
@@ -403,13 +482,18 @@ export async function getTenantSubscriptionDetails(
       credits: {
         balance: creditBalance,
         usedTotal: totalCreditsUsed,
+        usedThisPeriod: totalPeriodCreditsUsed,
         monthlyRefresh: creditRefreshQuota,
+        neverExpires: true,
+        isEffective: validity.isValid,
       },
     },
     usage: {
-      teachers: 1,
+      teachers: teachersCount,
       students: 0,
       exams: papersUsed,
+      omrScans: omrSheetsUsed,
+      onlineExams: onlineExamsUsed,
       storageMB: 25,
       credits: creditBalance,
     },

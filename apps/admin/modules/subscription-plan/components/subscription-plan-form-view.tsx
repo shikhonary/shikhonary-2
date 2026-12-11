@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState, useEffect } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
@@ -194,7 +194,7 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
     return (
       <div className="flex h-96 w-full items-center justify-center gap-3">
         <RefreshCw className="h-6 w-6 animate-spin text-primary" />
-        <span className="text-sm font-medium text-on-surface-variant">Loading plan details...</span>
+        <span className="text-sm font-medium text-muted-foreground">Loading plan details...</span>
       </div>
     )
   }
@@ -225,16 +225,16 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
         </Link>
       </div>
 
-      <Card className="overflow-hidden rounded-xl border border-outline-variant bg-white p-0 shadow-lg ring-0 animate-in fade-in duration-200">
-        <CardHeader className="border-b border-outline-variant/40 bg-surface-container-lowest p-6 flex flex-row items-center gap-4">
+      <Card className="overflow-hidden rounded-xl border border-border/80 bg-white p-0 shadow-lg ring-0 animate-in fade-in duration-200">
+        <CardHeader className="border-b border-border/80 bg-muted/30 p-6 flex flex-row items-center gap-4">
           <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
             <Layers className="h-6 w-6" />
           </div>
           <div>
-            <CardTitle className="font-headline-md text-xl font-extrabold text-on-surface normal-case tracking-normal">
+            <CardTitle className="font-headline text-xl font-extrabold text-foreground normal-case tracking-normal">
               {isEdit ? "Edit Subscription Plan" : "New Subscription Plan"}
             </CardTitle>
-            <p className="text-xs font-body-md text-on-surface-variant mt-0.5">
+            <p className="text-xs  text-muted-foreground mt-0.5">
               Configure system slug, pricing tiers, student quotas, and active module features
             </p>
           </div>
@@ -246,7 +246,7 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
             {/* Slug Code & Display Name */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   System Slug Code
                 </Label>
                 <div className="group relative">
@@ -257,13 +257,13 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                     placeholder="e.g. premium"
                     disabled={isSubmitting || isEdit}
                     required
-                    className="w-full rounded-lg border border-outline-variant py-2.5 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto disabled:opacity-50 disabled:cursor-not-allowed font-mono"
+                    className="w-full rounded-lg border border-border/80 py-2.5 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto disabled:opacity-50 disabled:cursor-not-allowed font-mono"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Display Name
                 </Label>
                 <div className="group relative">
@@ -274,7 +274,7 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                     placeholder="e.g. Premium Enterprise"
                     disabled={isSubmitting}
                     required
-                    className="w-full rounded-lg border border-outline-variant py-2.5 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto disabled:opacity-50"
+                    className="w-full rounded-lg border border-border/80 py-2.5 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -282,7 +282,7 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
 
             {/* Description */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Description
               </Label>
               <div className="group relative">
@@ -292,7 +292,7 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g. Full suite for large academies and colleges"
                   disabled={isSubmitting}
-                  className="w-full rounded-lg border border-outline-variant py-2.5 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto disabled:opacity-50"
+                  className="w-full rounded-lg border border-border/80 py-2.5 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto disabled:opacity-50"
                 />
               </div>
             </div>
@@ -300,7 +300,7 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
             {/* Price Tiers */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Monthly Price (BDT ৳)
                 </Label>
                 <div className="group relative">
@@ -311,13 +311,13 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                     onChange={(e) => setMonthlyPriceBDT(Number(e.target.value) || 0)}
                     disabled={isSubmitting}
                     min={0}
-                    className="w-full rounded-lg border border-outline-variant py-2.5 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto disabled:opacity-50 font-mono"
+                    className="w-full rounded-lg border border-border/80 py-2.5 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto disabled:opacity-50 font-mono"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+                <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Yearly Price (BDT ৳)
                 </Label>
                 <div className="group relative">
@@ -328,18 +328,18 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                     onChange={(e) => setYearlyPriceBDT(Number(e.target.value) || 0)}
                     disabled={isSubmitting}
                     min={0}
-                    className="w-full rounded-lg border border-outline-variant py-2.5 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto disabled:opacity-50 font-mono"
+                    className="w-full rounded-lg border border-border/80 py-2.5 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto disabled:opacity-50 font-mono"
                   />
                 </div>
               </div>
             </div>
 
             {/* Resource Limits */}
-            <div className="border-t border-outline-variant/30 pt-4 space-y-3">
+            <div className="border-t border-border/60 pt-4 space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-primary block">Default Resource Limits</span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="block text-[10px] uppercase font-bold text-on-surface-variant">Students</Label>
+                  <Label className="block text-[10px] uppercase font-bold text-muted-foreground">Students</Label>
                   <div className="group relative">
                     <UserCheck className="absolute left-2.5 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors h-3.5 w-3.5" />
                     <Input
@@ -347,13 +347,13 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                       value={defaultStudentLimit}
                       onChange={(e) => setDefaultStudentLimit(Number(e.target.value) || 0)}
                       disabled={isSubmitting}
-                      className="w-full rounded-lg border border-outline-variant py-1.5 pl-8 pr-2 font-body-md text-xs text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
+                      className="w-full rounded-lg border border-border/80 py-1.5 pl-8 pr-2  text-xs text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="block text-[10px] uppercase font-bold text-on-surface-variant">Teacher Seats</Label>
+                  <Label className="block text-[10px] uppercase font-bold text-muted-foreground">Teacher Seats</Label>
                   <div className="group relative">
                     <UserCheck className="absolute left-2.5 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors h-3.5 w-3.5" />
                     <Input
@@ -361,13 +361,13 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                       value={defaultTeacherLimit}
                       onChange={(e) => setDefaultTeacherLimit(Number(e.target.value) || 0)}
                       disabled={isSubmitting}
-                      className="w-full rounded-lg border border-outline-variant py-1.5 pl-8 pr-2 font-body-md text-xs text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
+                      className="w-full rounded-lg border border-border/80 py-1.5 pl-8 pr-2  text-xs text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="block text-[10px] uppercase font-bold text-on-surface-variant">Exams</Label>
+                  <Label className="block text-[10px] uppercase font-bold text-muted-foreground">Exams</Label>
                   <div className="group relative">
                     <FileText className="absolute left-2.5 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors h-3.5 w-3.5" />
                     <Input
@@ -375,13 +375,13 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                       value={defaultExamLimit}
                       onChange={(e) => setDefaultExamLimit(Number(e.target.value) || 0)}
                       disabled={isSubmitting}
-                      className="w-full rounded-lg border border-outline-variant py-1.5 pl-8 pr-2 font-body-md text-xs text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
+                      className="w-full rounded-lg border border-border/80 py-1.5 pl-8 pr-2  text-xs text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="block text-[10px] uppercase font-bold text-on-surface-variant">Credits Limit</Label>
+                  <Label className="block text-[10px] uppercase font-bold text-muted-foreground">Credits Limit</Label>
                   <div className="group relative">
                     <RefreshCw className="absolute left-2.5 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors h-3.5 w-3.5" />
                     <Input
@@ -389,13 +389,13 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                       value={defaultCreditLimit}
                       onChange={(e) => setDefaultCreditLimit(Number(e.target.value) || 0)}
                       disabled={isSubmitting}
-                      className="w-full rounded-lg border border-outline-variant py-1.5 pl-8 pr-2 font-body-md text-xs text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
+                      className="w-full rounded-lg border border-border/80 py-1.5 pl-8 pr-2  text-xs text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="block text-[10px] uppercase font-bold text-on-surface-variant">Storage (MB)</Label>
+                  <Label className="block text-[10px] uppercase font-bold text-muted-foreground">Storage (MB)</Label>
                   <div className="group relative">
                     <Database className="absolute left-2.5 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors h-3.5 w-3.5" />
                     <Input
@@ -403,7 +403,7 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                       value={defaultStorageLimit}
                       onChange={(e) => setDefaultStorageLimit(Number(e.target.value) || 0)}
                       disabled={isSubmitting}
-                      className="w-full rounded-lg border border-outline-variant py-1.5 pl-8 pr-2 font-body-md text-xs text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
+                      className="w-full rounded-lg border border-border/80 py-1.5 pl-8 pr-2  text-xs text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
                     />
                   </div>
                 </div>
@@ -411,223 +411,223 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
             </div>
 
             {/* Feature Flags Checkboxes */}
-            <div className="border-t border-outline-variant/30 pt-4 space-y-3">
+            <div className="border-t border-border/60 pt-4 space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-primary block">Module Feature Flags</span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="canCreateExams"
                     checked={canCreateExams}
                     disabled={isSubmitting}
                     onChange={(e) => setCanCreateExams(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="canCreateExams" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="canCreateExams" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <FileText className="h-3.5 w-3.5 text-primary" />
                       Create Exams
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Allow creating exams and generating question papers.</p>
+                    <p className="text-[10px] text-muted-foreground">Allow creating exams and generating question papers.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="canCollectFees"
                     checked={canCollectFees}
                     disabled={isSubmitting}
                     onChange={(e) => setCanCollectFees(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="canCollectFees" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="canCollectFees" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <Receipt className="h-3.5 w-3.5 text-primary" />
                       Fee Collection
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Enable parents billing, invoices, and payment integration.</p>
+                    <p className="text-[10px] text-muted-foreground">Enable parents billing, invoices, and payment integration.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="canUseAiFeatures"
                     checked={canUseAiFeatures}
                     disabled={isSubmitting}
                     onChange={(e) => setCanUseAiFeatures(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="canUseAiFeatures" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="canUseAiFeatures" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <Sparkles className="h-3.5 w-3.5 text-primary" />
                       AI Features
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Enable AI helper modules and automatic grading helper.</p>
+                    <p className="text-[10px] text-muted-foreground">Enable AI helper modules and automatic grading helper.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="canExportReports"
                     checked={canExportReports}
                     disabled={isSubmitting}
                     onChange={(e) => setCanExportReports(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="canExportReports" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="canExportReports" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <FileText className="h-3.5 w-3.5 text-primary" />
                       Export Reports
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Enable advanced Excel and PDF exports.</p>
+                    <p className="text-[10px] text-muted-foreground">Enable advanced Excel and PDF exports.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="canUseLms"
                     checked={canUseLms}
                     disabled={isSubmitting}
                     onChange={(e) => setCanUseLms(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="canUseLms" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="canUseLms" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <BookOpen className="h-3.5 w-3.5 text-primary" />
                       LMS & Homework Portal
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Enable assignment submission, lessons, and curriculum.</p>
+                    <p className="text-[10px] text-muted-foreground">Enable assignment submission, lessons, and curriculum.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="canManageAttendance"
                     checked={canManageAttendance}
                     disabled={isSubmitting}
                     onChange={(e) => setCanManageAttendance(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="canManageAttendance" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="canManageAttendance" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <UserCheck className="h-3.5 w-3.5 text-primary" />
                       Attendance System
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">RFID or manual attendance logs for students & staff.</p>
+                    <p className="text-[10px] text-muted-foreground">RFID or manual attendance logs for students & staff.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="canManageLibrary"
                     checked={canManageLibrary}
                     disabled={isSubmitting}
                     onChange={(e) => setCanManageLibrary(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="canManageLibrary" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="canManageLibrary" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <Library className="h-3.5 w-3.5 text-primary" />
                       Library Module
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Manage book issues, library cards, and catalogs.</p>
+                    <p className="text-[10px] text-muted-foreground">Manage book issues, library cards, and catalogs.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="canManageTransport"
                     checked={canManageTransport}
                     disabled={isSubmitting}
                     onChange={(e) => setCanManageTransport(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="canManageTransport" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="canManageTransport" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <Bus className="h-3.5 w-3.5 text-primary" />
                       Transport Module
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Manage school bus routes, drivers, and transport fees.</p>
+                    <p className="text-[10px] text-muted-foreground">Manage school bus routes, drivers, and transport fees.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="canSendSms"
                     checked={canSendSms}
                     disabled={isSubmitting}
                     onChange={(e) => setCanSendSms(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="canSendSms" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="canSendSms" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <MessageSquare className="h-3.5 w-3.5 text-primary" />
                       SMS Alerts & Notifications
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Send automated SMS notifications to parents & students.</p>
+                    <p className="text-[10px] text-muted-foreground">Send automated SMS notifications to parents & students.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="canUseCustomDomain"
                     checked={canUseCustomDomain}
                     disabled={isSubmitting}
                     onChange={(e) => setCanUseCustomDomain(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="canUseCustomDomain" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="canUseCustomDomain" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <Globe className="h-3.5 w-3.5 text-primary" />
                       Custom Domain SSL
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Allow schools to link custom domains with automatic SSL.</p>
+                    <p className="text-[10px] text-muted-foreground">Allow schools to link custom domains with automatic SSL.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-primary-container/10">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-indigo-600/10">
                   <input
                     type="checkbox"
                     id="isPopular"
                     checked={isPopular}
                     disabled={isSubmitting}
                     onChange={(e) => setIsPopular(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
                     <label htmlFor="isPopular" className="text-xs font-bold text-primary cursor-pointer flex items-center gap-1.5">
                       <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
-                      Mark Most Popular
+                      Mark সবচেয়ে জনপ্রিয়
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Highlight this plan on public marketing & pricing cards.</p>
+                    <p className="text-[10px] text-muted-foreground">Highlight this plan on public marketing & pricing cards.</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 rounded-lg border border-outline-variant/40 p-3 bg-surface-container-low">
+                <div className="flex items-center space-x-3 rounded-lg border border-border/80 p-3 bg-muted/40">
                   <input
                     type="checkbox"
                     id="isActive"
                     checked={isActive}
                     disabled={isSubmitting}
                     onChange={(e) => setIsActive(e.target.checked)}
-                    className="size-4 rounded border-outline-variant text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
+                    className="size-4 rounded border-border/80 text-primary focus:ring-primary cursor-pointer disabled:opacity-50"
                   />
                   <div className="grid gap-0.5 leading-none">
-                    <label htmlFor="isActive" className="text-xs font-bold text-on-surface cursor-pointer flex items-center gap-1.5">
+                    <label htmlFor="isActive" className="text-xs font-bold text-foreground cursor-pointer flex items-center gap-1.5">
                       <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
                       Plan is Active & Selectable
                     </label>
-                    <p className="text-[10px] text-on-surface-variant">Determines if the plan can be assigned or renewed.</p>
+                    <p className="text-[10px] text-muted-foreground">Determines if the plan can be assigned or renewed.</p>
                   </div>
                 </div>
 
@@ -635,20 +635,20 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
             </div>
 
             {/* Actions Footer */}
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-outline-variant">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border/80">
               <Button
                 type="button"
                 variant="outline"
                 disabled={isSubmitting}
                 onClick={() => router.push("/subscription-plans")}
-                className="rounded-lg border border-outline px-6 py-2.5 font-bold text-primary hover:bg-surface-container-low transition-all cursor-pointer h-auto text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="rounded-lg border border-border px-6 py-2.5 font-bold text-primary hover:bg-muted/40 transition-all cursor-pointer h-auto text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="rounded-lg bg-primary-container px-8 py-2.5 font-bold text-on-primary-container shadow-md hover:bg-primary hover:text-white transition-all cursor-pointer h-auto text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="rounded-lg bg-indigo-600 px-8 py-2.5 font-bold text-white shadow-md hover:bg-primary hover:text-white transition-all cursor-pointer h-auto text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <div className="flex items-center gap-2">

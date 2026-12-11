@@ -1,4 +1,5 @@
-"use client"
+﻿"use client"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
 
 import { useState } from "react"
 import { useSearchParams } from "next/navigation"
@@ -46,6 +47,8 @@ interface PodNirnoyTableProps {
   isError: boolean
   onDelete: (id: string, titleSnippet: string) => void
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   currentPage: number
   itemsPerPage: number
   totalItems: number
@@ -59,6 +62,8 @@ export function PodNirnoyTable({
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   currentPage,
   itemsPerPage,
   totalItems,
@@ -143,42 +148,18 @@ export function PodNirnoyTable({
 
   return (
     <div className="space-y-4">
-      {/* Selection & Bulk Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card px-4 py-2.5 rounded-xl border border-border shadow-xs">
-        <div className="flex items-center gap-3">
-          <Checkbox
-            id="select-all-pod-nirnoy"
-            checked={isAllSelected}
-            onCheckedChange={(checked) => handleSelectAll(checked === true)}
-          />
-          <label
-            htmlFor="select-all-pod-nirnoy"
-            className="text-xs font-semibold text-foreground cursor-pointer select-none"
-          >
-            সবগুলো নির্বাচন করুন ({items.length})
-          </label>
-          {selectedIds.length > 0 && (
-            <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
-              {selectedIds.length} টি নির্বাচিত
-            </span>
-          )}
-        </div>
-
-        {selectedIds.length > 0 && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => {
-              onBulkDelete(selectedIds)
-              setSelectedIds([])
-            }}
-            className="h-8 gap-1.5 text-xs font-bold rounded-lg cursor-pointer"
-          >
-            <Trash2 className="size-3.5" />
-            নির্বাচিতগুলো মুছুন ({selectedIds.length})
-          </Button>
-        )}
-      </div>
+      <QuestionBulkToolbar
+        totalCount={items.length}
+        selectedIds={selectedIds}
+        allSelected={isAllSelected}
+        onSelectAll={handleSelectAll}
+        onBulkDelete={(ids) => {
+          onBulkDelete(ids)
+          setSelectedIds([])
+        }}
+          onBulkToggleActive={onBulkToggleActive ? async (ids, isActive) => { await onBulkToggleActive(ids, isActive); setSelectedIds([]); } : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+      />
 
       {/* Cards List */}
       <div className="space-y-4">
@@ -209,66 +190,42 @@ export function PodNirnoyTable({
                     <div className="flex flex-wrap items-center justify-between gap-3 pl-7 md:pl-0">
                       <QuestionCardHeader
                         globalIndex={globalIndex}
+                        academicClassName={(item as any).subject?.classSubjects?.[0]?.academicClass?.nameBn || (item as any).subject?.classSubjects?.[0]?.academicClass?.nameEn || ""}
                         subjectName={item.subject?.nameBn || item.subject?.nameEn}
                         chapterName={item.academicChapter?.nameBn || item.academicChapter?.nameEn}
-                      >
-                        <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 rounded-lg text-[11px] font-bold border border-blue-200/60 dark:border-blue-800/40">
-                          👁️ {item.popularityCount} Views
-                        </span>
-                        <span
-                          className={cn(
-                            "px-2 py-0.5 rounded-lg text-[11px] font-bold border uppercase",
-                            item.difficulty === "EASY" &&
-                              "bg-emerald-50 text-emerald-700 border-emerald-200",
-                            item.difficulty === "MEDIUM" &&
-                              "bg-amber-50 text-amber-700 border-amber-200",
-                            item.difficulty === "HARD" && "bg-red-50 text-red-700 border-red-200"
-                          )}
-                        >
-                          {item.difficulty}
-                        </span>
-                      </QuestionCardHeader>
+                       />
                     </div>
 
                     {/* Content / Target Word */}
-                    <Link href={buildEditHref(item.id)} className="block pl-7 md:pl-0 space-y-3">
+                    <div className="pl-7 md:pl-0 space-y-3">
                       {item.content ? (
-                        <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-foreground leading-relaxed border-l-4 border-l-primary/70">
-                          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary/80 mb-2">
-                            <span>📝 বাক্য / মূল পাঠ</span>
-                          </div>
-                          <div
-                            className={cn(
-                              "whitespace-pre-wrap font-medium",
-                              /[\u0980-\u09FF]/.test(item.content)
-                                ? "font-solaiman text-base leading-loose"
-                                : "leading-relaxed"
-                            )}
-                          >
-                            <RenderMath text={item.content.replace(/\\n/g, "\n")} isMath={true} />
-                          </div>
-                        </div>
+                        <Link
+                          href={buildEditHref(item.id)}
+                          prefetch={true}
+                          className="block font-headline text-base sm:text-lg font-bold text-slate-900 dark:text-foreground leading-snug whitespace-pre-wrap group-hover:text-indigo-600 transition-colors"
+                        >
+                          <RenderMath text={item.content.replace(/\\n/g, "\n")} isMath={true} />
+                        </Link>
                       ) : item.word ? (
-                        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground border-l-4 border-l-primary/70">
-                          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary/80 mb-1">
-                            <span>🔤 নির্দিষ্ট শব্দ (Target Word)</span>
-                          </div>
-                          <div className="font-solaiman text-lg font-bold text-primary">
-                            {item.word}
-                          </div>
-                        </div>
+                        <Link
+                          href={buildEditHref(item.id)}
+                          prefetch={true}
+                          className="block font-headline text-base sm:text-lg font-bold text-slate-900 dark:text-foreground leading-snug group-hover:text-indigo-600 transition-colors"
+                        >
+                          {item.word}
+                        </Link>
                       ) : null}
 
                       {Array.isArray(item.words) && item.words.length > 0 && (
                         <div className="space-y-1.5">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground font-headline">
                             নির্দিষ্ট পদসমূহ (Target Words):
                           </span>
                           <div className="flex flex-wrap items-center gap-2">
                             {item.words.map((word, wIdx) => (
                               <span
                                 key={wIdx}
-                                className="px-3 py-1 bg-amber-500/10 text-amber-800 border border-amber-500/30 rounded-lg text-xs font-bold font-solaiman"
+                                className="px-3 py-1 bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 rounded-lg text-xs font-bold font-body"
                               >
                                 {word}
                               </span>
@@ -276,7 +233,7 @@ export function PodNirnoyTable({
                           </div>
                         </div>
                       )}
-                    </Link>
+                    </div>
 
                     {/* Footer Meta */}
                     <div className="pl-7 md:pl-0">

@@ -36,6 +36,7 @@ import {
 import { toast } from "@workspace/ui/components/sonner"
 import { cn } from "@workspace/ui/lib/utils"
 import { toBengaliDigits } from "@workspace/utils"
+import { CardGridSkeleton } from "@/components/skeletons/benchmark-skeletons"
 import { useNotifications } from "../hooks/use-notifications"
 
 function formatRelativeTime(dateString: string): string {
@@ -263,10 +264,11 @@ export function NotificationListView() {
       {/* Notifications List */}
       <div className="space-y-2.5">
         {isLoading ? (
-          <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-10 text-center text-muted-foreground flex flex-col items-center justify-center gap-2.5">
-            <Loader2 className="size-6 animate-spin text-indigo-600" />
-            <span className="text-xs font-solaiman">বিজ্ঞপ্তিগুলো লোড হচ্ছে...</span>
-          </div>
+          <CardGridSkeleton
+            count={6}
+            variant="notification"
+            columnsClassName="grid-cols-1 gap-2.5"
+          />
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card shadow-xs py-16 px-6 text-center select-none space-y-3 font-solaiman">
             <div className="size-12 rounded-2xl bg-slate-100 dark:bg-white/[0.05] text-muted-foreground mx-auto flex items-center justify-center">

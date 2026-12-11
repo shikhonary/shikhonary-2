@@ -18,7 +18,6 @@ export const HeaderTogglesCard: React.FC = () => {
     { key: "showExamName", label: "পরীক্ষার নাম" },
     { key: "showTime", label: "সময়" },
     { key: "showTotalMarks", label: "পূর্ণমান" },
-    { key: "showReference", label: "প্রশ্নের উৎস (Reference)" },
   ];
 
   return (

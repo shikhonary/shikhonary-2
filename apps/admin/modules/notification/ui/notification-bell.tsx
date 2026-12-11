@@ -99,7 +99,7 @@ export function NotificationBell() {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="relative w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-muted/60 transition-colors cursor-pointer active:opacity-80"
+          className="relative w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-indigo-600 dark:hover:text-primary hover:bg-muted/60 transition-colors cursor-pointer active:opacity-80"
           title="বিজ্ঞপ্তি কেন্দ্র (Notifications)"
         >
           <Bell className="size-5" />

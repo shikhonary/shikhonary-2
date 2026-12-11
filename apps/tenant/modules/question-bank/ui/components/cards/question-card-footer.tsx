@@ -1,10 +1,11 @@
 "use client"
 
 import React from "react"
-import { Bookmark, Tag, Flag } from "lucide-react"
+import { Bookmark, BookOpen, Tag, Flag } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 
 export interface QuestionCardFooterProps {
+  source?: string | null
   reference?: string | string[] | null
   isBookmarked?: boolean
   onToggleBookmark?: (e: React.MouseEvent) => void
@@ -17,6 +18,7 @@ export interface QuestionCardFooterProps {
 }
 
 export const QuestionCardFooter: React.FC<QuestionCardFooterProps> = ({
+  source,
   reference,
   isBookmarked = false,
   onToggleBookmark,
@@ -32,7 +34,13 @@ export const QuestionCardFooter: React.FC<QuestionCardFooterProps> = ({
     : reference
     ? [reference]
     : []
-  const refString = refList.length > 0 ? refList.join(", ") : "শিখনারী প্রশ্নভাণ্ডার"
+  const displayLabel =
+    source !== undefined
+      ? source || "শিখনারী প্রশ্নভাণ্ডার"
+      : refList.length > 0
+      ? refList.join(", ")
+      : "শিখনারী প্রশ্নভাণ্ডার"
+  const LeftIcon = source !== undefined ? BookOpen : Tag
 
   return (
     <div
@@ -41,17 +49,17 @@ export const QuestionCardFooter: React.FC<QuestionCardFooterProps> = ({
         className
       )}
     >
-      {/* Left Side: Reference or Custom Left Content */}
+      {/* Left Side: Source or Custom Left Content */}
       <div className="flex items-center gap-1.5 min-w-0 pr-2">
         {leftContent ? (
           leftContent
         ) : (
           <span
             className="text-[11px] text-muted-foreground/80 flex items-center gap-1.5 truncate max-w-[150px] sm:max-w-[220px] font-body"
-            title={refString}
+            title={displayLabel}
           >
-            <Tag className="w-3 h-3 shrink-0 text-muted-foreground/60" />
-            <span className="truncate">{refString}</span>
+            <LeftIcon className="w-3.5 h-3.5 shrink-0 text-muted-foreground/65" />
+            <span className="truncate">{displayLabel}</span>
           </span>
         )}
       </div>

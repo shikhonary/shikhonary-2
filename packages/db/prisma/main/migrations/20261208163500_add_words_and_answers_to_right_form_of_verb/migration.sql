@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "right_form_of_verb"
+ADD COLUMN IF NOT EXISTS "words" TEXT[] DEFAULT ARRAY[]::TEXT[],
+ADD COLUMN IF NOT EXISTS "answers" TEXT[] DEFAULT ARRAY[]::TEXT[];

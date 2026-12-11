@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -21,6 +22,7 @@ import {
   importDescriptiveQuestions,
   getDescriptiveQuestionStats,
   getDescriptiveQuestionBoardYears,
+  bulkToggleDescriptiveQuestionActive,
 } from "./descriptive-question.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_CORE)
@@ -61,4 +63,8 @@ export const descriptiveQuestionRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importDescriptiveQuestionsSchema)
     .mutation(({ ctx, input }) => importDescriptiveQuestions(ctx.db, input)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleDescriptiveQuestionActive(ctx.db, input)),
 })

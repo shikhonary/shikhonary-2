@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import { trpc } from "@/trpc/client"
 import {
@@ -12,6 +13,7 @@ import {
   useChaptersForSelection,
   useDeleteDescriptiveQuestion,
   useBulkDeleteDescriptiveQuestions,
+  useBulkToggleDescriptiveQuestionActive,
 } from "../services/use-descriptive-question"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
@@ -35,12 +37,27 @@ export function DescriptiveQuestionListView() {
       chapterId: selectedChapterId,
       board: selectedBoard,
       difficulty: selectedDifficulty,
+      isActive: selectedIsActive,
       sort: selectedSort,
       page: currentPage,
       limit,
     },
     setSearchParams,
   ] = useDescriptiveQuestionSearchParams()
+
+  const searchParams = useSearchParams()
+  const bulkToggleActiveMutation = useBulkToggleDescriptiveQuestionActive()
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+    } catch (err: any) {
+      toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+    }
+  }
+  const queryString = searchParams?.toString()
+  const buildEditHref = (id: string) =>
+    queryString ? `/descriptive-questions/${id}/edit?${queryString}` : `/descriptive-questions/${id}/edit`
 
   const handleAcademicClassChange = (classId: string) => {
     setSelectedAcademicClassId(classId)
@@ -104,6 +121,7 @@ export function DescriptiveQuestionListView() {
     source: boardSource,
     year: boardYear,
     difficulty: selectedDifficulty !== "All" ? selectedDifficulty : undefined,
+    isActive: selectedIsActive === "ACTIVE" ? true : selectedIsActive === "INACTIVE" ? false : undefined,
     sort: selectedSort,
   })
 
@@ -190,12 +208,17 @@ export function DescriptiveQuestionListView() {
         selectedBoard={selectedBoard}
         onBoardChange={(board) => setSearchParams({ board, page: 1 })}
         boardYears={boardYears}
+        selectedIsActive={selectedIsActive}
+        onIsActiveChange={(isActive) => setSearchParams({ isActive, page: 1 })}
         selectedSort={selectedSort}
         onSortChange={(sort) => setSearchParams({ sort: sort as any, page: 1 })}
       />
 
       {/* Data Table / Question Cards */}
       <DescriptiveQuestionTable
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
+        buildEditHref={buildEditHref}
         items={items as any}
         isLoading={isLoading}
         isError={isError}

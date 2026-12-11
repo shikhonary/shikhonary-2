@@ -130,7 +130,7 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
   };
 
   if (isBankMode) {
-    const finalRef = refString || sourceText || "শিখনারী প্রশ্নভাণ্ডার";
+    const finalSource = sourceText || "শিখনারী প্রশ্নভাণ্ডার";
     const questionData = question || (getQuestion ? getQuestion(id) : null) || { id, marks };
 
     return (
@@ -144,7 +144,7 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
           "h-full"
         )}
       >
-        <div className="p-4 sm:p-5 pb-3.5 flex-1 flex flex-col">
+        <div className="p-4 sm:p-5 pb-3.5 flex-1 flex flex-col min-w-0">
           {/* Bank Mode Header: NO difficulty, NO mark, NO checkbox */}
           <div className="flex items-center justify-between gap-2.5 pb-2.5 mb-3 border-b border-border/40 select-none">
             <div className="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -172,7 +172,7 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
           </div>
 
           {/* Children (Question Content) */}
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             {children}
           </div>
 
@@ -183,17 +183,27 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
               hasSubscription={hasSubscription}
             />
           </div>
+
+          {/* Comma-separated References above the footer */}
+          {refString && (
+            <div className="pt-2.5 mt-3 border-t border-border/40 flex items-center gap-1.5 text-[11px] text-muted-foreground font-body">
+              <Tag className="w-3 h-3 shrink-0 text-muted-foreground/60" />
+              <span className="truncate" title={refString}>
+                {refString}
+              </span>
+            </div>
+          )}
         </div>
 
-        {/* Bank Mode Footer: Reference left, ONLY "Add to Bookmark" button right */}
+        {/* Bank Mode Footer: Source left, Report + Bookmark right */}
         <div className="px-4 py-2.5 bg-slate-50/80 dark:bg-white/[0.02] border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between text-xs font-body mt-auto relative z-10">
           <div className="flex items-center gap-1.5 min-w-0 pr-2">
             <span
               className="text-[11px] text-muted-foreground/80 flex items-center gap-1.5 truncate max-w-[150px] sm:max-w-[220px] font-body"
-              title={finalRef}
+              title={finalSource}
             >
-              <Tag className="w-3 h-3 shrink-0 text-muted-foreground/60" />
-              <span className="truncate">{finalRef}</span>
+              <BookOpen className="w-3.5 h-3.5 shrink-0 text-muted-foreground/65" />
+              <span className="truncate">{finalSource}</span>
             </span>
           </div>
 
@@ -257,7 +267,7 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
       )}
     >
       {/* Top Container */}
-      <div className="p-3.5 sm:p-5 pb-3 sm:pb-3.5 flex-1 flex flex-col">
+      <div className="p-3.5 sm:p-5 pb-3 sm:pb-3.5 flex-1 flex flex-col min-w-0">
         {/* Card Header: Badges & Right Action (Checkbox) */}
         <div className="flex items-start justify-between gap-2.5 mb-3">
           {/* Left Metadata Badges: ONLY Numbering and Chapter Name */}
@@ -281,6 +291,7 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
                 <span>নিজস্ব প্রশ্ন</span>
               </span>
             )}
+            {extraBadges}
           </div>
 
           {/* Right Group: Checkbox */}
@@ -316,8 +327,8 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
         </div>
 
         {/* Children (Question Content) */}
-        <div className="transition-opacity flex-1 flex flex-col justify-between">
-          <div className="flex-1">
+        <div className="transition-opacity flex-1 flex flex-col justify-between min-w-0">
+          <div className="flex-1 min-w-0">
             {children}
           </div>
 

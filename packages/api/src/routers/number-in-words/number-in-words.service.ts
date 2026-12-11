@@ -435,3 +435,18 @@ export async function getNumberInWordsBoardYears(
 
   return Array.from(set).sort()
 }
+
+export async function bulkToggleNumberInWordsActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await (db as any).numberInWords.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

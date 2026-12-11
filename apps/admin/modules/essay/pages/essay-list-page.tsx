@@ -1,7 +1,12 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { EssayListView } from "../components/essay-list-view"
 
 export function EssayListPage() {
-  return <EssayListView />
-}
+  return (
+    <Suspense>
+      <EssayListView />
+    </Suspense>
+  )}

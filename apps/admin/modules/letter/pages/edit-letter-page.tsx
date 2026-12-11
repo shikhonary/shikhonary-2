@@ -1,7 +1,12 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { EditLetterView } from "../components/edit-letter-view"
 
 export function EditLetterPage() {
-  return <EditLetterView />
-}
+  return (
+    <Suspense>
+      <EditLetterView />
+    </Suspense>
+  )}

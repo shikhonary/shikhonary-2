@@ -104,3 +104,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: input === undefined || (subjectId !== undefined && subjectId !== ""),
   })
 }
+
+export function useBulkToggleDanBamMilkoronActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.danBamMilkoron.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.danBamMilkoron.pathFilter())
+    },
+  })
+}

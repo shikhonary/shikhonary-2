@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeletePunctuations,
   importPunctuations,
   getPunctuationsStats,
+  bulkTogglePunctuationActive,
 } from "./punctuation.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,5 +57,9 @@ export const punctuationRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importPunctuationSchema)
     .mutation(({ ctx, input }) => importPunctuations(ctx.db, input)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkTogglePunctuationActive(ctx.db, input)),
 })
 

@@ -17,6 +17,7 @@ export const juktobornoSearchParamsParsers = {
   subjectId: parseAsString.withDefault("All"),
   chapterId: parseAsString.withDefault("All"),
   board: parseAsString.withDefault("All"),
+  isActive: parseAsString.withDefault("All"),
   sort: parseAsStringEnum<JuktobornoSortOption>(Array.from(juktobornoSortOptions)).withDefault("All"),
   page: parseAsInteger.withDefault(1),
   limit: parseAsInteger.withDefault(10),

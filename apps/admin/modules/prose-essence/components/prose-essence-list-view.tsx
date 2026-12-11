@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -13,6 +13,7 @@ import {
   useProseEssenceStats,
   useDeleteProseEssence,
   useBulkDeleteProseEssences,
+  useBulkToggleProseEssenceActive,
 } from "../services/use-prose-essence"
 import { ProseEssenceStatsCards } from "./prose-essence-stats-cards"
 import { ProseEssenceFilters } from "./prose-essence-filters"
@@ -20,6 +21,15 @@ import { ProseEssenceTable } from "./prose-essence-table"
 
 export function ProseEssenceListView() {
   const [params, setParams] = useProseEssenceSearchParams()
+  const bulkToggleActiveMutation = useBulkToggleProseEssenceActive()
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+    } catch (err: any) {
+      toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+    }
+  }
 
   const [deleteTarget, setDeleteTarget] = useState<{
     id: string | null
@@ -82,26 +92,28 @@ export function ProseEssenceListView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200">
       <PageHeader
         title="গদ্যের সারমর্ম প্রশ্ন ব্যাংক"
         description="বিভিন্ন শ্রেণি ও অধ্যায়ের গদ্যের সারমর্ম প্রশ্নসমূহ পরিচালনা, সম্পাদনা এবং নতুন প্রশ্ন যোগ করুন।"
         icon={ScrollText}
+        badge={{ label: "গদ্যের মূলভাব মডিউল", variant: "indigo" }}
+        action={{
+          label: "নতুন যোগ করুন",
+          href: "/prose-essences/create",
+          icon: Plus,
+        }}
       >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-lg font-medium">
-            <Link href="/prose-essences/import">
-              <Upload className="size-4" />
-              <span>ইমপোর্ট করুন</span>
-            </Link>
-          </Button>
-          <Button asChild size="sm" className="h-9 gap-2 rounded-lg font-semibold shadow-xs">
-            <Link href="/prose-essences/create">
-              <Plus className="size-4" />
-              <span>নতুন যোগ করুন</span>
-            </Link>
-          </Button>
-        </div>
+        <Button
+          asChild
+          variant="outline"
+          className="h-10 px-4 rounded-xl border-slate-200 dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.04] text-foreground font-semibold text-xs sm:text-sm gap-2"
+        >
+          <Link href="/prose-essences/import" prefetch={true}>
+            <Upload className="w-4 h-4" />
+            <span>JSON ইমপোর্ট</span>
+          </Link>
+        </Button>
       </PageHeader>
 
       <ProseEssenceStatsCards stats={statsData} isLoading={isStatsLoading} />
@@ -123,6 +135,8 @@ export function ProseEssenceListView() {
       />
 
       <ProseEssenceTable
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
         items={items as any}
         isLoading={isListLoading}
         isError={isListError}

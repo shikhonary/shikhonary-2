@@ -12,10 +12,14 @@ export type PunctuationSortOption = (typeof punctuationSortOptions)[number]
 
 export const punctuationSearchParamsParsers = {
   query: parseAsString.withDefault(""),
-  academicClassId: parseAsString.withDefault("All"),
+  classId: parseAsString.withDefault("All"),
   subjectId: parseAsString.withDefault("All"),
+  chapterId: parseAsString.withDefault("All"),
   difficulty: parseAsString.withDefault("All"),
-  sort: parseAsStringEnum<PunctuationSortOption>(Array.from(punctuationSortOptions)).withDefault("All"),
+  isActive: parseAsString.withDefault("All"),
+  sort: parseAsStringEnum<PunctuationSortOption>(
+    Array.from(punctuationSortOptions)
+  ).withDefault("All"),
   page: parseAsInteger.withDefault(1),
   limit: parseAsInteger.withDefault(10),
 }

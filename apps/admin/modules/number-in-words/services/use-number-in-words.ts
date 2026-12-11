@@ -115,3 +115,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: input === undefined || (subjectId !== undefined && subjectId !== ""),
   })
 }
+
+export function useBulkToggleNumberInWordsActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.numberInWords.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.numberInWords.pathFilter())
+    },
+  })
+}

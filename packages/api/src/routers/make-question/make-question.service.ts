@@ -484,3 +484,18 @@ export async function getBoardYears(
     }
   })
 }
+
+export async function bulkToggleMakeQuestionActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.makeQuestion.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

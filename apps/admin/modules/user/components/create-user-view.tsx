@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -16,11 +16,11 @@ import { Checkbox } from "@workspace/ui/components/checkbox"
 import { User, Mail, Phone, Shield, Lock, Eye, EyeOff } from "lucide-react"
 
 const createUserFormSchema = z.object({
-  email: z.string().email("Invalid email format").min(1, "Email is required"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.string().email("সঠিক ইমেইল দিন").min(1, "ইমেইল আবশ্যক"),
+  password: z.string().min(6, "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"),
   phoneNumber: z.string().optional(),
   name: z.string().optional(),
-  roleIds: z.array(z.string()).min(1, "Select at least one role"),
+  roleIds: z.array(z.string()).min(1, "কমপক্ষে একটি রোল নির্বাচন করুন"),
 })
 
 type CreateUserFormData = z.infer<typeof createUserFormSchema>
@@ -65,12 +65,12 @@ export function CreateUserView() {
         roleIds: data.roleIds,
       })
 
-      toast.success("User credentials registered and verified successfully.")
+      toast.success("ব্যবহারকারীর অ্যাকাউন্ট সফলভাবে নিবন্ধিত ও যাচাইকৃত হয়েছে।")
       setTimeout(() => {
         router.push("/users")
       }, 1000)
     } catch (err: any) {
-      const msg = err.message || "Failed to register user credentials"
+      const msg = err.message || "ব্যবহারকারী নিবন্ধন করতে সমস্যা হয়েছে"
       setErrorMessage(msg)
       toast.error(msg)
     }
@@ -89,45 +89,45 @@ export function CreateUserView() {
       {/* Header Section */}
       <div className="mb-6 sm:mb-10 flex flex-col gap-4 md:flex-row md:items-end justify-between">
         <div className="max-w-2xl">
-          <nav className="mb-3 flex items-center space-x-2 text-on-surface-variant">
+          <nav className="mb-3 flex items-center space-x-2 text-muted-foreground">
             <Link
               href="/users"
-              className="font-label-sm text-xs hover:text-primary transition-colors cursor-pointer"
+              className=" text-xs hover:text-primary transition-colors cursor-pointer"
             >
-              Users
+              ব্যবহারকারী
             </Link>
             <span className="material-symbols-outlined text-xs">chevron_right</span>
-            <span className="font-label-sm text-xs font-bold text-primary">Create New</span>
+            <span className=" text-xs font-bold text-primary">নতুন তৈরি</span>
           </nav>
-          <h2 className="mb-1.5 font-headline-md text-2xl sm:text-3xl font-extrabold text-primary">
-            New User Account
+          <h2 className="mb-1.5 font-headline text-2xl sm:text-3xl font-extrabold text-primary">
+            নতুন ব্যবহারকারী অ্যাকাউন্ট
           </h2>
-          <p className="font-body-md text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-            Create user records and configure initial portal access credentials.
+          <p className=" text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            ব্যবহারকারীর রেকর্ড তৈরি করুন এবং প্রাথমিক পোর্টাল অ্যাক্সেস কনফিগার করুন।
           </p>
         </div>
       </div>
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="mb-6 flex items-center gap-3 rounded-xl border border-error/30 bg-error-container/20 p-4 text-error">
+        <div className="mb-6 flex items-center gap-3 rounded-xl border border-error/30 bg-error-container/20 p-4 text-destructive">
           <span className="material-symbols-outlined text-lg">error</span>
-          <span className="font-body-md text-xs sm:text-sm font-medium">{errorMessage}</span>
+          <span className=" text-xs sm:text-sm font-medium">{errorMessage}</span>
         </div>
       )}
 
       {/* Form Card */}
-      <Card className="mx-auto max-w-4xl overflow-hidden rounded-xl border border-outline-variant bg-white p-0 shadow-xs ring-0">
-        <CardHeader className="border-b border-outline-variant/40 bg-surface-container-lowest p-4 sm:p-8 flex flex-row items-center gap-3 sm:gap-4">
+      <Card className="mx-auto max-w-4xl overflow-hidden rounded-xl border border-border/80 bg-white p-0 shadow-xs ring-0">
+        <CardHeader className="border-b border-border/80 bg-card p-4 sm:p-8 flex flex-row items-center gap-3 sm:gap-4">
           <div className="flex size-10 sm:size-12 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
             <User className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
           <div>
-            <CardTitle className="font-headline-md text-base sm:text-[20px] font-extrabold text-on-surface normal-case tracking-normal">
-              Profile Specifications
+            <CardTitle className="font-headline text-base sm:text-[20px] font-extrabold text-foreground normal-case tracking-normal">
+              প্রোফাইলের তথ্য
             </CardTitle>
-            <p className="text-[11px] sm:text-xs font-body-md text-on-surface-variant mt-0.5">
-              Enter user details, password, and assign workspace roles
+            <p className="text-[11px] sm:text-xs  text-muted-foreground mt-0.5">
+              ব্যবহারকারীর তথ্য, পাসওয়ার্ড দিন এবং ওয়ার্কস্পেস রোল নির্ধারণ করুন
             </p>
           </div>
         </CardHeader>
@@ -136,118 +136,118 @@ export function CreateUserView() {
             <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2">
               {/* Full Name */}
               <div className="space-y-2">
-                <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
-                  Full Name
+                <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  পূর্ণ নাম
                 </Label>
                 <div className="group relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors h-4.5 w-4.5" />
                   <Input
                     type="text"
                     disabled={isSubmitting}
-                    placeholder="e.g. Jameson Dunn"
+                    placeholder="যেমন: রাশেদুল ইসলাম"
                     {...register("name")}
-                    className="w-full rounded-lg border border-outline-variant py-2.5 sm:py-3 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
+                    className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                   />
                 </div>
                 {errors.name && (
-                  <p className="text-xs text-error">{errors.name.message}</p>
+                  <p className="text-xs text-destructive">{errors.name.message}</p>
                 )}
               </div>
 
               {/* Email */}
               <div className="space-y-2">
-                <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
-                  Email Address
+                <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  ইমেইল ঠিকানা
                 </Label>
                 <div className="group relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors h-4.5 w-4.5" />
                   <Input
                     type="email"
                     disabled={isSubmitting}
-                    placeholder="e.g. j.dunn@bec-edu.org"
+                    placeholder="যেমন: name@school.edu.bd"
                     {...register("email")}
-                    className="w-full rounded-lg border border-outline-variant py-2.5 sm:py-3 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
+                    className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                   />
                 </div>
                 {errors.email && (
-                  <p className="text-xs text-error">{errors.email.message}</p>
+                  <p className="text-xs text-destructive">{errors.email.message}</p>
                 )}
               </div>
 
               {/* Password */}
               <div className="space-y-2">
-                <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
-                  Login Password
+                <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  লগইন পাসওয়ার্ড
                 </Label>
                 <div className="group relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors h-4.5 w-4.5" />
                   <Input
                     type={showPassword ? "text" : "password"}
                     disabled={isSubmitting}
-                    placeholder="Minimum 6 characters"
+                    placeholder="সর্বনিম্ন ৬ অক্ষর"
                     {...register("password")}
-                    className="w-full rounded-lg border border-outline-variant py-2.5 sm:py-3 pl-10 pr-12 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
+                    className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-12  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     onClick={() => setShowPassword(!showPassword)}
                     disabled={isSubmitting}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg p-0 hover:bg-surface-container-high cursor-pointer flex items-center justify-center text-outline hover:text-on-surface select-none outline-hidden ring-0 border-0"
-                    title={showPassword ? "Hide Password" : "Show Password"}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg p-0 hover:bg-muted cursor-pointer flex items-center justify-center text-outline hover:text-foreground select-none outline-hidden ring-0 border-0"
+                    title={showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </Button>
                 </div>
                 {errors.password && (
-                  <p className="text-xs text-error">{errors.password.message}</p>
+                  <p className="text-xs text-destructive">{errors.password.message}</p>
                 )}
               </div>
 
               {/* Phone Number */}
               <div className="space-y-2">
-                <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
-                  Phone Number (Optional)
+                <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  ফোন নম্বর (ঐচ্ছিক)
                 </Label>
                 <div className="group relative">
                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors h-4.5 w-4.5" />
                   <Input
                     type="text"
                     disabled={isSubmitting}
-                    placeholder="e.g. +8801712345678"
+                    placeholder="যেমন: +8801712345678"
                     {...register("phoneNumber")}
-                    className="w-full rounded-lg border border-outline-variant py-2.5 sm:py-3 pl-10 pr-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
+                    className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                   />
                 </div>
                 {errors.phoneNumber && (
-                  <p className="text-xs text-error">{errors.phoneNumber.message}</p>
+                  <p className="text-xs text-destructive">{errors.phoneNumber.message}</p>
                 )}
               </div>
             </div>
 
             {/* Roles Checklist */}
-            <div className="space-y-4 border-t border-outline-variant/40 pt-6">
+            <div className="space-y-4 border-t border-border/80 pt-6">
               <div>
-                <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
+                <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                   <Shield className="h-4.5 w-4.5 text-primary" />
-                  Access Roles
+                  অ্যাক্সেস রোলসমূহ
                 </Label>
-                <p className="text-[11px] font-body-md text-outline mt-0.5">
-                  Assign one or more roles to this user.
+                <p className="text-[11px]  text-outline mt-0.5">
+                  এই ব্যবহারকারীর জন্য এক বা একাধিক রোল নির্বাচন করুন।
                 </p>
               </div>
 
               {isRolesLoading ? (
                 <div className="flex items-center space-x-2 text-outline py-2">
                   <span className="material-symbols-outlined animate-spin text-lg">progress_activity</span>
-                  <span className="text-xs">Loading roles...</span>
+                  <span className="text-xs">রোল লোড হচ্ছে...</span>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-2">
                   {roles.map((role) => (
                     <div
                       key={role.id}
-                      className="flex items-start space-x-3 rounded-lg border border-outline-variant/40 p-3 hover:bg-surface-container-low transition-colors"
+                      className="flex items-start space-x-3 rounded-lg border border-border/80 p-3 hover:bg-muted/40 transition-colors"
                     >
                       <Checkbox
                         id={`role-${role.id}`}
@@ -274,15 +274,15 @@ export function CreateUserView() {
                 </div>
               )}
               {errors.roleIds && (
-                <p className="text-xs text-error">{errors.roleIds.message}</p>
+                <p className="text-xs text-destructive">{errors.roleIds.message}</p>
               )}
             </div>
 
             {/* Meta & Actions */}
-            <div className="mt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-4 border-t border-outline-variant pt-6 sm:pt-8">
-              <div className="flex items-center justify-center sm:justify-start space-x-2 text-on-surface-variant">
+            <div className="mt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-4 border-t border-border/80 pt-6 sm:pt-8">
+              <div className="flex items-center justify-center sm:justify-start space-x-2 text-muted-foreground">
                 <span className="material-symbols-outlined text-sm">history</span>
-                <span className="text-[12px]">New User Registration with Authentication</span>
+                <span className="text-[12px]">অথেনটিকেশনসহ নতুন ব্যবহারকারী নিবন্ধন</span>
               </div>
               <div className="flex flex-col-reverse sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-3 sm:gap-4">
                 <Button
@@ -290,14 +290,14 @@ export function CreateUserView() {
                   variant="outline"
                   disabled={isSubmitting}
                   onClick={() => router.push("/users")}
-                  className="w-full sm:w-auto rounded-lg border border-outline px-6 sm:px-8 py-2.5 sm:py-3 font-bold text-primary transition-all active:scale-95 hover:bg-surface-container-low cursor-pointer h-auto normal-case tracking-normal disabled:opacity-50 text-sm"
+                  className="w-full sm:w-auto rounded-lg border border-border px-6 sm:px-8 py-2.5 sm:py-3 font-bold text-primary transition-all active:scale-95 hover:bg-muted/40 cursor-pointer h-auto normal-case tracking-normal disabled:opacity-50 text-sm"
                 >
-                  Cancel
+                  বাতিল
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex w-full sm:w-auto items-center justify-center space-x-2 rounded-lg bg-primary-container px-8 sm:px-10 py-2.5 sm:py-3 font-bold text-on-primary-container shadow-md transition-all active:scale-95 hover:bg-primary hover:text-white disabled:opacity-50 cursor-pointer h-auto normal-case tracking-normal text-sm"
+                  className="flex w-full sm:w-auto items-center justify-center space-x-2 rounded-lg bg-indigo-600 px-8 sm:px-10 py-2.5 sm:py-3 font-bold text-white shadow-md transition-all active:scale-95 hover:bg-primary hover:text-white disabled:opacity-50 cursor-pointer h-auto normal-case tracking-normal text-sm"
                 >
                   {isSubmitting ? (
                     <span className="material-symbols-outlined animate-spin text-[18px] sm:text-[20px]">
@@ -306,7 +306,7 @@ export function CreateUserView() {
                   ) : (
                     <span className="material-symbols-outlined text-[18px] sm:text-[20px]">save</span>
                   )}
-                  <span>{isSubmitting ? "Creating..." : "Save User"}</span>
+                  <span>{isSubmitting ? "তৈরি হচ্ছে..." : "ব্যবহারকারী সংরক্ষণ করুন"}</span>
                 </Button>
               </div>
             </div>

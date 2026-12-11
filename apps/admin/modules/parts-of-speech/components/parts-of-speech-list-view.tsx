@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -13,6 +13,7 @@ import {
   usePartsOfSpeechStats,
   useDeletePartsOfSpeech,
   useBulkDeletePartsOfSpeech,
+  useBulkTogglePartsOfSpeechActive,
 } from "../services/use-parts-of-speech"
 import { PartsOfSpeechStatsCards } from "./parts-of-speech-stats-cards"
 import { PartsOfSpeechFilters } from "./parts-of-speech-filters"
@@ -20,6 +21,15 @@ import { PartsOfSpeechTable } from "./parts-of-speech-table"
 
 export function PartsOfSpeechListView() {
   const [params, setParams] = usePartsOfSpeechSearchParams()
+  const bulkToggleActiveMutation = useBulkTogglePartsOfSpeechActive()
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+    } catch (err: any) {
+      toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+    }
+  }
   const [selectedAcademicClassId, setSelectedAcademicClassId] = useState("All")
 
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -80,26 +90,28 @@ export function PartsOfSpeechListView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200">
       <PageHeader
         title="Parts of Speech প্রশ্ন ব্যাংক"
         description="বিভিন্ন শ্রেণি ও বিষয়ের Parts of Speech প্রশ্নসমূহ পরিচালনা, সম্পাদনা এবং নতুন প্রশ্ন যোগ করুন।"
         icon={FileText}
+        badge={{ label: "Parts of Speech মডিউল", variant: "indigo" }}
+        action={{
+          label: "নতুন যোগ করুন",
+          href: "/parts-of-speech/create",
+          icon: Plus,
+        }}
       >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-lg font-medium">
-            <Link href="/parts-of-speech/import">
-              <Upload className="size-4" />
-              <span>ইমপোর্ট করুন</span>
-            </Link>
-          </Button>
-          <Button asChild size="sm" className="h-9 gap-2 rounded-lg font-semibold shadow-xs">
-            <Link href="/parts-of-speech/create">
-              <Plus className="size-4" />
-              <span>নতুন যোগ করুন</span>
-            </Link>
-          </Button>
-        </div>
+        <Button
+          asChild
+          variant="outline"
+          className="h-10 px-4 rounded-xl border-slate-200 dark:border-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.04] text-foreground font-semibold text-xs sm:text-sm gap-2"
+        >
+          <Link href="/parts-of-speech/import" prefetch={true}>
+            <Upload className="w-4 h-4" />
+            <span>JSON ইমপোর্ট</span>
+          </Link>
+        </Button>
       </PageHeader>
 
       <PartsOfSpeechStatsCards stats={statsData} isLoading={isStatsLoading} />
@@ -122,6 +134,8 @@ export function PartsOfSpeechListView() {
       />
 
       <PartsOfSpeechTable
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
         items={items}
         isLoading={isListLoading}
         isError={isListError}

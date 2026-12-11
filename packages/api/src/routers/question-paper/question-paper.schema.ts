@@ -253,6 +253,7 @@ export const addQuestionPaperQuestionSchema = z.object({
   thoughtExpansionId: z.string().optional().nullable(),
   letterId: z.string().optional().nullable(),
   applicationId: z.string().optional().nullable(),
+  emailId: z.string().optional().nullable(),
   summaryId: z.string().optional().nullable(),
   essenceId: z.string().optional().nullable(),
   poemEssenceId: z.string().optional().nullable(),
@@ -263,6 +264,10 @@ export const addQuestionPaperQuestionSchema = z.object({
   partsOfSpeechId: z.string().optional().nullable(),
   rightFormOfVerbId: z.string().optional().nullable(),
   changingSentenceId: z.string().optional().nullable(),
+  tagQuestionId: z.string().optional().nullable(),
+  suffixPrefixId: z.string().optional().nullable(),
+  appropriatePrepositionId: z.string().optional().nullable(),
+  connectorId: z.string().optional().nullable(),
   fillInTheBlanksWithCluesId: z.string().optional().nullable(),
   fillInTheBlanksWithoutCluesId: z.string().optional().nullable(),
   substitutionTableId: z.string().optional().nullable(),
@@ -289,6 +294,9 @@ export const addQuestionPaperQuestionSchema = z.object({
   grammarQuestionId: z.string().optional().nullable(),
   rearrangeId: z.string().optional().nullable(),
   seenComprehensionId: z.string().optional().nullable(),
+  unseenComprehensionId: z.string().optional().nullable(),
+  poemQuestionId: z.string().optional().nullable(),
+  storyQuestionId: z.string().optional().nullable(),
   selectedSubQuestionIds: z.array(z.string()).optional(),
   distributionId: z.string().min(1),
   sectionId: z.string().optional().nullable(),
@@ -321,6 +329,22 @@ export const reorderQuestionPaperQuestionsSchema = z.object({
 })
 
 export type ReorderQuestionPaperQuestionsInput = z.infer<typeof reorderQuestionPaperQuestionsSchema>
+
+export const reorderSectionSlotsSchema = z.object({
+  questionPaperId: z.string().min(1),
+  sectionId: z.string().min(1),
+  targetType: z.enum(["DISTRIBUTION", "SUB_SECTION"]),
+  orders: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        orderIndex: z.number().int(),
+      })
+    )
+    .min(2),
+})
+
+export type ReorderSectionSlotsInput = z.infer<typeof reorderSectionSlotsSchema>
 
 // ---------------------------------------------------------------------------
 // Alternative / "OR" Question Schemas
@@ -392,6 +416,29 @@ export const getAvailableQuestionsSchema = z.object({
 
 export type GetAvailableQuestionsInput = z.infer<typeof getAvailableQuestionsSchema>
 
+export const getRandomAvailableQuestionsSchema = z.object({
+  subjectId: z.string().min(1),
+  chapterId: z.string().optional(),
+  questionTypeId: z.string().optional(),
+  category: questionTypeCategorySchema.optional(),
+  difficulty: z.string().optional(),
+  search: z.string().max(120).optional(),
+  board: z.string().optional(),
+  source: z.string().optional(),
+  year: z.number().int().optional(),
+  excludePaperId: z.string().optional(),
+  distributionId: z.string().optional(),
+  mcqType: z.string().optional(),
+  ownership: z.enum(["ALL", "OWN", "GLOBAL"]).optional(),
+  count: z.number().int().min(1).max(100).default(1),
+  excludeQuestionIds: z.array(z.string()).max(500).optional(),
+  currentQuestionId: z.string().optional(),
+  allowAssigned: z.boolean().optional(),
+  bookmarkedIds: z.array(z.string()).max(500).optional(),
+})
+
+export type GetRandomAvailableQuestionsInput = z.infer<typeof getRandomAvailableQuestionsSchema>
+
 export const getAvailableBoardYearsSchema = z.object({
   subjectId: z.string().min(1),
   chapterId: z.string().optional(),
@@ -424,6 +471,7 @@ export const bulkAssignQuestionsSchema = z.object({
   thoughtExpansionIds: z.array(z.string()).optional(),
   letterIds: z.array(z.string()).optional(),
   applicationIds: z.array(z.string()).optional(),
+  emailIds: z.array(z.string()).optional(),
   summaryIds: z.array(z.string()).optional(),
   essenceIds: z.array(z.string()).optional(),
   poemEssenceIds: z.array(z.string()).optional(),
@@ -434,6 +482,10 @@ export const bulkAssignQuestionsSchema = z.object({
   partsOfSpeechIds: z.array(z.string()).optional(),
   rightFormOfVerbIds: z.array(z.string()).optional(),
   changingSentenceIds: z.array(z.string()).optional(),
+  tagQuestionIds: z.array(z.string()).optional(),
+  suffixPrefixIds: z.array(z.string()).optional(),
+  appropriatePrepositionIds: z.array(z.string()).optional(),
+  connectorIds: z.array(z.string()).optional(),
   fillInTheBlanksWithCluesIds: z.array(z.string()).optional(),
   fillInTheBlanksWithoutCluesIds: z.array(z.string()).optional(),
   substitutionTableIds: z.array(z.string()).optional(),
@@ -461,6 +513,15 @@ export const bulkAssignQuestionsSchema = z.object({
   rearrangeIds: z.array(z.string()).optional(),
   seenComprehensionIds: z.array(z.string()).optional(),
   seenComprehensionItems: z.array(
+    z.object({
+      id: z.string().min(1),
+      selectedSubQuestionIds: z.array(z.string()).optional(),
+    })
+  ).optional(),
+  unseenComprehensionIds: z.array(z.string()).optional(),
+  poemQuestionIds: z.array(z.string()).optional(),
+  storyQuestionIds: z.array(z.string()).optional(),
+  unseenComprehensionItems: z.array(
     z.object({
       id: z.string().min(1),
       selectedSubQuestionIds: z.array(z.string()).optional(),

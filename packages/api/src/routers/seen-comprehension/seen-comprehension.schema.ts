@@ -1,6 +1,20 @@
 import { z } from "zod"
 import { idSchema, paginationSchema } from "../../schemas/common"
-import { QUESTION_DIFFICULTY } from "@workspace/utils"
+import { COMPREHENSION_ITEM_TYPES, QUESTION_DIFFICULTY } from "@workspace/utils"
+
+export const comprehensionQuestionTypeSchema = z.enum([
+  COMPREHENSION_ITEM_TYPES.MCQ,
+  COMPREHENSION_ITEM_TYPES.TRUE_FALSE,
+  COMPREHENSION_ITEM_TYPES.SHORT_ANSWER,
+  COMPREHENSION_ITEM_TYPES.FILL_IN_THE_GAP,
+  COMPREHENSION_ITEM_TYPES.FILL_IN_THE_BLANKS,
+  COMPREHENSION_ITEM_TYPES.INFORMATION_TRANSFER,
+  COMPREHENSION_ITEM_TYPES.FLOW_CHART,
+  COMPREHENSION_ITEM_TYPES.MATCHING,
+  COMPREHENSION_ITEM_TYPES.SUMMARY,
+])
+
+export type ComprehensionQuestionType = z.infer<typeof comprehensionQuestionTypeSchema>
 
 export const comprehensionQuestionSchema = z.object({
   id: z.string().optional(),
@@ -8,10 +22,11 @@ export const comprehensionQuestionSchema = z.object({
   groupTitle: z.string().optional().nullable(),
   itemLabel: z.string().optional().nullable(),
   orderIndex: z.number().int().default(0),
-  type: z.string().default("SHORT_ANSWER"),
+  type: comprehensionQuestionTypeSchema.default(COMPREHENSION_ITEM_TYPES.SHORT_ANSWER),
   question: z.string().min(1, "Question text is required"),
   options: z.any().optional().nullable(),
   answer: z.string().optional().nullable(),
+  answers: z.array(z.string()).optional().default([]),
   explanation: z.string().optional().nullable(),
   marks: z.number().default(1.0),
 })
@@ -23,6 +38,7 @@ export const listSeenComprehensionsSchema = paginationSchema.extend({
   chapterId: z.string().optional(),
   academicChapterId: z.string().optional(),
   comprehensionType: z.string().optional(),
+  subQuestionType: comprehensionQuestionTypeSchema.optional(),
   board: z.string().optional(),
   difficulty: z.string().optional(),
   sort: z.string().optional(),

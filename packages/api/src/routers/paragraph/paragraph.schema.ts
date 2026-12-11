@@ -41,6 +41,8 @@ export type GetParagraphInput = z.infer<typeof getParagraphSchema>
 
 export const createParagraphSchema = z.object({
   name: z.string().min(1, "Name is required"),
+  word: z.number().int().positive().optional().nullable(),
+  questions: z.array(z.string()).optional().default([]),
   reference: z.array(z.string()).optional().default([]),
   source: z.string().optional().nullable(),
   session: z.string().optional().nullable(),

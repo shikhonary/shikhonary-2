@@ -38,6 +38,8 @@ interface WordMeaningFiltersProps {
   selectedBoard: string
   onBoardChange: (value: string) => void
   boardYears?: any[]
+  selectedIsActive: string
+  onIsActiveChange: (value: string) => void
   selectedSort: string
   onSortChange: (value: string) => void
   onResetAll?: () => void
@@ -58,6 +60,8 @@ export function WordMeaningFilters({
   selectedBoard,
   onBoardChange,
   boardYears = [],
+  selectedIsActive,
+  onIsActiveChange,
   selectedSort,
   onSortChange,
   onResetAll,
@@ -135,6 +139,14 @@ export function WordMeaningFilters({
       onRemove: () => onBoardChange("All"),
     })
   }
+  if (selectedIsActive && selectedIsActive !== "All") {
+    activeFilterChips.push({
+      id: "isActive",
+      label: `স্ট্যাটাস: ${selectedIsActive === "ACTIVE" ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"}`,
+      onRemove: () => onIsActiveChange("All"),
+    })
+  }
+
 
   if (selectedSort && selectedSort !== "All") {
     activeFilterChips.push({
@@ -147,9 +159,9 @@ export function WordMeaningFilters({
   return (
     <DataTableFilterBar
       searchPlaceholder="শব্দার্থ, শব্দ, উৎস বা সাল দিয়ে খুঁজুন..."
-      searchValue={searchQuery}
+      searchQuery={searchQuery}
       onSearchChange={onSearchChange}
-      activeFilterChips={activeFilterChips}
+      activeFilters={activeFilterChips}
       onResetAll={onResetAll}
     >
       {/* 1. Academic Class Filter */}
@@ -162,10 +174,10 @@ export function WordMeaningFilters({
           onBoardChange("All")
         }}
       >
-        <SelectTrigger className="w-[140px] sm:w-[160px] h-9 text-xs rounded-xl bg-card border-slate-200 dark:border-white/[0.08] font-body">
+        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
           <SelectValue placeholder="সকল শ্রেণি" />
         </SelectTrigger>
-        <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg">
+        <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
           <SelectItem value="All">সকল শ্রেণি</SelectItem>
           {academicClasses.map((cls) => (
             <SelectItem key={cls.id} value={cls.id}>
@@ -185,10 +197,10 @@ export function WordMeaningFilters({
         }}
         disabled={selectedAcademicClassId === "All"}
       >
-        <SelectTrigger className="w-[140px] sm:w-[160px] h-9 text-xs rounded-xl bg-card border-slate-200 dark:border-white/[0.08] disabled:opacity-50 font-body">
+        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
           <SelectValue placeholder="সকল বিষয়" />
         </SelectTrigger>
-        <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg">
+        <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
           <SelectItem value="All">সকল বিষয়</SelectItem>
           {subjects.map((sub) => (
             <SelectItem key={sub.id} value={sub.id}>
@@ -204,10 +216,10 @@ export function WordMeaningFilters({
         onValueChange={onChapterChange}
         disabled={selectedSubjectId === "All"}
       >
-        <SelectTrigger className="w-[140px] sm:w-[160px] h-9 text-xs rounded-xl bg-card border-slate-200 dark:border-white/[0.08] disabled:opacity-50 font-body">
+        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
           <SelectValue placeholder="সকল অধ্যায়" />
         </SelectTrigger>
-        <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg">
+        <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
           <SelectItem value="All">সকল অধ্যায়</SelectItem>
           {filteredChapters.map((ch) => (
             <SelectItem key={ch.id} value={ch.id}>
@@ -223,10 +235,10 @@ export function WordMeaningFilters({
         onValueChange={onBoardChange}
         disabled={isBoardDisabled}
       >
-        <SelectTrigger className="w-[130px] sm:w-[150px] h-9 text-xs rounded-xl bg-card border-slate-200 dark:border-white/[0.08] disabled:opacity-50 font-body">
+        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
           <SelectValue placeholder="সকল বোর্ড" />
         </SelectTrigger>
-        <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg">
+        <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
           <SelectItem value="All">সকল বোর্ড</SelectItem>
           {boardYears.map((b: any) => {
             const rawRef = typeof b === "string" ? b : b.rawRef
@@ -240,12 +252,24 @@ export function WordMeaningFilters({
         </SelectContent>
       </Select>
 
+      {/* Status Filter */}
+      <Select value={selectedIsActive} onValueChange={onIsActiveChange}>
+        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+          <SelectValue placeholder="সকল স্ট্যাটাস" />
+        </SelectTrigger>
+        <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
+          <SelectItem value="All">সকল স্ট্যাটাস</SelectItem>
+          <SelectItem value="ACTIVE">অ্যাক্টিভ</SelectItem>
+          <SelectItem value="INACTIVE">ইনঅ্যাক্টিভ</SelectItem>
+        </SelectContent>
+      </Select>
+
       {/* 5. Sort Filter */}
       <Select value={selectedSort} onValueChange={onSortChange}>
-        <SelectTrigger className="w-[130px] sm:w-[150px] h-9 text-xs rounded-xl bg-card border-slate-200 dark:border-white/[0.08] font-body">
+        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
           <SelectValue placeholder="বাছাই ক্রম" />
         </SelectTrigger>
-        <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg">
+        <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
           <SelectItem value="All">ডিফল্ট ক্রম</SelectItem>
           <SelectItem value="newest">নতুন যুক্ত</SelectItem>
           <SelectItem value="oldest">পুরাতন যুক্ত</SelectItem>

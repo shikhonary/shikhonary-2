@@ -292,8 +292,15 @@ export async function getSadhuToCholitoStats(db: PrismaClient, input: SadhuToCho
     db.sadhuToCholito.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.sadhuToCholito.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.sadhuToCholito.count({ where: { ...where, isActive: true } }),
+    db.sadhuToCholito.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -301,4 +308,19 @@ export async function getSadhuToCholitoStats(db: PrismaClient, input: SadhuToCho
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkToggleSadhuToCholitoActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.sadhuToCholito.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

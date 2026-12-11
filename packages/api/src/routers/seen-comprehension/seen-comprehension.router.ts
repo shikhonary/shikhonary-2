@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import { z } from "zod"
@@ -23,6 +24,7 @@ import {
   importSeenComprehensions,
   getSeenComprehensionStats,
   getBoardYears,
+  bulkToggleSeenComprehensionActive,
 } from "./seen-comprehension.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_CORE)
@@ -74,4 +76,8 @@ export const seenComprehensionRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importSeenComprehensionsSchema)
     .mutation(({ ctx, input }) => importSeenComprehensions(ctx.db, input, ctx)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleSeenComprehensionActive(ctx.db, input)),
 })

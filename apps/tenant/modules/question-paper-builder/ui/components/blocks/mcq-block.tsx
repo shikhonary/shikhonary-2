@@ -5,7 +5,7 @@ import { QuestionAttachments } from "@workspace/ui/components/question-attachmen
 import { useBuilderStore } from "../../../store/use-builder-store";
 import { AlignLeft, AlignCenter, AlignRight, AlignJustify, Bold, Trash2, Loader2, ArrowLeftRight } from "lucide-react";
 import { useRemoveQuestion } from "@/modules/question-paper/services/use-question-paper";
-import { McqOptionLabel, isCorrectMcqOption, getIndicatorFontSize, getMcqOptionGridClass } from "./mcq-option-label";
+import { McqOptionLabel, isCorrectMcqOption, getIndicatorFontSize, getMcqOptionGridClass, useBuilderRenderMode } from "./mcq-option-label";
 import { BlockBreakButton, BlockBreakIndicator } from "./block-break-control";
 import { QuestionPositionControl } from "./question-position-control";
 
@@ -149,9 +149,10 @@ export const MCQBlock = ({ item, hideContext = false, contextInstruction = "" }:
       ? "break-after-column"
       : "";
 
+  const isFlowMode = useBuilderRenderMode() === "flow";
   const displayOptions = item.overrides?.shuffledOptions || data.options || item.contentSnapshot?.options || [];
   const columns = settings.mcqOptionLayouts?.[item.id] || settings.mcqOptionColumns || 2;
-  const gridClass = getMcqOptionGridClass(columns, displayOptions);
+  const gridClass = getMcqOptionGridClass(columns, displayOptions, isFlowMode);
 
   const hasStatements = Boolean(data.statements && data.statements.length > 0);
   const stmtColumns = settings.mcqStatementLayouts?.[item.id] || settings.mcqStatementColumns || 1;

@@ -115,6 +115,10 @@ export function TenantProvider({
 // Hook
 // ---------------------------------------------------------------------------
 
+export function useOptionalTenant(): TenantContextValue | null {
+  return useContext(TenantContext);
+}
+
 /**
  * Access the resolved tenant, membership, and user from the TenantProvider.
  * Must be used inside the `(root)` layout where TenantProvider is mounted.

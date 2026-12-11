@@ -96,17 +96,23 @@ export const CreditRechargeModal: React.FC<CreditRechargeModalProps> = ({
         </DialogHeader>
 
         {/* Current Balance Bar */}
-        <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/50 flex items-center justify-between">
-          <span className="text-xs text-muted-foreground font-body">
-            বর্তমান অবশিষ্ট ব্যালেন্স:
-          </span>
-          <span
-            className="text-base font-bold text-foreground font-solaiman flex items-center gap-1.5"
-            style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
-          >
-            <Coins className="w-4 h-4 text-amber-500" />
-            {toBengaliDigits(currentBalance)} ক্রেডিট
-          </span>
+        <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/50 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground font-body">
+              বর্তমান অবশিষ্ট ব্যালেন্স:
+            </span>
+            <span
+              className="text-base font-bold text-foreground font-solaiman flex items-center gap-1.5"
+              style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
+            >
+              <Coins className="w-4 h-4 text-amber-500" />
+              {toBengaliDigits(currentBalance)} ক্রেডিট
+            </span>
+          </div>
+          <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-body flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <span>ক্রয়কৃত ক্রেডিটের কোনো মেয়াদ শেষ হয় না — সক্রিয় সাবস্ক্রিপশনে যেকোনো সময় ব্যবহারযোগ্য</span>
+          </p>
         </div>
 
         {/* Credit Packs Grid */}

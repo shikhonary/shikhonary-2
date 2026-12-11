@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -11,6 +11,7 @@ import {
   useChaptersForSelection,
   useDeleteEkKothayProkash,
   useBulkDeleteEkKothayProkash,
+  useBulkToggleEkKothayProkashActive,
 } from "../services/use-ek-kothay-prokash"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
@@ -23,6 +24,15 @@ import { EkKothayProkashTable } from "./ek-kothay-prokash-table"
 
 export function EkKothayProkashListView() {
   const [params, setParams] = useEkKothayProkashSearchParams()
+  const bulkToggleActiveMutation = useBulkToggleEkKothayProkashActive()
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+    } catch (err: any) {
+      toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+    }
+  }
 
   const { data: classesData } = useAcademicClassesForSelection()
   const { data: subjectsData } = useSubjectsForSelection({
@@ -67,6 +77,7 @@ export function EkKothayProkashListView() {
     subjectId: params.subjectId === "All" ? undefined : params.subjectId,
     chapterId: params.chapterId === "All" ? undefined : params.chapterId,
     difficulty: params.difficulty === "All" ? undefined : params.difficulty,
+    isActive: params.isActive === "ACTIVE" ? true : params.isActive === "INACTIVE" ? false : undefined,
     sort: params.sort === "All" ? undefined : params.sort,
   })
 
@@ -102,6 +113,8 @@ export function EkKothayProkashListView() {
 
       <EkKothayProkashStatsCards
         totalCount={statsData?.totalCount}
+        activeCount={statsData?.activeCount}
+        inactiveCount={statsData?.inactiveCount}
         difficultyCounts={statsData?.difficultyCounts}
         isLoading={isLoading}
       />
@@ -120,11 +133,15 @@ export function EkKothayProkashListView() {
         chapters={chaptersData}
         selectedDifficulty={params.difficulty}
         onDifficultyChange={(diff) => setParams({ difficulty: diff, page: 1 })}
+        selectedIsActive={params.isActive}
+        onIsActiveChange={(isActive) => setParams({ isActive, page: 1 })}
         selectedSort={params.sort}
         onSortChange={(sort) => setParams({ sort: sort as any, page: 1 })}
       />
 
       <EkKothayProkashTable
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
         items={(listData?.items ?? []) as any}
         isLoading={isLoading}
         isError={isError}

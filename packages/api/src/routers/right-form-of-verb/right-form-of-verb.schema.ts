@@ -25,6 +25,8 @@ export type GetRightFormOfVerbInput = z.infer<typeof getRightFormOfVerbSchema>
 
 export const createRightFormOfVerbSchema = z.object({
   content: z.string().min(1, "Content is required"),
+  words: z.array(z.string()).optional().default([]),
+  answers: z.array(z.string()).optional().default([]),
   reference: z.array(z.string()).optional().default([]),
   difficulty: z.nativeEnum(QUESTION_DIFFICULTY).default(QUESTION_DIFFICULTY.MEDIUM),
   popularityCount: z.number().int().optional().default(0),

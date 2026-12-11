@@ -27,6 +27,15 @@ export async function listSeenComprehensions(
   if (chapterId) where.academicChapterId = chapterId
 
   if (input.comprehensionType) where.comprehensionType = input.comprehensionType
+  if (input.subQuestionType) {
+    where.questions = {
+      some:
+        input.subQuestionType === "FILL_IN_THE_GAP" ||
+        input.subQuestionType === "FILL_IN_THE_BLANKS"
+          ? { type: { in: ["FILL_IN_THE_GAP", "FILL_IN_THE_BLANKS"] } }
+          : { type: input.subQuestionType },
+    }
+  }
   if (input.difficulty) where.difficulty = input.difficulty
   if (input.isActive !== undefined) where.isActive = input.isActive
 
@@ -324,6 +333,7 @@ export async function createSeenComprehension(
           question: q.question,
           options: q.options ? (typeof q.options === "string" ? q.options : JSON.stringify(q.options)) : "[]",
           answer: q.answer ?? null,
+          answers: (q.answers ?? []).map((a) => a.trim()).filter(Boolean),
           explanation: q.explanation ?? null,
           marks: q.marks ?? 1.0,
         })),
@@ -378,6 +388,7 @@ export async function updateSeenComprehension(
             question: q.question,
             options: q.options ? (typeof q.options === "string" ? q.options : JSON.stringify(q.options)) : "[]",
             answer: q.answer ?? null,
+            answers: (q.answers ?? []).map((a) => a.trim()).filter(Boolean),
             explanation: q.explanation ?? null,
             marks: q.marks ?? 1.0,
           })),
@@ -484,4 +495,19 @@ export async function importSeenComprehensions(
     count: results.length,
     items: results,
   }
+}
+
+export async function bulkToggleSeenComprehensionActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.seenComprehension.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

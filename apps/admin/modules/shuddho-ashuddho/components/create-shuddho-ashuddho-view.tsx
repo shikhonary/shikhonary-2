@@ -1,100 +1,122 @@
-"use client"
+﻿"use client";
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import Link from "next/link"
-import { useForm, Controller } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { toast } from "@workspace/ui/components/sonner"
-import {
-  useCreateShuddhoAshuddho,
-  useAcademicClassesForSelection,
-  useSubjectsForSelection,
-  useChaptersForSelection,
-} from "../services/use-shuddho-ashuddho"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
-import { Textarea } from "@workspace/ui/components/textarea"
-import { Label } from "@workspace/ui/components/label"
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { ArrowLeft, CheckSquare, Plus, Loader2 } from "lucide-react";
+
+import { Button } from "@workspace/ui/components/button";
+import { Input } from "@workspace/ui/components/input";
+import { Textarea } from "@workspace/ui/components/textarea";
+import { Label } from "@workspace/ui/components/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@workspace/ui/components/select"
-import { ChevronRightIcon } from "lucide-react"
-import { QUESTION_DIFFICULTY } from "@workspace/utils"
-import { SHUDDHO_ASHUDDHO_SOURCE_OPTIONS, SHUDDHO_ASHUDDHO_ANSWER_OPTIONS } from "../constants"
+} from "@workspace/ui/components/select";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card";
+import { toast } from "@workspace/ui/components/sonner";
+import { PageHeader } from "@/components/shared";
+import { QUESTION_DIFFICULTY } from "@workspace/utils";
+import {
+  SHUDDHO_ASHUDDHO_SOURCE_OPTIONS,
+  SHUDDHO_ASHUDDHO_ANSWER_OPTIONS,
+  type ShuddhoAshuddhoSource,
+} from "../constants";
+import {
+  useCreateShuddhoAshuddho,
+  useAcademicClassesForSelection,
+  useSubjectsForSelection,
+  useChaptersForSelection,
+} from "../services/use-shuddho-ashuddho";
 
-const createShuddhoAshuddhoFormSchema = z.object({
+const formSchema = z.object({
   classId: z.string().min(1, "Please select an academic class"),
   subjectId: z.string().min(1, "Please select a subject"),
   chapterId: z.string().min(1, "Please select a chapter"),
   sentence: z.string().min(1, "Sentence is required"),
   answer: z.string().optional(),
-  difficulty: z.nativeEnum(QUESTION_DIFFICULTY),
-  referenceText: z.string().optional(),
+  difficulty: z.enum([
+    QUESTION_DIFFICULTY.EASY,
+    QUESTION_DIFFICULTY.MEDIUM,
+    QUESTION_DIFFICULTY.HARD,
+  ]),
+  reference: z.string().optional(),
   source: z.string().optional(),
   session: z.string().optional(),
-})
+});
 
-type CreateShuddhoAshuddhoFormData = z.infer<typeof createShuddhoAshuddhoFormSchema>
+type FormValues = z.infer<typeof formSchema>;
 
 export function CreateShuddhoAshuddhoView() {
-  const router = useRouter()
-  const createMutation = useCreateShuddhoAshuddho()
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const router = useRouter();
+  const [selectedClassId, setSelectedClassId] = useState<string>("");
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string>("");
+
+  const createMutation = useCreateShuddhoAshuddho();
+
+  const { data: classesData, isLoading: isClassesLoading } =
+    useAcademicClassesForSelection();
+  const { data: subjectsData, isLoading: isSubjectsLoading } =
+    useSubjectsForSelection({
+      academicClassId: selectedClassId || undefined,
+    });
+  const { data: chaptersData, isLoading: isChaptersLoading } =
+    useChaptersForSelection({
+      subjectId: selectedSubjectId || undefined,
+    });
 
   const {
     register,
     handleSubmit,
-    control,
     watch,
     setValue,
     formState: { errors, isSubmitting: isFormSubmitting },
-  } = useForm<CreateShuddhoAshuddhoFormData>({
-    resolver: zodResolver(createShuddhoAshuddhoFormSchema),
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       classId: "",
       subjectId: "",
       chapterId: "",
       sentence: "",
-      answer: "শুদ্ধ",
+      answer: "",
       difficulty: QUESTION_DIFFICULTY.MEDIUM,
-      referenceText: "",
-      source: "গাইড বুক",
-      session: new Date().getFullYear().toString(),
+      reference: "",
+      source: "",
+      session: "",
     },
-  })
+  });
 
-  const selectedClassId = watch("classId")
-  const selectedSubjectId = watch("subjectId")
+  const classIdValue = watch("classId");
+  const subjectIdValue = watch("subjectId");
+  const chapterIdValue = watch("chapterId");
+  const answerValue = watch("answer");
+  const sourceValue = watch("source");
+  const difficultyValue = watch("difficulty");
 
-  const { data: academicClasses = [] } = useAcademicClassesForSelection()
-  const { data: subjects = [] } = useSubjectsForSelection(
-    selectedClassId ? { academicClassId: selectedClassId } : undefined
-  )
-  const { data: chapters = [] } = useChaptersForSelection(
-    selectedSubjectId ? { subjectId: selectedSubjectId } : undefined
-  )
+  const isSubmitting = createMutation.isPending || isFormSubmitting;
 
-  const isSubmitting = createMutation.isPending || isFormSubmitting
+  const onSubmit = (data: FormValues) => {
+    const referenceArray = data.reference
+      ? data.reference
+          .split(",")
+          .map((r) => r.trim())
+          .filter(Boolean)
+      : [];
 
-  const onSubmit = async (data: CreateShuddhoAshuddhoFormData) => {
-    setErrorMessage(null)
-
-    try {
-      const referenceArray = data.referenceText
-        ? data.referenceText
-            .split(",")
-            .map((r) => r.trim())
-            .filter((r) => r.length > 0)
-        : []
-
-      await createMutation.mutateAsync({
+    createMutation.mutate(
+      {
         subjectId: data.subjectId,
         chapterId: data.chapterId,
         academicChapterId: data.chapterId,
@@ -102,192 +124,84 @@ export function CreateShuddhoAshuddhoView() {
         answer: data.answer?.trim() || null,
         difficulty: data.difficulty,
         reference: referenceArray,
-        source: data.source?.trim() || null,
+        source: (data.source?.trim() as ShuddhoAshuddhoSource) || null,
         session: data.session?.trim() || null,
-      })
-
-      toast.success("Shuddho Ashuddho sentence created successfully.")
-      setTimeout(() => {
-        router.push("/shuddho-ashuddho")
-      }, 1000)
-    } catch (err: any) {
-      const msg = err.message || "Failed to create sentence entry"
-      setErrorMessage(msg)
-      toast.error(msg)
-    }
-  }
+      },
+      {
+        onSuccess: () => {
+          toast.success("Shuddho-Ashuddho question created successfully");
+          router.push("/shuddho-ashuddho");
+        },
+        onError: (err) => {
+          toast.error(err.message || "Failed to create question");
+        },
+      }
+    );
+  };
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end justify-between">
-        <div className="max-w-2xl">
-          <nav className="mb-4 flex items-center space-x-2 text-on-surface-variant">
-            <Link
-              href="/shuddho-ashuddho"
-              className="font-label-sm hover:text-primary transition-colors cursor-pointer text-xs"
-            >
-              Shuddho Ashuddho
-            </Link>
-            <ChevronRightIcon className="size-3 text-on-surface-variant/70" />
-            <span className="font-label-sm font-bold text-primary text-xs">Create Entry</span>
-          </nav>
-          <h2 className="mb-2 font-headline-md text-3xl font-extrabold text-primary">
-            Create Shuddho Ashuddho Sentence
-          </h2>
-          <p className="font-body-md text-on-surface-variant leading-relaxed text-sm">
-            Add a new sentence for &quot;নিচের বাক্যগুলো হতে শুদ্ধ অশুদ্ধ নির্ণয় করো&quot; question bank.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="নতুন শুদ্ধ-অশুদ্ধ প্রশ্ন যোগ করুন"
+        description="Add a new শুদ্ধ-অশুদ্ধ (correct/incorrect sentence) question to the bank."
+        icon={CheckSquare}
+        breadcrumbs={[
+          { label: "ড্যাশবোর্ড", href: "/" },
+          { label: "Shuddho-Ashuddho", href: "/shuddho-ashuddho" },
+          { label: "নতুন যোগ" },
+        ]}
+      >
+        <Button variant="outline" size="sm" asChild className="gap-2">
+          <Link href="/shuddho-ashuddho">
+            <ArrowLeft className="h-4 w-4" />
+            তালিকায় ফিরে যান
+          </Link>
+        </Button>
+      </PageHeader>
 
-      {errorMessage && (
-        <div className="mb-6 rounded-lg bg-error/10 border border-error/20 p-4 text-xs font-semibold text-error">
-          {errorMessage}
-        </div>
-      )}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Main Content */}
+          <div className="lg:col-span-2 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">প্রশ্নের বিবরণ</CardTitle>
+                <CardDescription>
+                  Enter the sentence and its শুদ্ধ/অশুদ্ধ answer
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="sentence">
+                    Sentence / Statement{" "}
+                    <span className="text-destructive">*</span>
+                  </Label>
+                  <Textarea
+                    id="sentence"
+                    placeholder="বাক্যটি লিখুন..."
+                    rows={4}
+                    className="resize-y"
+                    {...register("sentence")}
+                  />
+                  {errors.sentence && (
+                    <p className="text-sm text-destructive">
+                      {errors.sentence.message}
+                    </p>
+                  )}
+                </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-        {/* Academic Context */}
-        <Card className="border border-outline-variant/30 bg-surface-container-lowest p-6 shadow-xs rounded-xl">
-          <CardHeader className="p-0 pb-6">
-            <CardTitle className="text-base font-bold text-on-surface">
-              Academic Context
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Class */}
-            <div className="space-y-2">
-              <Label className="text-xs font-bold text-on-surface">Class *</Label>
-              <Controller
-                name="classId"
-                control={control}
-                render={({ field }) => (
+                <div className="space-y-2">
+                  <Label>Correct Answer (শুদ্ধ / অশুদ্ধ)</Label>
                   <Select
-                    value={field.value}
-                    onValueChange={(val) => {
-                      field.onChange(val)
-                      setValue("subjectId", "")
-                      setValue("chapterId", "")
-                    }}
+                    value={answerValue || ""}
+                    onValueChange={(value) =>
+                      setValue("answer", value, { shouldDirty: true })
+                    }
                   >
-                    <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder="Select Class" />
+                    <SelectTrigger>
+                      <SelectValue placeholder="উত্তর নির্বাচন করুন (শুদ্ধ / অশুদ্ধ)" />
                     </SelectTrigger>
-                    <SelectContent className="bg-white">
-                      {academicClasses.map((cls) => (
-                        <SelectItem key={cls.id} value={cls.id}>
-                          {cls.nameEn}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.classId && (
-                <p className="text-[11px] font-medium text-error">{errors.classId.message}</p>
-              )}
-            </div>
-
-            {/* Subject */}
-            <div className="space-y-2">
-              <Label className="text-xs font-bold text-on-surface">Subject *</Label>
-              <Controller
-                name="subjectId"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={(val) => {
-                      field.onChange(val)
-                      setValue("chapterId", "")
-                    }}
-                    disabled={!selectedClassId}
-                  >
-                    <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder={!selectedClassId ? "Select Class First" : "Select Subject"} />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white">
-                      {subjects.map((sub) => (
-                        <SelectItem key={sub.id} value={sub.id}>
-                          {sub.nameEn}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.subjectId && (
-                <p className="text-[11px] font-medium text-error">{errors.subjectId.message}</p>
-              )}
-            </div>
-
-            {/* Chapter */}
-            <div className="space-y-2">
-              <Label className="text-xs font-bold text-on-surface">Chapter *</Label>
-              <Controller
-                name="chapterId"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={!selectedSubjectId}
-                  >
-                    <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder={!selectedSubjectId ? "Select Subject First" : "Select Chapter"} />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white">
-                      {chapters.map((ch) => (
-                        <SelectItem key={ch.id} value={ch.id}>
-                          {ch.nameEn}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.chapterId && (
-                <p className="text-[11px] font-medium text-error">{errors.chapterId.message}</p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Sentence Content */}
-        <Card className="border border-outline-variant/30 bg-surface-container-lowest p-6 shadow-xs rounded-xl">
-          <CardHeader className="p-0 pb-6">
-            <CardTitle className="text-base font-bold text-on-surface">
-              Sentence & Answer
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 space-y-6">
-            {/* Sentence Input */}
-            <div className="space-y-2">
-              <Label className="text-xs font-bold text-on-surface">Sentence (বাক্য) *</Label>
-              <Textarea
-                {...register("sentence")}
-                placeholder="Enter sentence (e.g. সূর্য পূর্ব দিকে উদিত হয়)..."
-                rows={3}
-                className="bg-white font-solaiman text-base font-medium"
-              />
-              {errors.sentence && (
-                <p className="text-[11px] font-medium text-error">{errors.sentence.message}</p>
-              )}
-            </div>
-
-            {/* Answer Input */}
-            <div className="space-y-2">
-              <Label className="text-xs font-bold text-on-surface">Answer (উত্তর - শুদ্ধ / অশুদ্ধ)</Label>
-              <Controller
-                name="answer"
-                control={control}
-                render={({ field }) => (
-                  <Select value={field.value || "শুদ্ধ"} onValueChange={field.onChange}>
-                    <SelectTrigger className="w-full bg-white font-solaiman font-bold">
-                      <SelectValue placeholder="Select Answer" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white font-solaiman">
+                    <SelectContent>
                       {SHUDDHO_ASHUDDHO_ANSWER_OPTIONS.map((opt) => (
                         <SelectItem key={opt.value} value={opt.value}>
                           {opt.label}
@@ -295,99 +209,241 @@ export function CreateShuddhoAshuddhoView() {
                       ))}
                     </SelectContent>
                   </Select>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Difficulty */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-on-surface">Difficulty</Label>
-                <Controller
-                  name="difficulty"
-                  control={control}
-                  render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="w-full bg-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-white">
-                        <SelectItem value="EASY">EASY</SelectItem>
-                        <SelectItem value="MEDIUM">MEDIUM</SelectItem>
-                        <SelectItem value="HARD">HARD</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  {errors.answer && (
+                    <p className="text-sm text-destructive">
+                      {errors.answer.message}
+                    </p>
                   )}
-                />
-              </div>
+                </div>
+              </CardContent>
+            </Card>
 
-              {/* Reference */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-on-surface">Board Reference (Comma-separated)</Label>
-                <Input
-                  {...register("referenceText")}
-                  placeholder="e.g. ঢাকা বোর্ড ২০২৪, সমাপনী পরীক্ষা"
-                  className="bg-white"
-                />
-              </div>
-
-              {/* Source */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-on-surface">Source (উৎস)</Label>
-                <Controller
-                  name="source"
-                  control={control}
-                  render={({ field }) => (
-                    <Select value={field.value || "গাইড বুক"} onValueChange={field.onChange}>
-                      <SelectTrigger className="w-full bg-white">
-                        <SelectValue placeholder="Select Source" />
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">উৎস ও রেফারেন্স</CardTitle>
+                <CardDescription>
+                  Optional exam source, session, and reference tags
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>উৎস (Source)</Label>
+                    <Select
+                      value={sourceValue || ""}
+                      onValueChange={(value) =>
+                        setValue("source", value, { shouldDirty: true })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="উৎস নির্বাচন করুন (ঐচ্ছিক)" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md">
+                      <SelectContent>
                         {SHUDDHO_ASHUDDHO_SOURCE_OPTIONS.map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value} className="text-neutral-900 text-xs">
+                          <SelectItem key={opt.value} value={opt.value}>
                             {opt.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="session">সেশন / সাল</Label>
+                    <Input
+                      id="session"
+                      placeholder="e.g., 2024"
+                      {...register("session")}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reference">রেফারেন্স</Label>
+                  <Input
+                    id="reference"
+                    placeholder="Comma-separated, e.g. ঢাঃ বোঃ ২৩, রাঃ বোঃ ২২"
+                    {...register("reference")}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Separate multiple references with commas
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">শ্রেণি ও বিষয় নির্বাচন</CardTitle>
+                <CardDescription>
+                  Assign class, subject, chapter, and difficulty
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>
+                    Class <span className="text-destructive">*</span>
+                  </Label>
+                  <Select
+                    value={classIdValue}
+                    onValueChange={(value) => {
+                      setValue("classId", value, { shouldValidate: true });
+                      setSelectedClassId(value);
+                      setSelectedSubjectId("");
+                      setValue("subjectId", "");
+                      setValue("chapterId", "");
+                    }}
+                    disabled={isClassesLoading}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="শ্রেণি নির্বাচন করুন" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {classesData?.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nameBn || c.nameEn}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.classId && (
+                    <p className="text-sm text-destructive">
+                      {errors.classId.message}
+                    </p>
                   )}
-                />
-              </div>
+                </div>
 
-              {/* Session */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-on-surface">Session / Year (Optional)</Label>
-                <Input
-                  {...register("session")}
-                  placeholder="e.g. 2026, 2025-26..."
-                  className="bg-white"
-                />
-              </div>
+                <div className="space-y-2">
+                  <Label>
+                    Subject <span className="text-destructive">*</span>
+                  </Label>
+                  <Select
+                    value={subjectIdValue}
+                    onValueChange={(value) => {
+                      setValue("subjectId", value, { shouldValidate: true });
+                      setSelectedSubjectId(value);
+                      setValue("chapterId", "");
+                    }}
+                    disabled={!selectedClassId || isSubjectsLoading}
+                  >
+                    <SelectTrigger>
+                      <SelectValue
+                        placeholder={
+                          !selectedClassId
+                            ? "প্রথমে শ্রেণি নির্বাচন করুন"
+                            : "Select subject"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {subjectsData?.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.nameBn || s.nameEn}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.subjectId && (
+                    <p className="text-sm text-destructive">
+                      {errors.subjectId.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label>
+                    Chapter <span className="text-destructive">*</span>
+                  </Label>
+                  <Select
+                    value={chapterIdValue}
+                    onValueChange={(value) =>
+                      setValue("chapterId", value, { shouldValidate: true })
+                    }
+                    disabled={!selectedSubjectId || isChaptersLoading}
+                  >
+                    <SelectTrigger>
+                      <SelectValue
+                        placeholder={
+                          !selectedSubjectId
+                            ? "প্রথমে বিষয় নির্বাচন করুন"
+                            : "Select chapter"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {chaptersData?.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nameBn || c.nameEn}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.chapterId && (
+                    <p className="text-sm text-destructive">
+                      {errors.chapterId.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label>কঠিন্য</Label>
+                  <Select
+                    value={difficultyValue}
+                    onValueChange={(value) =>
+                      setValue(
+                        "difficulty",
+                        value as FormValues["difficulty"],
+                        { shouldDirty: true }
+                      )
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="কঠিন্য নির্বাচন করুন" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={QUESTION_DIFFICULTY.EASY}>
+                        Easy
+                      </SelectItem>
+                      <SelectItem value={QUESTION_DIFFICULTY.MEDIUM}>
+                        Medium
+                      </SelectItem>
+                      <SelectItem value={QUESTION_DIFFICULTY.HARD}>
+                        Hard
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="flex flex-col gap-2">
+              <Button
+                type="submit"
+                className="w-full gap-2"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
+                প্রশ্ন সংরক্ষণ করুন
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => router.push("/shuddho-ashuddho")}
+              >
+                Cancel
+              </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Submit Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4">
-          <Link href="/shuddho-ashuddho">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmitting}
-              className="rounded-lg border-outline-variant px-6 py-2.5 text-xs font-bold"
-            >
-              Cancel
-            </Button>
-          </Link>
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-lg bg-primary px-6 py-2.5 text-xs font-bold text-white hover:bg-primary/90"
-          >
-            {isSubmitting ? "Creating..." : "Save Sentence"}
-          </Button>
+          </div>
         </div>
       </form>
     </div>
-  )
+  );
 }

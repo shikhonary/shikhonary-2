@@ -1,4 +1,5 @@
 "use client"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -55,7 +56,10 @@ interface ShortQuestionTableProps {
   isLoading: boolean
   isError: boolean
   onDelete: (id: string, questionSnippet: string) => void
+  buildEditHref?: (id: string) => string
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   currentPage: number
   itemsPerPage: number
   totalItems: number
@@ -66,10 +70,13 @@ interface ShortQuestionTableProps {
 
 export function ShortQuestionTable({
   items,
+  buildEditHref,
   isLoading,
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   currentPage,
   itemsPerPage,
   totalItems,
@@ -100,47 +107,19 @@ export function ShortQuestionTable({
 
   return (
     <div className="w-full space-y-6">
-      {/* Selection Action Bar */}
       {!isLoading && !isError && items.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-4 shadow-xs">
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={allSelected}
-                onChange={(e) => handleSelectAll(e.target.checked)}
-                className="h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500/20 cursor-pointer"
-              />
-              <span className="text-xs font-bold font-headline text-foreground">
-                সকল প্রশ্ন নির্বাচন করুন ({toBengaliDigits(items.length)}টি)
-              </span>
-            </label>
-
-            {selectedIds.length > 0 && (
-              <div className="flex items-center gap-3 pl-4 border-l border-slate-200 dark:border-white/[0.08]">
-                <span className="text-xs font-bold text-indigo-600 dark:text-primary font-headline">
-                  {toBengaliDigits(selectedIds.length)}টি প্রশ্ন নির্বাচিত
-                </span>
-              </div>
-            )}
-          </div>
-
-          {selectedIds.length > 0 && (
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              onClick={() => {
-                onBulkDelete(selectedIds)
-                setSelectedIds([])
-              }}
-              className="gap-1.5 rounded-xl font-bold text-xs h-9 px-3 w-full sm:w-auto font-headline cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>নির্বাচিত প্রশ্নগুলো মুছুন ({toBengaliDigits(selectedIds.length)}টি)</span>
-            </Button>
-          )}
-        </div>
+        <QuestionBulkToolbar
+          totalCount={items.length}
+          selectedIds={selectedIds}
+          allSelected={allSelected}
+          onSelectAll={handleSelectAll}
+          onBulkDelete={(ids) => {
+            onBulkDelete(ids)
+            setSelectedIds([])
+          }}
+          onBulkToggleActive={onBulkToggleActive ? async (ids, isActive) => { await onBulkToggleActive(ids, isActive); setSelectedIds([]); } : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+        />
       )}
 
       {/* Loading State Skeleton */}
@@ -240,14 +219,7 @@ export function ShortQuestionTable({
                         academicClassName={className}
                         subjectName={item.subject?.nameBn || item.subject?.nameEn}
                         chapterName={item.chapter?.nameBn || item.chapter?.nameEn}
-                      >
-                        {/* Popularity Badge */}
-                        {item.popularityCount > 0 && (
-                          <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 rounded-lg text-[11px] font-bold border border-blue-200/60 font-body">
-                            👁️ {toBengaliDigits(item.popularityCount)} ভিউ
-                          </span>
-                        )}
-                      </QuestionCardHeader>
+                       />
 
                       {/* Question Stem Link */}
                       <Link
@@ -269,7 +241,7 @@ export function ShortQuestionTable({
 
                   {/* Actions Column */}
                   <QuestionCardActions
-                    editHref={`/short-questions/${item.id}/edit`}
+                    editHref={buildEditHref ? buildEditHref(item.id) : `/short-questions/${item.id}/edit`}
                     onDelete={() => onDelete(item.id, snippet)}
                     editTitle="সংক্ষিপ্ত প্রশ্ন সম্পাদনা করুন"
                     deleteTitle="সংক্ষিপ্ত প্রশ্ন মুছুন"
@@ -290,6 +262,7 @@ export function ShortQuestionTable({
           onPageChange={onPageChange}
           onLimitChange={onLimitChange}
           entityName="সংক্ষিপ্ত প্রশ্ন"
+          pageSizeOptions={[10, 20, 50, 100]}
         />
       )}
     </div>

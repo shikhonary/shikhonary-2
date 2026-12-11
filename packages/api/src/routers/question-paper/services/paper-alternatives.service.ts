@@ -59,6 +59,11 @@ export async function addAlternativeQuestion(
     PARTS_OF_SPEECH: "partsOfSpeechId",
     RIGHT_FORM_OF_VERBS: "rightFormOfVerbId",
     CHANGING_SENTENCES: "changingSentenceId",
+    TAG_QUESTION: "tagQuestionId",
+    SUFFIX_PREFIX: "suffixPrefixId",
+    APPROPRIATE_PREPOSITION: "appropriatePrepositionId",
+    CONNECTOR: "connectorId",
+    EMAIL: "emailId",
     FILL_IN_THE_BLANKS_WITH_CLUES: "fillInTheBlanksWithCluesId",
     FILL_IN_THE_BLANKS_WITHOUT_CLUES: "fillInTheBlanksWithoutCluesId",
     SUBSTITUTION_TABLE: "substitutionTableId",
@@ -87,6 +92,9 @@ export async function addAlternativeQuestion(
     REARRANGE: "rearrangeId",
     SEEN_COMPREHENSION_1: "seenComprehensionId",
     SEEN_COMPREHENSION_2: "seenComprehensionId",
+    UNSEEN_COMPREHENSION: "unseenComprehensionId",
+    POEM_QUESTION: "poemQuestionId",
+    STORY_QUESTION: "storyQuestionId",
   }
 
   const fkField = typeFieldMap[input.questionType]
@@ -135,6 +143,16 @@ export async function addAlternativeQuestion(
     altContent = await (db as any).rightFormOfVerb.findUnique({ where: { id: input.questionId } })
   } else if (input.questionType === "CHANGING_SENTENCES") {
     altContent = await (db as any).changingSentence.findUnique({ where: { id: input.questionId } })
+  } else if (input.questionType === "TAG_QUESTION") {
+    altContent = await (db as any).tagQuestion.findUnique({ where: { id: input.questionId } })
+  } else if (input.questionType === "SUFFIX_PREFIX") {
+    altContent = await (db as any).suffixPrefix.findUnique({ where: { id: input.questionId } })
+  } else if (input.questionType === "APPROPRIATE_PREPOSITION") {
+    altContent = await (db as any).appropriatePreposition.findUnique({ where: { id: input.questionId } })
+  } else if (input.questionType === "CONNECTOR") {
+    altContent = await (db as any).connector.findUnique({ where: { id: input.questionId } })
+  } else if (input.questionType === "EMAIL") {
+    altContent = await (db as any).email.findUnique({ where: { id: input.questionId } })
   } else if (input.questionType === "FILL_IN_THE_BLANKS_WITH_CLUES") {
     altContent = await db.fillInTheBlanksWithClues.findUnique({ where: { id: input.questionId } })
   } else if (input.questionType === "FILL_IN_THE_BLANKS_WITHOUT_CLUES") {
@@ -188,6 +206,15 @@ export async function addAlternativeQuestion(
       where: { id: input.questionId },
       include: { questions: { orderBy: [{ groupNumber: "asc" }, { orderIndex: "asc" }] } },
     })
+  } else if (input.questionType === "UNSEEN_COMPREHENSION") {
+    altContent = await (db as any).unseenComprehension.findUnique({
+      where: { id: input.questionId },
+      include: { questions: { orderBy: [{ groupNumber: "asc" }, { orderIndex: "asc" }] } },
+    })
+  } else if (input.questionType === "POEM_QUESTION") {
+    altContent = await (db as any).poemQuestion.findUnique({ where: { id: input.questionId } })
+  } else if (input.questionType === "STORY_QUESTION") {
+    altContent = await (db as any).storyQuestion.findUnique({ where: { id: input.questionId } })
   }
   if (!altContent) throw notFound(input.questionType)
 
@@ -383,8 +410,8 @@ export async function swapAlternativeQuestion(
 
   const fkFields = [
     "mcqId", "cqId", "csId", "pbqId", "shortAnswerId", "paragraphId", "thoughtExpansionId",
-    "letterId", "applicationId", "summaryId", "essenceId", "poemEssenceId", "proseEssenceId", "poemId", "essayId", "newsReportId", "partsOfSpeechId", "rightFormOfVerbId", "changingSentenceId", "fillInTheBlanksWithCluesId", "fillInTheBlanksWithoutCluesId", "substitutionTableId", "punctuationId", "shortCompositionId",
-    "descriptiveQuestionId", "shortQuestionId", "makeQuestionId", "wordMeaningId", "numberInWordsId", "makeSentencesId", "oppositeWordId", "genderChangeId", "juktobornoId", "ekKothayProkashId", "synonymId", "sadhuToCholitoId", "podNirnoyId", "verbTenseId", "formFillupId", "shuddhoAshuddhoId", "danBamMilkoronId", "mathQuestionId", "grammarQuestionId", "rearrangeId", "seenComprehensionId"
+    "letterId", "applicationId", "emailId", "summaryId", "essenceId", "poemEssenceId", "proseEssenceId", "poemId", "essayId", "newsReportId", "partsOfSpeechId", "rightFormOfVerbId", "changingSentenceId", "tagQuestionId", "suffixPrefixId", "appropriatePrepositionId", "connectorId", "fillInTheBlanksWithCluesId", "fillInTheBlanksWithoutCluesId", "substitutionTableId", "punctuationId", "shortCompositionId",
+    "descriptiveQuestionId", "shortQuestionId", "makeQuestionId", "wordMeaningId", "numberInWordsId", "makeSentencesId", "oppositeWordId", "genderChangeId", "juktobornoId", "ekKothayProkashId", "synonymId", "sadhuToCholitoId", "podNirnoyId", "verbTenseId", "formFillupId", "shuddhoAshuddhoId", "danBamMilkoronId", "mathQuestionId", "grammarQuestionId", "rearrangeId", "seenComprehensionId", "unseenComprehensionId", "poemQuestionId", "storyQuestionId"
   ] as const
 
   const questionFields = [

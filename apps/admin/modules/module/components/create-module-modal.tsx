@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { useForm } from "react-hook-form"
@@ -87,10 +87,10 @@ export function CreateModuleModal({ open, onOpenChange }: CreateModuleModalProps
             <Boxes className="h-5 w-5" />
           </div>
           <div>
-            <DialogTitle className="text-lg font-bold text-on-surface">
+            <DialogTitle className="text-lg font-bold text-foreground">
               Add System Module
             </DialogTitle>
-            <DialogDescription className="text-xs text-on-surface-variant">
+            <DialogDescription className="text-xs text-muted-foreground">
               Register a custom RBAC module in the permission matrix
             </DialogDescription>
           </div>
@@ -99,7 +99,7 @@ export function CreateModuleModal({ open, onOpenChange }: CreateModuleModalProps
         <DialogHeader />
 
         {errorMsg && (
-          <div className="rounded-xl border border-error/30 bg-error-container/20 p-3 text-xs text-error">
+          <div className="rounded-xl border border-error/30 bg-error-container/20 p-3 text-xs text-destructive">
             {errorMsg}
           </div>
         )}
@@ -107,7 +107,7 @@ export function CreateModuleModal({ open, onOpenChange }: CreateModuleModalProps
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase text-on-surface-variant">
+              <Label className="text-xs font-semibold uppercase text-muted-foreground">
                 Module Key
               </Label>
               <Input
@@ -115,11 +115,11 @@ export function CreateModuleModal({ open, onOpenChange }: CreateModuleModalProps
                 {...register("key")}
                 className="font-mono text-xs uppercase bg-white"
               />
-              {errors.key && <p className="text-xs text-error">{errors.key.message}</p>}
+              {errors.key && <p className="text-xs text-destructive">{errors.key.message}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase text-on-surface-variant">
+              <Label className="text-xs font-semibold uppercase text-muted-foreground">
                 Group
               </Label>
               <Input
@@ -127,13 +127,13 @@ export function CreateModuleModal({ open, onOpenChange }: CreateModuleModalProps
                 {...register("group")}
                 className="text-sm bg-white"
               />
-              {errors.group && <p className="text-xs text-error">{errors.group.message}</p>}
+              {errors.group && <p className="text-xs text-destructive">{errors.group.message}</p>}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase text-on-surface-variant">
+              <Label className="text-xs font-semibold uppercase text-muted-foreground">
                 Name (Bangla)
               </Label>
               <Input
@@ -141,11 +141,11 @@ export function CreateModuleModal({ open, onOpenChange }: CreateModuleModalProps
                 {...register("name")}
                 className="text-sm bg-white"
               />
-              {errors.name && <p className="text-xs text-error">{errors.name.message}</p>}
+              {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase text-on-surface-variant">
+              <Label className="text-xs font-semibold uppercase text-muted-foreground">
                 Name (English)
               </Label>
               <Input
@@ -157,7 +157,7 @@ export function CreateModuleModal({ open, onOpenChange }: CreateModuleModalProps
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase text-on-surface-variant">
+            <Label className="text-xs font-semibold uppercase text-muted-foreground">
               Sort Order
             </Label>
             <Input
@@ -168,7 +168,7 @@ export function CreateModuleModal({ open, onOpenChange }: CreateModuleModalProps
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase text-on-surface-variant">
+            <Label className="text-xs font-semibold uppercase text-muted-foreground">
               Description
             </Label>
             <Textarea
@@ -179,7 +179,7 @@ export function CreateModuleModal({ open, onOpenChange }: CreateModuleModalProps
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-outline-variant/30">
+          <div className="flex justify-end gap-2 pt-3 border-t border-border/60">
             <Button
               type="button"
               variant="outline"

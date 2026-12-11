@@ -38,12 +38,20 @@ async function resolveChangingSentenceQuestionTypeId(db: any) {
 }
 
 export async function listChangingSentences(db: PrismaClient, input: ListChangingSentencesInput) {
-  const { page, limit, query, subjectId, difficulty, sort } = input
+  const { page, limit, query, subjectId, difficulty, sort, isActive } = input
   const resolvedPage = page ?? 1
   const resolvedLimit = limit ?? 20
   const skip = (resolvedPage - 1) * resolvedLimit
 
   const where: any = {}
+
+  if (isActive !== undefined && isActive !== "All" && isActive !== "ALL") {
+    if (isActive === true || isActive === "true" || isActive === "ACTIVE") {
+      where.isActive = true
+    } else if (isActive === false || isActive === "false" || isActive === "INACTIVE") {
+      where.isActive = false
+    }
+  }
 
   if (subjectId) where.subjectId = subjectId
   if (difficulty) where.difficulty = difficulty
@@ -53,6 +61,7 @@ export async function listChangingSentences(db: PrismaClient, input: ListChangin
       { content: { contains: query, mode: "insensitive" } },
       { reference: { has: query } },
       { options: { has: query } },
+      { answers: { has: query } },
     ]
   }
 
@@ -137,6 +146,7 @@ export async function createChangingSentence(db: PrismaClient, input: CreateChan
     data: {
       content: data.content ?? null,
       options: data.options ?? [],
+      answers: data.answers ?? [],
       reference: data.reference ?? [],
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -169,6 +179,7 @@ export async function updateChangingSentence(db: PrismaClient, input: UpdateChan
     data: {
       ...(data.content !== undefined && { content: data.content }),
       ...(data.options !== undefined && { options: data.options }),
+      ...(data.answers !== undefined && { answers: data.answers }),
       ...(data.reference !== undefined && { reference: data.reference }),
       ...(data.difficulty !== undefined && { difficulty: data.difficulty }),
       ...(data.popularityCount !== undefined && { popularityCount: data.popularityCount }),
@@ -231,6 +242,7 @@ export async function importChangingSentences(db: PrismaClient, input: ImportCha
         data: {
           content: item.content ?? null,
           options: item.options ?? [],
+          answers: item.answers ?? [],
           reference: item.reference ?? [],
           difficulty: item.difficulty ?? "MEDIUM",
           popularityCount: item.popularityCount ?? 0,
@@ -259,8 +271,15 @@ export async function getChangingSentencesStats(db: PrismaClient, input: Changin
     (db as any).changingSentence.count({ where: { ...where, difficulty: "MEDIUM" } }),
     (db as any).changingSentence.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    (db as any).changingSentence.count({ where: { ...where, isActive: true } }),
+    (db as any).changingSentence.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -268,4 +287,19 @@ export async function getChangingSentencesStats(db: PrismaClient, input: Changin
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkToggleChangingSentenceActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await (db as any).changingSentence.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

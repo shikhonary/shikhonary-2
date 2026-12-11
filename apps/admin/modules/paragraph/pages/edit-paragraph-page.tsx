@@ -1,5 +1,7 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { EditParagraphView } from "../components/edit-paragraph-view"
 
 interface EditParagraphPageProps {
@@ -7,5 +9,8 @@ interface EditParagraphPageProps {
 }
 
 export function EditParagraphPage({ id }: EditParagraphPageProps) {
-  return <EditParagraphView id={id} />
-}
+  return (
+    <Suspense>
+      <EditParagraphView id={id} />
+    </Suspense>
+  )}

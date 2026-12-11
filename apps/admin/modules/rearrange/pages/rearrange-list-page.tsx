@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+﻿import { Suspense } from "react"
 import { RearrangeListView } from "../components/rearrange-list-view"
 
 export function RearrangeListPage() {

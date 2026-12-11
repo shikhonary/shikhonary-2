@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
@@ -48,7 +48,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="bg-surface text-on-surface min-h-screen flex flex-col font-body-md overflow-x-hidden">
+    <div className="bg-background text-foreground min-h-screen flex flex-col  overflow-x-hidden">
       <style dangerouslySetInnerHTML={{
         __html: `
         .fade-in {
@@ -71,7 +71,7 @@ export default function ForgotPasswordPage() {
 
         {/* Card Container */}
         <div className="w-full max-w-[480px] fade-in">
-          <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-8 md:p-12 shadow-[0_4px_20px_-2px_rgba(31,41,55,0.08)]">
+          <div className="bg-card border border-border/60 rounded-xl p-8 md:p-12 shadow-[0_4px_20px_-2px_rgba(31,41,55,0.08)]">
             <ForgotPasswordForm
               register={register}
               errors={errors}
@@ -85,11 +85,11 @@ export default function ForgotPasswordPage() {
 
           {/* Supplemental System Info */}
           <div className="mt-8 flex justify-center gap-6">
-            <div className="flex items-center gap-2 text-on-surface-variant/60">
+            <div className="flex items-center gap-2 text-muted-foreground/60">
               <span className="material-symbols-outlined text-[16px]">verified_user</span>
               <span className="text-label-sm">End-to-end Encrypted</span>
             </div>
-            <div className="flex items-center gap-2 text-on-surface-variant/60">
+            <div className="flex items-center gap-2 text-muted-foreground/60">
               <span className="material-symbols-outlined text-[16px]">public</span>
               <span className="text-label-sm">v2.4.1 (Stable)</span>
             </div>

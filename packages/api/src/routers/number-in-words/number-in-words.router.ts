@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -22,6 +23,7 @@ import {
   getNumberInWordsStats,
   getNumberInWordsBoardYears,
   toggleNumberInWordsActive,
+  bulkToggleNumberInWordsActive,
 } from "./number-in-words.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_MATH)
@@ -66,4 +68,8 @@ export const numberInWordsRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importNumberInWordsSchema)
     .mutation(({ ctx, input }) => importNumberInWords(ctx.db, input, ctx.session?.user?.id)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleNumberInWordsActive(ctx.db, input)),
 })

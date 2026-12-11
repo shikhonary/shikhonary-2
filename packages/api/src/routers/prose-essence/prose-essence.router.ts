@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeleteProseEssence,
   importProseEssence,
   getProseEssenceStats,
+  bulkToggleProseEssenceActive,
 } from "./prose-essence.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,4 +57,8 @@ export const proseEssenceRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importProseEssenceSchema)
     .mutation(({ ctx, input }) => importProseEssence(ctx.db, input, ctx.session?.user?.id)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleProseEssenceActive(ctx.db, input)),
 })

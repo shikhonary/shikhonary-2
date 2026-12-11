@@ -23,26 +23,35 @@ const toBengaliDigits = (num?: number | string | null): string => {
     .join("");
 };
 
-const LetterEditableText = ({ 
-  text, 
-  itemKey, 
+export function RenderLetterContent({ text, className = "" }: { text?: string; className?: string }) {
+  if (!text) return null;
+  return (
+    <span className={className}>
+      <RenderMath text={text} />
+    </span>
+  );
+}
+
+const LetterEditableText = ({
+  text,
+  itemKey,
   defaultStyle,
-  className = ""
-}: { 
-  text: string, 
-  itemKey: string, 
-  defaultStyle: any,
-  className?: string
+  className = "",
+}: {
+  text: string;
+  itemKey: string;
+  defaultStyle: any;
+  className?: string;
 }) => {
   const [isActive, setIsActive] = useState(false);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
-  const setItemStyle = useBuilderStore(state => state.setItemStyle);
-  const itemStyles = useBuilderStore(state => state.settings.itemStyles);
-  
+  const setItemStyle = useBuilderStore((state) => state.setItemStyle);
+  const itemStyles = useBuilderStore((state) => state.settings.itemStyles);
+
   const customStyle = itemStyles?.[itemKey] || {};
   const mergedStyle = { ...defaultStyle, ...customStyle };
-  
+
   useEffect(() => {
     if (!isActive) return;
     const handleClick = (e: MouseEvent) => {
@@ -53,17 +62,17 @@ const LetterEditableText = ({
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, [isActive]);
-  
+
   const toggleBold = () => {
     const isBold = mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 || mergedStyle.fontWeight === 600;
     setItemStyle(itemKey, { fontWeight: isBold ? "normal" : "bold" });
   };
-  
+
   const changeSize = (delta: number) => {
-    const currentSize = typeof mergedStyle.fontSize === "number" ? mergedStyle.fontSize : (parseFloat(String(mergedStyle.fontSize || 12)) || 12);
+    const currentSize = typeof mergedStyle.fontSize === "number" ? mergedStyle.fontSize : parseFloat(String(mergedStyle.fontSize || 12)) || 12;
     setItemStyle(itemKey, { fontSize: currentSize + delta });
   };
-  
+
   const changeAlign = (align: "left" | "center" | "right" | "justify") => {
     setItemStyle(itemKey, { textAlign: align });
   };
@@ -76,20 +85,20 @@ const LetterEditableText = ({
           <button onClick={() => changeAlign("center")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "center" ? "bg-primary/10 text-primary" : ""}`} title="Align Center"><AlignCenter size={14} /></button>
           <button onClick={() => changeAlign("right")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "right" ? "bg-primary/10 text-primary" : ""}`} title="Align Right"><AlignRight size={14} /></button>
           <button onClick={() => changeAlign("justify")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "justify" ? "bg-primary/10 text-primary" : ""}`} title="Justify"><AlignJustify size={14} /></button>
-          
+
           <div className="w-px h-4 bg-border mx-1"></div>
-          
+
           <button onClick={toggleBold} className={`p-1 rounded hover:bg-muted ${mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 ? "bg-primary/10 text-primary" : ""}`} title="Toggle Bold"><Bold size={14} /></button>
-          
+
           <div className="w-px h-4 bg-border mx-1"></div>
-          
+
           <button onClick={() => changeSize(-1)} className="p-1 px-2 rounded hover:bg-muted font-mono leading-none" title="Decrease Font Size">-</button>
           <span className="text-[10px] w-4 text-center font-medium">{parseFloat(String(mergedStyle.fontSize || 12)) || 12}</span>
           <button onClick={() => changeSize(1)} className="p-1 px-2 rounded hover:bg-muted font-mono leading-none" title="Increase Font Size">+</button>
         </div>
       )}
-      
-      <div 
+
+      <div
         ref={textRef}
         onClick={() => setIsActive(true)}
         className={`cursor-pointer transition-colors ${isActive ? "bg-primary/5 ring-1 ring-primary/20 rounded-sm" : "hover:bg-muted/30 rounded-sm"} ${className}`}
@@ -108,6 +117,7 @@ const LetterEditableText = ({
 };
 
 export const LetterBlock = ({ item }: { item: any }) => {
+  const router = useRouter();
   const paperId = useBuilderStore((state) => state.paperId);
   const settings = useBuilderStore((state) => state.settings);
   const data = item.data || {};
@@ -120,7 +130,7 @@ export const LetterBlock = ({ item }: { item: any }) => {
   if (typeof rawMarkDist === "string") {
     try {
       markDist = JSON.parse(rawMarkDist);
-    } catch (e) {
+    } catch {
       markDist = rawMarkDist;
     }
   }
@@ -153,7 +163,6 @@ export const LetterBlock = ({ item }: { item: any }) => {
           }
         }
 
-        // If object has numeric values, pick by index or fallback to the first entry
         const values = Object.values(markDist).filter((v: any) => v !== undefined && v !== null && !isNaN(Number(v)));
         if (values.length > 0) {
           if (values[index] !== undefined) {
@@ -190,14 +199,36 @@ export const LetterBlock = ({ item }: { item: any }) => {
     1
   );
 
-  const rawLabel = 
+  const rawLabel =
     distStatus?.questionTypeLabel ||
     item.distribution?.questionTypeLabel ||
     item.questionTypeLabel ||
     distStatus?.questionTypeName ||
-    item.distribution?.questionTypeName;
+    item.distribution?.questionTypeName ||
+    distStatus?.questionType?.nameBn ||
+    item.distribution?.questionType?.nameBn ||
+    distStatus?.questionType?.nameEn ||
+    item.distribution?.questionType?.nameEn;
 
   const questionType = item.type === "APPLICATION" ? "APPLICATION" : "LETTER";
+
+  const handleExchange = () => {
+    if (!paperId) return;
+    const distId = item.distributionId || data.distributionId || item.distribution?.id || distStatus?.distributionId || "default";
+    const params = new URLSearchParams();
+    params.set("mode", "exchange");
+    params.set("questionPaperQuestionId", item.id);
+    if (data.id) params.set("currentQuestionId", data.id);
+    params.set("category", questionType);
+    const mNum = masterNum || item.masterNumber || (item.orderIndex !== undefined ? item.orderIndex + 1 : 1);
+    if (mNum) params.set("masterNumber", String(mNum));
+    const secId = item.sectionId || distStatus?.sectionId || item.distribution?.sectionId;
+    const subId = item.subSectionId || distStatus?.subSectionId || item.distribution?.subSectionId;
+    if (secId) params.set("sectionId", secId);
+    if (subId) params.set("subSectionId", subId);
+
+    router.push(`/question-papers/${paperId}/distributions/${distId}/pick?${params.toString()}`);
+  };
 
   const handleRemove = () => {
     if (!paperId) return;
@@ -208,13 +239,25 @@ export const LetterBlock = ({ item }: { item: any }) => {
     });
   };
 
+  const blockBreak = settings.blockBreaks?.[item.id] || "none";
+  const breakClass =
+    blockBreak === "page"
+      ? "break-before-page"
+      : blockBreak === "column"
+      ? "break-before-column"
+      : blockBreak === "page-after"
+      ? "break-after-page"
+      : blockBreak === "column-after"
+      ? "break-after-column"
+      : "";
+
   const getQuestionStyle = () => {
     return {
       fontSize: settings.fontSize ? `${settings.fontSize}pt` : undefined,
       fontFamily: settings.fontFamily,
-      textAlign: "left" as const,
+      textAlign: "justify" as const,
       lineHeight: settings.lineHeight,
-      fontWeight: settings.fontWeight || "normal"
+      fontWeight: settings.fontWeight || "normal",
     };
   };
 
@@ -245,16 +288,16 @@ export const LetterBlock = ({ item }: { item: any }) => {
     if (!title || !title.trim()) return "";
     const cleanTitle = title.trim();
     if (english) {
-      if (/write\s+(a\s+)?letter/i.test(cleanTitle)) {
+      if (/write\s+(a\s+)?letter/i.test(cleanTitle) || /^suppose\b/i.test(cleanTitle) || /^imagine\b/i.test(cleanTitle)) {
         return cleanTitle;
       }
-      const unquoted = cleanTitle.replace(/^['"‘’“]+|['"‘’”]+$/g, "").trim();
-      return `Write a letter on '${unquoted}'.`;
+      const unquoted = cleanTitle.replace(/^['"‘’“”]+|['"‘’“”]+$/g, "").trim();
+      return `Write a letter on "${unquoted}".`;
     } else {
       if (cleanTitle.includes("পত্র লেখ") || cleanTitle.includes("চিঠি লেখ") || cleanTitle.includes("চিঠি পাঠাও") || cleanTitle.includes("একটি পত্র")) {
         return cleanTitle;
       }
-      const unquoted = cleanTitle.replace(/^['"‘’“]+|['"‘’”]+$/g, "").trim();
+      const unquoted = cleanTitle.replace(/^['"‘’“”]+|['"‘’“”]+$/g, "").trim();
       return `’${unquoted}’ বিষয়ে একটি পত্র লেখো।`;
     }
   };
@@ -276,32 +319,15 @@ export const LetterBlock = ({ item }: { item: any }) => {
     );
   };
 
-  const isFirst = item.isFirstLetter !== undefined ? item.isFirstLetter : (item.orderIndex === 0);
-  const masterNum = item.masterNumber || (item.orderIndex + 1);
+  const isFirst = item.isFirstLetter !== undefined ? item.isFirstLetter : item.orderIndex === 0;
+  const masterNum = item.masterNumber || item.orderIndex + 1;
 
   const [showAddAlternative, setShowAddAlternative] = useState(false);
-  const router = useRouter();
-
-  const handleExchange = () => {
-    if (!paperId) return;
-    const distId = item.distributionId || data.distributionId || distStatus?.distributionId || "default";
-    const params = new URLSearchParams();
-    params.set("mode", "exchange");
-    params.set("questionPaperQuestionId", item.id);
-    if (data.id) params.set("currentQuestionId", data.id);
-    params.set("category", "LETTER");
-    const mNum = masterNum || item.masterNumber || (item.orderIndex !== undefined ? item.orderIndex + 1 : 1);
-    if (mNum) params.set("masterNumber", String(mNum));
-    if (item.sectionId) params.set("sectionId", item.sectionId);
-    if (item.subSectionId) params.set("subSectionId", item.subSectionId);
-
-    router.push(`/question-papers/${paperId}/distributions/${distId}/pick?${params.toString()}`);
-  };
 
   return (
-    <div className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${isFirst ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
-      {/* Hover Controls */}
-      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden">
+    <div className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${breakClass} ${isFirst ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
+      {/* Hover Controls (Email / ChangingSentence parity) */}
+      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden items-center whitespace-nowrap">
         <BlockBreakButton id={item.id} className="border-r" />
         <QuestionPositionControl
           paperId={paperId}
@@ -310,6 +336,7 @@ export const LetterBlock = ({ item }: { item: any }) => {
           canMoveDown={item.canMoveDown}
           siblingQuestions={item.siblingQuestions}
           alternatives={item.alternatives}
+          isSubQuestion={renderMethod !== 1 && totalQuestions > 1}
           className="border-r"
         />
         <button
@@ -325,12 +352,13 @@ export const LetterBlock = ({ item }: { item: any }) => {
           type="button"
           onClick={() => setShowAddAlternative(true)}
           className="px-2 py-1 text-xs hover:bg-primary/10 transition-colors text-primary flex items-center gap-1 border-r cursor-pointer"
-          title={isEnglish ? "Add alternative (Or) question" : "বিকল্প (অথবা) প্রশ্ন যুক্ত করুন"}
+          title="বিকল্প (অথবা) প্রশ্ন যুক্ত করুন"
         >
           <Split className="w-3 h-3" />
-          {isEnglish ? "Or" : "অথবা"}
+          অথবা
         </button>
-        <button 
+        <button
+          type="button"
           onClick={handleRemove}
           disabled={isRemoving}
           className={`px-2 py-1 text-xs hover:bg-destructive/10 transition-colors text-destructive flex items-center gap-1 cursor-pointer ${isRemoving ? "opacity-50" : ""}`}
@@ -344,55 +372,71 @@ export const LetterBlock = ({ item }: { item: any }) => {
       <BlockBreakIndicator id={item.id} />
 
       {renderMethod === 1 ? (
-        <div className="flex justify-between items-start gap-2 w-full">
-          <div className="flex gap-1 flex-1 relative flex-col">
-            <div className="flex gap-2 items-start w-full">
-              <span
-                className="font-bold shrink-0 min-w-[1.8em]"
-                style={{
-                  fontSize: questionStyle.fontSize,
-                  fontFamily: questionStyle.fontFamily,
-                }}
-              >
-                {isEnglish ? `${masterNum}.` : `${toBengaliDigits(masterNum)}।`}
-              </span>
+        <div className="flex flex-col w-full">
+          <div className="flex justify-between items-end gap-2 w-full">
+            <div className="flex gap-2 items-start flex-1 min-w-0">
+              {isFirst ? (
+                <span
+                  className="font-bold shrink-0 min-w-[1.8em]"
+                  style={{
+                    fontSize: questionStyle.fontSize,
+                    fontFamily: questionStyle.fontFamily,
+                  }}
+                >
+                  {isEnglish ? `${masterNum}.` : `${toBengaliDigits(masterNum)}।`}
+                </span>
+              ) : (
+                <span
+                  className="font-bold shrink-0 min-w-[1.8em] invisible select-none pointer-events-none"
+                  style={{
+                    fontSize: questionStyle.fontSize,
+                    fontFamily: questionStyle.fontFamily,
+                  }}
+                  aria-hidden="true"
+                >
+                  {isEnglish ? `${masterNum}.` : `${toBengaliDigits(masterNum)}।`}
+                </span>
+              )}
               {totalQuestions > 1 && renderSubQuestionLabel(label)}
               <div className="flex-1 w-full min-w-0">
-                <LetterEditableText 
+                <LetterEditableText
                   text={directPromptText}
                   itemKey={`${item.id}-question`}
-                  defaultStyle={{ ...questionStyle, fontWeight: "bold" }}
-                  className="m-0 w-full whitespace-pre-wrap font-bold text-foreground"
+                  defaultStyle={{ ...questionStyle, fontWeight: "bold", textAlign: "justify" }}
+                  className="m-0 w-full whitespace-pre-wrap leading-relaxed font-bold text-foreground text-justify"
                 />
               </div>
             </div>
 
-            {/* Attached Alternatives */}
-            {item.alternatives && item.alternatives.length > 0 && (
-              <AlternativeQuestionRenderer
-                paperId={paperId || ""}
-                parentQuestionId={item.id}
-                alternatives={item.alternatives}
-                settings={settings}
-                masterNumber={masterNum}
-                primaryMarks={item.assignedMarks ?? item.distribution?.marksPerQuestion ?? mark}
-              />
-            )}
+            <div
+              className="font-bold whitespace-nowrap text-right shrink-0 ml-2"
+              style={{
+                fontSize: questionStyle.fontSize,
+                fontFamily: questionStyle.fontFamily,
+              }}
+            >
+              {isEnglish ? marksPerQuestion : toBengaliDigits(marksPerQuestion)}
+            </div>
           </div>
 
-          <div className="font-bold whitespace-nowrap text-right shrink-0 ml-2" style={{
-            fontSize: questionStyle.fontSize,
-            fontFamily: questionStyle.fontFamily,
-          }}>
-            {isEnglish ? marksPerQuestion : toBengaliDigits(marksPerQuestion)}
-          </div>
+          {/* Attached Alternatives */}
+          {item.alternatives && item.alternatives.length > 0 && (
+            <AlternativeQuestionRenderer
+              paperId={paperId || ""}
+              parentQuestionId={item.id}
+              alternatives={item.alternatives}
+              settings={settings}
+              masterNumber={masterNum}
+              primaryMarks={item.assignedMarks ?? item.distribution?.marksPerQuestion ?? mark}
+            />
+          )}
         </div>
       ) : (
         <>
           {isFirst && (
-            <div className="flex justify-between items-start w-full mb-0.5">
-              <div 
-                className="font-bold ml-[0px] flex items-baseline gap-2" 
+            <div className="flex justify-between items-end w-full mb-1">
+              <div
+                className="font-bold ml-[0px] flex items-start gap-2 flex-1"
                 style={{
                   fontSize: questionStyle.fontSize,
                   fontFamily: questionStyle.fontFamily,
@@ -414,21 +458,27 @@ export const LetterBlock = ({ item }: { item: any }) => {
                   questionType="LETTER"
                   questionCount={distStatus?.questionCount ?? item.distribution?.questionCount ?? distStatus?.targetCount ?? item.totalQuestions}
                   questionsToAttempt={(distStatus as any)?.questionsToAttempt ?? item.distribution?.questionsToAttempt ?? attemptCount}
+                  readOnly
+                  className="flex-1 block text-justify"
                   style={{
                     fontSize: questionStyle.fontSize,
                     fontFamily: questionStyle.fontFamily,
+                    textAlign: "justify",
                   }}
                 />
               </div>
-              <div className="font-bold whitespace-nowrap text-right shrink-0" style={{
-                fontSize: questionStyle.fontSize,
-                fontFamily: questionStyle.fontFamily,
-              }}>
+              <div
+                className="font-bold whitespace-nowrap text-right shrink-0 ml-2"
+                style={{
+                  fontSize: questionStyle.fontSize,
+                  fontFamily: questionStyle.fontFamily,
+                }}
+              >
                 {isEnglish
-                  ? (marksPerQuestion * (attemptCount || 1))
-                  : (attemptCount > 1
+                  ? marksPerQuestion * (attemptCount || 1)
+                  : attemptCount > 1
                     ? `${toBengaliDigits(marksPerQuestion)} × ${toBengaliDigits(attemptCount)} = ${toBengaliDigits(marksPerQuestion * attemptCount)}`
-                    : toBengaliDigits(marksPerQuestion * (attemptCount || 1)))}
+                    : toBengaliDigits(marksPerQuestion * (attemptCount || 1))}
               </div>
             </div>
           )}
@@ -448,11 +498,11 @@ export const LetterBlock = ({ item }: { item: any }) => {
                 </span>
                 {renderSubQuestionLabel(label)}
                 <div className="flex-1 w-full min-w-0">
-                  <LetterEditableText 
+                  <LetterEditableText
                     text={rawTitle}
                     itemKey={`${item.id}-question`}
-                    defaultStyle={{ ...questionStyle, fontWeight: "bold" }}
-                    className="m-0 w-full whitespace-pre-wrap font-bold text-foreground"
+                    defaultStyle={{ ...questionStyle, fontWeight: "bold", textAlign: "justify" }}
+                    className="m-0 w-full whitespace-pre-wrap leading-relaxed font-bold text-foreground text-justify"
                   />
                 </div>
               </div>
@@ -485,6 +535,8 @@ export const LetterBlock = ({ item }: { item: any }) => {
         masterNumber={masterNum}
         distributionId={item.distributionId || data.distributionId || distStatus?.distributionId}
       />
+
+      <BlockBreakIndicator id={item.id} position="after" />
     </div>
   );
 };

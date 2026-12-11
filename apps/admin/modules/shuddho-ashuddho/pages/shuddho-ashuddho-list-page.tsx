@@ -1,7 +1,11 @@
-"use client"
+﻿import { Suspense } from "react";
 
-import { ShuddhoAshuddhoListView } from "../components/shuddho-ashuddho-list-view"
+import { ShuddhoAshuddhoListView } from "../components";
 
 export function ShuddhoAshuddhoListPage() {
-  return <ShuddhoAshuddhoListView />
+  return (
+    <Suspense>
+      <ShuddhoAshuddhoListView />
+    </Suspense>
+  );
 }

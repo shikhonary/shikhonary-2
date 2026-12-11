@@ -128,48 +128,56 @@ export function StepSubjectsDistribution({
       }
     >()
 
-    // 1. Collect all presets from subjectDetail (deduplicated by SQT id to prevent double-counting between top-level subjectQuestionTypes and section/subSection relations)
+    // 1. Collect all presets from subjectDetail in exact structural order:
+    //    Section (by position) -> Section direct QTs (by position) -> SubSection (by position) -> SubSection QTs (by position)
+    //    -> Unassigned top-level subjectQuestionTypes (by position).
+    //    Using a monotonic global order index prevents local per-section positions (0, 1, 2...) from interleaving across sections.
     const seenPresetIds = new Set<string>()
-    const allPresets: any[] = []
+    const orderedPresets: any[] = []
 
     const addPreset = (sqt: any) => {
       if (!sqt || !sqt.questionTypeId) return
       const key = sqt.id || `${sqt.subjectId || ""}_${sqt.questionTypeId}_${sqt.sectionId || ""}_${sqt.subSectionId || ""}`
       if (seenPresetIds.has(key)) return
       seenPresetIds.add(key)
-      allPresets.push(sqt)
+      orderedPresets.push(sqt)
     }
 
-    if (subjectDetail?.subjectQuestionTypes && subjectDetail.subjectQuestionTypes.length > 0) {
-      for (const sqt of subjectDetail.subjectQuestionTypes) {
-        addPreset(sqt)
-      }
-    }
+    const sortByPos = (list: any[] | undefined | null) =>
+      Array.isArray(list) ? [...list].sort((a: any, b: any) => (a.position ?? 0) - (b.position ?? 0)) : []
+
     if (subjectDetail?.sections && subjectDetail.sections.length > 0) {
-      for (const sec of subjectDetail.sections) {
-        if (sec.subjectQuestionTypes && sec.subjectQuestionTypes.length > 0) {
-          for (const sqt of sec.subjectQuestionTypes) {
+      const sortedSections = sortByPos(subjectDetail.sections)
+      for (const sec of sortedSections) {
+        const directSectionSqts = sortByPos(
+          (sec.subjectQuestionTypes || []).filter((sqt: any) => !sqt.subSectionId)
+        )
+        for (const sqt of directSectionSqts) {
+          addPreset(sqt)
+        }
+        const sortedSubSections = sortByPos(sec.subSections)
+        for (const sub of sortedSubSections) {
+          for (const sqt of sortByPos(sub.subjectQuestionTypes)) {
             addPreset(sqt)
           }
         }
-        if (sec.subSections && sec.subSections.length > 0) {
-          for (const sub of sec.subSections) {
-            if (sub.subjectQuestionTypes && sub.subjectQuestionTypes.length > 0) {
-              for (const sqt of sub.subjectQuestionTypes) {
-                addPreset(sqt)
-              }
-            }
-          }
+        // Any remaining section SQTs that had a subSectionId not matched above
+        for (const sqt of sortByPos(sec.subjectQuestionTypes)) {
+          addPreset(sqt)
         }
       }
     }
 
-    if (allPresets.length > 0) {
-      const sortedPresets = [...allPresets].sort(
-        (a: any, b: any) => (a.position ?? 0) - (b.position ?? 0)
-      )
-      for (let i = 0; i < sortedPresets.length; i++) {
-        const sqt = sortedPresets[i]
+    if (subjectDetail?.subjectQuestionTypes && subjectDetail.subjectQuestionTypes.length > 0) {
+      for (const sqt of sortByPos(subjectDetail.subjectQuestionTypes)) {
+        addPreset(sqt)
+      }
+    }
+
+    let nextGlobalPosition = 0
+    if (orderedPresets.length > 0) {
+      for (let i = 0; i < orderedPresets.length; i++) {
+        const sqt = orderedPresets[i]
         if (!sqt) continue
         const qTypeId = sqt.questionTypeId
         if (!qTypeId) continue
@@ -183,7 +191,7 @@ export function StepSubjectsDistribution({
             nameEn: sqt.questionType?.nameEn || "",
             mark: sqt.mark || sqt.questionType?.mark || 1,
             label: sqt.customLabel || sqt.questionType?.label || sqt.questionType?.nameEn,
-            position: typeof sqt.position === "number" ? sqt.position : i,
+            position: nextGlobalPosition++,
             preset: {
               ...sqt,
               totalQuestions: isSingle ? 1 : (sqt.totalQuestions || 0),
@@ -217,7 +225,7 @@ export function StepSubjectsDistribution({
           nameEn: qt.nameEn || "",
           mark: qt.mark || 1,
           label: qt.label || qt.nameEn,
-          position: typeof qt.position === "number" ? qt.position : i,
+          position: 10000 + (typeof qt.position === "number" ? qt.position : i),
           preset: null,
         })
       } else {

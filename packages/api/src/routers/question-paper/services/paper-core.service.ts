@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server"
 import type { PrismaClient } from "@workspace/db/main"
 import type { TenantPrismaClient } from "@workspace/db/tenant"
 import { notFound, badRequest } from "../../../utils/errors"
-import { buildQuestionPaperTitle } from "@workspace/utils"
+import { buildQuestionPaperTitle, canTenantRemoveFooterBranding } from "@workspace/utils"
 import type {
   ListQuestionPapersInput,
   GetQuestionPaperInput,
@@ -281,6 +281,11 @@ export async function getQuestionPaperById(
   const partsOfSpeechIds = allPaperQuestions.map((q: any) => q.partsOfSpeechId).filter(Boolean) as string[]
   const rightFormOfVerbIds = allPaperQuestions.map((q: any) => q.rightFormOfVerbId).filter(Boolean) as string[]
   const changingSentenceIds = allPaperQuestions.map((q: any) => q.changingSentenceId).filter(Boolean) as string[]
+  const tagQuestionIds = allPaperQuestions.map((q: any) => q.tagQuestionId).filter(Boolean) as string[]
+  const suffixPrefixIds = allPaperQuestions.map((q: any) => q.suffixPrefixId).filter(Boolean) as string[]
+  const appropriatePrepositionIds = allPaperQuestions.map((q: any) => q.appropriatePrepositionId).filter(Boolean) as string[]
+  const connectorIds = allPaperQuestions.map((q: any) => q.connectorId).filter(Boolean) as string[]
+  const emailIds = allPaperQuestions.map((q: any) => q.emailId).filter(Boolean) as string[]
   const fillInTheBlanksWithCluesIds = allPaperQuestions.map((q: any) => q.fillInTheBlanksWithCluesId).filter(Boolean) as string[]
   const fillInTheBlanksWithoutCluesIds = allPaperQuestions.map((q: any) => q.fillInTheBlanksWithoutCluesId).filter(Boolean) as string[]
   const substitutionTableIds = allPaperQuestions.map((q: any) => q.substitutionTableId).filter(Boolean) as string[]
@@ -307,6 +312,9 @@ export async function getQuestionPaperById(
   const grammarQuestionIds = allPaperQuestions.map((q: any) => q.grammarQuestionId).filter(Boolean) as string[]
   const rearrangeIds = allPaperQuestions.map((q: any) => q.rearrangeId).filter(Boolean) as string[]
   const seenComprehensionIds = allPaperQuestions.map((q: any) => q.seenComprehensionId).filter(Boolean) as string[]
+  const unseenComprehensionIds = allPaperQuestions.map((q: any) => q.unseenComprehensionId).filter(Boolean) as string[]
+  const poemQuestionIds = allPaperQuestions.map((q: any) => q.poemQuestionId).filter(Boolean) as string[]
+  const storyQuestionIds = allPaperQuestions.map((q: any) => q.storyQuestionId).filter(Boolean) as string[]
 
   const subjectIds = Array.from(new Set(paper.subjects.map((s) => s.subjectId).filter(Boolean)))
   const questionTypeIds = Array.from(
@@ -333,6 +341,11 @@ export async function getQuestionPaperById(
     partsOfSpeeches,
     rightFormOfVerbs,
     changingSentences,
+    tagQuestions,
+    suffixPrefixes,
+    appropriatePrepositions,
+    connectors,
+    emails,
     fillInTheBlanksWithClueses,
     fillInTheBlanksWithoutClueses,
     substitutionTables,
@@ -359,6 +372,9 @@ export async function getQuestionPaperById(
     grammarQuestions,
     rearranges,
     seenComprehensions,
+    unseenComprehensions,
+    poemQuestions,
+    storyQuestions,
     academicClass,
     academicSubjects,
     questionTypes,
@@ -529,6 +545,50 @@ export async function getQuestionPaperById(
         },
       })
       : [],
+    tagQuestionIds.length > 0
+      ? (db as any).tagQuestion.findMany({
+        where: { id: { in: tagQuestionIds } },
+        include: {
+          academicChapter: true,
+          questionType: true,
+        },
+      })
+      : [],
+    suffixPrefixIds.length > 0
+      ? (db as any).suffixPrefix.findMany({
+        where: { id: { in: suffixPrefixIds } },
+        include: {
+          academicChapter: true,
+          questionType: true,
+        },
+      })
+      : [],
+    appropriatePrepositionIds.length > 0
+      ? (db as any).appropriatePreposition.findMany({
+        where: { id: { in: appropriatePrepositionIds } },
+        include: {
+          academicChapter: true,
+          questionType: true,
+        },
+      })
+      : [],
+    connectorIds.length > 0
+      ? (db as any).connector.findMany({
+        where: { id: { in: connectorIds } },
+        include: {
+          academicChapter: true,
+          questionType: true,
+        },
+      })
+      : [],
+    emailIds.length > 0
+      ? (db as any).email.findMany({
+        where: { id: { in: emailIds } },
+        include: {
+          questionType: true,
+        },
+      })
+      : [],
     fillInTheBlanksWithCluesIds.length > 0
       ? (db as any).fillInTheBlanksWithClues.findMany({
         where: { id: { in: fillInTheBlanksWithCluesIds } },
@@ -559,6 +619,7 @@ export async function getQuestionPaperById(
       ? (db as any).punctuation.findMany({
         where: { id: { in: punctuationIds } },
         include: {
+          academicChapter: true,
           questionType: true,
           subject: true,
         },
@@ -768,6 +829,36 @@ export async function getQuestionPaperById(
         },
       })
       : [],
+    unseenComprehensionIds.length > 0
+      ? (db as any).unseenComprehension.findMany({
+        where: { id: { in: unseenComprehensionIds } },
+        include: {
+          questions: {
+            orderBy: [{ groupNumber: "asc" }, { orderIndex: "asc" }],
+          },
+          questionType: true,
+          academicChapter: true,
+        },
+      })
+      : [],
+    poemQuestionIds.length > 0
+      ? (db as any).poemQuestion.findMany({
+        where: { id: { in: poemQuestionIds } },
+        include: {
+          questionType: true,
+          academicChapter: true,
+        },
+      })
+      : [],
+    storyQuestionIds.length > 0
+      ? (db as any).storyQuestion.findMany({
+        where: { id: { in: storyQuestionIds } },
+        include: {
+          questionType: true,
+          academicChapter: true,
+        },
+      })
+      : [],
     paper.classId ? db.academicClass.findUnique({ where: { id: paper.classId } }) : null,
     subjectIds.length > 0 ? db.academicSubject.findMany({ where: { id: { in: subjectIds } } }) : [],
     questionTypeIds.length > 0 ? db.questionType.findMany({ where: { id: { in: questionTypeIds } } }) : [],
@@ -792,10 +883,15 @@ export async function getQuestionPaperById(
   const partsOfSpeechMap = new Map(partsOfSpeeches.map((p: any) => [p.id, { ...p, chapter: p.academicChapter }]))
   const rightFormOfVerbMap = new Map(rightFormOfVerbs.map((p: any) => [p.id, { ...p, chapter: p.academicChapter }]))
   const changingSentenceMap = new Map(changingSentences.map((p: any) => [p.id, p]))
+  const tagQuestionMap = new Map(tagQuestions.map((p: any) => [p.id, { ...p, chapter: p.academicChapter }]))
+  const suffixPrefixMap = new Map(suffixPrefixes.map((p: any) => [p.id, { ...p, chapter: p.academicChapter }]))
+  const appropriatePrepositionMap = new Map(appropriatePrepositions.map((p: any) => [p.id, { ...p, chapter: p.academicChapter }]))
+  const connectorMap = new Map(connectors.map((p: any) => [p.id, { ...p, chapter: p.academicChapter }]))
+  const emailMap = new Map(emails.map((e: any) => [e.id, e]))
   const fillInTheBlanksWithCluesMap = new Map(fillInTheBlanksWithClueses.map((f: any) => [f.id, { ...f, chapter: f.academicChapter }]))
   const fillInTheBlanksWithoutCluesMap = new Map(fillInTheBlanksWithoutClueses.map((f: any) => [f.id, { ...f, chapter: f.academicChapter }]))
   const substitutionTableMap = new Map(substitutionTables.map((s: any) => [s.id, s]))
-  const punctuationMap = new Map(punctuations.map((p: any) => [p.id, p]))
+  const punctuationMap = new Map(punctuations.map((p: any) => [p.id, { ...p, chapter: p.academicChapter }]))
   const shortCompositionMap = new Map(shortCompositions.map((s: any) => [s.id, s]))
   const descriptiveQuestionMap = new Map((descriptiveQuestions as any[]).map((d: any) => [d.id, d]))
   const shortQuestionMap = new Map((shortQuestions as any[]).map((s: any) => [s.id, s]))
@@ -818,6 +914,9 @@ export async function getQuestionPaperById(
   const grammarQuestionMap = new Map((grammarQuestions as any[]).map((g: any) => [g.id, { ...g, chapter: g.academicChapter }]))
   const rearrangeMap = new Map((rearranges as any[]).map((r: any) => [r.id, { ...r, chapter: r.academicChapter }]))
   const seenComprehensionMap = new Map((seenComprehensions as any[]).map((sc: any) => [sc.id, { ...sc, chapter: sc.academicChapter }]))
+  const unseenComprehensionMap = new Map((unseenComprehensions as any[]).map((uc: any) => [uc.id, { ...uc, chapter: uc.academicChapter }]))
+  const poemQuestionMap = new Map((poemQuestions as any[]).map((pq: any) => [pq.id, { ...pq, chapter: pq.academicChapter }]))
+  const storyQuestionMap = new Map((storyQuestions as any[]).map((sq: any) => [sq.id, { ...sq, chapter: sq.academicChapter }]))
   const subjectMap = new Map(academicSubjects.map((s) => [s.id, s]))
   const qTypeMap = new Map(questionTypes.map((t) => [t.id, t]))
 
@@ -867,6 +966,11 @@ export async function getQuestionPaperById(
     let resolvedPartsOfSpeech = q.partsOfSpeechId ? partsOfSpeechMap.get(q.partsOfSpeechId) || null : null
     let resolvedRightFormOfVerb = q.rightFormOfVerbId ? rightFormOfVerbMap.get(q.rightFormOfVerbId) || null : null
     let resolvedChangingSentence = q.changingSentenceId ? changingSentenceMap.get(q.changingSentenceId) || null : null
+    let resolvedTagQuestion = q.tagQuestionId ? tagQuestionMap.get(q.tagQuestionId) || null : null
+    let resolvedSuffixPrefix = q.suffixPrefixId ? suffixPrefixMap.get(q.suffixPrefixId) || null : null
+    let resolvedAppropriatePreposition = q.appropriatePrepositionId ? appropriatePrepositionMap.get(q.appropriatePrepositionId) || null : null
+    let resolvedConnector = q.connectorId ? connectorMap.get(q.connectorId) || null : null
+    let resolvedEmail = q.emailId ? emailMap.get(q.emailId) || null : null
     let resolvedFillInTheBlanksWithClues = q.fillInTheBlanksWithCluesId ? fillInTheBlanksWithCluesMap.get(q.fillInTheBlanksWithCluesId) || null : null
     let resolvedFillInTheBlanksWithoutClues = q.fillInTheBlanksWithoutCluesId ? fillInTheBlanksWithoutCluesMap.get(q.fillInTheBlanksWithoutCluesId) || null : null
     let resolvedSubstitutionTable = q.substitutionTableId ? substitutionTableMap.get(q.substitutionTableId) || null : null
@@ -893,6 +997,9 @@ export async function getQuestionPaperById(
     let resolvedGrammarQuestion = q.grammarQuestionId ? grammarQuestionMap.get(q.grammarQuestionId) || null : null
     let resolvedRearrange = q.rearrangeId ? rearrangeMap.get(q.rearrangeId) || null : null
     let resolvedSeenComprehension = q.seenComprehensionId ? seenComprehensionMap.get(q.seenComprehensionId) || null : null
+    let resolvedUnseenComprehension = q.unseenComprehensionId ? unseenComprehensionMap.get(q.unseenComprehensionId) || null : null
+    let resolvedPoemQuestion = q.poemQuestionId ? poemQuestionMap.get(q.poemQuestionId) || null : null
+    let resolvedStoryQuestion = q.storyQuestionId ? storyQuestionMap.get(q.storyQuestionId) || null : null
 
     // If published snapshot exists and live wasn't found (or is published), fallback to snapshot
     if (!resolvedMcq && q.mcqId && q.contentSnapshot) {
@@ -951,6 +1058,21 @@ export async function getQuestionPaperById(
     }
     if (!resolvedChangingSentence && q.changingSentenceId && q.contentSnapshot) {
       resolvedChangingSentence = q.contentSnapshot as any
+    }
+    if (!resolvedTagQuestion && q.tagQuestionId && q.contentSnapshot) {
+      resolvedTagQuestion = q.contentSnapshot as any
+    }
+    if (!resolvedSuffixPrefix && q.suffixPrefixId && q.contentSnapshot) {
+      resolvedSuffixPrefix = q.contentSnapshot as any
+    }
+    if (!resolvedAppropriatePreposition && q.appropriatePrepositionId && q.contentSnapshot) {
+      resolvedAppropriatePreposition = q.contentSnapshot as any
+    }
+    if (!resolvedConnector && q.connectorId && q.contentSnapshot) {
+      resolvedConnector = q.contentSnapshot as any
+    }
+    if (!resolvedEmail && q.emailId && q.contentSnapshot) {
+      resolvedEmail = q.contentSnapshot as any
     }
     if (!resolvedFillInTheBlanksWithClues && q.fillInTheBlanksWithCluesId && q.contentSnapshot) {
       resolvedFillInTheBlanksWithClues = q.contentSnapshot as any
@@ -1030,6 +1152,15 @@ export async function getQuestionPaperById(
     if (!resolvedSeenComprehension && q.seenComprehensionId && q.contentSnapshot) {
       resolvedSeenComprehension = q.contentSnapshot as any
     }
+    if (!resolvedUnseenComprehension && q.unseenComprehensionId && q.contentSnapshot) {
+      resolvedUnseenComprehension = q.contentSnapshot as any
+    }
+    if (!resolvedPoemQuestion && q.poemQuestionId && q.contentSnapshot) {
+      resolvedPoemQuestion = q.contentSnapshot as any
+    }
+    if (!resolvedStoryQuestion && q.storyQuestionId && q.contentSnapshot) {
+      resolvedStoryQuestion = q.contentSnapshot as any
+    }
 
     if (resolvedSeenComprehension && q.selectedSubQuestionIds && Array.isArray(q.selectedSubQuestionIds) && q.selectedSubQuestionIds.length > 0) {
       const selectedSet = new Set(q.selectedSubQuestionIds)
@@ -1042,9 +1173,23 @@ export async function getQuestionPaperById(
       }
     }
 
+    if (resolvedUnseenComprehension && q.selectedSubQuestionIds && Array.isArray(q.selectedSubQuestionIds) && q.selectedSubQuestionIds.length > 0) {
+      const selectedSet = new Set(q.selectedSubQuestionIds)
+      const allSubQuestions = resolvedUnseenComprehension.questions || []
+      const filtered = allSubQuestions.filter((sq: any) => selectedSet.has(sq.id))
+      resolvedUnseenComprehension = {
+        ...resolvedUnseenComprehension,
+        allQuestions: allSubQuestions,
+        questions: filtered,
+      }
+    }
+
     let resolvedDist = q.distributionId ? distMap.get(q.distributionId) || q.distribution || null : q.distribution || null
 
     const actualQuestionTypeId =
+      (resolvedPoemQuestion as any)?.questionTypeId ||
+      (resolvedStoryQuestion as any)?.questionTypeId ||
+      (resolvedUnseenComprehension as any)?.questionTypeId ||
       (resolvedSeenComprehension as any)?.questionTypeId ||
       (resolvedMathQuestion as any)?.questionTypeId ||
       (resolvedGrammarQuestion as any)?.questionTypeId ||
@@ -1070,6 +1215,11 @@ export async function getQuestionPaperById(
       (resolvedFillInTheBlanksWithClues as any)?.questionTypeId ||
       (resolvedFillInTheBlanksWithoutClues as any)?.questionTypeId ||
       (resolvedChangingSentence as any)?.questionTypeId ||
+      (resolvedTagQuestion as any)?.questionTypeId ||
+      (resolvedSuffixPrefix as any)?.questionTypeId ||
+      (resolvedAppropriatePreposition as any)?.questionTypeId ||
+      (resolvedConnector as any)?.questionTypeId ||
+      (resolvedEmail as any)?.questionTypeId ||
       (resolvedRightFormOfVerb as any)?.questionTypeId ||
       (resolvedPartsOfSpeech as any)?.questionTypeId ||
       (resolvedEssay as any)?.questionTypeId ||
@@ -1091,7 +1241,10 @@ export async function getQuestionPaperById(
       for (const dist of distMap.values()) {
         const matchesExact = dist.questionTypeId === actualQuestionTypeId
         const matchesCategory =
-          (resolvedSeenComprehension && (dist.questionTypeName?.toLowerCase().includes("seen") || dist.questionTypeName?.toLowerCase().includes("comprehension") || dist.questionTypeName?.includes("পঠিত অনুচ্ছেদ"))) ||
+          (resolvedPoemQuestion && (dist.questionTypeName?.toLowerCase().includes("poem question") || dist.questionTypeName?.toLowerCase().includes("from poems") || dist.questionTypeName?.toLowerCase().includes("from the poems") || dist.questionTypeName?.includes("কবিতার প্রশ্ন") || dist.questionTypeName?.includes("কবিতা প্রশ্ন"))) ||
+          (resolvedStoryQuestion && (dist.questionTypeName?.toLowerCase().includes("story question") || dist.questionTypeName?.toLowerCase().includes("from stories") || dist.questionTypeName?.toLowerCase().includes("from the stories") || dist.questionTypeName?.includes("গল্পের প্রশ্ন") || dist.questionTypeName?.includes("গল্প প্রশ্ন"))) ||
+          (resolvedUnseenComprehension && (dist.questionTypeName?.toLowerCase().includes("unseen") || dist.questionTypeName?.includes("অপঠিত") || dist.questionTypeName?.includes("আনসিন") || dist.questionTypeName?.includes("আনসীন"))) ||
+          (resolvedSeenComprehension && !dist.questionTypeName?.toLowerCase().includes("unseen") && (dist.questionTypeName?.toLowerCase().includes("seen") || dist.questionTypeName?.toLowerCase().includes("comprehension") || dist.questionTypeName?.includes("পঠিত অনুচ্ছেদ"))) ||
           (resolvedGrammarQuestion && (dist.questionTypeName?.includes("ব্যাকরণ") || dist.questionTypeName?.toLowerCase().includes("grammar"))) ||
           (resolvedRearrange && (dist.questionTypeName?.includes("পুনর্বিন্যাস") || dist.questionTypeName?.toLowerCase().includes("rearrange"))) ||
           (resolvedDanBamMilkoron && (dist.questionTypeName?.includes("মিলকরণ") || dist.questionTypeName?.includes("বাম-ডান") || dist.questionTypeName?.includes("ডান-বাম") || dist.questionTypeName?.toLowerCase().includes("dan bam") || dist.questionTypeName?.toLowerCase().includes("dan_bam") || dist.questionTypeName?.toLowerCase().includes("matching"))) ||
@@ -1115,6 +1268,11 @@ export async function getQuestionPaperById(
           (resolvedFillInTheBlanksWithClues && (dist.questionTypeName?.toLowerCase().includes("fill in the blanks") || dist.questionTypeName?.toLowerCase().includes("with clues") || dist.questionTypeName?.includes("ক্লুসহ"))) ||
           (resolvedFillInTheBlanksWithoutClues && (dist.questionTypeName?.toLowerCase().includes("without clues") || dist.questionTypeName?.toLowerCase().includes("without clue") || dist.questionTypeName?.includes("ক্লু ছাড়া") || dist.questionTypeName?.includes("ক্লু ছাড়া"))) ||
           (resolvedChangingSentence && (dist.questionTypeName?.toLowerCase().includes("changing sentence") || dist.questionTypeName?.toLowerCase().includes("changing sentences") || dist.questionTypeName?.toLowerCase().includes("change the sentence") || dist.questionTypeName?.toLowerCase().includes("directed in bracket") || dist.questionTypeName?.includes("বাক্য রূপান্তর") || dist.questionTypeName?.includes("বাক্য পরিবর্তন"))) ||
+          (resolvedTagQuestion && (dist.questionTypeName?.toLowerCase().includes("tag question") || dist.questionTypeName?.includes("ট্যাগ কোয়েশ্চন") || dist.questionTypeName?.includes("ট্যাগ কোয়েশ্চন"))) ||
+          (resolvedSuffixPrefix && (dist.questionTypeName?.toLowerCase().includes("suffix") || dist.questionTypeName?.toLowerCase().includes("prefix") || dist.questionTypeName?.includes("সাফিক্স") || dist.questionTypeName?.includes("প্রিফিক্স"))) ||
+          (resolvedAppropriatePreposition && (dist.questionTypeName?.toLowerCase().includes("preposition") || dist.questionTypeName?.includes("প্রিপজিশন"))) ||
+          (resolvedConnector && (dist.questionTypeName?.toLowerCase().includes("connector") || dist.questionTypeName?.includes("কানেক্টর") || dist.questionTypeName?.includes("বাক্য সংযোজক"))) ||
+          (resolvedEmail && (dist.questionTypeName?.toLowerCase().includes("email") || dist.questionTypeName?.toLowerCase().includes("e-mail") || dist.questionTypeName?.includes("ইমেইল") || dist.questionTypeName?.includes("ই-মেইল"))) ||
           (resolvedRightFormOfVerb && (dist.questionTypeName?.toLowerCase().includes("right form") || dist.questionTypeName?.toLowerCase().includes("verbs in brackets") || dist.questionTypeName?.includes("ভার্ব") || dist.questionTypeName?.toLowerCase().includes("verb"))) ||
           (resolvedPartsOfSpeech && (dist.questionTypeName?.toLowerCase().includes("parts of speech") || dist.questionTypeName?.toLowerCase().includes("part of speech"))) ||
           (resolvedEssay && (dist.questionTypeName?.includes("রচনা") || dist.questionTypeName?.toLowerCase().includes("essay"))) ||
@@ -1162,6 +1320,11 @@ export async function getQuestionPaperById(
       partsOfSpeech: sanitizeEntity(resolvedPartsOfSpeech),
       rightFormOfVerb: sanitizeEntity(resolvedRightFormOfVerb),
       changingSentence: sanitizeEntity(resolvedChangingSentence),
+      tagQuestion: sanitizeEntity(resolvedTagQuestion),
+      suffixPrefix: sanitizeEntity(resolvedSuffixPrefix),
+      appropriatePreposition: sanitizeEntity(resolvedAppropriatePreposition),
+      connector: sanitizeEntity(resolvedConnector),
+      email: sanitizeEntity(resolvedEmail),
       fillInTheBlanksWithClues: sanitizeEntity(resolvedFillInTheBlanksWithClues),
       fillInTheBlanksWithoutClues: sanitizeEntity(resolvedFillInTheBlanksWithoutClues),
       substitutionTable: sanitizeEntity(resolvedSubstitutionTable),
@@ -1188,6 +1351,9 @@ export async function getQuestionPaperById(
       grammarQuestion: sanitizeEntity(resolvedGrammarQuestion),
       rearrange: sanitizeEntity(resolvedRearrange),
       seenComprehension: sanitizeEntity(resolvedSeenComprehension),
+      unseenComprehension: sanitizeEntity(resolvedUnseenComprehension),
+      poemQuestion: sanitizeEntity(resolvedPoemQuestion),
+      storyQuestion: sanitizeEntity(resolvedStoryQuestion),
       selectedSubQuestionIds: q.selectedSubQuestionIds ?? [],
       alternatives: (q.alternatives || []).map(enrichSingleQuestion),
     }
@@ -1718,6 +1884,7 @@ const QUESTION_BANK_FK_FIELDS = [
   "thoughtExpansionId",
   "letterId",
   "applicationId",
+  "emailId",
   "summaryId",
   "essenceId",
   "poemEssenceId",
@@ -1730,6 +1897,10 @@ const QUESTION_BANK_FK_FIELDS = [
   "podNirnoyId",
   "rightFormOfVerbId",
   "changingSentenceId",
+  "tagQuestionId",
+  "suffixPrefixId",
+  "appropriatePrepositionId",
+  "connectorId",
   "fillInTheBlanksWithCluesId",
   "fillInTheBlanksWithoutCluesId",
   "substitutionTableId",
@@ -1754,6 +1925,9 @@ const QUESTION_BANK_FK_FIELDS = [
   "grammarQuestionId",
   "rearrangeId",
   "seenComprehensionId",
+  "unseenComprehensionId",
+  "poemQuestionId",
+  "storyQuestionId",
 ] as const
 
 function pickQuestionForeignKeys(q: Record<string, any>): Record<string, any> {
@@ -2154,9 +2328,31 @@ export async function getQuestionPaperHistory(
   })
 }
 
+async function canTenantHideFooterBranding(
+  db: PrismaClient,
+  tenantId?: string | null
+): Promise<boolean> {
+  if (!tenantId) return false
+  const subscription = await db.subscription.findUnique({
+    where: { tenantId },
+    select: {
+      status: true,
+      plan: {
+        select: {
+          name: true,
+          features: true,
+        },
+      },
+    },
+  })
+  return canTenantRemoveFooterBranding(subscription)
+}
+
 export async function updateQuestionPaperSettings(
+  db: PrismaClient,
   tenantDb: TenantPrismaClient,
   input: UpdateQuestionPaperSettingsInput,
+  tenantId?: string | null,
   actorId?: string
 ) {
   const paper = await tenantDb.questionPaper.findUnique({
@@ -2164,10 +2360,18 @@ export async function updateQuestionPaperSettings(
   })
   if (!paper || paper.deletedAt) throw notFound("QuestionPaper")
 
+  const nextSettings: Record<string, any> = { ...((input.settings as Record<string, any>) || {}) }
+  if (nextSettings.showAppBranding === false) {
+    const allowed = await canTenantHideFooterBranding(db, tenantId)
+    if (!allowed) {
+      nextSettings.showAppBranding = true
+    }
+  }
+
   const updated = await tenantDb.questionPaper.update({
     where: { id: input.id },
     data: {
-      settings: input.settings,
+      settings: nextSettings,
     },
   })
 
@@ -2175,15 +2379,17 @@ export async function updateQuestionPaperSettings(
     questionPaperId: input.id,
     action: "SETTINGS_UPDATED",
     actorId,
-    changes: { settings: input.settings },
+    changes: { settings: nextSettings },
   })
 
   return updated
 }
 
 export async function patchQuestionPaperSettings(
+  db: PrismaClient,
   tenantDb: TenantPrismaClient,
   input: PatchQuestionPaperSettingsInput,
+  tenantId?: string | null,
   actorId?: string
 ) {
   const paper = await tenantDb.questionPaper.findUnique({
@@ -2207,6 +2413,16 @@ export async function patchQuestionPaperSettings(
   const mergedSettings: Record<string, any> = {
     ...currentSettings,
     ...patchData,
+  }
+
+  if (mergedSettings.showAppBranding === false) {
+    const allowed = await canTenantHideFooterBranding(db, tenantId)
+    if (!allowed) {
+      mergedSettings.showAppBranding = true
+      if (patchData.showAppBranding === false) {
+        patchData.showAppBranding = true
+      }
+    }
   }
 
   if (patchData.margins) {

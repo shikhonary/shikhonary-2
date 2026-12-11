@@ -8,6 +8,7 @@ import {
   useQuestionPaperById,
   useQuestionPaperDistributionStatuses,
   useAvailableQuestions,
+  useRandomAvailableQuestions,
   useBulkAssignQuestions,
   useAddAlternativeQuestion,
   useReplaceQuestion,
@@ -18,6 +19,11 @@ import { Input } from "@workspace/ui/components/input";
 import { Badge } from "@workspace/ui/components/badge";
 import { toast } from "@workspace/ui/components/sonner";
 import { cn } from "@workspace/ui/lib/utils";
+import {
+  PageHeaderSkeleton,
+  FilterToolbarSkeleton,
+  CardGridSkeleton,
+} from "@/components/skeletons/benchmark-skeletons";
 import { QUESTION_TYPES, QUESTION_TYPE_CODES, QUESTION_TYPE_MAP, normalizeQuestionTypeName, getQuestionTypePolicy, isSingleQuestionType, resolvePaperSlots, MCQ_TYPE_OPTIONS, type QuestionTypeCode } from "@workspace/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import {
@@ -98,6 +104,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectedSubQuestionIdsMap, setSelectedSubQuestionIdsMap] = useState<Record<string, string[]>>({});
+  const [pinnedRandomItems, setPinnedRandomItems] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const searchInputRef = React.useRef<HTMLInputElement>(null);
@@ -144,6 +151,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
 
   const bookmarks = useBookmarkedQuestionsStore((s) => s.bookmarks);
 
+  const { mutateAsync: fetchRandomQuestions, isPending: isRandomSelecting } = useRandomAvailableQuestions();
   const { mutateAsync: bulkAssign, isPending: isAssigning } = useBulkAssignQuestions();
   const { mutateAsync: addAlternative, isPending: isAddingAlternative } = useAddAlternativeQuestion();
   const { mutateAsync: replaceQuestion, isPending: isReplacing } = useReplaceQuestion();
@@ -160,7 +168,10 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
 
   const handleToggleSubQuestion = (passageId: string, subQuestionId: string, allSubIds: string[]) => {
     setSelectedSubQuestionIdsMap((prev) => {
-      const currentList = prev[passageId] !== undefined ? prev[passageId] : allSubIds;
+      const isCardSelected = selectedIds.includes(passageId);
+      const currentList = isCardSelected
+        ? (prev[passageId] !== undefined ? prev[passageId] : allSubIds)
+        : [];
       const exists = currentList.includes(subQuestionId);
       const updated = exists ? currentList.filter((id) => id !== subQuestionId) : [...currentList, subQuestionId];
 
@@ -173,6 +184,20 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
 
       setSelectedIds((prevIds) => (prevIds.includes(passageId) ? prevIds : [...prevIds, passageId]));
       return { ...prev, [passageId]: updated };
+    });
+  };
+
+  const handleSetSubQuestions = (passageId: string, nextSubIds: string[]) => {
+    setSelectedSubQuestionIdsMap((prev) => {
+      if (nextSubIds.length === 0) {
+        setSelectedIds((prevIds) => prevIds.filter((id) => id !== passageId));
+        const nextMap = { ...prev };
+        delete nextMap[passageId];
+        return nextMap;
+      }
+
+      setSelectedIds((prevIds) => (prevIds.includes(passageId) ? prevIds : [...prevIds, passageId]));
+      return { ...prev, [passageId]: nextSubIds };
     });
   };
 
@@ -233,7 +258,13 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
   } else {
     // Robust text fallback from distribution questionTypeName
     const lowerName = distTypeName.toLowerCase();
-    if (lowerName.includes("seen comprehension 2") || lowerName.includes("seen_comprehension_2") || lowerName.includes("seen 2") || lowerName.includes("সীন কম্প্রিহেনশন ২") || lowerName.includes("সীন ২")) {
+    if (lowerName.includes("poem question") || lowerName.includes("poem_question") || lowerName.includes("from poems") || lowerName.includes("from the poems") || lowerName.includes("কবিতার প্রশ্ন") || lowerName.includes("কবিতা প্রশ্ন")) {
+      category = QUESTION_TYPE_CODES.POEM_QUESTION;
+    } else if (lowerName.includes("story question") || lowerName.includes("story_question") || lowerName.includes("from stories") || lowerName.includes("from the stories") || lowerName.includes("গল্পের প্রশ্ন") || lowerName.includes("গল্প প্রশ্ন")) {
+      category = QUESTION_TYPE_CODES.STORY_QUESTION;
+    } else if (lowerName.includes("unseen comprehension") || lowerName.includes("unseen_comprehension") || lowerName.includes("unseen passage") || lowerName.includes("অপঠিত অনুচ্ছেদ") || lowerName.includes("আনসিন") || lowerName.includes("আনসীন")) {
+      category = QUESTION_TYPE_CODES.UNSEEN_COMPREHENSION;
+    } else if (lowerName.includes("seen comprehension 2") || lowerName.includes("seen_comprehension_2") || lowerName.includes("seen 2") || lowerName.includes("সীন কম্প্রিহেনশন ২") || lowerName.includes("সীন ২")) {
       category = QUESTION_TYPE_CODES.SEEN_COMPREHENSION_2;
     } else if (lowerName.includes("seen comprehension") || lowerName.includes("seen_comprehension") || lowerName.includes("seen 1") || lowerName.includes("সীন কম্প্রিহেনশন") || lowerName.includes("সীন ১") || lowerName.includes("সীন")) {
       category = QUESTION_TYPE_CODES.SEEN_COMPREHENSION_1;
@@ -247,6 +278,14 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
       category = QUESTION_TYPE_CODES.SUBSTITUTION_TABLE;
     } else if (lowerName.includes("changing sentence") || lowerName.includes("changing sentences") || lowerName.includes("transformation of sentence") || lowerName.includes("change the sentence") || lowerName.includes("directed in bracket") || lowerName.includes("বাক্য রূপান্তর") || lowerName.includes("বাক্য পরিবর্তন")) {
       category = QUESTION_TYPE_CODES.CHANGING_SENTENCES;
+    } else if (lowerName.includes("tag question") || lowerName.includes("ট্যাগ কোয়েশ্চন") || lowerName.includes("ট্যাগ কোয়েশ্চন")) {
+      category = QUESTION_TYPE_CODES.TAG_QUESTION;
+    } else if (lowerName.includes("suffix") || lowerName.includes("prefix") || lowerName.includes("সাফিক্স") || lowerName.includes("প্রিফিক্স")) {
+      category = QUESTION_TYPE_CODES.SUFFIX_PREFIX;
+    } else if (lowerName.includes("preposition") || lowerName.includes("প্রিপজিশন")) {
+      category = QUESTION_TYPE_CODES.APPROPRIATE_PREPOSITION;
+    } else if (lowerName.includes("connector") || lowerName.includes("কানেক্টর") || lowerName.includes("বাক্য সংযোজক")) {
+      category = QUESTION_TYPE_CODES.CONNECTOR;
     } else if (lowerName.includes("right form") || lowerName.includes("verbs in brackets") || lowerName.includes("correct form of verb") || lowerName.includes("ভার্ব")) {
       category = QUESTION_TYPE_CODES.RIGHT_FORM_OF_VERBS;
     } else if (lowerName.includes("without clues") || lowerName.includes("without clue") || lowerName.includes("ক্লু ছাড়া") || lowerName.includes("ক্লু ছাড়া") || lowerName.includes("ক্লু ব্যতিরেকে") || lowerName.includes("cloze test without")) {
@@ -259,10 +298,12 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
       category = QUESTION_TYPE_CODES.PUNCTUATION;
     } else if (lowerName.includes("pbq") || lowerName.includes("passage") || lowerName.includes("অনুচ্ছেদভিত্তিক") || lowerName.includes("বোধ পরীক্ষণ")) {
       category = QUESTION_TYPE_CODES.PBQ;
-    } else if (lowerName.includes("letter") || lowerName.includes("চিঠি") || lowerName.includes("পত্র")) {
-      category = QUESTION_TYPE_CODES.LETTER;
+    } else if (lowerName.includes("email") || lowerName.includes("e-mail") || lowerName.includes("ইমেইল") || lowerName.includes("ই-মেইল")) {
+      category = QUESTION_TYPE_CODES.EMAIL;
     } else if (lowerName.includes("application") || lowerName.includes("আবেদন") || lowerName.includes("দরখাস্ত")) {
       category = QUESTION_TYPE_CODES.APPLICATION;
+    } else if (lowerName.includes("letter") || lowerName.includes("চিঠি") || lowerName.includes("পত্র")) {
+      category = QUESTION_TYPE_CODES.LETTER;
     } else if (lowerName.includes("creative") || lowerName.includes("সৃজনশীল") || lowerName.includes("cq")) {
       category = QUESTION_TYPE_CODES.CQ;
     } else if (lowerName.includes("opposite word") || lowerName.includes("opposite_word") || lowerName.includes("বিপরীত শব্দ") || lowerName.includes("বিপরীত")) {
@@ -379,7 +420,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
         ? Math.max(0, 1 - subSectionQuestionsCount)
         : Math.max(0, effectiveTargetCount - subSectionQuestionsCount));
 
-  const { data: availableData, isLoading: questionsLoading } = useAvailableQuestions(
+  const { data: availableData } = useAvailableQuestions(
     {
       subjectId: distStatus?.subjectId || "",
       questionTypeId: isAlternativeMode ? "" : (urlQuestionTypeIdParam || distStatus?.questionTypeId),
@@ -398,14 +439,24 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
     Boolean(distStatus?.subjectId)
   );
 
-  const availableUnassigned = (availableData?.items || []).filter((q: any) => !q.isAssigned);
-  const availableForExchange = (availableData?.items || []).filter((q: any) => q.id !== currentQuestionId);
-  const exchangePool = availableForExchange.length > 0 ? availableForExchange : (availableData?.items || []);
+  React.useEffect(() => {
+    setPinnedRandomItems([]);
+  }, [
+    debouncedSearch,
+    selectedChapterId,
+    selectedBoard,
+    selectedSource,
+    selectedMcqType,
+    ownershipFilter,
+    onlyBookmarked,
+  ]);
 
   if (paperLoading || statusesLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background font-display">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="flex flex-col w-full h-full min-h-screen bg-background p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6">
+        <PageHeaderSkeleton hasBackButton actionCount={2} />
+        <FilterToolbarSkeleton selectCount={4} showViewToggle={false} />
+        <CardGridSkeleton count={6} variant="question" />
       </div>
     );
   }
@@ -421,62 +472,81 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
     );
   }
 
-  const handleRandomSelect = () => {
-    if (questionsLoading) return;
+  const handleRandomSelect = async () => {
+    if (isRandomSelecting) return;
 
-    if (isExchangeMode) {
-      if (exchangePool.length === 0) {
-        toast.error("সিলেক্ট করার মতো কোনো প্রশ্ন পাওয়া যায়নি");
-        return;
-      }
-      const randomIndex = Math.floor(Math.random() * exchangePool.length);
-      setSelectedIds([exchangePool[randomIndex].id]);
-      toast.success("১টি প্রশ্ন র‍্যান্ডমভাবে সিলেক্ট করা হয়েছে!");
-      return;
-    }
-
-    if (isAlternativeMode) {
-      if (availableUnassigned.length === 0) {
-        toast.error("সিলেক্ট করার মতো কোনো প্রশ্ন পাওয়া যায়নি");
-        return;
-      }
-      const randomIndex = Math.floor(Math.random() * availableUnassigned.length);
-      setSelectedIds([availableUnassigned[randomIndex].id]);
-      toast.success("১টি প্রশ্ন র‍্যান্ডমভাবে সিলেক্ট করা হয়েছে!");
-      return;
-    }
-
-    if (isSingleType) {
-      if (subSectionQuestionsCount >= 1) {
+    if (!isExchangeMode && !isAlternativeMode) {
+      if (isSingleType && subSectionQuestionsCount >= 1) {
         toast.info("এই সেকশনে ১টি মূল প্রশ্ন ইতিমধ্যে যোগ করা হয়েছে। বিকল্প প্রশ্ন যোগ করতে বিল্ডারের অথবা অপশন ব্যবহার করুন।");
         return;
       }
-      if (availableUnassigned.length === 0) {
+      if (!isSingleType && maxSelectable <= 0) {
+        toast.info("এই সেকশনের প্রশ্নের টার্গেট ইতিমধ্যে পূর্ণ হয়ে গেছে।");
+        return;
+      }
+    }
+
+    if (onlyBookmarked && bookmarkedIds.length === 0) {
+      toast.error("বুকমার্ক করা কোনো প্রশ্ন পাওয়া যায়নি");
+      return;
+    }
+
+    const requestedCount = (isExchangeMode || isAlternativeMode || isSingleType) ? 1 : maxSelectable;
+
+    try {
+      const res: any = await fetchRandomQuestions({
+        subjectId: distStatus.subjectId,
+        questionTypeId: (isAlternativeMode || isExchangeMode) ? "" : (urlQuestionTypeIdParam || distStatus.questionTypeId),
+        category,
+        search: debouncedSearch.trim() || undefined,
+        chapterId: selectedChapterId !== "All" ? selectedChapterId : undefined,
+        board: selectedBoard !== "All" ? selectedBoard : undefined,
+        source: selectedSource !== "All" ? selectedSource : undefined,
+        mcqType: selectedMcqType !== "All" ? selectedMcqType : undefined,
+        ownership: ownershipFilter,
+        excludePaperId: paperId,
+        distributionId: (isAlternativeMode || isExchangeMode) ? undefined : distributionId,
+        count: requestedCount,
+        excludeQuestionIds: selectedIds.length > 0 ? selectedIds : undefined,
+        currentQuestionId: isExchangeMode ? currentQuestionId : undefined,
+        allowAssigned: isExchangeMode ? true : undefined,
+        bookmarkedIds: onlyBookmarked ? bookmarkedIds : undefined,
+      });
+
+      const pickedItems: any[] = res?.items || [];
+      if (pickedItems.length === 0) {
         toast.error("সিলেক্ট করার মতো কোনো প্রশ্ন পাওয়া যায়নি");
         return;
       }
-      const randomIndex = Math.floor(Math.random() * availableUnassigned.length);
-      setSelectedIds([availableUnassigned[randomIndex].id]);
-      toast.success("১টি প্রশ্ন র‍্যান্ডমভাবে সিলেক্ট করা হয়েছে!");
-      return;
+
+      const pickedIds = pickedItems.map((q: any) => q.id);
+
+      if (category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2" || category === "UNSEEN_COMPREHENSION") {
+        const nextSubMap: Record<string, string[]> = {};
+        pickedItems.forEach((q: any) => {
+          const subQuestions = Array.isArray(q.questions) ? q.questions : [];
+          const assignedSet = new Set<string>(
+            Array.isArray(q.assignedSubQuestionIds) ? q.assignedSubQuestionIds : []
+          );
+          const unselectedSubIds = subQuestions
+            .filter((sq: any) => !assignedSet.has(sq.id))
+            .map((sq: any) => sq.id);
+          const subIds = unselectedSubIds.length > 0 ? unselectedSubIds : subQuestions.map((sq: any) => sq.id);
+          if (subIds.length > 0) {
+            nextSubMap[q.id] = subIds;
+          }
+        });
+        setSelectedSubQuestionIdsMap(nextSubMap);
+      } else {
+        setSelectedSubQuestionIdsMap({});
+      }
+
+      setPinnedRandomItems(pickedItems);
+      setSelectedIds(pickedIds);
+      toast.success(`${toBengaliDigits(pickedIds.length)}টি প্রশ্ন র‍্যান্ডমভাবে সিলেক্ট করা হয়েছে!`);
+    } catch (err: any) {
+      toast.error(err?.message || "র‍্যান্ডম প্রশ্ন সিলেক্ট করা যায়নি");
     }
-
-    if (maxSelectable <= 0) {
-      toast.info("এই সেকশনের প্রশ্নের টার্গেট ইতিমধ্যে পূর্ণ হয়ে গেছে।");
-      return;
-    }
-
-    if (availableUnassigned.length === 0) {
-      toast.error("সিলেক্ট করার মতো কোনো প্রশ্ন পাওয়া যায়নি");
-      return;
-    }
-
-    const shuffled = [...availableUnassigned].sort(() => 0.5 - Math.random());
-    const selectedCount = Math.min(maxSelectable, shuffled.length);
-    const pickedIds = shuffled.slice(0, selectedCount).map((q: any) => q.id);
-
-    setSelectedIds(pickedIds);
-    toast.success(`${toBengaliDigits(pickedIds.length)}টি প্রশ্ন র‍্যান্ডমভাবে সিলেক্ট করা হয়েছে!`);
   };
 
   const qTypeNameEn = (distStatus.questionType?.nameEn || distStatus.questionTypeName || "").toLowerCase();
@@ -519,7 +589,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
     setPage(1);
   };
 
-  const isChapterApplicable = !["APPLICATION", "LETTER", "SUMMARY", "ESSENCE", "POEM", "THOUGHT_EXPANSION", "NEWS_REPORT", "ESSAY", "SUBSTITUTION_TABLE", "CHANGING_SENTENCES", "PUNCTUATION"].includes(category);
+  const isChapterApplicable = !["APPLICATION", "EMAIL", "LETTER", "SUMMARY", "ESSENCE", "POEM", "THOUGHT_EXPANSION", "NEWS_REPORT", "ESSAY", "SUBSTITUTION_TABLE", "CHANGING_SENTENCES", "PUNCTUATION"].includes(category);
 
   const currentDistIndex = statuses?.findIndex((s: any) => s.distributionId === distributionId) ?? -1;
   const nextDistStatus = currentDistIndex !== -1 && currentDistIndex < (statuses?.length || 0) - 1 ? statuses?.[currentDistIndex + 1] : null;
@@ -663,6 +733,16 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
         await bulkAssign({ ...payloadBase, rightFormOfVerbIds: selectedIds });
       } else if (category === "CHANGING_SENTENCES") {
         await bulkAssign({ ...payloadBase, changingSentenceIds: selectedIds });
+      } else if (category === "TAG_QUESTION") {
+        await bulkAssign({ ...payloadBase, tagQuestionIds: selectedIds });
+      } else if (category === "SUFFIX_PREFIX") {
+        await bulkAssign({ ...payloadBase, suffixPrefixIds: selectedIds });
+      } else if (category === "APPROPRIATE_PREPOSITION") {
+        await bulkAssign({ ...payloadBase, appropriatePrepositionIds: selectedIds });
+      } else if (category === "CONNECTOR") {
+        await bulkAssign({ ...payloadBase, connectorIds: selectedIds });
+      } else if (category === "EMAIL") {
+        await bulkAssign({ ...payloadBase, emailIds: selectedIds });
       } else if (category === "FILL_IN_THE_BLANKS_WITH_CLUES") {
         await bulkAssign({ ...payloadBase, fillInTheBlanksWithCluesIds: selectedIds });
       } else if (category === "FILL_IN_THE_BLANKS_WITHOUT_CLUES") {
@@ -675,6 +755,16 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
           selectedSubQuestionIds: selectedSubQuestionIdsMap[id] || [],
         }));
         await bulkAssign({ ...payloadBase, seenComprehensionItems });
+      } else if (category === "UNSEEN_COMPREHENSION") {
+        const unseenComprehensionItems = selectedIds.map((id) => ({
+          id,
+          selectedSubQuestionIds: selectedSubQuestionIdsMap[id] || [],
+        }));
+        await bulkAssign({ ...payloadBase, unseenComprehensionItems });
+      } else if (category === "POEM_QUESTION") {
+        await bulkAssign({ ...payloadBase, poemQuestionIds: selectedIds });
+      } else if (category === "STORY_QUESTION") {
+        await bulkAssign({ ...payloadBase, storyQuestionIds: selectedIds });
       } else {
         await bulkAssign({ ...payloadBase, mcqIds: selectedIds });
       }
@@ -699,6 +789,8 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
 
       if (goToNext && nextDistStatus) {
         setSelectedIds([]);
+        setPinnedRandomItems([]);
+        setSelectedSubQuestionIdsMap({});
         router.push(`/question-papers/${paperId}/distributions/${nextDistStatus.distributionId}/pick`);
       } else {
         router.push(`/question-papers/${paperId}/builder`);
@@ -851,17 +943,26 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
               variant="outline"
               size="sm"
               onClick={handleRandomSelect}
-              disabled={questionsLoading || (!isExchangeMode && !isAlternativeMode && maxSelectable <= 0) || (isExchangeMode ? exchangePool.length === 0 : availableUnassigned.length === 0)}
+              disabled={
+                isRandomSelecting ||
+                (!isExchangeMode && !isAlternativeMode && ((isSingleType && subSectionQuestionsCount >= 1) || (!isSingleType && maxSelectable <= 0))) ||
+                (!onlyBookmarked && availableData?.totalItems === 0) ||
+                (onlyBookmarked && bookmarkedIds.length === 0)
+              }
               className="group/rand h-8.5 sm:h-9 w-8.5 sm:w-auto px-0 sm:px-3 rounded-xl border-border/70 bg-card hover:bg-primary/5 hover:border-primary/40 hover:text-primary text-xs font-bold text-foreground cursor-pointer flex items-center justify-center sm:justify-start gap-1.5 font-headline shrink-0 shadow-2xs transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-card disabled:hover:border-border/70 disabled:hover:text-foreground"
               title={
-                !isExchangeMode && !isAlternativeMode && maxSelectable <= 0
+                !isExchangeMode && !isAlternativeMode && ((isSingleType && subSectionQuestionsCount >= 1) || (!isSingleType && maxSelectable <= 0))
                   ? "এই সেকশনের নির্ধারিত টার্গেট ইতিমধ্যে পূর্ণ হয়েছে"
                   : selectedIds.length > 0
                   ? "পছন্দ না হলে পুনরায় র‍্যান্ডম (Re-shuffle) করুন"
-                  : "তালিকা থেকে র‍্যান্ডমভাবে প্রশ্ন সিলেক্ট করুন"
+                  : "সব পেজ থেকে র‍্যান্ডমভাবে প্রশ্ন সিলেক্ট করুন"
               }
             >
-              <Shuffle className="w-3.5 h-3.5 text-primary shrink-0 transition-transform duration-300 group-hover/rand:rotate-45 group-active/rand:rotate-180" />
+              {isRandomSelecting ? (
+                <Loader2 className="w-3.5 h-3.5 text-primary shrink-0 animate-spin" />
+              ) : (
+                <Shuffle className="w-3.5 h-3.5 text-primary shrink-0 transition-transform duration-300 group-hover/rand:rotate-45 group-active/rand:rotate-180" />
+              )}
               <span className="hidden sm:inline">
                 {selectedIds.length > 0 && !isExchangeMode && !isAlternativeMode ? "পুনরায় র‍্যান্ডম" : "র‍্যান্ডম সিলেক্ট"}
               </span>
@@ -1237,13 +1338,13 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
           {/* Sub-Header: Search Bar, Mobile Filters Trigger, Active Badges */}
           <div
             className={cn(
-              "bg-card/95 backdrop-blur-xs border-b border-border/80 shrink-0 z-30 shadow-2xs px-3 sm:px-6 flex flex-col justify-center transition-all",
+              "bg-card/95 backdrop-blur-xs border-b border-border/80 shrink-0 z-30 shadow-2xs px-2.5 sm:px-6 flex flex-col justify-center transition-all",
               hasAnyFilter ? "py-2 sm:py-2.5 min-h-[58px]" : "h-[58px]"
             )}
           >
             <div className="w-full flex flex-col gap-2">
               {/* Primary Search & Quick Actions Row */}
-              <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2.5">
                 {/* Mobile: Prominent Chapter Filter Dropdown (Outside Drawer) */}
                 <div className="md:hidden flex-1 min-w-0">
                   {isChapterApplicable && chapters.length > 0 ? (
@@ -1256,14 +1357,14 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                     >
                       <SelectTrigger
                         className={cn(
-                          "w-full h-9.5 px-2.5 sm:px-3 rounded-xl border text-xs shadow-2xs transition-colors truncate font-headline flex items-center justify-between",
+                          "w-full h-9 sm:h-9.5 px-2 sm:px-3 rounded-xl border text-xs shadow-2xs transition-colors truncate font-headline flex items-center justify-between",
                           hasActiveChapter
                             ? "bg-primary/10 border-primary/40 text-primary font-bold"
                             : "bg-card border-border/70 text-foreground hover:bg-muted/40"
                         )}
                       >
                         <div className="flex items-center gap-1.5 truncate">
-                          <BookOpen className="w-3.5 h-3.5 shrink-0 text-primary" />
+                          <BookOpen className="hidden sm:block w-3.5 h-3.5 shrink-0 text-primary" />
                           <span className="truncate">
                             {hasActiveChapter
                               ? (chapters.find((ch: any) => ch.id === selectedChapterId)?.nameBn ||
@@ -1289,8 +1390,8 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                       </SelectContent>
                     </Select>
                   ) : (
-                    <div className="h-9.5 px-3 rounded-xl border border-border/70 bg-card text-xs text-muted-foreground font-headline flex items-center gap-1.5 truncate shadow-2xs">
-                      <BookOpen className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <div className="h-9 sm:h-9.5 px-2.5 sm:px-3 rounded-xl border border-border/70 bg-card text-xs text-muted-foreground font-headline flex items-center gap-1.5 truncate shadow-2xs">
+                      <BookOpen className="hidden sm:block w-3.5 h-3.5 text-primary shrink-0" />
                       <span className="truncate font-semibold text-foreground">
                         {distStatus.questionTypeNameBn || distStatus.questionTypeName || distStatus.subjectName || "সকল প্রশ্ন"}
                       </span>
@@ -1346,12 +1447,12 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                   variant="outline"
                   onClick={() => setIsCustomQuestionModalOpen(true)}
                   disabled={isPublished}
-                  className="h-9.5 px-3 rounded-xl border-purple-200 dark:border-purple-800/40 bg-purple-50/70 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-xs font-bold font-headline gap-1.5 cursor-pointer shrink-0 shadow-2xs transition-all active:scale-95"
+                  className="h-9 w-9 sm:h-9.5 sm:w-auto px-0 sm:px-3 rounded-xl border-purple-200 dark:border-purple-800/40 bg-purple-50/70 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-xs font-bold font-headline gap-1.5 cursor-pointer shrink-0 shadow-2xs transition-all active:scale-95"
                   title="নিজস্ব প্রশ্ন তৈরি করুন"
+                  aria-label="নিজস্ব প্রশ্ন তৈরি করুন"
                 >
-                  <PlusCircle className="w-3.5 h-3.5" />
+                  <PlusCircle className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   <span className="hidden sm:inline">নিজস্ব প্রশ্ন</span>
-                  <span className="sm:hidden">প্রশ্ন তৈরি</span>
                 </Button>
 
                 {/* Mobile Bookmarked Filter Pill */}
@@ -1362,12 +1463,13 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                     setPage(1);
                   }}
                   className={cn(
-                    "md:hidden h-9 px-2.5 rounded-lg border inline-flex items-center gap-1 text-xs font-bold font-headline transition-all cursor-pointer shrink-0 active:scale-95 shadow-2xs",
+                    "md:hidden relative h-9 w-9 px-0 sm:w-auto sm:px-2.5 rounded-xl sm:rounded-lg border inline-flex items-center justify-center sm:gap-1 text-xs font-bold font-headline transition-all cursor-pointer shrink-0 active:scale-95 shadow-2xs",
                     onlyBookmarked
                       ? "bg-rose-600 text-white border-rose-600 shadow-xs"
                       : "bg-card border-border/70 text-foreground hover:bg-muted/50"
                   )}
                   title="বুকমার্ককৃত প্রশ্ন ফিল্টার"
+                  aria-label="বুকমার্ককৃত প্রশ্ন ফিল্টার"
                 >
                   <Bookmark
                     className={cn(
@@ -1375,7 +1477,21 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                       onlyBookmarked ? "fill-white text-white" : "fill-rose-500 text-rose-500"
                     )}
                   />
-                  <span className="text-[11px] font-semibold">({toBengaliDigits(bookmarkedIds.length)})</span>
+                  {bookmarkedIds.length > 0 && (
+                    <span
+                      className={cn(
+                        "sm:hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-[9px] font-bold flex items-center justify-center font-headline shadow-2xs",
+                        onlyBookmarked
+                          ? "bg-white text-rose-600 border border-rose-200"
+                          : "bg-rose-600 text-white"
+                      )}
+                    >
+                      {toBengaliDigits(bookmarkedIds.length)}
+                    </span>
+                  )}
+                  <span className="hidden sm:inline text-[11px] font-semibold">
+                    ({toBengaliDigits(bookmarkedIds.length)})
+                  </span>
                 </button>
 
                 {/* Mobile Filter Sheet Trigger Button & Content */}
@@ -1384,12 +1500,13 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                     <button
                       type="button"
                       className={cn(
-                        "md:hidden h-9 px-2.5 rounded-lg border inline-flex items-center gap-1.5 text-xs font-bold font-headline transition-all shrink-0 cursor-pointer active:scale-95 shadow-2xs",
+                        "md:hidden h-9 px-2 sm:px-2.5 rounded-xl sm:rounded-lg border inline-flex items-center gap-1 sm:gap-1.5 text-xs font-bold font-headline transition-all shrink-0 cursor-pointer active:scale-95 shadow-2xs",
                         activeFilterCount > 0
                           ? "bg-primary text-primary-foreground border-primary shadow-xs"
                           : "bg-card border-border/70 text-foreground hover:bg-muted/50"
                       )}
                       title="ফিল্টারসমূহ খুলুন"
+                      aria-label="ফিল্টারসমূহ খুলুন"
                     >
                       <Filter className="w-3.5 h-3.5 shrink-0" />
                       <span>ফিল্টার</span>
@@ -1403,42 +1520,33 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
 
                   <SheetContent
                     side="bottom"
-                    className="rounded-t-3xl max-h-[88vh] flex flex-col p-0 border-t border-border/60 bg-card text-foreground shadow-2xl focus:outline-hidden overflow-hidden"
+                    className="rounded-t-2xl max-h-[76vh] flex flex-col p-0 border-t border-border/60 bg-card text-foreground shadow-2xl focus:outline-hidden overflow-hidden"
                   >
                     {/* Grab Handle */}
-                    <div className="w-10 h-1 rounded-full bg-muted-foreground/25 mx-auto mt-2 mb-0.5 shrink-0" />
+                    <div className="w-8 h-1 rounded-full bg-muted-foreground/25 mx-auto mt-1.5 mb-0 shrink-0" />
 
                     {/* Sheet Header */}
-                    <SheetHeader className="px-3.5 py-2 border-b border-border/40 text-left shrink-0">
-                      <SheetTitle className="text-sm font-bold font-headline flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                            <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <SheetHeader className="px-3 py-1.5 border-b border-border/40 text-left shrink-0">
+                      <SheetTitle className="text-xs font-bold font-headline flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <div className="w-6 h-6 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <SlidersHorizontal className="w-3 h-3" />
                           </div>
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <span>সার্চ ও ফিল্টার</span>
-                              {activeFilterCount > 0 && (
-                                <span className="px-1.5 py-0.2 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
-                                  {toBengaliDigits(activeFilterCount)}
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-[10px] font-normal text-muted-foreground font-body leading-none mt-0.5">
-                              {activeFilterCount > 0
-                                ? `${toBengaliDigits(activeFilterCount)}টি ফিল্টার সক্রিয় রয়েছে`
-                                : "সার্চ ও ফিল্টার সিলেক্ট করুন"}
-                            </p>
-                          </div>
+                          <span>সার্চ ও ফিল্টার</span>
+                          {activeFilterCount > 0 && (
+                            <span className="px-1.5 py-0 rounded-full bg-primary text-primary-foreground text-[10px] font-bold leading-4">
+                              {toBengaliDigits(activeFilterCount)}
+                            </span>
+                          )}
                         </div>
 
                         {activeFilterCount > 0 && (
                           <button
                             type="button"
                             onClick={handleResetAll}
-                            className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 px-2 py-1 rounded-lg flex items-center gap-1 font-body cursor-pointer transition-all active:scale-95"
+                            className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 px-2 py-0.5 rounded-md flex items-center gap-1 font-body cursor-pointer transition-all active:scale-95"
                           >
-                            <RotateCcw className="w-3 h-3" />
+                            <RotateCcw className="w-2.5 h-2.5" />
                             <span>সব রিসেট</span>
                           </button>
                         )}
@@ -1446,15 +1554,15 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                     </SheetHeader>
 
                     {/* Sheet Body */}
-                    <div className="flex-1 overflow-y-auto px-3 py-2.5 space-y-2 font-body text-xs">
+                    <div className="flex-1 overflow-y-auto px-3 py-2 space-y-2 font-body text-xs">
                       {/* Active Filter Chips Strip inside Drawer */}
                       {activeFilterCount > 0 && (
                         <div className="flex items-center gap-1 flex-wrap pb-1.5 border-b border-border/40">
                           <span className="text-[10px] font-semibold text-muted-foreground">সক্রিয়:</span>
                           {hasActiveQuery && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
                               <Search className="w-2.5 h-2.5 text-primary shrink-0" />
-                              <span>সার্চ: &quot;{search}&quot;</span>
+                              <span className="truncate max-w-[140px]">&quot;{search}&quot;</span>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1462,32 +1570,31 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                                   setDebouncedSearch("");
                                   setPage(1);
                                 }}
-                                className="hover:opacity-75 cursor-pointer ml-0.5"
+                                className="hover:opacity-75 cursor-pointer"
                               >
                                 <X className="w-2.5 h-2.5" />
                               </button>
                             </span>
                           )}
                           {hasActiveMcqType && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
-                              <HelpCircle className="w-2.5 h-2.5 text-primary shrink-0" />
-                              <span>ধরন: {MCQ_TYPE_OPTIONS.find((t) => t.value === selectedMcqType)?.labelBn || selectedMcqType}</span>
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
+                              <span>{MCQ_TYPE_OPTIONS.find((t) => t.value === selectedMcqType)?.labelBn || selectedMcqType}</span>
                               <button
                                 type="button"
                                 onClick={() => {
                                   setSelectedMcqType("All");
                                   setPage(1);
                                 }}
-                                className="hover:opacity-75 cursor-pointer ml-0.5"
+                                className="hover:opacity-75 cursor-pointer"
                               >
                                 <X className="w-2.5 h-2.5" />
                               </button>
                             </span>
                           )}
                           {hasActiveChapter && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
-                              <span>
-                                অধ্যায়: {chapters.find((ch: any) => ch.id === selectedChapterId)?.nameBn ||
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
+                              <span className="truncate max-w-[140px]">
+                                {chapters.find((ch: any) => ch.id === selectedChapterId)?.nameBn ||
                                   chapters.find((ch: any) => ch.id === selectedChapterId)?.nameEn}
                               </span>
                               <button
@@ -1496,44 +1603,44 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                                   setSelectedChapterId("All");
                                   setPage(1);
                                 }}
-                                className="hover:opacity-75 cursor-pointer ml-0.5"
+                                className="hover:opacity-75 cursor-pointer"
                               >
                                 <X className="w-2.5 h-2.5" />
                               </button>
                             </span>
                           )}
                           {hasActiveBoard && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
-                              <span>রেফারেন্স: {selectedBoard}</span>
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
+                              <span>{selectedBoard}</span>
                               <button
                                 type="button"
                                 onClick={() => {
                                   setSelectedBoard("All");
                                   setPage(1);
                                 }}
-                                className="hover:opacity-75 cursor-pointer ml-0.5"
+                                className="hover:opacity-75 cursor-pointer"
                               >
                                 <X className="w-2.5 h-2.5" />
                               </button>
                             </span>
                           )}
                           {hasActiveSource && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
-                              <span>উৎস: {selectedSource}</span>
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
+                              <span>{selectedSource}</span>
                               <button
                                 type="button"
                                 onClick={() => {
                                   setSelectedSource("All");
                                   setPage(1);
                                 }}
-                                className="hover:opacity-75 cursor-pointer ml-0.5"
+                                className="hover:opacity-75 cursor-pointer"
                               >
                                 <X className="w-2.5 h-2.5" />
                               </button>
                             </span>
                           )}
                           {hasActiveOwnership && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-700 dark:text-purple-300 font-medium text-[10px] border border-purple-500/25">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300 font-medium text-[10px] border border-purple-500/25">
                               <Sparkles className="w-2.5 h-2.5 text-purple-600 dark:text-purple-400 shrink-0" />
                               <span>নিজস্ব প্রশ্ন</span>
                               <button
@@ -1542,22 +1649,22 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                                   setOwnershipFilter("ALL");
                                   setPage(1);
                                 }}
-                                className="hover:opacity-75 cursor-pointer ml-0.5"
+                                className="hover:opacity-75 cursor-pointer"
                               >
                                 <X className="w-2.5 h-2.5" />
                               </button>
                             </span>
                           )}
                           {hasActiveSort && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
-                              <span>সাজান: {selectedSort === "oldest" ? "পুরাতনগুলো আগে" : "নতুনগুলো আগে"}</span>
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium text-[10px] border border-primary/25">
+                              <span>{selectedSort === "oldest" ? "পুরাতনগুলো আগে" : "নতুনগুলো আগে"}</span>
                               <button
                                 type="button"
                                 onClick={() => {
                                   setSelectedSort("newest");
                                   setPage(1);
                                 }}
-                                className="hover:opacity-75 cursor-pointer ml-0.5"
+                                className="hover:opacity-75 cursor-pointer"
                               >
                                 <X className="w-2.5 h-2.5" />
                               </button>
@@ -1566,28 +1673,12 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                         </div>
                       )}
 
-                      {/* Primary Search Bar in Sheet (First Item) */}
-                      <div className="p-2.5 rounded-xl bg-muted/15 border border-border/40 space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <label className="font-bold text-foreground flex items-center gap-1.5 font-headline text-xs">
-                            <Search className="w-3.5 h-3.5 text-primary" />
-                            <span>প্রশ্ন সার্চ করুন</span>
-                          </label>
-                          {hasActiveQuery && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSearch("");
-                                setDebouncedSearch("");
-                                setPage(1);
-                              }}
-                              className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer flex items-center gap-0.5 font-headline"
-                            >
-                              <span>ক্লিয়ার</span>
-                              <X className="w-2.5 h-2.5" />
-                            </button>
-                          )}
-                        </div>
+                      {/* Primary Search Bar in Sheet */}
+                      <div className="space-y-1">
+                        <label className="font-bold text-foreground flex items-center gap-1.5 font-headline text-[11px]">
+                          <Search className="w-3 h-3 text-primary" />
+                          <span>প্রশ্ন সার্চ</span>
+                        </label>
                         <div className="relative">
                           <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
                           <Input
@@ -1595,7 +1686,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                             placeholder="প্রশ্ন, উদ্দীপক বা কী-ওয়ার্ড লিখে সার্চ..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full pl-8 pr-7 h-9 rounded-lg border border-border/60 bg-background text-xs font-body shadow-2xs focus-visible:ring-1 focus-visible:ring-primary"
+                            className="w-full pl-8 pr-7 h-8 rounded-lg border border-border/60 bg-background text-xs font-body shadow-2xs focus-visible:ring-1 focus-visible:ring-primary"
                           />
                           {hasActiveQuery && (
                             <button
@@ -1614,20 +1705,13 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                         </div>
                       </div>
 
-                      {/* MCQ Type Filter in Sheet (Mobile) */}
+                      {/* MCQ Type Filter in Sheet */}
                       {isMcqCategory && (
-                        <div className="p-2.5 rounded-xl bg-muted/15 border border-border/40 space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <label className="font-bold text-foreground flex items-center gap-1.5 font-headline text-xs">
-                              <HelpCircle className="w-3.5 h-3.5 text-primary" />
-                              <span>MCQ ধরন</span>
-                            </label>
-                            {hasActiveMcqType && (
-                              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-semibold font-headline">
-                                সক্রিয়
-                              </span>
-                            )}
-                          </div>
+                        <div className="space-y-1">
+                          <label className="font-bold text-foreground flex items-center gap-1.5 font-headline text-[11px]">
+                            <HelpCircle className="w-3 h-3 text-primary" />
+                            <span>MCQ ধরন</span>
+                          </label>
                           <Select
                             value={selectedMcqType}
                             onValueChange={(val) => {
@@ -1635,9 +1719,9 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                               setPage(1);
                             }}
                           >
-                            <SelectTrigger className="w-full h-9 px-3 rounded-lg bg-background border border-border/60 text-xs shadow-2xs focus:ring-1 focus:ring-primary font-body">
-                              <div className="flex items-center gap-2 truncate pl-0.5">
-                                <HelpCircle className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                            <SelectTrigger className="w-full h-8 px-2.5 rounded-lg bg-background border border-border/60 text-xs shadow-2xs focus:ring-1 focus:ring-primary font-body">
+                              <div className="flex items-center gap-1.5 truncate">
+                                <HelpCircle className="w-3 h-3 text-muted-foreground shrink-0" />
                                 <SelectValue placeholder="সকল প্রকার" />
                               </div>
                             </SelectTrigger>
@@ -1653,98 +1737,78 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                         </div>
                       )}
 
-                      {/* Reference / Board in Sheet */}
-                      {boardYears.length > 0 && (
-                        <div className="p-2.5 rounded-xl bg-muted/15 border border-border/40 space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <label className="font-bold text-foreground flex items-center gap-1.5 text-xs">
-                              <Tag className="w-3.5 h-3.5 text-primary" />
-                              <span>রেফারেন্স / বোর্ড</span>
-                            </label>
-                            {hasActiveBoard && (
-                              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-semibold">
-                                সক্রিয়
-                              </span>
-                            )}
-                          </div>
-                          <Select
-                            value={selectedBoard}
-                            onValueChange={(val) => {
-                              setSelectedBoard(val ?? "All");
-                              setPage(1);
-                            }}
-                          >
-                            <SelectTrigger className="w-full h-9 px-3 rounded-lg bg-background border border-border/60 text-xs shadow-2xs focus:ring-1 focus:ring-primary">
-                              <div className="flex items-center gap-2 truncate pl-0.5">
-                                <Tag className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                                <SelectValue placeholder="সকল রেফারেন্স" />
-                              </div>
-                            </SelectTrigger>
-                            <SelectContent className="max-h-64 font-body">
-                              <SelectItem value="All">সকল রেফারেন্স</SelectItem>
-                              {boardYears.map((item: any) => (
-                                <SelectItem key={item.rawRef} value={item.rawRef}>
-                                  🏷️ {item.rawRef} ({toBengaliDigits(item.count)})
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      )}
+                      {/* Reference / Board & Source in compact grid */}
+                      {(boardYears.length > 0 || sources.length > 0) && (
+                        <div className={cn("grid gap-2", boardYears.length > 0 && sources.length > 0 ? "grid-cols-2" : "grid-cols-1")}>
+                          {boardYears.length > 0 && (
+                            <div className="space-y-1 min-w-0">
+                              <label className="font-bold text-foreground flex items-center gap-1 text-[11px] font-headline">
+                                <Tag className="w-3 h-3 text-primary shrink-0" />
+                                <span className="truncate">রেফারেন্স / বোর্ড</span>
+                              </label>
+                              <Select
+                                value={selectedBoard}
+                                onValueChange={(val) => {
+                                  setSelectedBoard(val ?? "All");
+                                  setPage(1);
+                                }}
+                              >
+                                <SelectTrigger className="w-full h-8 px-2.5 rounded-lg bg-background border border-border/60 text-xs shadow-2xs focus:ring-1 focus:ring-primary">
+                                  <div className="flex items-center gap-1.5 truncate">
+                                    <SelectValue placeholder="সকল রেফারেন্স" />
+                                  </div>
+                                </SelectTrigger>
+                                <SelectContent className="max-h-64 font-body">
+                                  <SelectItem value="All">সকল রেফারেন্স</SelectItem>
+                                  {boardYears.map((item: any) => (
+                                    <SelectItem key={item.rawRef} value={item.rawRef}>
+                                      🏷️ {item.rawRef} ({toBengaliDigits(item.count)})
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          )}
 
-                      {/* Source in Sheet */}
-                      {sources.length > 0 && (
-                        <div className="p-2.5 rounded-xl bg-muted/15 border border-border/40 space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <label className="font-bold text-foreground flex items-center gap-1.5 text-xs">
-                              <FileText className="w-3.5 h-3.5 text-primary" />
-                              <span>উৎস</span>
-                            </label>
-                            {hasActiveSource && (
-                              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-semibold">
-                                সক্রিয়
-                              </span>
-                            )}
-                          </div>
-                          <Select
-                            value={selectedSource}
-                            onValueChange={(val) => {
-                              setSelectedSource(val ?? "All");
-                              setPage(1);
-                            }}
-                          >
-                            <SelectTrigger className="w-full h-9 px-3 rounded-lg bg-background border border-border/60 text-xs shadow-2xs focus:ring-1 focus:ring-primary">
-                              <div className="flex items-center gap-2 truncate pl-0.5">
-                                <FileText className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                                <SelectValue placeholder="সকল উৎস" />
-                              </div>
-                            </SelectTrigger>
-                            <SelectContent className="max-h-64 font-body">
-                              <SelectItem value="All">সকল উৎস</SelectItem>
-                              {sources.map((item: any) => (
-                                <SelectItem key={item.rawSource} value={item.rawSource}>
-                                  📚 {item.rawSource} ({toBengaliDigits(item.count)})
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      )}
-
-                      {/* Ownership Filter in Sheet (Mobile) - Right above Sort Order */}
-                      <div className="p-2.5 rounded-xl bg-muted/15 border border-border/40 space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <label className="font-bold text-foreground flex items-center gap-1.5 font-headline text-xs">
-                            <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                            <span>প্রশ্নের উৎস</span>
-                          </label>
-                          {hasActiveOwnership && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 font-semibold font-headline">
-                              সক্রিয়
-                            </span>
+                          {sources.length > 0 && (
+                            <div className="space-y-1 min-w-0">
+                              <label className="font-bold text-foreground flex items-center gap-1 text-[11px] font-headline">
+                                <FileText className="w-3 h-3 text-primary shrink-0" />
+                                <span className="truncate">উৎস</span>
+                              </label>
+                              <Select
+                                value={selectedSource}
+                                onValueChange={(val) => {
+                                  setSelectedSource(val ?? "All");
+                                  setPage(1);
+                                }}
+                              >
+                                <SelectTrigger className="w-full h-8 px-2.5 rounded-lg bg-background border border-border/60 text-xs shadow-2xs focus:ring-1 focus:ring-primary">
+                                  <div className="flex items-center gap-1.5 truncate">
+                                    <SelectValue placeholder="সকল উৎস" />
+                                  </div>
+                                </SelectTrigger>
+                                <SelectContent className="max-h-64 font-body">
+                                  <SelectItem value="All">সকল উৎস</SelectItem>
+                                  {sources.map((item: any) => (
+                                    <SelectItem key={item.rawSource} value={item.rawSource}>
+                                      📚 {item.rawSource} ({toBengaliDigits(item.count)})
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
                           )}
                         </div>
-                        <div className="grid grid-cols-2 gap-2">
+                      )}
+
+                      {/* Ownership Filter in Sheet */}
+                      <div className="space-y-1">
+                        <label className="font-bold text-foreground flex items-center gap-1.5 font-headline text-[11px]">
+                          <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" />
+                          <span>প্রশ্নের উৎস</span>
+                        </label>
+                        <div className="grid grid-cols-2 gap-1.5">
                           <Button
                             type="button"
                             variant={ownershipFilter === "ALL" ? "default" : "outline"}
@@ -1754,7 +1818,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                               setPage(1);
                             }}
                             className={cn(
-                              "h-8.5 rounded-lg text-xs font-bold font-headline transition-all cursor-pointer",
+                              "h-8 rounded-lg text-xs font-bold font-headline transition-all cursor-pointer",
                               ownershipFilter === "ALL"
                                 ? "bg-primary text-primary-foreground"
                                 : "bg-card border-border/70 text-foreground"
@@ -1771,7 +1835,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                               setPage(1);
                             }}
                             className={cn(
-                              "h-8.5 rounded-lg text-xs font-bold font-headline transition-all cursor-pointer flex items-center gap-1.5",
+                              "h-8 rounded-lg text-xs font-bold font-headline transition-all cursor-pointer flex items-center gap-1",
                               ownershipFilter === "OWN"
                                 ? "bg-purple-600 text-white hover:bg-purple-700"
                                 : "bg-card border-purple-200 dark:border-purple-800/40 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/30"
@@ -1784,26 +1848,19 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                       </div>
 
                       {/* Sort Order in Sheet */}
-                      <div className="p-2.5 rounded-xl bg-muted/15 border border-border/40 space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <label className="font-bold text-foreground flex items-center gap-1.5 text-xs">
-                            <ArrowUpDown className="w-3.5 h-3.5 text-primary" />
-                            <span>সাজান</span>
-                          </label>
-                          {hasActiveSort && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-semibold">
-                              সক্রিয়
-                            </span>
-                          )}
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <label className="font-bold text-foreground flex items-center gap-1.5 text-[11px] font-headline">
+                          <ArrowUpDown className="w-3 h-3 text-primary" />
+                          <span>সাজান</span>
+                        </label>
+                        <div className="grid grid-cols-2 gap-1.5">
                           <button
                             type="button"
                             onClick={() => {
                               setSelectedSort("newest");
                               setPage(1);
                             }}
-                            className={`py-1.5 px-2.5 rounded-lg text-xs font-bold text-center transition-all cursor-pointer active:scale-95 ${
+                            className={`h-8 px-2 rounded-lg text-xs font-bold text-center transition-all cursor-pointer active:scale-95 ${
                               selectedSort === "newest"
                                 ? "bg-primary text-primary-foreground shadow-xs"
                                 : "bg-background text-muted-foreground border border-border/60 hover:bg-muted/60"
@@ -1817,7 +1874,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                               setSelectedSort("oldest");
                               setPage(1);
                             }}
-                            className={`py-1.5 px-2.5 rounded-lg text-xs font-bold text-center transition-all cursor-pointer active:scale-95 ${
+                            className={`h-8 px-2 rounded-lg text-xs font-bold text-center transition-all cursor-pointer active:scale-95 ${
                               selectedSort === "oldest"
                                 ? "bg-primary text-primary-foreground shadow-xs"
                                 : "bg-background text-muted-foreground border border-border/60 hover:bg-muted/60"
@@ -1830,13 +1887,13 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                     </div>
 
                     {/* Sticky Action Footer */}
-                    <div className="px-3.5 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] bg-background/95 backdrop-blur-md border-t border-border/50 flex items-center gap-2 shrink-0">
+                    <div className="px-3 py-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom,0px))] bg-background/95 backdrop-blur-md border-t border-border/50 flex items-center gap-2 shrink-0">
                       <Button
                         type="button"
                         variant="outline"
                         onClick={handleResetAll}
                         disabled={activeFilterCount === 0}
-                        className="h-9 px-3 rounded-lg font-bold flex items-center gap-1.5 border-border text-foreground shrink-0 disabled:opacity-40 cursor-pointer font-headline text-xs"
+                        className="h-8.5 px-3 rounded-lg font-bold flex items-center gap-1 border-border text-foreground shrink-0 disabled:opacity-40 cursor-pointer font-headline text-xs"
                       >
                         <RotateCcw className="w-3 h-3" />
                         <span>রিসেট</span>
@@ -1845,7 +1902,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                       <Button
                         type="button"
                         onClick={() => setMobileFilterOpen(false)}
-                        className="flex-1 h-9 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold flex items-center justify-center gap-2 shadow-xs active:scale-[0.99] transition-transform cursor-pointer font-headline text-xs"
+                        className="flex-1 h-8.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-transform cursor-pointer font-headline text-xs"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>ফলাফল দেখুন</span>
@@ -2145,9 +2202,13 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                 excludePaperId={paperId}
                 distributionId={(isAlternativeMode || isExchangeMode) ? undefined : distributionId}
                 selectedIds={selectedIds}
+                pinnedItems={pinnedRandomItems}
                 selectedSubQuestionIdsMap={selectedSubQuestionIdsMap}
                 onToggleSubQuestion={handleToggleSubQuestion}
                 onSelectGroup={handleSelectGroup}
+                onSetSubQuestions={handleSetSubQuestions}
+                distMarkDistribution={distStatus?.markDistribution}
+                distTargetMarks={distStatus?.marksPerQuestion ?? distStatus?.totalMarks}
                 page={page}
                 limit={limit}
                 onPageChange={setPage}

@@ -345,3 +345,18 @@ export async function getShortQuestionStats(db: PrismaClient, input: ShortQuesti
     },
   }
 }
+
+export async function bulkToggleShortQuestionActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.shortQuestion.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

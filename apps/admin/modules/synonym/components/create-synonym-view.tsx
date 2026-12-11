@@ -1,19 +1,21 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { useForm, Controller } from "react-hook-form"
+import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
+import { ArrowLeft, BookOpen, Plus, Loader2 } from "lucide-react"
+
 import { toast } from "@workspace/ui/components/sonner"
 import {
-  useCreateSynonym,
-  useAcademicClassesForSelection,
-  useSubjectsForSelection,
-  useChaptersForSelection,
-} from "../services/use-synonym"
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
@@ -24,9 +26,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { ChevronRightIcon } from "lucide-react"
-import { QUESTION_DIFFICULTY } from "@workspace/utils"
+import { PageHeader } from "@/components/shared"
+import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
 import { SYNONYM_SOURCE_OPTIONS, DEFAULT_SOURCE } from "../constants"
+import {
+  useCreateSynonym,
+  useAcademicClassesForSelection,
+  useSubjectsForSelection,
+  useChaptersForSelection,
+} from "../services/use-synonym"
 
 const createSynonymFormSchema = z.object({
   classId: z.string().min(1, "Please select an academic class"),
@@ -35,7 +43,11 @@ const createSynonymFormSchema = z.object({
   word: z.string().min(1, "Word text is required"),
   synonymWord: z.string().optional(),
   synonymsText: z.string().optional(),
-  difficulty: z.nativeEnum(QUESTION_DIFFICULTY),
+  difficulty: z.enum([
+    QUESTION_DIFFICULTY.EASY,
+    QUESTION_DIFFICULTY.MEDIUM,
+    QUESTION_DIFFICULTY.HARD,
+  ]),
   referenceText: z.string().optional(),
   source: z.string().optional(),
   session: z.string().optional(),
@@ -51,7 +63,6 @@ export function CreateSynonymView() {
   const {
     register,
     handleSubmit,
-    control,
     watch,
     setValue,
     formState: { errors, isSubmitting: isFormSubmitting },
@@ -73,6 +84,9 @@ export function CreateSynonymView() {
 
   const selectedClassId = watch("classId")
   const selectedSubjectId = watch("subjectId")
+  const selectedChapterId = watch("chapterId")
+  const selectedDifficulty = watch("difficulty")
+  const selectedSource = watch("source")
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
   const { data: subjects = [] } = useSubjectsForSelection(
@@ -102,7 +116,6 @@ export function CreateSynonymView() {
             .filter((s) => s.length > 0)
         : []
 
-      // If synonymWord is provided and not in synonymsArray, include it or keep it as primary synonymWord
       const primarySynonym = data.synonymWord?.trim() || null
 
       await createMutation.mutateAsync({
@@ -111,7 +124,12 @@ export function CreateSynonymView() {
         academicChapterId: data.chapterId || null,
         word: data.word.trim(),
         synonymWord: primarySynonym,
-        synonyms: synonymsArray.length > 0 ? synonymsArray : (primarySynonym ? [primarySynonym] : []),
+        synonyms:
+          synonymsArray.length > 0
+            ? synonymsArray
+            : primarySynonym
+              ? [primarySynonym]
+              : [],
         difficulty: data.difficulty,
         reference: referenceArray,
         source: data.source?.trim() || null,
@@ -119,9 +137,7 @@ export function CreateSynonymView() {
       })
 
       toast.success("Synonym entry created successfully.")
-      setTimeout(() => {
-        router.push("/synonyms")
-      }, 1000)
+      router.push("/synonyms")
     } catch (err: any) {
       const msg = err.message || "Failed to create synonym entry"
       setErrorMessage(msg)
@@ -130,273 +146,288 @@ export function CreateSynonymView() {
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end justify-between">
-        <div className="max-w-2xl">
-          <nav className="mb-4 flex items-center space-x-2 text-on-surface-variant">
-            <Link
-              href="/synonyms"
-              className="font-label-sm hover:text-primary transition-colors cursor-pointer text-xs"
-            >
-              Synonym
-            </Link>
-            <ChevronRightIcon className="size-3 text-on-surface-variant/70" />
-            <span className="font-label-sm font-bold text-primary text-xs">Create Entry</span>
-          </nav>
-          <h2 className="mb-2 font-headline-md text-3xl font-extrabold text-primary">
-            Create Synonym Entry
-          </h2>
-          <p className="font-body-md text-on-surface-variant leading-relaxed text-sm">
-            Add a new word and its synonyms (সমার্থক শব্দ) to the question bank.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6 pb-12">
+      <PageHeader
+        title="নতুন সমার্থক শব্দ যোগ করুন"
+        description="Add a new word, primary synonym, synonyms list, difficulty, and references."
+        icon={BookOpen}
+        breadcrumbs={[
+          { label: "ড্যাশবোর্ড", href: "/" },
+          { label: "Synonyms", href: "/synonyms" },
+          { label: "নতুন যোগ" },
+        ]}
+      >
+        <Button variant="outline" size="sm" asChild className="gap-2">
+          <Link href="/synonyms">
+            <ArrowLeft className="h-4 w-4" />
+            তালিকায় ফিরে যান
+          </Link>
+        </Button>
+      </PageHeader>
 
       {errorMessage && (
-        <div className="mb-6 rounded-lg bg-error/10 border border-error/20 p-4 text-xs font-semibold text-error">
+        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-xs font-semibold text-destructive">
           {errorMessage}
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-        {/* Academic Context */}
-        <Card className="border border-outline-variant/30 bg-surface-container-lowest p-6 shadow-xs rounded-xl">
-          <CardHeader className="p-0 pb-6">
-            <CardTitle className="text-base font-bold text-on-surface">
-              Academic Context
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Class */}
-            <div className="space-y-2">
-              <Label className="text-xs font-bold text-on-surface">Class *</Label>
-              <Controller
-                name="classId"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={(val) => {
-                      field.onChange(val)
-                      setValue("subjectId", "")
-                      setValue("chapterId", "")
-                    }}
-                  >
-                    <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder="Select Class" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white">
-                      {academicClasses.map((cls) => (
-                        <SelectItem key={cls.id} value={cls.id}>
-                          {cls.nameEn}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.classId && (
-                <p className="text-[11px] font-medium text-error">{errors.classId.message}</p>
-              )}
-            </div>
-
-            {/* Subject */}
-            <div className="space-y-2">
-              <Label className="text-xs font-bold text-on-surface">Subject *</Label>
-              <Controller
-                name="subjectId"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={(val) => {
-                      field.onChange(val)
-                      setValue("chapterId", "")
-                    }}
-                    disabled={!selectedClassId}
-                  >
-                    <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder={!selectedClassId ? "Select Class First" : "Select Subject"} />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white">
-                      {subjects.map((sub) => (
-                        <SelectItem key={sub.id} value={sub.id}>
-                          {sub.nameEn}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.subjectId && (
-                <p className="text-[11px] font-medium text-error">{errors.subjectId.message}</p>
-              )}
-            </div>
-
-            {/* Chapter */}
-            <div className="space-y-2">
-              <Label className="text-xs font-bold text-on-surface">Chapter (Optional)</Label>
-              <Controller
-                name="chapterId"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={!selectedSubjectId}
-                  >
-                    <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder={!selectedSubjectId ? "Select Subject First" : "Select Chapter"} />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white">
-                      {chapters.map((ch) => (
-                        <SelectItem key={ch.id} value={ch.id}>
-                          {ch.nameEn}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.chapterId && (
-                <p className="text-[11px] font-medium text-error">{errors.chapterId.message}</p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Word Content */}
-        <Card className="border border-outline-variant/30 bg-surface-container-lowest p-6 shadow-xs rounded-xl">
-          <CardHeader className="p-0 pb-6">
-            <CardTitle className="text-base font-bold text-on-surface">
-              Word Details
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Word Input */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-on-surface">Word (মূল শব্দ) *</Label>
-                <Input
-                  {...register("word")}
-                  placeholder="Enter main word (e.g. সমুদ্র, পানি, সূর্য)..."
-                  className="bg-white font-solaiman text-base font-semibold"
-                />
-                {errors.word && (
-                  <p className="text-[11px] font-medium text-error">{errors.word.message}</p>
-                )}
-              </div>
-
-              {/* Primary Synonym Input */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-on-surface">Primary Synonym (প্রধান সমার্থক শব্দ)</Label>
-                <Input
-                  {...register("synonymWord")}
-                  placeholder="Enter primary synonym (e.g. সাগর, জল, রবি)..."
-                  className="bg-white font-solaiman text-base font-semibold"
-                />
-              </div>
-            </div>
-
-            {/* Synonyms Array Input */}
-            <div className="space-y-2">
-              <Label className="text-xs font-bold text-on-surface">Synonyms List (অন্যান্য সমার্থক শব্দসমূহ - Comma-separated)</Label>
-              <Input
-                {...register("synonymsText")}
-                placeholder="e.g. সাগর, জলধি, সিন্ধু, পাথার"
-                className="bg-white font-solaiman text-base font-semibold"
-              />
-              <p className="text-[11px] text-outline">Separate multiple synonyms with commas.</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Difficulty */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-on-surface">Difficulty</Label>
-                <Controller
-                  name="difficulty"
-                  control={control}
-                  render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="w-full bg-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-white">
-                        <SelectItem value="EASY">EASY</SelectItem>
-                        <SelectItem value="MEDIUM">MEDIUM</SelectItem>
-                        <SelectItem value="HARD">HARD</SelectItem>
-                      </SelectContent>
-                    </Select>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">শব্দ ও সমার্থক শব্দ</CardTitle>
+                <CardDescription>
+                  Enter the target word and its synonyms
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="word">
+                    Word (শব্দ) <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="word"
+                    placeholder="e.g., অগ্নি"
+                    {...register("word")}
+                  />
+                  {errors.word && (
+                    <p className="text-sm text-destructive">
+                      {errors.word.message}
+                    </p>
                   )}
-                />
-              </div>
+                </div>
 
-              {/* Reference */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-on-surface">Board Reference (Comma-separated)</Label>
-                <Input
-                  {...register("referenceText")}
-                  placeholder="e.g. ঢাকা বোর্ড ২০২৪, রাজশাহী বোর্ড ২০২৩"
-                  className="bg-white"
-                />
-              </div>
+                <div className="space-y-2">
+                  <Label htmlFor="synonymWord">Primary Synonym (সমার্থক শব্দ)</Label>
+                  <Input
+                    id="synonymWord"
+                    placeholder="e.g., আগুন"
+                    {...register("synonymWord")}
+                  />
+                </div>
 
-              {/* Source */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-on-surface">Source (উৎস)</Label>
-                <Controller
-                  name="source"
-                  control={control}
-                  render={({ field }) => (
-                    <Select value={field.value || DEFAULT_SOURCE} onValueChange={field.onChange}>
-                      <SelectTrigger className="w-full bg-white">
-                        <SelectValue placeholder="Select Source" />
+                <div className="space-y-2">
+                  <Label htmlFor="synonymsText">
+                    All Synonyms (Comma-separated)
+                  </Label>
+                  <Input
+                    id="synonymsText"
+                    placeholder="e.g., আগুন, অনল, পাবক, বহ্নি"
+                    {...register("synonymsText")}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Separate multiple synonyms with commas
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">উৎস ও রেফারেন্স</CardTitle>
+                <CardDescription>
+                  Optional exam source, session, and reference tags
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>উৎস (Source)</Label>
+                    <Select
+                      value={selectedSource || ""}
+                      onValueChange={(value) =>
+                        setValue("source", value, { shouldDirty: true })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="উৎস নির্বাচন করুন" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white text-neutral-900 border border-outline-variant shadow-md">
+                      <SelectContent>
                         {SYNONYM_SOURCE_OPTIONS.map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value} className="text-neutral-900 text-xs">
+                          <SelectItem key={opt.value} value={opt.value}>
                             {opt.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="session">সেশন / সাল</Label>
+                    <Input
+                      id="session"
+                      placeholder="e.g., 2024"
+                      {...register("session")}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="referenceText">রেফারেন্স</Label>
+                  <Input
+                    id="referenceText"
+                    placeholder="Comma-separated, e.g., ঢাঃ বোঃ ২৩, রাঃ বোঃ ২২"
+                    {...register("referenceText")}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">শ্রেণি ও বিষয় নির্বাচন</CardTitle>
+                <CardDescription>
+                  Assign class, subject, chapter, and difficulty
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>
+                    Class <span className="text-destructive">*</span>
+                  </Label>
+                  <Select
+                    value={selectedClassId}
+                    onValueChange={(value) => {
+                      setValue("classId", value, { shouldValidate: true })
+                      setValue("subjectId", "")
+                      setValue("chapterId", "")
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="শ্রেণি নির্বাচন করুন" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {academicClasses.map((c: any) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nameBn || c.nameEn}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.classId && (
+                    <p className="text-sm text-destructive">
+                      {errors.classId.message}
+                    </p>
                   )}
-                />
-              </div>
+                </div>
 
-              {/* Session */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold text-on-surface">Session / Year (Optional)</Label>
-                <Input
-                  {...register("session")}
-                  placeholder="e.g. 2026, 2025-26..."
-                  className="bg-white"
-                />
-              </div>
+                <div className="space-y-2">
+                  <Label>
+                    Subject <span className="text-destructive">*</span>
+                  </Label>
+                  <Select
+                    value={selectedSubjectId}
+                    onValueChange={(value) => {
+                      setValue("subjectId", value, { shouldValidate: true })
+                      setValue("chapterId", "")
+                    }}
+                    disabled={!selectedClassId}
+                  >
+                    <SelectTrigger>
+                      <SelectValue
+                        placeholder={
+                          !selectedClassId
+                            ? "প্রথমে শ্রেণি নির্বাচন করুন"
+                            : "Select subject"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {subjects.map((s: any) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.nameBn || s.nameEn}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.subjectId && (
+                    <p className="text-sm text-destructive">
+                      {errors.subjectId.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Chapter (Optional)</Label>
+                  <Select
+                    value={selectedChapterId || ""}
+                    onValueChange={(value) =>
+                      setValue("chapterId", value, { shouldDirty: true })
+                    }
+                    disabled={!selectedSubjectId}
+                  >
+                    <SelectTrigger>
+                      <SelectValue
+                        placeholder={
+                          !selectedSubjectId
+                            ? "প্রথমে বিষয় নির্বাচন করুন"
+                            : "Select chapter"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {chapters.map((c: any) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nameBn || c.nameEn}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>কঠিন্য</Label>
+                  <Select
+                    value={selectedDifficulty}
+                    onValueChange={(value) =>
+                      setValue(
+                        "difficulty",
+                        value as CreateSynonymFormData["difficulty"],
+                        { shouldDirty: true }
+                      )
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="কঠিন্য নির্বাচন করুন" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="flex flex-col gap-2">
+              <Button
+                type="submit"
+                className="w-full gap-2"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
+                সমার্থক শব্দ সংরক্ষণ করুন
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => router.push("/synonyms")}
+              >
+                Cancel
+              </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Submit Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4">
-          <Link href="/synonyms">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmitting}
-              className="rounded-lg border-outline-variant px-6 py-2.5 text-xs font-bold"
-            >
-              Cancel
-            </Button>
-          </Link>
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-lg bg-primary px-6 py-2.5 text-xs font-bold text-white hover:bg-primary/90"
-          >
-            {isSubmitting ? "Creating..." : "Save Synonym Entry"}
-          </Button>
+          </div>
         </div>
       </form>
     </div>

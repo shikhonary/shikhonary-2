@@ -28,7 +28,7 @@ const PUBLIC_ROUTES = [
   "/exam",
 ] as const;
 const AUTH_ROUTES = ["/auth/sign-in", "/auth/sign-up"] as const;
-const API_PREFIXES = ["/api/auth", "/api/trpc", "/api/health"] as const;
+const API_PREFIXES = ["/api/auth", "/api/trpc", "/api/health", "/api/uploadthing"] as const;
 
 const BLOCKED_SCRAPER_UA_REGEX =
   /\b(python-requests|python-urllib|aiohttp|httpx|scrapy|curl|wget|go-http-client|libwww-perl|postmanruntime|insomnia|headlesschrome|phantomjs|playwright|puppeteer|selenium)\b/i;

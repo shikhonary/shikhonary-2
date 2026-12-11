@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { useRouter, useParams } from "next/navigation"
+import { useRouter, useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -13,7 +13,6 @@ import {
   useSubjectsForSelection,
   useAcademicClassesForSelection,
 } from "../services/use-application"
-import { useQuestionTypesList } from "@/modules/question-type/services/use-question-type"
 import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -53,7 +52,6 @@ const editApplicationFormSchema = z.object({
   popularityCount: z.string().refine((val) => !isNaN(Number(val)), {
     message: "ভিউ সংখ্যা অবশ্যই সংখ্যা হতে হবে",
   }),
-  questionTypeId: z.string().optional(),
   isActive: z.boolean(),
 })
 
@@ -61,6 +59,9 @@ type EditApplicationFormData = z.infer<typeof editApplicationFormSchema>
 
 export function EditApplicationView() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const qs = searchParams?.toString()
+  const listHref = qs ? `/applications?${qs}` : "/applications"
   const params = useParams()
   const applicationId = params.id as string
 
@@ -70,8 +71,6 @@ export function EditApplicationView() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
-  const { data: questionTypesData } = useQuestionTypesList({ limit: 100 })
-  const questionTypes = questionTypesData?.questionTypes ?? []
 
   // Resolve initial classId robustly from subject relationships
   const initialClassId = useMemo(() => {
@@ -99,7 +98,6 @@ export function EditApplicationView() {
       source: applicationData.source ? String(applicationData.source).trim() : DEFAULT_SOURCE,
       session: applicationData.session || new Date().getFullYear().toString(),
       popularityCount: String(applicationData.popularityCount ?? 0),
-      questionTypeId: applicationData.questionTypeId || "",
       isActive: applicationData.isActive !== undefined ? applicationData.isActive : true,
     }
   }, [applicationData, initialClassId])
@@ -123,7 +121,6 @@ export function EditApplicationView() {
       source: DEFAULT_SOURCE,
       session: new Date().getFullYear().toString(),
       popularityCount: "0",
-      questionTypeId: "",
       isActive: true,
     },
     values: formValues,
@@ -199,13 +196,12 @@ export function EditApplicationView() {
         session: data.session?.trim() || new Date().getFullYear().toString(),
         popularityCount: Number(data.popularityCount) || 0,
         reference: referenceArray,
-        questionTypeId: data.questionTypeId || null,
         isActive: data.isActive,
       })
 
       toast.success("আবেদনপত্রটি সফলভাবে হালনাগাদ করা হয়েছে।")
       setTimeout(() => {
-        router.push("/applications")
+        router.push(listHref)
       }, 500)
     } catch (err: any) {
       const msg = err.message || "আবেদনপত্র হালনাগাদে সমস্যা হয়েছে"
@@ -231,7 +227,7 @@ export function EditApplicationView() {
           অনুরোধকৃত আবেদনপত্রটি খুঁজে পাওয়া যায়নি অথবা মুছে ফেলা হয়েছে।
         </p>
         <Button asChild variant="outline" className="rounded-xl">
-          <Link href="/applications">তালিকায় ফিরে যান</Link>
+          <Link href={listHref}>তালিকায় ফিরে যান</Link>
         </Button>
       </div>
     )
@@ -255,7 +251,7 @@ export function EditApplicationView() {
           variant="outline"
           className="h-10 px-4 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer shadow-xs"
         >
-          <Link href="/applications" prefetch={true}>
+          <Link href={listHref} prefetch={true}>
             <ArrowLeft className="w-4 h-4" />
             <span>তালিকায় ফিরে যান</span>
           </Link>
@@ -511,42 +507,6 @@ export function EditApplicationView() {
                   )}
                 </div>
 
-                {/* Question Type Template */}
-                <div className="space-y-2">
-                  <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    প্রশ্ন কাঠামো টেমপ্লেট (ঐচ্ছিক)
-                  </Label>
-                  <Controller
-                    name="questionTypeId"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        key={`question-type-select-${field.value || "none"}-${questionTypes.length}`}
-                        disabled={isSubmitting}
-                        value={field.value || "none"}
-                        onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
-                      >
-                        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] text-foreground text-sm focus:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-11 px-4 justify-between">
-                          <SelectValue placeholder="টেমপ্লেট নির্বাচন করুন..." />
-                        </SelectTrigger>
-                        <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg max-h-64">
-                          <SelectItem value="none">কোনোটি নয় (None)</SelectItem>
-                          {questionTypes.map((t) => (
-                            <SelectItem key={t.id} value={t.id}>
-                              {t.nameEn} ({t.label} - {t.mark} নম্বর)
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                  {errors.questionTypeId && (
-                    <p className="text-xs text-rose-500 font-medium">
-                      {errors.questionTypeId.message}
-                    </p>
-                  )}
-                </div>
-
                 {/* Source */}
                 <div className="space-y-2">
                   <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -640,7 +600,7 @@ export function EditApplicationView() {
                   disabled={isSubmitting}
                   className="w-full sm:w-auto rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold px-6 h-11 text-sm transition-all active:scale-95 cursor-pointer"
                 >
-                  <Link href="/applications" prefetch={true}>
+                  <Link href={listHref} prefetch={true}>
                     বাতিল
                   </Link>
                 </Button>

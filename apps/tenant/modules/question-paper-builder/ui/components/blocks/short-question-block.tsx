@@ -176,7 +176,7 @@ export const ShortQuestionBlock = ({ item }: { item: any }) => {
   return (
     <div className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${item.isFirstShortQuestion ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
       {/* Hover Controls */}
-      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md flex overflow-hidden z-10 print:hidden">
+      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden">
         <BlockBreakButton id={item.id} className="border-r" />
         <QuestionPositionControl
           paperId={paperId}

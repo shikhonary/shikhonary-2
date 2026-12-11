@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeleteVerbTense,
   importVerbTense,
   getVerbTenseStats,
+  bulkToggleVerbTenseActive,
 } from "./verb-tense.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,4 +57,8 @@ export const verbTenseRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importVerbTenseSchema)
     .mutation(({ ctx, input }) => importVerbTense(ctx.db, input, ctx.session?.user?.id)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleVerbTenseActive(ctx.db, input)),
 })

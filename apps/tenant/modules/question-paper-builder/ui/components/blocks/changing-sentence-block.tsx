@@ -1,11 +1,14 @@
 import React, { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { RenderMath } from "@workspace/ui/components/render-math";
 import { useBuilderStore } from "../../../store/use-builder-store";
-import { AlignLeft, AlignCenter, AlignRight, AlignJustify, Bold, Trash2, Loader2, Split } from "lucide-react";
+import { AlignLeft, AlignCenter, AlignRight, AlignJustify, Bold, Trash2, Loader2, Split, ArrowLeftRight } from "lucide-react";
 import { useRemoveQuestion, useQuestionPaperDistributionStatuses } from "@/modules/question-paper/services/use-question-paper";
 import { AlternativeQuestionRenderer } from "./alternative-question-renderer";
 import { AddAlternativeModal } from "../modals/add-alternative-modal";
 import { EditableSectionLabel } from "./editable-section-label";
+import { BlockBreakButton, BlockBreakIndicator } from "./block-break-control";
+import { QuestionPositionControl } from "./question-position-control";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "";
@@ -17,11 +20,19 @@ const toBengaliDigits = (num?: number | string | null): string => {
     .join("");
 };
 
-export function RenderChangingSentenceContent({ text, className = "" }: { text?: string; className?: string }) {
+export function RenderChangingSentenceContent({
+  text,
+  className = "",
+  isMath = false,
+}: {
+  text?: string;
+  className?: string;
+  isMath?: boolean;
+}) {
   if (!text) return null;
 
-  // Split by <u>...</u> tags first if present
-  const parts = text.split(/(<u>.*?<\/u>)/gi);
+  // Split by <u>...</u> tags and sequential blank indicators e.g. (a) ________
+  const parts = text.split(/(<u>.*?<\/u>|\([a-z]\)\s*_{2,})/gi);
 
   return (
     <span className={className}>
@@ -31,11 +42,21 @@ export function RenderChangingSentenceContent({ text, className = "" }: { text?:
           const word = match ? match[1] : part;
           return (
             <u key={index} className="underline underline-offset-4 decoration-1 font-semibold">
-              <RenderMath text={word} />
+              <RenderMath text={word} isMath={isMath} />
             </u>
           );
         }
-        return <RenderMath key={index} text={part} />;
+        if (/^\([a-z]\)\s*_{2,}$/i.test(part)) {
+          return (
+            <span
+              key={index}
+              className="font-bold inline-block mx-0.5 tracking-tight"
+            >
+              <RenderMath text={part} isMath={isMath} />
+            </span>
+          );
+        }
+        return <RenderMath key={index} text={part} isMath={isMath} />;
       })}
     </span>
   );
@@ -45,12 +66,14 @@ const ChangingSentenceEditableText = ({
   text, 
   itemKey, 
   defaultStyle,
-  className = ""
+  className = "",
+  isMath = false,
 }: { 
   text: string, 
   itemKey: string, 
   defaultStyle: any,
-  className?: string
+  className?: string,
+  isMath?: boolean,
 }) => {
   const [isActive, setIsActive] = useState(false);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -119,13 +142,26 @@ const ChangingSentenceEditableText = ({
           fontWeight: mergedStyle.fontWeight,
         }}
       >
-        <RenderChangingSentenceContent text={text} />
+        <RenderChangingSentenceContent text={text} isMath={isMath} />
       </div>
     </div>
   );
 };
 
-export const ChangingSentenceBlock = ({ item }: { item: any }) => {
+export const ChangingSentenceBlock = ({
+  item,
+  isContinuation = false,
+  contentOverride,
+  optionsSlice,
+  hideAlternatives = false,
+}: {
+  item: any;
+  isContinuation?: boolean;
+  contentOverride?: string;
+  optionsSlice?: { start: number; end: number };
+  hideAlternatives?: boolean;
+}) => {
+  const router = useRouter();
   const paperId = useBuilderStore((state) => state.paperId);
   const settings = useBuilderStore((state) => state.settings);
   const data = item.data || {};
@@ -206,6 +242,24 @@ export const ChangingSentenceBlock = ({ item }: { item: any }) => {
     1
   );
 
+  const handleExchange = () => {
+    if (!paperId) return;
+    const distId = item.distributionId || data.distributionId || item.distribution?.id || distStatus?.distributionId || "default";
+    const params = new URLSearchParams();
+    params.set("mode", "exchange");
+    params.set("questionPaperQuestionId", item.id);
+    if (data.id) params.set("currentQuestionId", data.id);
+    params.set("category", "CHANGING_SENTENCES");
+    const mNum = item.masterNumber || (item.orderIndex !== undefined ? item.orderIndex + 1 : 1);
+    if (mNum) params.set("masterNumber", String(mNum));
+    const secId = item.sectionId || distStatus?.sectionId || item.distribution?.sectionId;
+    const subId = item.subSectionId || distStatus?.subSectionId || item.distribution?.subSectionId;
+    if (secId) params.set("sectionId", secId);
+    if (subId) params.set("subSectionId", subId);
+
+    router.push(`/question-papers/${paperId}/distributions/${distId}/pick?${params.toString()}`);
+  };
+
   const handleRemove = () => {
     if (!paperId) return;
     removeQuestion({
@@ -215,11 +269,23 @@ export const ChangingSentenceBlock = ({ item }: { item: any }) => {
     });
   };
 
+  const blockBreak = settings.blockBreaks?.[item.id] || "none";
+  const breakClass =
+    blockBreak === "page"
+      ? "break-before-page"
+      : blockBreak === "column"
+      ? "break-before-column"
+      : blockBreak === "page-after"
+      ? "break-after-page"
+      : blockBreak === "column-after"
+      ? "break-after-column"
+      : "";
+
   const getQuestionStyle = () => {
     return {
       fontSize: settings.fontSize ? `${settings.fontSize}pt` : undefined,
       fontFamily: settings.fontFamily,
-      textAlign: "left" as const,
+      textAlign: "justify" as const,
       lineHeight: settings.lineHeight,
       fontWeight: settings.fontWeight || "normal"
     };
@@ -248,38 +314,69 @@ export const ChangingSentenceBlock = ({ item }: { item: any }) => {
   const [showAddAlternative, setShowAddAlternative] = useState(false);
 
   // Content or Options check: either passage content OR discrete sentence options
-  const hasPassageContent = Boolean(data.content && typeof data.content === "string" && data.content.trim());
-  const optionsList: string[] = Array.isArray(data.options) ? data.options : [];
+  const resolvedPassage = contentOverride !== undefined ? contentOverride : data.content;
+  const allOptionsList: string[] = Array.isArray(data.options) ? data.options : [];
+  const optionsStart = optionsSlice ? optionsSlice.start : 0;
+  const optionsList: string[] = optionsSlice
+    ? allOptionsList.slice(optionsSlice.start, optionsSlice.end)
+    : allOptionsList;
+  const hasPassageContent =
+    !(isContinuation && optionsSlice) &&
+    Boolean(resolvedPassage && typeof resolvedPassage === "string" && resolvedPassage.trim());
   const hasOptionsList = optionsList.length > 0;
 
   return (
-    <div className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${item.isFirstChangingSentence ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
+    <div className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${breakClass} ${!isContinuation && item.isFirstChangingSentence ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
       {/* Hover Controls */}
-      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md flex overflow-hidden z-10 print:hidden">
+      {!isContinuation && (
+      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden items-center whitespace-nowrap">
+        <BlockBreakButton id={item.id} className="border-r" />
+        <QuestionPositionControl
+          paperId={paperId}
+          questionPaperQuestionId={item.id}
+          canMoveUp={item.canMoveUp}
+          canMoveDown={item.canMoveDown}
+          siblingQuestions={item.siblingQuestions}
+          alternatives={item.alternatives}
+          className="border-r"
+        />
+        <button
+          type="button"
+          onClick={handleExchange}
+          className="px-2 py-1 text-xs hover:bg-primary/10 transition-colors text-primary flex items-center gap-1 border-r cursor-pointer"
+          title="প্রশ্ন পরিবর্তন (এক্সচেঞ্জ) করুন"
+        >
+          <ArrowLeftRight className="w-3 h-3" />
+          পরিবর্তন
+        </button>
         <button
           type="button"
           onClick={() => setShowAddAlternative(true)}
-          className="px-2 py-1 text-xs hover:bg-primary/10 transition-colors text-primary flex items-center gap-1 border-r"
+          className="px-2 py-1 text-xs hover:bg-primary/10 transition-colors text-primary flex items-center gap-1 border-r cursor-pointer"
           title="বিকল্প (অথবা) প্রশ্ন যুক্ত করুন"
         >
           <Split className="w-3 h-3" />
           অথবা
         </button>
-        <button 
+        <button
+          type="button"
           onClick={handleRemove}
           disabled={isRemoving}
-          className={`px-2 py-1 text-xs hover:bg-destructive/10 transition-colors text-destructive flex items-center gap-1 ${isRemoving ? "opacity-50" : ""}`}
-          title="Remove Question"
+          className={`px-2 py-1 text-xs hover:bg-destructive/10 transition-colors text-destructive flex items-center gap-1 cursor-pointer ${isRemoving ? "opacity-50" : ""}`}
+          title="প্রশ্নটি ডিলিট করুন"
         >
           {isRemoving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
-          Remove
+          ডিলিট
         </button>
       </div>
+      )}
 
-      {item.isFirstChangingSentence && (
-        <div className="flex justify-between items-start w-full mb-1">
+      {!isContinuation && <BlockBreakIndicator id={item.id} />}
+
+      {!isContinuation && item.isFirstChangingSentence && (
+        <div className="flex justify-between items-end w-full mb-1">
           <div 
-            className="font-bold ml-[0px] flex items-baseline gap-2 flex-1" 
+            className="font-bold ml-[0px] flex items-start gap-2 flex-1" 
             style={{
               fontSize: questionStyle.fontSize,
               fontFamily: questionStyle.fontFamily,
@@ -301,9 +398,12 @@ export const ChangingSentenceBlock = ({ item }: { item: any }) => {
               questionType="CHANGING_SENTENCES"
               questionCount={distStatus?.questionCount ?? item.distribution?.questionCount ?? distStatus?.targetCount ?? item.totalQuestions}
               questionsToAttempt={(distStatus as any)?.questionsToAttempt ?? item.distribution?.questionsToAttempt ?? item.attemptCount}
+              readOnly
+              className="flex-1 block text-justify"
               style={{
                 fontSize: questionStyle.fontSize,
                 fontFamily: questionStyle.fontFamily,
+                textAlign: "justify",
               }}
             />
           </div>
@@ -330,33 +430,36 @@ export const ChangingSentenceBlock = ({ item }: { item: any }) => {
               {item.masterNumber || 1}.
             </span>
 
-            {hasPassageContent && item.totalQuestions > 1 && renderSubQuestionLabel(label)}
+            {!isContinuation && hasPassageContent && item.totalQuestions > 1 && renderSubQuestionLabel(label)}
 
-            <div className="flex-1 w-full min-w-0">
+            <div data-split-body={item.id} className="flex-1 w-full min-w-0">
               {/* Conditional rendering: either passage content OR discrete sentence options */}
               {hasPassageContent ? (
                 <ChangingSentenceEditableText 
-                  text={data.content || ""}
+                  text={resolvedPassage || ""}
                   itemKey={`${item.id}-question`}
                   defaultStyle={questionStyle}
-                  className="m-0 w-full whitespace-pre-wrap leading-relaxed"
+                  className="m-0 w-full whitespace-pre-wrap leading-relaxed text-justify"
+                  isMath={data.isMath}
                 />
               ) : hasOptionsList ? (
                 <div className="space-y-1">
                   {optionsList.map((opt, optIdx) => {
+                    const realOptIdx = optionsStart + optIdx;
                     const match = opt.match(/^\s*\(?([a-zA-Z0-9]+)\)[\s.:-]*(.*)$/);
-                    const optLabel: string = match?.[1] || subLabels[optIdx] || String(optIdx + 1);
+                    const optLabel: string = match?.[1] || subLabels[realOptIdx] || String(realOptIdx + 1);
                     const optText: string = (match?.[2] !== undefined ? match[2] : opt) || "";
 
                     return (
-                      <div key={optIdx} className="flex gap-2 items-start w-full">
+                      <div key={realOptIdx} className="flex gap-2 items-start w-full">
                         {renderSubQuestionLabel(optLabel)}
                         <div className="flex-1 min-w-0">
                           <ChangingSentenceEditableText 
                             text={optText}
-                            itemKey={`${item.id}-option-${optIdx}`}
+                            itemKey={`${item.id}-option-${realOptIdx}`}
                             defaultStyle={questionStyle}
-                            className="m-0 w-full leading-relaxed"
+                            className="m-0 w-full leading-relaxed text-justify"
+                            isMath={data.isMath}
                           />
                         </div>
                       </div>
@@ -368,7 +471,7 @@ export const ChangingSentenceBlock = ({ item }: { item: any }) => {
           </div>
 
           {/* Attached Alternatives */}
-          {item.alternatives && item.alternatives.length > 0 && (
+          {!hideAlternatives && item.alternatives && item.alternatives.length > 0 && (
             <AlternativeQuestionRenderer
               paperId={paperId || ""}
               parentQuestionId={item.id}
@@ -393,6 +496,8 @@ export const ChangingSentenceBlock = ({ item }: { item: any }) => {
         masterNumber={item.masterNumber || (item.orderIndex + 1)}
         distributionId={item.distributionId || data.distributionId || distStatus?.distributionId}
       />
+
+      {!hideAlternatives && <BlockBreakIndicator id={item.id} position="after" />}
     </div>
   );
 };

@@ -1,14 +1,16 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import { trpc } from "@/trpc/client"
+import { useInstitutionLogoUpload } from "@/lib/uploadthing"
 import { toast } from "@workspace/ui/components/sonner"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
+import { Progress } from "@workspace/ui/components/progress"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@workspace/ui/components/tabs"
 import {
@@ -39,6 +41,9 @@ import {
   ShieldCheck,
   CheckCircle2,
   ExternalLink,
+  Upload,
+  Loader2,
+  X,
 } from "lucide-react"
 
 export function ProfileView() {
@@ -179,6 +184,120 @@ export function ProfileView() {
       toast.error(err.message || "প্রোফাইল আপডেট করতে ব্যর্থ হয়েছে।")
     },
   })
+
+  // Immediate persistence mutation when logo is uploaded or cleared via UploadThing
+  const logoPersistMutation = useMutation({
+    ...trpc.tenant.updateCurrent.mutationOptions(),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries(trpc.tenant.pathFilter())
+      router.refresh()
+      toast.success(
+        variables.logo
+          ? "প্রতিষ্ঠানের লোগো আপলোড ও সংরক্ষণ করা হয়েছে!"
+          : "প্রতিষ্ঠানের লোগো সরানো হয়েছে।"
+      )
+    },
+    onError: (err: any) => {
+      toast.error(err.message || "লোগো সংরক্ষণ করতে ব্যর্থ হয়েছে। নিচের সংরক্ষণ বোতামে ক্লিক করে আবার চেষ্টা করুন।")
+    },
+  })
+
+  // Logo upload via UploadThing
+  const [logoUploadProgress, setLogoUploadProgress] = useState(0)
+  const [isLogoDragging, setIsLogoDragging] = useState(false)
+  const logoInputRef = useRef<HTMLInputElement>(null)
+
+  const { startUpload: startLogoUpload, isUploading: isUploadingLogo } =
+    useInstitutionLogoUpload({
+      onUploadProgress: (progress) => {
+        setLogoUploadProgress(progress)
+      },
+      onClientUploadComplete: (res) => {
+        setLogoUploadProgress(0)
+        const uploaded = res?.[0]
+        const uploadedUrl =
+          uploaded?.ufsUrl || uploaded?.url || uploaded?.serverData?.url
+        if (uploadedUrl) {
+          setLogo(uploadedUrl)
+          const resolvedName = name.trim() || tenant?.name?.trim()
+          if (resolvedName) {
+            logoPersistMutation.mutate({
+              name: resolvedName,
+              logo: uploadedUrl,
+            })
+          } else {
+            toast.success("লোগো আপলোড হয়েছে! পরিবর্তনের পর সংরক্ষণ করুন।")
+          }
+        }
+      },
+      onUploadError: (error) => {
+        setLogoUploadProgress(0)
+        toast.error(`লোগো আপলোড ব্যর্থ হয়েছে: ${error.message}`)
+      },
+    })
+
+  const optimizeLogoFile = async (file: File): Promise<File> => {
+    const isRaster =
+      file.type === "image/png" ||
+      file.type === "image/jpeg" ||
+      file.type === "image/webp"
+    if (!isRaster || file.size <= 150 * 1024 || typeof window === "undefined") {
+      return file
+    }
+
+    try {
+      const objectUrl = URL.createObjectURL(file)
+      try {
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const el = new Image()
+          el.onload = () => resolve(el)
+          el.onerror = reject
+          el.src = objectUrl
+        })
+
+        const maxDim = 512
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height))
+        if (scale >= 1 && file.size <= 350 * 1024) {
+          return file
+        }
+
+        const width = Math.max(1, Math.round(img.width * scale))
+        const height = Math.max(1, Math.round(img.height * scale))
+        const canvas = document.createElement("canvas")
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext("2d")
+        if (!ctx) return file
+        ctx.drawImage(img, 0, 0, width, height)
+
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, "image/webp", 0.9)
+        )
+        if (!blob || blob.size >= file.size) return file
+
+        const baseName = file.name.replace(/\.[^.]+$/, "") || "logo"
+        return new File([blob], `${baseName}.webp`, { type: "image/webp" })
+      } finally {
+        URL.revokeObjectURL(objectUrl)
+      }
+    } catch {
+      return file
+    }
+  }
+
+  const handleLogoFiles = async (files: FileList | File[] | null) => {
+    if (!files || files.length === 0 || isUploadingLogo || updateMutation.isPending) {
+      return
+    }
+    const file = files[0]
+    if (!file) return
+    if (!file.type.startsWith("image/")) {
+      toast.error("অনুগ্রহ করে একটি বৈধ ছবি ফাইল (PNG, JPG, SVG, WebP) নির্বাচন করুন।")
+      return
+    }
+    const preparedFile = await optimizeLogoFile(file)
+    await startLogoUpload([preparedFile])
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -332,6 +451,7 @@ export function ProfileView() {
             <div className="w-14 h-14 md:w-24 md:h-24 rounded-2xl md:rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-1.5 md:p-2 flex items-center justify-center shrink-0 shadow-inner">
               {logo ? (
                 <img
+                  key={logo}
                   src={logo}
                   alt={institutionDisplayName}
                   className="w-full h-full object-contain drop-shadow"
@@ -378,7 +498,7 @@ export function ProfileView() {
           <Button
             type="submit"
             size="lg"
-            disabled={updateMutation.isPending}
+            disabled={updateMutation.isPending || isUploadingLogo}
             className="w-full sm:w-auto bg-white hover:bg-white/90 text-indigo-950 font-bold rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 px-6 shrink-0"
           >
             {updateMutation.isPending ? (
@@ -851,18 +971,126 @@ export function ProfileView() {
             </div>
 
             <div className="space-y-3.5 md:space-y-6">
+              {/* UploadThing Logo Dropzone & File Picker */}
+              <div className="space-y-2">
+                <Label className="block text-xs font-bold text-foreground">
+                  লোগো আপলোড করুন (UploadThing)
+                </Label>
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    void handleLogoFiles(e.target.files)
+                    e.target.value = ""
+                  }}
+                />
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault()
+                    if (!isUploadingLogo && !updateMutation.isPending) {
+                      setIsLogoDragging(true)
+                    }
+                  }}
+                  onDragLeave={() => setIsLogoDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    setIsLogoDragging(false)
+                    void handleLogoFiles(e.dataTransfer.files)
+                  }}
+                  className={`rounded-2xl border-2 border-dashed p-4 md:p-5 transition-colors ${
+                    isLogoDragging
+                      ? "border-primary bg-primary/5"
+                      : "border-border/70 bg-muted/20 hover:border-primary/40"
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40 flex items-center justify-center shrink-0">
+                        {isUploadingLogo ? (
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        ) : (
+                          <Upload className="w-5 h-5" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs md:text-sm font-bold text-foreground truncate">
+                          {isUploadingLogo
+                            ? `আপলোড হচ্ছে... (${toBengaliDigits(logoUploadProgress)}%)`
+                            : logo
+                              ? "নতুন লোগো আপলোড করে পরিবর্তন করুন"
+                              : "প্রতিষ্ঠানের লোগো ছবি আপলোড করুন"}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                          PNG, JPG, SVG বা WebP (সর্বোচ্চ ৪ এমবি) — ড্র্যাগ বা বাটনে ক্লিক করুন
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isUploadingLogo || updateMutation.isPending || logoPersistMutation.isPending}
+                        onClick={() => logoInputRef.current?.click()}
+                        className="flex-1 sm:flex-none h-9 px-3.5 rounded-xl text-xs font-bold font-headline gap-1.5 cursor-pointer"
+                      >
+                        {isUploadingLogo ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="w-3.5 h-3.5" />
+                        )}
+                        <span>{logo ? "পরিবর্তন করুন" : "ফাইল নির্বাচন"}</span>
+                      </Button>
+
+                      {logo && !isUploadingLogo && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={updateMutation.isPending || logoPersistMutation.isPending}
+                          onClick={() => {
+                            setLogo("")
+                            const resolvedName = name.trim() || tenant?.name?.trim()
+                            if (resolvedName) {
+                              logoPersistMutation.mutate({
+                                name: resolvedName,
+                                logo: null,
+                              })
+                            }
+                          }}
+                          className="h-9 px-2.5 rounded-xl text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 gap-1 cursor-pointer"
+                          title="লোগো সরান"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          <span>সরান</span>
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  {isUploadingLogo && (
+                    <div className="mt-3 space-y-1">
+                      <Progress value={logoUploadProgress} className="h-1.5" />
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div className="space-y-1.5">
                 <Label className="block text-xs font-bold text-foreground">
-                  লোগোর ছবির লিংক (URL)
+                  অথবা লোগোর ছবির লিংক (URL)
                 </Label>
                 <div className="relative group">
                   <ImageIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors h-4 w-4" />
                   <Input
                     value={logo}
                     onChange={(e) => setLogo(e.target.value)}
-                    disabled={updateMutation.isPending}
+                    disabled={updateMutation.isPending || isUploadingLogo}
                     placeholder="https://example.com/logo.png"
-                    className="bg-muted/20 border-border text-foreground pl-10 h-11 rounded-xl text-sm font-mono"
+                    className="bg-muted/20 border-border text-foreground pl-10 h-10 md:h-11 rounded-xl text-xs md:text-sm font-mono"
                   />
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-1">
@@ -871,10 +1099,11 @@ export function ProfileView() {
               </div>
 
               {/* Logo Preview Card */}
-              <div className="p-6 rounded-3xl bg-muted/20 border border-border/60 flex flex-col sm:flex-row items-center gap-6">
-                <div className="w-24 h-24 rounded-2xl border-2 border-border/80 bg-card flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+              <div className="p-4 md:p-6 rounded-2xl md:rounded-3xl bg-muted/20 border border-border/60 flex flex-col sm:flex-row items-center gap-4 md:gap-6">
+                <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl border-2 border-border/80 bg-card flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
                   {logo ? (
                     <img
+                      key={logo}
                       src={logo}
                       alt="লোগো প্রিভিউ"
                       className="w-full h-full object-contain p-2"
@@ -910,7 +1139,7 @@ export function ProfileView() {
         <Button
           type="submit"
           size="lg"
-          disabled={updateMutation.isPending}
+          disabled={updateMutation.isPending || isUploadingLogo}
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-8 py-2.5 font-headline text-sm font-bold text-primary-foreground shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer ml-auto"
         >
           {updateMutation.isPending ? (

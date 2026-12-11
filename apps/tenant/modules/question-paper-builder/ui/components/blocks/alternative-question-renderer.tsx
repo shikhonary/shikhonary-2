@@ -17,12 +17,19 @@ import { RenderPartsOfSpeechContent } from "./parts-of-speech-block";
 import { RenderPunctuationContent } from "./punctuation-block";
 import { RenderRightFormOfVerbContent } from "./right-form-of-verb-block";
 import { RenderChangingSentenceContent } from "./changing-sentence-block";
+import { RenderTagQuestionContent } from "./tag-question-block";
+import { RenderSuffixPrefixContent } from "./suffix-prefix-block";
+import { RenderAppropriatePrepositionContent } from "./appropriate-preposition-block";
+import { RenderConnectorContent } from "./connector-block";
+import { RenderEmailContent } from "./email-block";
 import { RenderFillInTheBlanksContent, RenderCluesTable } from "./fill-in-the-blanks-with-clues-block";
 import { RenderSubstitutionTable } from "./substitution-table-block";
 import { RenderDanBamMilkoronTable } from "./dan-bam-milkoron-block";
 import { RenderRearrangeOptions } from "./rearrange-block";
 import { formatShortCompositionPrompt } from "./short-composition-block";
 import { isResourceEnglish } from "@workspace/utils";
+import { cn } from "@workspace/ui/lib/utils";
+import { useBuilderRenderMode } from "./mcq-option-label";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "";
@@ -85,6 +92,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
 
   const storeSettings = useBuilderStore((state) => state.settings);
   const isPublished = useBuilderStore((state) => state.isPublished);
+  const isFlowMode = useBuilderRenderMode() === "flow";
 
   if (!alternatives || alternatives.length === 0) return null;
 
@@ -182,12 +190,17 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
         const amplification = alt.thoughtExpansion;
         const letter = alt.letter;
         const application = alt.application;
+        const email = alt.email;
         const newsReport = alt.newsReport;
         const essay = alt.essay;
         const partsOfSpeech = alt.partsOfSpeech;
         const punctuation = alt.punctuation;
         const rightFormOfVerb = alt.rightFormOfVerb;
         const changingSentence = alt.changingSentence;
+        const tagQuestion = alt.tagQuestion;
+        const suffixPrefix = alt.suffixPrefix;
+        const appropriatePreposition = alt.appropriatePreposition;
+        const connector = alt.connector;
         const fillInTheBlanksWithClues = alt.fillInTheBlanksWithClues;
         const fillInTheBlanksWithoutClues = alt.fillInTheBlanksWithoutClues;
         const substitutionTable = alt.substitutionTable;
@@ -209,7 +222,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
         const rearrange = alt.rearrange;
         const mathQuestion = alt.mathQuestion;
         const grammarQuestion = alt.grammarQuestion;
-        const seenComprehension = alt.seenComprehension;
+        const seenComprehension = alt.seenComprehension || alt.unseenComprehension;
 
         return (
           <div key={alt.id} className="w-full flex flex-col group/alt relative">
@@ -258,7 +271,14 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
             <div className="relative rounded-lg hover:bg-muted/15 transition-colors py-0 w-full">
               {/* Hover actions */}
               {!isPublished && (
-                <div className="absolute top-0 right-1 opacity-0 group-hover/alt:opacity-100 transition-opacity bg-white border shadow-sm rounded-md flex overflow-hidden z-20 print:hidden text-[11px]">
+                <div
+                  className={cn(
+                    "transition-opacity bg-white border shadow-sm rounded-md overflow-hidden z-20 print:hidden text-[11px]",
+                    isFlowMode
+                      ? "flex w-fit ml-auto mb-1"
+                      : "hidden xl:flex absolute top-0 right-1 opacity-0 group-hover/alt:opacity-100"
+                  )}
+                >
                   <button
                     type="button"
                     onClick={() => handleSwap(alt.id)}
@@ -1701,17 +1721,6 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
 
               {/* 5.2 EXACT SEEN COMPREHENSION BLOCK REPRESENTATION */}
               {seenComprehension && (() => {
-                const compDist = findMatchingDistribution(
-                  allDistributions,
-                  seenComprehension.questionTypeId,
-                  (d: any) =>
-                    d.questionTypeName?.toLowerCase().includes("seen") ||
-                    d.questionTypeName?.includes("পাঠ্যবই")
-                );
-
-                const rawLabel = compDist?.questionTypeLabel || seenComprehension.questionType?.label || compDist?.questionTypeName;
-                const compLabel = formatAltLabel(rawLabel);
-
                 const questions: any[] = Array.isArray(seenComprehension.questions) ? seenComprehension.questions : [];
                 const groupedQuestions = questions.reduce((acc: Record<number, any[]>, q: any) => {
                   const gNum = q.groupNumber || 1;
@@ -1720,6 +1729,16 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                   return acc;
                 }, {});
                 const groupKeys = Object.keys(groupedQuestions).map(Number).sort((a, b) => a - b);
+                const baseNum = masterNumber || 1;
+                const altGroupNumbers = groupKeys.map((_, idx) => baseNum + idx);
+                const compLabel =
+                  altGroupNumbers.length === 0
+                    ? "Read the passage carefully and answer the questions following it."
+                    : altGroupNumbers.length === 1
+                    ? `Read the passage carefully and answer the question ${altGroupNumbers[0]}.`
+                    : altGroupNumbers.length === 2
+                    ? `Read the passage carefully and answer the questions ${altGroupNumbers[0]} and ${altGroupNumbers[1]}.`
+                    : `Read the passage carefully and answer the questions ${altGroupNumbers.slice(0, -1).join(", ")} and ${altGroupNumbers[altGroupNumbers.length - 1]}.`;
 
                 return (
                   <div className="w-full flex flex-col">
@@ -1755,21 +1774,24 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
 
                         {groupKeys.length > 0 && (
                           <div className="flex flex-col gap-2.5 mt-1">
-                            {groupKeys.map((gNum) => {
+                            {groupKeys.map((gNum, gIdx) => {
                               const groupItems = groupedQuestions[gNum] || [];
                               const groupTitle = groupItems[0]?.groupTitle;
+                              const assignedNum = baseNum + gIdx;
+                              const cleanTitle = groupTitle ? groupTitle.replace(/^\d+[\.\)\s]+/, "").trim() : "";
 
                               return (
                                 <div key={gNum} className="flex flex-col gap-1.5">
-                                  {groupTitle && (
+                                  {cleanTitle && (
                                     <div
-                                      className="font-bold text-on-surface mt-1"
+                                      className="font-bold text-on-surface mt-1 flex items-start gap-2"
                                       style={{
                                         fontSize: questionStyle.fontSize,
                                         fontFamily: questionStyle.fontFamily,
                                       }}
                                     >
-                                      <RenderMath text={groupTitle} />
+                                      <span className="shrink-0">{assignedNum}.</span>
+                                      <span className="flex-1 text-justify"><RenderMath text={cleanTitle} /></span>
                                     </div>
                                   )}
 
@@ -1970,6 +1992,8 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
 
                 const rawLabel = puncDist?.questionTypeLabel || punctuation.questionType?.label;
                 const puncLabel = formatAltLabel(rawLabel);
+                const hasOptions = Array.isArray(punctuation.options) && punctuation.options.length > 0;
+                const puncText = punctuation.content || punctuation.rawText || punctuation.prompt || "";
 
                 return (
                   <div className="w-full flex flex-col">
@@ -1992,16 +2016,50 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                         {renderNumberSpacer()}
                         {renderSubQuestionLabel("b")}
                         <div className="flex-1 w-full min-w-0">
-                          <div
-                            className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
-                            style={{
-                              fontSize: questionStyle.fontSize,
-                              fontFamily: questionStyle.fontFamily,
-                              lineHeight: questionStyle.lineHeight,
-                            }}
-                          >
-                            <RenderPunctuationContent text={punctuation.content || ""} />
-                          </div>
+                          {hasOptions && !puncText.trim() ? (
+                            <div
+                              className="flex flex-col gap-1.5 w-full font-medium text-foreground"
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                              }}
+                            >
+                              {punctuation.options.map((option: string, optIdx: number) => {
+                                const match = option.match(/^\s*\(?([a-zA-Z0-9]+)\)[\s.:-]*(.*)$/);
+                                const optLabel = match ? match[1] : (["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"][optIdx] || String(optIdx + 1));
+                                const optText = match ? match[2] : option;
+
+                                return (
+                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                    <span
+                                      className="font-bold shrink-0 min-w-[1.6em]"
+                                      style={{
+                                        fontSize: questionStyle.fontSize,
+                                        fontFamily: questionStyle.fontFamily,
+                                      }}
+                                    >
+                                      ({optLabel})
+                                    </span>
+                                    <div className="flex-1 min-w-0">
+                                      <RenderPunctuationContent text={optText || ""} />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                              }}
+                            >
+                              <RenderPunctuationContent text={puncText} />
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -2043,7 +2101,10 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                       <div className="flex gap-2 items-start flex-1 min-w-0">
                         {renderNumberSpacer()}
                         {renderSubQuestionLabel("b")}
-                        <div className="flex-1 w-full min-w-0">
+                        <div className="flex-1 w-full min-w-0 flex flex-col items-center">
+                          {Array.isArray(rightFormOfVerb.words) && rightFormOfVerb.words.length > 0 && (
+                            <RenderCluesTable clues={rightFormOfVerb.words} />
+                          )}
                           <div
                             className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
                             style={{
@@ -2313,6 +2374,458 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                 );
               })()}
 
+              {/* 6.85 EXACT TAG QUESTION BLOCK REPRESENTATION */}
+              {tagQuestion && (() => {
+                const tqDist = findMatchingDistribution(
+                  allDistributions,
+                  tagQuestion.questionTypeId,
+                  (d: any) =>
+                    d.questionTypeName?.toLowerCase().includes("tag question") ||
+                    d.questionTypeName?.includes("ট্যাগ কোয়েশ্চন") ||
+                    d.questionTypeName?.includes("ট্যাগ কোয়েশ্চন")
+                );
+
+                const rawLabel = tqDist?.questionTypeLabel || tagQuestion.questionType?.label;
+                const tqLabel = formatAltLabel(rawLabel);
+
+                const hasOptions = Array.isArray(tagQuestion.options) && tagQuestion.options.length > 0;
+
+                return (
+                  <div className="w-full flex flex-col">
+                    {tqLabel && (
+                      <div className="flex justify-between items-start w-full mb-0.5">
+                        <div
+                          className="font-bold ml-[0px] flex items-baseline gap-2"
+                          style={{
+                            fontSize: questionStyle.fontSize,
+                            fontFamily: questionStyle.fontFamily,
+                          }}
+                        >
+                          {renderNumberSpacer()}
+                          <span>{tqLabel}</span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex justify-between items-start gap-2 w-full">
+                      <div className="flex gap-2 items-start flex-1 min-w-0">
+                        {renderNumberSpacer()}
+                        {renderSubQuestionLabel("b")}
+                        <div className="flex-1 w-full min-w-0">
+                          {hasOptions ? (
+                            <div
+                              className="flex flex-col gap-1.5 w-full font-medium text-foreground"
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                              }}
+                            >
+                              {tagQuestion.options.map((option: string, optIdx: number) => {
+                                const match = option.match(/^\s*\(?([a-zA-Z0-9]+)\)[\s.:-]*(.*)$/);
+                                const optLabel = match ? match[1] : (["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"][optIdx] || String(optIdx + 1));
+                                const optText = match ? match[2] : option;
+
+                                return (
+                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                    <span
+                                      className="font-bold shrink-0 min-w-[1.6em]"
+                                      style={{
+                                        fontSize: questionStyle.fontSize,
+                                        fontFamily: questionStyle.fontFamily,
+                                      }}
+                                    >
+                                      ({optLabel})
+                                    </span>
+                                    <div className="flex-1 min-w-0">
+                                      <RenderTagQuestionContent text={optText || ""} />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                              }}
+                            >
+                              <RenderTagQuestionContent text={tagQuestion.content || ""} />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* 6.86 EXACT SUFFIX PREFIX BLOCK REPRESENTATION */}
+              {suffixPrefix && (() => {
+                const spDist = findMatchingDistribution(
+                  allDistributions,
+                  suffixPrefix.questionTypeId,
+                  (d: any) =>
+                    d.questionTypeName?.toLowerCase().includes("suffix") ||
+                    d.questionTypeName?.toLowerCase().includes("prefix") ||
+                    d.questionTypeName?.includes("সাফিক্স") ||
+                    d.questionTypeName?.includes("প্রিফিক্স")
+                );
+
+                const rawLabel = spDist?.questionTypeLabel || suffixPrefix.questionType?.label;
+                const spLabel = formatAltLabel(rawLabel);
+
+                const hasOptions = Array.isArray(suffixPrefix.options) && suffixPrefix.options.length > 0;
+
+                return (
+                  <div className="w-full flex flex-col">
+                    {spLabel && (
+                      <div className="flex justify-between items-start w-full mb-0.5">
+                        <div
+                          className="font-bold ml-[0px] flex items-baseline gap-2"
+                          style={{
+                            fontSize: questionStyle.fontSize,
+                            fontFamily: questionStyle.fontFamily,
+                          }}
+                        >
+                          {renderNumberSpacer()}
+                          <span>{spLabel}</span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex justify-between items-start gap-2 w-full">
+                      <div className="flex gap-2 items-start flex-1 min-w-0">
+                        {renderNumberSpacer()}
+                        {renderSubQuestionLabel("b")}
+                        <div className="flex-1 w-full min-w-0">
+                          {hasOptions ? (
+                            <div
+                              className="flex flex-col gap-1.5 w-full font-medium text-foreground"
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                              }}
+                            >
+                              {suffixPrefix.options.map((option: string, optIdx: number) => {
+                                const match = option.match(/^\s*\(?([a-zA-Z0-9]+)\)[\s.:-]*(.*)$/);
+                                const optLabel = match ? match[1] : (["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"][optIdx] || String(optIdx + 1));
+                                const optText = match ? match[2] : option;
+
+                                return (
+                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                    <span
+                                      className="font-bold shrink-0 min-w-[1.6em]"
+                                      style={{
+                                        fontSize: questionStyle.fontSize,
+                                        fontFamily: questionStyle.fontFamily,
+                                      }}
+                                    >
+                                      ({optLabel})
+                                    </span>
+                                    <div className="flex-1 min-w-0">
+                                      <RenderSuffixPrefixContent text={optText || ""} />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                              }}
+                            >
+                              <RenderSuffixPrefixContent text={suffixPrefix.content || ""} />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* 6.87 EXACT APPROPRIATE PREPOSITION BLOCK REPRESENTATION */}
+              {appropriatePreposition && (() => {
+                const apDist = findMatchingDistribution(
+                  allDistributions,
+                  appropriatePreposition.questionTypeId,
+                  (d: any) =>
+                    d.questionTypeName?.toLowerCase().includes("preposition") ||
+                    d.questionTypeName?.includes("প্রিপজিশন")
+                );
+
+                const rawLabel = apDist?.questionTypeLabel || appropriatePreposition.questionType?.label;
+                const apLabel = formatAltLabel(rawLabel);
+
+                const hasOptions = Array.isArray(appropriatePreposition.options) && appropriatePreposition.options.length > 0;
+
+                return (
+                  <div className="w-full flex flex-col">
+                    {apLabel && (
+                      <div className="flex justify-between items-start w-full mb-0.5">
+                        <div
+                          className="font-bold ml-[0px] flex items-baseline gap-2"
+                          style={{
+                            fontSize: questionStyle.fontSize,
+                            fontFamily: questionStyle.fontFamily,
+                          }}
+                        >
+                          {renderNumberSpacer()}
+                          <span>{apLabel}</span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex justify-between items-start gap-2 w-full">
+                      <div className="flex gap-2 items-start flex-1 min-w-0">
+                        {renderNumberSpacer()}
+                        {renderSubQuestionLabel("b")}
+                        <div className="flex-1 w-full min-w-0">
+                          {hasOptions ? (
+                            <div
+                              className="flex flex-col gap-1.5 w-full font-medium text-foreground"
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                              }}
+                            >
+                              {appropriatePreposition.options.map((option: string, optIdx: number) => {
+                                const match = option.match(/^\s*\(?([a-zA-Z0-9]+)\)[\s.:-]*(.*)$/);
+                                const optLabel = match ? match[1] : (["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"][optIdx] || String(optIdx + 1));
+                                const optText = match ? match[2] : option;
+
+                                return (
+                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                    <span
+                                      className="font-bold shrink-0 min-w-[1.6em]"
+                                      style={{
+                                        fontSize: questionStyle.fontSize,
+                                        fontFamily: questionStyle.fontFamily,
+                                      }}
+                                    >
+                                      ({optLabel})
+                                    </span>
+                                    <div className="flex-1 min-w-0">
+                                      <RenderAppropriatePrepositionContent text={optText || ""} />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                              }}
+                            >
+                              <RenderAppropriatePrepositionContent text={appropriatePreposition.content || ""} />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* 6.88 EXACT CONNECTOR BLOCK REPRESENTATION */}
+              {connector && (() => {
+                const connDist = findMatchingDistribution(
+                  allDistributions,
+                  connector.questionTypeId,
+                  (d: any) =>
+                    d.questionTypeName?.toLowerCase().includes("connector") ||
+                    d.questionTypeName?.includes("কানেক্টর") ||
+                    d.questionTypeName?.includes("বাক্য সংযোজক")
+                );
+
+                const rawLabel = connDist?.questionTypeLabel || connector.questionType?.label;
+                const connLabel = formatAltLabel(rawLabel);
+
+                const hasOptions = Array.isArray(connector.options) && connector.options.length > 0;
+
+                return (
+                  <div className="w-full flex flex-col">
+                    {connLabel && (
+                      <div className="flex justify-between items-start w-full mb-0.5">
+                        <div
+                          className="font-bold ml-[0px] flex items-baseline gap-2"
+                          style={{
+                            fontSize: questionStyle.fontSize,
+                            fontFamily: questionStyle.fontFamily,
+                          }}
+                        >
+                          {renderNumberSpacer()}
+                          <span>{connLabel}</span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex justify-between items-start gap-2 w-full">
+                      <div className="flex gap-2 items-start flex-1 min-w-0">
+                        {renderNumberSpacer()}
+                        {renderSubQuestionLabel("b")}
+                        <div className="flex-1 w-full min-w-0">
+                          {hasOptions ? (
+                            <div
+                              className="flex flex-col gap-1.5 w-full font-medium text-foreground"
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                              }}
+                            >
+                              {connector.options.map((option: string, optIdx: number) => {
+                                const match = option.match(/^\s*\(?([a-zA-Z0-9]+)\)[\s.:-]*(.*)$/);
+                                const optLabel = match ? match[1] : (["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"][optIdx] || String(optIdx + 1));
+                                const optText = match ? match[2] : option;
+
+                                return (
+                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                    <span
+                                      className="font-bold shrink-0 min-w-[1.6em]"
+                                      style={{
+                                        fontSize: questionStyle.fontSize,
+                                        fontFamily: questionStyle.fontFamily,
+                                      }}
+                                    >
+                                      ({optLabel})
+                                    </span>
+                                    <div className="flex-1 min-w-0">
+                                      <RenderConnectorContent text={optText || ""} />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              style={{
+                                fontSize: questionStyle.fontSize,
+                                fontFamily: questionStyle.fontFamily,
+                                lineHeight: questionStyle.lineHeight,
+                              }}
+                            >
+                              <RenderConnectorContent text={connector.content || ""} />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* 6.89 EXACT EMAIL BLOCK REPRESENTATION */}
+              {email && (() => {
+                const emailDist = findMatchingDistribution(
+                  allDistributions,
+                  email.questionTypeId,
+                  (d: any) =>
+                    d.questionTypeName?.toLowerCase().includes("email") ||
+                    d.questionTypeName?.toLowerCase().includes("e-mail") ||
+                    d.questionTypeName?.includes("ইমেইল") ||
+                    d.questionTypeName?.includes("ই-মেইল")
+                );
+
+                const altRenderMethod = Number(
+                  emailDist?.renderMethod ??
+                  alt.distribution?.renderMethod ??
+                  1
+                );
+
+                const rawTitle = email.title || email.name || "";
+                const isEnglish = isResourceEnglish({
+                  subjectName: emailDist?.subjectName || alt.distribution?.subjectName,
+                  questionTypeLabel: emailDist?.questionTypeLabel || email.questionType?.label,
+                  content: rawTitle,
+                });
+
+                if (altRenderMethod === 1) {
+                  const cleanTitle = rawTitle.trim();
+                  const formattedText = isEnglish
+                    ? /write\s+(an?\s+)?e-?mail/i.test(cleanTitle) || /^suppose\b/i.test(cleanTitle) || /^imagine\b/i.test(cleanTitle)
+                      ? cleanTitle
+                      : `Write an e-mail on "${cleanTitle.replace(/^['"‘’“”]+|['"‘’“”]+$/g, "").trim()}".`
+                    : cleanTitle.includes("ই-মেইল") || cleanTitle.includes("ইমেইল")
+                      ? cleanTitle
+                      : `’${cleanTitle.replace(/^['"‘’“”]+|['"‘’“”]+$/g, "").trim()}’ বিষয়ে একটি ই-মেইল লেখো।`;
+
+                  return (
+                    <div className="flex justify-between items-start gap-2 w-full">
+                      <div className="flex gap-2 items-start flex-1 min-w-0">
+                        {renderNumberSpacer()}
+                        <div className="flex-1 w-full min-w-0">
+                          <div
+                            className="m-0 w-full whitespace-pre-wrap leading-relaxed font-bold text-foreground text-justify"
+                            style={{
+                              fontSize: questionStyle.fontSize,
+                              fontFamily: questionStyle.fontFamily,
+                              lineHeight: questionStyle.lineHeight,
+                            }}
+                          >
+                            <RenderEmailContent text={formattedText} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                const rawLabel = emailDist?.questionTypeLabel || email.questionType?.label;
+                const emailLabel = formatAltLabel(
+                  rawLabel,
+                  isEnglish ? "Write an e-mail on the following:" : "ই-মেইল লেখো:"
+                );
+
+                return (
+                  <div className="w-full flex flex-col">
+                    {emailLabel && (
+                      <div className="flex justify-between items-start w-full mb-0.5">
+                        <div
+                          className="font-bold ml-[0px] flex items-baseline gap-2"
+                          style={{
+                            fontSize: questionStyle.fontSize,
+                            fontFamily: questionStyle.fontFamily,
+                          }}
+                        >
+                          {renderNumberSpacer()}
+                          <span>{emailLabel}</span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex justify-between items-start gap-2 w-full">
+                      <div className="flex gap-2 items-start flex-1 min-w-0">
+                        {renderNumberSpacer()}
+                        {renderSubQuestionLabel(isEnglish ? "b" : "খ")}
+                        <div className="flex-1 w-full min-w-0">
+                          <div
+                            className="m-0 w-full whitespace-pre-wrap leading-relaxed font-bold text-foreground text-justify"
+                            style={{
+                              fontSize: questionStyle.fontSize,
+                              fontFamily: questionStyle.fontFamily,
+                              lineHeight: questionStyle.lineHeight,
+                            }}
+                          >
+                            <RenderEmailContent text={rawTitle} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* 6.9 DESCRIPTIVE QUESTION BLOCK REPRESENTATION */}
               {descriptiveQuestion && (() => {
                 const text = descriptiveQuestion.question || descriptiveQuestion.content || "";
@@ -2481,7 +2994,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
               })()}
 
               {/* 7. FALLBACK / MCQ */}
-              {!paragraph && !essence && !poem && !summary && !letter && !application && !amplification && !cq && !pbq && !seenComprehension && !sa && !newsReport && !essay && !partsOfSpeech && !punctuation && !rightFormOfVerb && !changingSentence && !fillInTheBlanksWithClues && !fillInTheBlanksWithoutClues && !substitutionTable && !shortComposition && !descriptiveQuestion && !shortQuestion && !shuddhoAshuddho && !danBamMilkoron && !rearrange && !mathQuestion && !grammarQuestion && !numberInWords && !wordMeaning && !makeSentences && !oppositeWord && !synonym && !sadhuToCholito && !podNirnoy && !verbTense && (
+              {!paragraph && !essence && !poem && !summary && !letter && !application && !email && !amplification && !cq && !pbq && !seenComprehension && !sa && !newsReport && !essay && !partsOfSpeech && !punctuation && !rightFormOfVerb && !changingSentence && !tagQuestion && !suffixPrefix && !appropriatePreposition && !connector && !fillInTheBlanksWithClues && !fillInTheBlanksWithoutClues && !substitutionTable && !shortComposition && !descriptiveQuestion && !shortQuestion && !shuddhoAshuddho && !danBamMilkoron && !rearrange && !mathQuestion && !grammarQuestion && !numberInWords && !wordMeaning && !makeSentences && !oppositeWord && !synonym && !sadhuToCholito && !podNirnoy && !verbTense && (
                 <div className="flex justify-between items-start gap-2 w-full">
                   <div className="flex gap-2 items-start flex-1 min-w-0">
                     {renderNumberSpacer()}

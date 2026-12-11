@@ -1,7 +1,10 @@
 import type { PrismaClient } from "@workspace/db/main"
 import type { TenantPrismaClient } from "@workspace/db/tenant"
 import { QUESTION_TYPES, QUESTION_TYPE_CODES, normalizeQuestionTypeName } from "@workspace/utils"
-import type { GetAvailableQuestionsInput } from "../question-paper.schema"
+import type {
+  GetAvailableQuestionsInput,
+  GetRandomAvailableQuestionsInput,
+} from "../question-paper.schema"
 import {
   enforcePaginationDepth,
   hasActivePaidSubscription,
@@ -214,10 +217,50 @@ export const CATEGORY_QUERY_CONFIG: Record<string, CategoryQueryConfig> = {
     hasIsActive: true,
     fallbackWithoutTypeFilter: true,
   },
+  TAG_QUESTION: {
+    model: "tagQuestion",
+    searchFields: ["options", "reference", "source"],
+    includes: { academicChapter: true, questionType: true, subject: true },
+    excludedIdField: "tagQuestionId",
+    hasIsActive: true,
+    fallbackWithoutTypeFilter: true,
+  },
+  SUFFIX_PREFIX: {
+    model: "suffixPrefix",
+    searchFields: ["content", "options", "reference", "source"],
+    includes: { academicChapter: true, questionType: true, subject: true },
+    excludedIdField: "suffixPrefixId",
+    hasIsActive: true,
+    fallbackWithoutTypeFilter: true,
+  },
+  APPROPRIATE_PREPOSITION: {
+    model: "appropriatePreposition",
+    searchFields: ["content", "options", "reference", "source"],
+    includes: { academicChapter: true, questionType: true, subject: true },
+    excludedIdField: "appropriatePrepositionId",
+    hasIsActive: true,
+    fallbackWithoutTypeFilter: true,
+  },
+  CONNECTOR: {
+    model: "connector",
+    searchFields: ["content", "options", "reference", "source"],
+    includes: { academicChapter: true, questionType: true, subject: true },
+    excludedIdField: "connectorId",
+    hasIsActive: true,
+    fallbackWithoutTypeFilter: true,
+  },
+  EMAIL: {
+    model: "email",
+    searchFields: ["title"],
+    includes: { questionType: true, subject: true },
+    excludedIdField: "emailId",
+    hasIsActive: true,
+    fallbackWithoutTypeFilter: true,
+  },
   PUNCTUATION: {
     model: "punctuation",
-    searchFields: ["content", "reference"],
-    includes: { questionType: true, subject: true },
+    searchFields: ["content", "options", "reference", "source"],
+    includes: { academicChapter: true, questionType: true, subject: true },
     excludedIdField: "punctuationId",
     hasIsActive: true,
     fallbackWithoutTypeFilter: true,
@@ -400,11 +443,40 @@ export const CATEGORY_QUERY_CONFIG: Record<string, CategoryQueryConfig> = {
     hasIsActive: true,
     fallbackWithoutTypeFilter: true,
   },
+  UNSEEN_COMPREHENSION: {
+    model: "unseenComprehension",
+    searchFields: ["title", "passage", "instruction", "source", "reference"],
+    includes: {
+      questionType: true,
+      subject: true,
+      academicChapter: true,
+      questions: { orderBy: [{ groupNumber: "asc" }, { orderIndex: "asc" }] },
+    },
+    excludedIdField: "unseenComprehensionId",
+    hasIsActive: true,
+    fallbackWithoutTypeFilter: true,
+  },
   REARRANGE: {
     model: "rearrange",
     searchFields: ["answerKey", "source"],
     includes: { questionType: true, subject: true, academicChapter: true },
     excludedIdField: "rearrangeId",
+    hasIsActive: true,
+    fallbackWithoutTypeFilter: true,
+  },
+  POEM_QUESTION: {
+    model: "poemQuestion",
+    searchFields: ["question", "answer", "source", "reference"],
+    includes: { questionType: true, subject: true, academicChapter: true },
+    excludedIdField: "poemQuestionId",
+    hasIsActive: true,
+    fallbackWithoutTypeFilter: true,
+  },
+  STORY_QUESTION: {
+    model: "storyQuestion",
+    searchFields: ["question", "answer", "source", "reference"],
+    includes: { questionType: true, subject: true, academicChapter: true },
+    excludedIdField: "storyQuestionId",
     hasIsActive: true,
     fallbackWithoutTypeFilter: true,
   },
@@ -420,9 +492,13 @@ export const NORMALIZED_TO_CATEGORY: Record<string, string> = {
   [QUESTION_TYPES.PARAGRAPH]: "PARAGRAPH",
   [QUESTION_TYPES.SEEN_COMPREHENSION_1]: "SEEN_COMPREHENSION_1",
   [QUESTION_TYPES.SEEN_COMPREHENSION_2]: "SEEN_COMPREHENSION_2",
+  [QUESTION_TYPES.UNSEEN_COMPREHENSION]: "UNSEEN_COMPREHENSION",
+  [QUESTION_TYPES.POEM_QUESTION]: "POEM_QUESTION",
+  [QUESTION_TYPES.STORY_QUESTION]: "STORY_QUESTION",
   [QUESTION_TYPES.THOUGHT_EXPANSION]: "THOUGHT_EXPANSION",
   [QUESTION_TYPES.LETTER]: "LETTER",
   [QUESTION_TYPES.APPLICATION]: "APPLICATION",
+  [QUESTION_TYPES.EMAIL]: "EMAIL",
   [QUESTION_TYPES.SUMMARY]: "SUMMARY",
   [QUESTION_TYPES.ESSENCE]: "ESSENCE",
   [QUESTION_TYPES.POEM_ESSENCE]: "POEM_ESSENCE",
@@ -435,6 +511,10 @@ export const NORMALIZED_TO_CATEGORY: Record<string, string> = {
   [QUESTION_TYPES.PARTS_OF_SPEECH]: "PARTS_OF_SPEECH",
   [QUESTION_TYPES.RIGHT_FORM_OF_VERBS]: "RIGHT_FORM_OF_VERBS",
   [QUESTION_TYPES.CHANGING_SENTENCES]: "CHANGING_SENTENCES",
+  [QUESTION_TYPES.TAG_QUESTION]: "TAG_QUESTION",
+  [QUESTION_TYPES.SUFFIX_PREFIX]: "SUFFIX_PREFIX",
+  [QUESTION_TYPES.APPROPRIATE_PREPOSITION]: "APPROPRIATE_PREPOSITION",
+  [QUESTION_TYPES.CONNECTOR]: "CONNECTOR",
   [QUESTION_TYPES.FILL_IN_THE_BLANKS_WITH_CLUES]: "FILL_IN_THE_BLANKS_WITH_CLUES",
   [QUESTION_TYPES.FILL_IN_THE_BLANKS_WITHOUT_CLUES]: "FILL_IN_THE_BLANKS_WITHOUT_CLUES",
   [QUESTION_TYPES.SUBSTITUTION_TABLE]: "SUBSTITUTION_TABLE",
@@ -460,87 +540,156 @@ export const NORMALIZED_TO_CATEGORY: Record<string, string> = {
   [QUESTION_TYPES.GRAMMAR_QUESTION]: "GRAMMAR_QUESTION",
 }
 
-export async function getAvailableQuestions(
+type AvailableQuestionsFilterInput = Pick<
+  GetAvailableQuestionsInput,
+  | "subjectId"
+  | "chapterId"
+  | "questionTypeId"
+  | "category"
+  | "difficulty"
+  | "search"
+  | "board"
+  | "source"
+  | "excludePaperId"
+  | "distributionId"
+  | "mcqType"
+  | "ownership"
+>
+
+const EXCLUDED_PAPER_QUESTION_SELECT = {
+  distributionId: true,
+  selectedSubQuestionIds: true,
+  mcqId: true,
+  cqId: true,
+  csId: true,
+  pbqId: true,
+  shortAnswerId: true,
+  paragraphId: true,
+  thoughtExpansionId: true,
+  letterId: true,
+  applicationId: true,
+  emailId: true,
+  summaryId: true,
+  essenceId: true,
+  poemEssenceId: true,
+  proseEssenceId: true,
+  poemId: true,
+  essayId: true,
+  newsReportId: true,
+  partsOfSpeechId: true,
+  rightFormOfVerbId: true,
+  changingSentenceId: true,
+  tagQuestionId: true,
+  suffixPrefixId: true,
+  appropriatePrepositionId: true,
+  connectorId: true,
+  fillInTheBlanksWithCluesId: true,
+  fillInTheBlanksWithoutCluesId: true,
+  substitutionTableId: true,
+  punctuationId: true,
+  shortCompositionId: true,
+  descriptiveQuestionId: true,
+  shortQuestionId: true,
+  makeQuestionId: true,
+  wordMeaningId: true,
+  numberInWordsId: true,
+  makeSentencesId: true,
+  oppositeWordId: true,
+  genderChangeId: true,
+  juktobornoId: true,
+  ekKothayProkashId: true,
+  synonymId: true,
+  sadhuToCholitoId: true,
+  podNirnoyId: true,
+  verbTenseId: true,
+  formFillupId: true,
+  shuddhoAshuddhoId: true,
+  danBamMilkoronId: true,
+  mathQuestionId: true,
+  grammarQuestionId: true,
+  rearrangeId: true,
+  seenComprehensionId: true,
+  unseenComprehensionId: true,
+  poemQuestionId: true,
+  storyQuestionId: true,
+} as const
+
+const NO_CHAPTER_FILTER_CATEGORIES = new Set([
+  "APPLICATION",
+  "EMAIL",
+  "LETTER",
+  "SUMMARY",
+  "ESSENCE",
+  "POEM",
+  "THOUGHT_EXPANSION",
+  "NEWS_REPORT",
+  "ESSAY",
+  "SUBSTITUTION_TABLE",
+  "CHANGING_SENTENCES",
+  "PUNCTUATION",
+])
+
+const ACADEMIC_CHAPTER_CATEGORIES = new Set([
+  "PARAGRAPH",
+  "PBQ",
+  "PARTS_OF_SPEECH",
+  "FILL_IN_THE_BLANKS_WITH_CLUES",
+  "FILL_IN_THE_BLANKS_WITHOUT_CLUES",
+  "WORD_MEANING",
+  "MAKE_SENTENCES",
+  "OPPOSITE_WORD",
+  "GENDER_CHANGE",
+  "JUKTOBORNO",
+  "EK_KOTHAY_PROKASH",
+  "SYNONYM",
+  "SADHU_TO_CHOLITO",
+  "POD_NIRNOY",
+  "VERB_TENSE",
+  "FORM_FILLUP",
+  "FORM_FILLING",
+  "SHUDDHO_ASHUDDHO",
+  "DAN_BAM_MILKORON",
+  "REARRANGE",
+  "TAG_QUESTION",
+  "SUFFIX_PREFIX",
+  "APPROPRIATE_PREPOSITION",
+  "CONNECTOR",
+  "POEM_ESSENCE",
+  "PROSE_ESSENCE",
+  "SHORT_QUESTION",
+  "MAKE_QUESTION",
+  "DESCRIPTIVE_QUESTION",
+  "SEEN_COMPREHENSION_1",
+  "SEEN_COMPREHENSION_2",
+  "UNSEEN_COMPREHENSION",
+  "POEM_QUESTION",
+  "STORY_QUESTION",
+])
+
+function shuffleInPlace<T>(items: T[]): T[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const temp = items[i]!
+    items[i] = items[j]!
+    items[j] = temp
+  }
+  return items
+}
+
+async function resolveAvailableQuestionsContext(
   db: PrismaClient,
   tenantDb: TenantPrismaClient,
-  input: GetAvailableQuestionsInput,
-  actorId?: string,
-  tenantId?: string
+  input: AvailableQuestionsFilterInput,
+  tenantId?: string,
 ) {
-  const { subjectId, chapterId, questionTypeId, category, difficulty, search, board, source, excludePaperId, page, limit, cursor, sort, mcqType } = input
+  const { subjectId, chapterId, questionTypeId, category, difficulty, search, board, source, excludePaperId, distributionId, mcqType } = input
   const ownership = input.ownership || "ALL"
-
-  const sortOrder: "asc" | "desc" = sort === "oldest" ? "asc" : "desc"
-  const resolvedPage = page && page > 0 ? page : 1
-  const hasNarrowingFilter = Boolean(
-    (chapterId && chapterId !== "all" && chapterId !== "All") ||
-      (board && board !== "all" && board !== "All") ||
-      (source && source !== "all" && source !== "All") ||
-      (search && search.trim().length > 0),
-  )
-
-  enforcePaginationDepth({ page: resolvedPage, hasNarrowingFilter })
-  await trackQuestionAccessAnomaly(db, {
-    tenantId,
-    userId: actorId,
-    page: resolvedPage,
-    category: category || "MCQ",
-    hasSearchFilter: hasNarrowingFilter,
-  })
 
   // 1. Build exclusion set and resolve category in parallel
   const exclusionPromise = excludePaperId
     ? tenantDb.questionPaperQuestion.findMany({
       where: { questionPaperId: excludePaperId },
-      select: {
-        distributionId: true,
-        selectedSubQuestionIds: true,
-        mcqId: true,
-        cqId: true,
-        csId: true,
-        pbqId: true,
-        shortAnswerId: true,
-        paragraphId: true,
-        thoughtExpansionId: true,
-        letterId: true,
-        applicationId: true,
-        summaryId: true,
-        essenceId: true,
-        poemEssenceId: true,
-        proseEssenceId: true,
-        poemId: true,
-        essayId: true,
-        newsReportId: true,
-        partsOfSpeechId: true,
-        rightFormOfVerbId: true,
-        changingSentenceId: true,
-        fillInTheBlanksWithCluesId: true,
-        fillInTheBlanksWithoutCluesId: true,
-        substitutionTableId: true,
-        punctuationId: true,
-        shortCompositionId: true,
-        descriptiveQuestionId: true,
-        shortQuestionId: true,
-        makeQuestionId: true,
-        wordMeaningId: true,
-        numberInWordsId: true,
-        makeSentencesId: true,
-        oppositeWordId: true,
-        genderChangeId: true,
-        juktobornoId: true,
-        ekKothayProkashId: true,
-        synonymId: true,
-        sadhuToCholitoId: true,
-        podNirnoyId: true,
-        verbTenseId: true,
-        formFillupId: true,
-        shuddhoAshuddhoId: true,
-        danBamMilkoronId: true,
-        mathQuestionId: true,
-        grammarQuestionId: true,
-        rearrangeId: true,
-        seenComprehensionId: true,
-      },
+      select: EXCLUDED_PAPER_QUESTION_SELECT,
     })
     : Promise.resolve([])
 
@@ -559,20 +708,20 @@ export async function getAvailableQuestions(
   })()
 
   const [existingQuestions, resolvedCategory] = await Promise.all([exclusionPromise, categoryPromise])
-  let effectiveCategory = resolvedCategory || "MCQ"
+  const effectiveCategory = resolvedCategory || "MCQ"
 
-  // Build excluded IDs map by field
   const excludedIds = new Map<string, Set<string>>()
   const seenCompAssignedSubQuestions = new Map<string, Set<string>>()
 
   for (const q of existingQuestions as any[]) {
-    if (q.seenComprehensionId) {
-      if (!seenCompAssignedSubQuestions.has(q.seenComprehensionId)) {
-        seenCompAssignedSubQuestions.set(q.seenComprehensionId, new Set())
+    const compId = q.seenComprehensionId || q.unseenComprehensionId
+    if (compId) {
+      if (!seenCompAssignedSubQuestions.has(compId)) {
+        seenCompAssignedSubQuestions.set(compId, new Set())
       }
       if (Array.isArray(q.selectedSubQuestionIds)) {
         for (const subId of q.selectedSubQuestionIds) {
-          seenCompAssignedSubQuestions.get(q.seenComprehensionId)!.add(subId)
+          seenCompAssignedSubQuestions.get(compId)!.add(subId)
         }
       }
     }
@@ -580,8 +729,8 @@ export async function getAvailableQuestions(
     for (const [field, value] of Object.entries(q)) {
       if (field === "distributionId" || field === "selectedSubQuestionIds") continue
       if (value) {
-        // If distributionId is specified, only exclude seenComprehension if already in THIS distribution
-        if (field === "seenComprehensionId" && input.distributionId && q.distributionId !== input.distributionId) {
+        // If distributionId is specified, only exclude comprehension if already in THIS distribution
+        if ((field === "seenComprehensionId" || field === "unseenComprehensionId") && distributionId && q.distributionId !== distributionId) {
           continue
         }
         if (!excludedIds.has(field)) excludedIds.set(field, new Set())
@@ -594,69 +743,36 @@ export async function getAvailableQuestions(
   const config = CATEGORY_QUERY_CONFIG[effectiveCategory] || CATEGORY_QUERY_CONFIG.MCQ!
 
   // 3. Build common where clause
-  const whereCommon: any = {
+  const where: any = {
     subjectId,
     deletedAt: null,
-    OR: tenantId
-      ? [{ isGlobal: true }, { tenantId, isGlobal: false }]
-      : [{ isGlobal: true }],
   }
-  if (config.hasIsActive) whereCommon.isActive = true
-  if (chapterId && chapterId !== "all" && chapterId !== "All") whereCommon.chapterId = chapterId
-  if (difficulty && difficulty !== "all" && difficulty !== "All") whereCommon.difficulty = difficulty
+  if (config.hasIsActive) where.isActive = true
+  if (chapterId && chapterId !== "all" && chapterId !== "All") where.chapterId = chapterId
+  if (difficulty && difficulty !== "all" && difficulty !== "All") where.difficulty = difficulty
   if (board && board !== "all" && board !== "All") {
-    whereCommon.reference = { has: board }
+    where.reference = { has: board }
   }
   if (source && source !== "all" && source !== "All") {
-    whereCommon.source = source
+    where.source = source
   }
   if ((effectiveCategory === "MCQ" || !effectiveCategory || config.model === "mcq") && mcqType && mcqType !== "all" && mcqType !== "All") {
     if (mcqType === "SINGLE") {
-      whereCommon.type = { in: ["SINGLE", "GENERAL"] }
+      where.type = { in: ["SINGLE", "GENERAL"] }
     } else if (mcqType === "MULTIPLE") {
-      whereCommon.type = { in: ["MULTIPLE", "MULTIPLE_COMPLETION"] }
+      where.type = { in: ["MULTIPLE", "MULTIPLE_COMPLETION"] }
     } else if (mcqType === "COMBINED") {
-      whereCommon.type = { in: ["COMBINED", "CONTEXTUAL"] }
+      where.type = { in: ["COMBINED", "CONTEXTUAL"] }
     } else {
-      whereCommon.type = mcqType
+      where.type = mcqType
     }
   }
 
-  const where: any = { ...whereCommon }
-
-  if (["APPLICATION", "LETTER", "SUMMARY", "ESSENCE", "POEM", "THOUGHT_EXPANSION", "NEWS_REPORT", "ESSAY", "SUBSTITUTION_TABLE", "CHANGING_SENTENCES", "PUNCTUATION"].includes(effectiveCategory)) {
+  if (NO_CHAPTER_FILTER_CATEGORIES.has(effectiveCategory)) {
     delete where.chapterId
   }
 
-  if (
-    effectiveCategory === "PARAGRAPH" ||
-    effectiveCategory === "PBQ" ||
-    effectiveCategory === "PARTS_OF_SPEECH" ||
-    effectiveCategory === "FILL_IN_THE_BLANKS_WITH_CLUES" ||
-    effectiveCategory === "FILL_IN_THE_BLANKS_WITHOUT_CLUES" ||
-    effectiveCategory === "WORD_MEANING" ||
-    effectiveCategory === "MAKE_SENTENCES" ||
-    effectiveCategory === "OPPOSITE_WORD" ||
-    effectiveCategory === "GENDER_CHANGE" ||
-    effectiveCategory === "JUKTOBORNO" ||
-    effectiveCategory === "EK_KOTHAY_PROKASH" ||
-    effectiveCategory === "SYNONYM" ||
-    effectiveCategory === "SADHU_TO_CHOLITO" ||
-    effectiveCategory === "POD_NIRNOY" ||
-    effectiveCategory === "VERB_TENSE" ||
-    effectiveCategory === "FORM_FILLUP" ||
-    effectiveCategory === "FORM_FILLING" ||
-    effectiveCategory === "SHUDDHO_ASHUDDHO" ||
-    effectiveCategory === "DAN_BAM_MILKORON" ||
-    effectiveCategory === "REARRANGE" ||
-    effectiveCategory === "POEM_ESSENCE" ||
-    effectiveCategory === "PROSE_ESSENCE" ||
-    effectiveCategory === "SHORT_QUESTION" ||
-    effectiveCategory === "MAKE_QUESTION" ||
-    effectiveCategory === "DESCRIPTIVE_QUESTION" ||
-    effectiveCategory === "SEEN_COMPREHENSION_1" ||
-    effectiveCategory === "SEEN_COMPREHENSION_2"
-  ) {
+  if (ACADEMIC_CHAPTER_CATEGORIES.has(effectiveCategory)) {
     if (chapterId && chapterId !== "all" && chapterId !== "All") {
       where.academicChapterId = chapterId
     }
@@ -705,7 +821,6 @@ export async function getAvailableQuestions(
   }
 
   const andClauses: any[] = [scopeCondition]
-  delete where.OR
 
   if (search && search.trim()) {
     const trimmed = search.trim()
@@ -714,6 +829,23 @@ export async function getAvailableQuestions(
         OR: [
           { options: { has: trimmed } },
           { answerKey: { contains: trimmed, mode: "insensitive" } },
+          { source: { contains: trimmed, mode: "insensitive" } },
+        ],
+      })
+    } else if (config.model === "tagQuestion") {
+      andClauses.push({
+        OR: [
+          { options: { has: trimmed } },
+          { reference: { has: trimmed } },
+          { source: { contains: trimmed, mode: "insensitive" } },
+        ],
+      })
+    } else if (config.model === "suffixPrefix" || config.model === "appropriatePreposition" || config.model === "connector" || config.model === "punctuation") {
+      andClauses.push({
+        OR: [
+          { content: { contains: trimmed, mode: "insensitive" } },
+          { options: { has: trimmed } },
+          { reference: { has: trimmed } },
           { source: { contains: trimmed, mode: "insensitive" } },
         ],
       })
@@ -730,92 +862,240 @@ export async function getAvailableQuestions(
 
   where.AND = andClauses
 
-  // 5. Execute query using the config model
+  const model = (db as any)[config.model]
+  const excludedSet = excludedIds.get(config.excludedIdField) || new Set<string>()
+
+  return {
+    effectiveCategory,
+    config,
+    model,
+    where,
+    excludedSet,
+    seenCompAssignedSubQuestions,
+  }
+}
+
+async function runWithFilterFallbacks<T>(
+  where: any,
+  config: CategoryQueryConfig,
+  executor: () => Promise<T>,
+  isEmpty: (result: T) => boolean,
+): Promise<T> {
+  let result = await executor()
+
+  if (isEmpty(result) && (config.fallbackWithoutTypeFilter || where.questionTypeId) && where.questionTypeId) {
+    delete where.questionTypeId
+    result = await executor()
+  }
+
+  if (isEmpty(result) && where.isActive !== undefined) {
+    delete where.isActive
+    result = await executor()
+  }
+
+  return result
+}
+
+async function mapAvailableQuestionItems(
+  db: PrismaClient,
+  items: any[],
+  excludedSet: Set<string>,
+  seenCompAssignedSubQuestions: Map<string, Set<string>>,
+  actorId?: string,
+  tenantId?: string,
+) {
+  const hasPaidSubscription = await hasActivePaidSubscription(db, tenantId)
+
+  return items.map((item: any) =>
+    sanitizeQuestionForTenant(
+      {
+        ...item,
+        chapter: item.academicChapter || item.chapter,
+        chapterId: item.academicChapterId || item.chapterId,
+        isAssigned: excludedSet.has(item.id),
+        assignedSubQuestionIds: seenCompAssignedSubQuestions.has(item.id)
+          ? Array.from(seenCompAssignedSubQuestions.get(item.id)!)
+          : [],
+      },
+      {
+        hasPaidSubscription,
+        tenantId,
+        userId: actorId,
+      },
+    ),
+  )
+}
+
+export async function getAvailableQuestions(
+  db: PrismaClient,
+  tenantDb: TenantPrismaClient,
+  input: GetAvailableQuestionsInput,
+  actorId?: string,
+  tenantId?: string
+) {
+  const { chapterId, category, search, board, source, page, limit, sort } = input
+
+  const sortOrder: "asc" | "desc" = sort === "oldest" ? "asc" : "desc"
+  const resolvedPage = page && page > 0 ? page : 1
+  const hasNarrowingFilter = Boolean(
+    (chapterId && chapterId !== "all" && chapterId !== "All") ||
+      (board && board !== "all" && board !== "All") ||
+      (source && source !== "all" && source !== "All") ||
+      (search && search.trim().length > 0),
+  )
+
+  enforcePaginationDepth({ page: resolvedPage, hasNarrowingFilter })
+  await trackQuestionAccessAnomaly(db, {
+    tenantId,
+    userId: actorId,
+    page: resolvedPage,
+    category: category || "MCQ",
+    hasSearchFilter: hasNarrowingFilter,
+  })
+
+  const {
+    effectiveCategory,
+    config,
+    model,
+    where,
+    excludedSet,
+    seenCompAssignedSubQuestions,
+  } = await resolveAvailableQuestionsContext(db, tenantDb, input, tenantId)
+
   const resolvedLimit = Math.min(limit && limit > 0 ? limit : 20, 30)
   const skip = (resolvedPage - 1) * resolvedLimit
 
-  const model = (db as any)[config.model]
-
-  let totalItems = 0
-  try {
-    totalItems = await model.count({ where })
-  } catch {
-    totalItems = 0
-  }
-
-  let items = await model.findMany({
+  const { totalItems, items } = await runWithFilterFallbacks(
     where,
-    skip,
-    take: resolvedLimit,
-    include: config.includes,
-    orderBy: { createdAt: sortOrder },
-  })
+    config,
+    async () => {
+      let count = 0
+      try {
+        count = await model.count({ where })
+      } catch {
+        count = 0
+      }
+      const rows = await model.findMany({
+        where,
+        skip,
+        take: resolvedLimit,
+        include: config.includes,
+        orderBy: { createdAt: sortOrder },
+      })
+      return { totalItems: count, items: rows }
+    },
+    (res) => res.items.length === 0,
+  )
 
-  // Fallback 1: retry without questionTypeId filter if no results
-  if (items.length === 0 && (config.fallbackWithoutTypeFilter || where.questionTypeId) && where.questionTypeId) {
-    delete where.questionTypeId
-    try {
-      totalItems = await model.count({ where })
-    } catch {
-      totalItems = 0
-    }
-    items = await model.findMany({
-      where,
-      skip,
-      take: resolvedLimit,
-      include: config.includes,
-      orderBy: { createdAt: sortOrder },
-    })
-  }
-
-  // Fallback 2: retry without isActive filter if no results
-  if (items.length === 0 && where.isActive !== undefined) {
-    delete where.isActive
-    try {
-      totalItems = await model.count({ where })
-    } catch {
-      totalItems = 0
-    }
-    items = await model.findMany({
-      where,
-      skip,
-      take: resolvedLimit,
-      include: config.includes,
-      orderBy: { createdAt: sortOrder },
-    })
-  }
-
-  // 6. Enrich with isAssigned flag, strip unsubscribed answers, and return pagination metadata
-  const hasPaidSubscription = await hasActivePaidSubscription(db, tenantId)
-  const excludedSet = excludedIds.get(config.excludedIdField) || new Set()
+  const sanitizedItems = await mapAvailableQuestionItems(
+    db,
+    items,
+    excludedSet,
+    seenCompAssignedSubQuestions,
+    actorId,
+    tenantId,
+  )
   const totalPages = Math.max(1, Math.ceil(totalItems / resolvedLimit))
 
   return {
     category: effectiveCategory,
-    items: items.map((item: any) =>
-      sanitizeQuestionForTenant(
-        {
-          ...item,
-          chapter: item.academicChapter || item.chapter,
-          chapterId: item.academicChapterId || item.chapterId,
-          isAssigned: excludedSet.has(item.id),
-          assignedSubQuestionIds: seenCompAssignedSubQuestions.has(item.id)
-            ? Array.from(seenCompAssignedSubQuestions.get(item.id)!)
-            : [],
-        },
-        {
-          hasPaidSubscription,
-          tenantId,
-          userId: actorId,
-        },
-      ),
-    ),
+    items: sanitizedItems,
     totalItems,
     page: resolvedPage,
     limit: resolvedLimit,
     totalPages,
     hasNextPage: resolvedPage < totalPages,
     hasPrevPage: resolvedPage > 1,
+  }
+}
+
+export async function getRandomAvailableQuestions(
+  db: PrismaClient,
+  tenantDb: TenantPrismaClient,
+  input: GetRandomAvailableQuestionsInput,
+  actorId?: string,
+  tenantId?: string,
+) {
+  const {
+    effectiveCategory,
+    config,
+    model,
+    where,
+    excludedSet,
+    seenCompAssignedSubQuestions,
+  } = await resolveAvailableQuestionsContext(db, tenantDb, input, tenantId)
+
+  if (input.bookmarkedIds !== undefined) {
+    if (input.bookmarkedIds.length === 0) {
+      return {
+        category: effectiveCategory,
+        items: [],
+        totalEligible: 0,
+      }
+    }
+    where.id = { in: input.bookmarkedIds }
+  }
+
+  const candidateRows = await runWithFilterFallbacks(
+    where,
+    config,
+    () =>
+      model.findMany({
+        where,
+        select: { id: true },
+      }) as Promise<Array<{ id: string }>>,
+    (rows) => rows.length === 0,
+  )
+
+  const candidateIds = candidateRows.map((row) => row.id)
+  const currentId = input.currentQuestionId
+  const unassignedIds = candidateIds.filter((id) => id !== currentId && !excludedSet.has(id))
+
+  const eligibleIds =
+    unassignedIds.length > 0
+      ? unassignedIds
+      : input.allowAssigned
+        ? candidateIds.filter((id) => id !== currentId)
+        : []
+
+  if (eligibleIds.length === 0) {
+    return {
+      category: effectiveCategory,
+      items: [],
+      totalEligible: 0,
+    }
+  }
+
+  const targetCount = Math.min(Math.max(1, input.count), eligibleIds.length)
+  const skipSet = new Set(input.excludeQuestionIds || [])
+  const freshIds = shuffleInPlace(eligibleIds.filter((id) => !skipSet.has(id)))
+  const pickedIds = freshIds.slice(0, targetCount)
+
+  if (pickedIds.length < targetCount) {
+    const recycledIds = shuffleInPlace(eligibleIds.filter((id) => skipSet.has(id)))
+    pickedIds.push(...recycledIds.slice(0, targetCount - pickedIds.length))
+  }
+
+  const fetchedRows: any[] = await model.findMany({
+    where: { id: { in: pickedIds } },
+    include: config.includes,
+  })
+  const rowById = new Map<string, any>(fetchedRows.map((row) => [row.id, row]))
+  const orderedRows = pickedIds.map((id) => rowById.get(id)).filter(Boolean)
+
+  const sanitizedItems = await mapAvailableQuestionItems(
+    db,
+    orderedRows,
+    excludedSet,
+    seenCompAssignedSubQuestions,
+    actorId,
+    tenantId,
+  )
+
+  return {
+    category: effectiveCategory,
+    items: sanitizedItems,
+    totalEligible: eligibleIds.length,
   }
 }
 
@@ -856,9 +1136,9 @@ export async function getAvailableBoardYears(
   }
 
   if (input.chapterId && input.chapterId !== "all" && input.chapterId !== "All") {
-    if (["PARAGRAPH", "PBQ", "PARTS_OF_SPEECH", "FILL_IN_THE_BLANKS_WITH_CLUES", "FILL_IN_THE_BLANKS_WITHOUT_CLUES", "NUMBER_IN_WORDS", "WORD_MEANING", "MAKE_SENTENCES", "MAKE_QUESTION", "OPPOSITE_WORD", "GENDER_CHANGE", "SYNONYM", "SADHU_TO_CHOLITO", "POD_NIRNOY", "VERB_TENSE", "FORM_FILLUP", "FORM_FILLING", "SHUDDHO_ASHUDDHO", "DAN_BAM_MILKORON", "REARRANGE", "POEM_ESSENCE", "PROSE_ESSENCE", "SHORT_QUESTION", "DESCRIPTIVE_QUESTION"].includes(effectiveCategory)) {
+    if (["PARAGRAPH", "PBQ", "PARTS_OF_SPEECH", "FILL_IN_THE_BLANKS_WITH_CLUES", "FILL_IN_THE_BLANKS_WITHOUT_CLUES", "TAG_QUESTION", "SUFFIX_PREFIX", "APPROPRIATE_PREPOSITION", "CONNECTOR", "NUMBER_IN_WORDS", "WORD_MEANING", "MAKE_SENTENCES", "MAKE_QUESTION", "OPPOSITE_WORD", "GENDER_CHANGE", "SYNONYM", "SADHU_TO_CHOLITO", "POD_NIRNOY", "VERB_TENSE", "FORM_FILLUP", "FORM_FILLING", "SHUDDHO_ASHUDDHO", "DAN_BAM_MILKORON", "REARRANGE", "POEM_ESSENCE", "PROSE_ESSENCE", "SHORT_QUESTION", "DESCRIPTIVE_QUESTION"].includes(effectiveCategory)) {
       where.academicChapterId = input.chapterId
-    } else if (!["APPLICATION", "LETTER", "SUMMARY", "ESSENCE", "THOUGHT_EXPANSION", "NEWS_REPORT", "ESSAY", "SUBSTITUTION_TABLE", "CHANGING_SENTENCES", "PUNCTUATION"].includes(effectiveCategory)) {
+    } else if (!["APPLICATION", "EMAIL", "LETTER", "SUMMARY", "ESSENCE", "THOUGHT_EXPANSION", "NEWS_REPORT", "ESSAY", "SUBSTITUTION_TABLE", "CHANGING_SENTENCES", "PUNCTUATION"].includes(effectiveCategory)) {
       where.chapterId = input.chapterId
     }
   }
@@ -944,9 +1224,9 @@ export async function getAvailableSources(
   }
 
   if (input.chapterId && input.chapterId !== "all" && input.chapterId !== "All") {
-    if (["PARAGRAPH", "PBQ", "PARTS_OF_SPEECH", "FILL_IN_THE_BLANKS_WITH_CLUES", "FILL_IN_THE_BLANKS_WITHOUT_CLUES", "NUMBER_IN_WORDS", "WORD_MEANING", "MAKE_SENTENCES", "MAKE_QUESTION", "OPPOSITE_WORD", "GENDER_CHANGE", "SYNONYM", "SADHU_TO_CHOLITO", "POD_NIRNOY", "VERB_TENSE", "FORM_FILLUP", "FORM_FILLING", "SHUDDHO_ASHUDDHO", "DAN_BAM_MILKORON", "POEM_ESSENCE", "PROSE_ESSENCE", "SHORT_QUESTION", "DESCRIPTIVE_QUESTION"].includes(effectiveCategory)) {
+    if (["PARAGRAPH", "PBQ", "PARTS_OF_SPEECH", "FILL_IN_THE_BLANKS_WITH_CLUES", "FILL_IN_THE_BLANKS_WITHOUT_CLUES", "TAG_QUESTION", "SUFFIX_PREFIX", "APPROPRIATE_PREPOSITION", "CONNECTOR", "NUMBER_IN_WORDS", "WORD_MEANING", "MAKE_SENTENCES", "MAKE_QUESTION", "OPPOSITE_WORD", "GENDER_CHANGE", "SYNONYM", "SADHU_TO_CHOLITO", "POD_NIRNOY", "VERB_TENSE", "FORM_FILLUP", "FORM_FILLING", "SHUDDHO_ASHUDDHO", "DAN_BAM_MILKORON", "POEM_ESSENCE", "PROSE_ESSENCE", "SHORT_QUESTION", "DESCRIPTIVE_QUESTION"].includes(effectiveCategory)) {
       where.academicChapterId = input.chapterId
-    } else if (!["APPLICATION", "LETTER", "SUMMARY", "ESSENCE", "POEM", "THOUGHT_EXPANSION", "NEWS_REPORT", "ESSAY", "SUBSTITUTION_TABLE", "CHANGING_SENTENCES", "PUNCTUATION"].includes(effectiveCategory)) {
+    } else if (!["APPLICATION", "EMAIL", "LETTER", "SUMMARY", "ESSENCE", "POEM", "THOUGHT_EXPANSION", "NEWS_REPORT", "ESSAY", "SUBSTITUTION_TABLE", "CHANGING_SENTENCES", "PUNCTUATION"].includes(effectiveCategory)) {
       where.chapterId = input.chapterId
     }
   }

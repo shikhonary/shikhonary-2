@@ -128,3 +128,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: input === undefined || (subjectId !== undefined && subjectId !== ""),
   })
 }
+
+export function useBulkToggleMathQuestionActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.mathQuestion.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.mathQuestion.pathFilter())
+    },
+  })
+}

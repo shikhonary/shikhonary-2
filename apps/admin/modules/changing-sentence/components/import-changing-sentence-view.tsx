@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -38,7 +38,8 @@ import {
 
 const sampleJsonTemplate = `[
   {
-    "content": "Fill in the blanks with the correct form of verbs or change sentences given in the passage:\\nAn ideal student always (learn) his lessons properly. He never (waste) his valuable time in idleness. He knows that time once gone is gone forever. So, he utilizes every moment in useful work. Thus he succeeds in life.",
+    "content": "Fill in the blanks with the correct form of verbs or change sentences given in the passage:\\nAn ideal student always (learn) his lessons properly. He never (waste) his valuable time in idleness.",
+    "answers": ["learns", "wastes"],
     "reference": ["Dhaka Board 2024"],
     "difficulty": "MEDIUM",
     "popularityCount": 0
@@ -50,6 +51,13 @@ const sampleJsonTemplate = `[
       "(c) An unhealthy man cannot enjoy life. (Affirmative)",
       "(d) He should take care of his health. (Passive)",
       "(e) Everybody knows it. (Interrogative)"
+    ],
+    "answers": [
+      "It is health which is wealth.",
+      "No other person is as happy as a healthy man.",
+      "An unhealthy man fails to enjoy life.",
+      "His health should be taken care of by him.",
+      "Who does not know it?"
     ],
     "reference": ["Rajshahi Board 2023"],
     "difficulty": "MEDIUM",
@@ -209,7 +217,7 @@ function EditableField({
     <div className={cn("group relative transition-colors", className)}>
       {label && (
         <div className="flex items-center justify-between mb-1">
-          <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
+          <span className=" text-xs font-bold uppercase tracking-wider text-outline flex items-center gap-1">
             {label}
           </span>
           {badge}
@@ -262,7 +270,7 @@ function EditableField({
           onDoubleClick={() => setIsEditing(true)}
           title="Double click to edit"
           className={cn(
-            "group/edit min-h-9 cursor-pointer rounded-lg border border-transparent bg-surface-container-lowest/50 p-2.5 transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xs",
+            "group/edit min-h-9 cursor-pointer rounded-lg border border-transparent bg-card/50 p-2.5 transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xs",
             !value && "italic text-outline-variant",
             textClassName
           )}
@@ -270,7 +278,7 @@ function EditableField({
           <div className="flex items-start justify-between gap-2">
             <span
               className={cn(
-                "flex-1 whitespace-pre-wrap font-medium text-on-surface text-sm leading-relaxed",
+                "flex-1 whitespace-pre-wrap font-medium text-foreground text-sm leading-relaxed",
                 value && /[\u0980-\u09FF]/.test(value) && "font-solaiman"
               )}
             >
@@ -286,7 +294,7 @@ function EditableField({
                 e.stopPropagation()
                 setIsEditing(true)
               }}
-              className="opacity-100 md:opacity-0 md:group-hover/edit:opacity-100 transition-opacity text-[10px] uppercase font-bold text-primary shrink-0 bg-primary-container/80 hover:bg-primary/20 px-2 py-0.5 rounded-full select-none cursor-pointer border-0 outline-hidden animate-fade-in"
+              className="opacity-100 md:opacity-0 md:group-hover/edit:opacity-100 transition-opacity text-[10px] uppercase font-bold text-primary shrink-0 bg-indigo-600/80 hover:bg-primary/20 px-2 py-0.5 rounded-full select-none cursor-pointer border-0 outline-hidden animate-fade-in"
             >
               Edit
             </button>
@@ -343,18 +351,30 @@ function EditableChangingSentenceCard({
     })
   }
 
+  const handleSaveAnswers = (val: string) => {
+    const ans = val
+      .split("\n")
+      .map((a) => a.trim())
+      .filter(Boolean)
+    onChange({
+      ...item,
+      answers: ans,
+    })
+  }
+
   const referenceString = Array.isArray(item.reference) ? item.reference.join(", ") : ""
   const optionsString = Array.isArray(item.options) ? item.options.join("\n") : ""
+  const answersString = Array.isArray(item.answers) ? item.answers.join("\n") : ""
 
   return (
-    <Card className="overflow-hidden rounded-xl border border-outline-variant/60 bg-white shadow-xs transition-shadow hover:shadow-md">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/40 bg-surface-container-low/60 px-5 py-3.5">
+    <Card className="overflow-hidden rounded-xl border border-border/80 bg-white shadow-xs transition-shadow hover:shadow-md">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-muted/40/60 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-primary-container font-headline text-xs font-bold text-on-primary-container">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-600 font-headline text-xs font-bold text-white">
             #{index + 1}
           </span>
           <span className="text-xs font-semibold uppercase tracking-wider text-outline">
-            Changing Sentence Preview
+            বাক্য রূপান্তর প্রিভিউ
           </span>
         </div>
 
@@ -375,14 +395,14 @@ function EditableChangingSentenceCard({
           </button>
 
           {/* Duplicate & Delete Buttons */}
-          <div className="flex items-center gap-1 ml-2 border-l border-outline-variant/60 pl-2">
+          <div className="flex items-center gap-1 ml-2 border-l border-border/80 pl-2">
             <Button
               type="button"
               variant="ghost"
               size="icon-xs"
               onClick={onDuplicate}
               title="Duplicate Item"
-              className="text-on-surface-variant hover:bg-surface-container-high cursor-pointer"
+              className="text-muted-foreground hover:bg-muted cursor-pointer"
             >
               <CopyIcon className="size-4" />
             </Button>
@@ -412,9 +432,9 @@ function EditableChangingSentenceCard({
         />
 
         {/* Options / Discrete Sentences */}
-        <div className="border-t border-outline-variant/30 pt-3">
+        <div className="border-t border-border/60 pt-3">
           <div className="flex items-center justify-between mb-1">
-            <span className="font-label-sm text-xs font-bold uppercase tracking-wider text-outline">
+            <span className=" text-xs font-bold uppercase tracking-wider text-outline">
               Sentences with Directives (One per line)
             </span>
             <span className="text-[11px] font-semibold text-outline">
@@ -430,8 +450,26 @@ function EditableChangingSentenceCard({
           />
         </div>
 
+        {/* Answers */}
+        <div className="border-t border-border/60 pt-3">
+          <div className="flex items-center justify-between mb-1">
+            <span className=" text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Answers (One per line - Optional)
+            </span>
+            <span className="text-[11px] font-semibold text-outline">
+              {item.answers?.length || 0} answer(s)
+            </span>
+          </div>
+          <EditableField
+            value={answersString}
+            multiline
+            placeholder={"e.g. It is health which is wealth.\nNo other person is as happy as a healthy man."}
+            onSave={handleSaveAnswers}
+          />
+        </div>
+
         {/* References & Popularity */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-outline-variant/30 pt-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-border/60 pt-3">
           <EditableField
             label="References (Comma-separated)"
             value={referenceString}
@@ -548,6 +586,12 @@ export function ImportChangingSentenceView() {
           ? item.options.split("\n").map((s: string) => s.trim()).filter(Boolean)
           : []
 
+        const answersArray = Array.isArray(item.answers)
+          ? item.answers.map((a: any) => String(a).trim()).filter(Boolean)
+          : typeof item.answers === "string" && item.answers.trim()
+          ? item.answers.split("\n").map((s: string) => s.trim()).filter(Boolean)
+          : []
+
         if (!contentText && optionsArray.length === 0) {
           errors.push(`Item #${itemNum}: Must provide either 'content' (passage/prompt) or at least one sentence in 'options'.`)
         }
@@ -559,6 +603,7 @@ export function ImportChangingSentenceView() {
           subjectId,
           content: contentText || null,
           options: optionsArray,
+          answers: answersArray,
           difficulty: item.difficulty || "MEDIUM",
           popularityCount:
             item.popularityCount !== undefined && item.popularityCount !== null
@@ -655,6 +700,10 @@ export function ImportChangingSentenceView() {
         "(a) Health is wealth. (Complex)",
         "(b) A healthy man is the happiest person. (Negative)",
       ],
+      answers: [
+        "It is health which is wealth.",
+        "No other person is as happy as a healthy man.",
+      ],
       difficulty: "MEDIUM",
       popularityCount: 0,
       reference: [],
@@ -679,6 +728,7 @@ export function ImportChangingSentenceView() {
         subjectId: selectedSubjectId,
         content: item.content && typeof item.content === "string" && item.content.trim() ? item.content.trim() : null,
         options: Array.isArray(item.options) ? item.options : [],
+        answers: Array.isArray(item.answers) ? item.answers.map((a: any) => String(a).trim()).filter(Boolean) : [],
         difficulty: item.difficulty as any,
         popularityCount: Number(item.popularityCount) || 0,
         reference: Array.isArray(item.reference) ? item.reference : [],
@@ -699,21 +749,21 @@ export function ImportChangingSentenceView() {
       {/* Header Section */}
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end justify-between">
         <div>
-          <nav className="mb-3 flex items-center space-x-2 text-on-surface-variant">
+          <nav className="mb-3 flex items-center space-x-2 text-muted-foreground">
             <Link
               href="/changing-sentences"
-              className="font-label-sm text-xs hover:text-primary transition-colors cursor-pointer"
+              className=" text-xs hover:text-primary transition-colors cursor-pointer"
             >
               Changing Sentences
             </Link>
-            <ChevronRightIcon className="size-3 text-on-surface-variant/70" />
-            <span className="font-label-sm text-xs font-bold text-primary">Import JSON</span>
+            <ChevronRightIcon className="size-3 text-muted-foreground/70" />
+            <span className=" text-xs font-bold text-primary">JSON ইম্পোর্ট</span>
           </nav>
-          <h2 className="mb-1.5 font-headline-md text-2xl sm:text-3xl font-extrabold text-primary">
-            Import Changing Sentences from JSON
+          <h2 className="mb-1.5 font-headline text-2xl sm:text-3xl font-extrabold text-primary">
+            JSON থেকে বাক্য রূপান্তর ইম্পোর্ট
           </h2>
-          <p className="font-body-md text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-            Bulk upload questions or edit individual cards before importing into the question bank.
+          <p className=" text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            প্রশ্ন ব্যাংকে ইম্পোর্ট করার আগে বাল্ক প্রশ্ন আপলোড করুন অথবা প্রতিটি কার্ড সম্পাদনা করুন।
           </p>
         </div>
 
@@ -721,45 +771,45 @@ export function ImportChangingSentenceView() {
           type="button"
           variant="outline"
           onClick={() => setShowSample(!showSample)}
-          className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-outline px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-low cursor-pointer h-auto"
+          className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-primary hover:bg-muted/40 cursor-pointer h-auto"
         >
           <CodeIcon className="size-4" />
-          <span>{showSample ? "Hide Template" : "View Sample JSON"}</span>
+          <span>{showSample ? "নমুনা লুকান" : "নমুনা JSON দেখুন"}</span>
         </Button>
       </div>
 
       {/* Sample JSON Template Card */}
       {showSample && (
-        <Card className="mb-8 overflow-hidden rounded-xl border border-primary/20 bg-primary-container/10 p-4 sm:p-6 animate-fade-in">
+        <Card className="mb-8 overflow-hidden rounded-xl border border-primary/20 bg-indigo-600/10 p-4 sm:p-6 animate-fade-in">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-            <h4 className="font-headline-md text-base font-bold text-primary flex items-center gap-2">
+            <h4 className="font-headline text-base font-bold text-primary flex items-center gap-2">
               <FileCodeIcon className="size-5" />
-              Expected JSON Structure
+              প্রত্যাশিত JSON কাঠামো
             </h4>
             <Button
               type="button"
               size="xs"
               variant="outline"
               onClick={handleCopyTemplate}
-              className="w-full sm:w-auto font-bold text-primary border-primary/30 hover:bg-primary-container cursor-pointer justify-center"
+              className="w-full sm:w-auto font-bold text-primary border-primary/30 hover:bg-indigo-600 cursor-pointer justify-center"
             >
-              Copy Template
+              টেমপ্লেট কপি করুন
             </Button>
           </div>
-          <pre className="whitespace-pre-wrap break-all sm:break-normal overflow-x-auto rounded-lg bg-surface-container-lowest p-3 sm:p-4 font-mono text-xs text-on-surface leading-relaxed border border-outline-variant/50">
+          <pre className="whitespace-pre-wrap break-all sm:break-normal overflow-x-auto rounded-lg bg-card p-3 sm:p-4 font-mono text-xs text-foreground leading-relaxed border border-border/80/50">
             {sampleJsonTemplate}
           </pre>
         </Card>
       )}
 
       {/* Main Hierarchy & Input Section */}
-      <Card className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-xs">
-        <CardHeader className="border-b border-outline-variant/30 p-6 bg-surface-container-low/30">
-          <CardTitle className="font-headline-md text-lg font-semibold text-on-surface">
-            Class &amp; Subject Hierarchy (Default Assignee)
+      <Card className="rounded-2xl border border-border/80 bg-card shadow-xs">
+        <CardHeader className="border-b border-border/60 p-6 bg-muted/40/30">
+          <CardTitle className="font-headline text-lg font-semibold text-foreground">
+            শ্রেণি ও বিষয় নির্বাচন (ডিফল্ট নির্ধারণ)
           </CardTitle>
-          <p className="font-body-md text-xs text-on-surface-variant mt-1">
-            Select Academic Class and Subject. Question items will be assigned the subject from the selection below.
+          <p className=" text-xs text-muted-foreground mt-1">
+            শ্রেণি এবং বিষয় নির্বাচন করুন। প্রশ্নগুলোতে নিচের নির্বাচিত বিষয় যুক্ত হবে।
           </p>
         </CardHeader>
         <CardContent className="p-6 space-y-6">
@@ -767,17 +817,17 @@ export function ImportChangingSentenceView() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {/* Academic Class */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Academic Class
               </Label>
               <Select
                 value={selectedAcademicClassId || "all"}
                 onValueChange={handleAcademicClassChange}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
                   <SelectValue placeholder="Select Class (All Classes)..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   <SelectItem value="all" className="text-neutral-900">All Classes</SelectItem>
                   {academicClasses.map((cls) => (
                     <SelectItem key={cls.id} value={cls.id} className="text-neutral-900">
@@ -790,17 +840,17 @@ export function ImportChangingSentenceView() {
 
             {/* Default Subject */}
             <div className="space-y-2">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Default Subject
               </Label>
               <Select
                 value={selectedSubjectId}
                 onValueChange={handleSubjectChange}
               >
-                <SelectTrigger className="w-full rounded-lg border border-outline-variant py-2.5 px-4 font-body-md text-sm text-on-surface transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
+                <SelectTrigger className="w-full rounded-lg border border-border/80 py-2.5 px-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-10 cursor-pointer">
                   <SelectValue placeholder="Select Default Subject..." />
                 </SelectTrigger>
-                <SelectContent className="bg-white text-neutral-900 border border-outline-variant">
+                <SelectContent className="bg-white text-neutral-900 border border-border/80">
                   {subjects.map((sub) => (
                     <SelectItem key={sub.id} value={sub.id} className="text-neutral-900">
                       {sub.nameEn}
@@ -820,8 +870,8 @@ export function ImportChangingSentenceView() {
           )}
 
           {/* JSON File Uploader */}
-          <div className="border-t border-outline-variant/30 pt-6">
-            <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant mb-2">
+          <div className="border-t border-border/60 pt-6">
+            <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">
               Upload JSON File
             </Label>
             <input
@@ -829,14 +879,14 @@ export function ImportChangingSentenceView() {
               accept=".json,application/json"
               disabled={!selectedAcademicClassId || !selectedSubjectId}
               onChange={handleFileUpload}
-              className="block w-full text-sm text-on-surface file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary-container file:text-on-primary-container hover:file:bg-primary hover:file:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed file:disabled:pointer-events-none"
+              className="block w-full text-sm text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-primary hover:file:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed file:disabled:pointer-events-none"
             />
           </div>
 
           {/* Or Paste JSON Textarea */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label className="block font-label-sm text-xs font-medium uppercase tracking-wider text-on-surface-variant">
+              <Label className="block  text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Or Paste JSON Content Below
               </Label>
               {jsonText.trim() && (
@@ -845,7 +895,7 @@ export function ImportChangingSentenceView() {
                   size="xs"
                   variant="outline"
                   onClick={handleAutoFixJson}
-                  className="text-xs font-bold text-primary border-primary/30 hover:bg-primary-container cursor-pointer"
+                  className="text-xs font-bold text-primary border-primary/30 hover:bg-indigo-600 cursor-pointer"
                 >
                   <Wand2Icon className="size-3.5 mr-1" />
                   ⚡ Auto-Fix & Format JSON
@@ -862,7 +912,7 @@ export function ImportChangingSentenceView() {
               }
               value={jsonText}
               onChange={(e) => handleJsonChange(e.target.value)}
-              className="w-full rounded-lg border border-outline-variant bg-white p-3 font-mono text-xs text-on-surface focus:ring-2 focus:ring-primary/20 disabled:bg-surface-container-low disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full rounded-lg border border-border/80 bg-white p-3 font-mono text-xs text-foreground focus:ring-2 focus:ring-primary/20 disabled:bg-muted/40 disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -948,10 +998,10 @@ export function ImportChangingSentenceView() {
 
           {/* Parsed Items Card-based Preview */}
           {parsedItems.length > 0 && (
-            <div className="border-t border-outline-variant/30 pt-6 space-y-6">
+            <div className="border-t border-border/60 pt-6 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h4 className="font-headline-md text-base font-bold text-on-surface flex items-center gap-2">
+                  <h4 className="font-headline text-base font-bold text-foreground flex items-center gap-2">
                     <CodeIcon className="size-4 text-primary shrink-0" />
                     Card Preview ({parsedItems.length} Questions)
                   </h4>
@@ -962,7 +1012,7 @@ export function ImportChangingSentenceView() {
                   variant="outline"
                   size="sm"
                   onClick={handleAddNewQuestionCard}
-                  className="font-bold text-xs text-primary border-primary/30 hover:bg-primary-container cursor-pointer w-full sm:w-auto justify-center"
+                  className="font-bold text-xs text-primary border-primary/30 hover:bg-indigo-600 cursor-pointer w-full sm:w-auto justify-center"
                 >
                   <PlusIcon className="size-3.5 mr-1" />
                   Add Question
@@ -986,12 +1036,12 @@ export function ImportChangingSentenceView() {
           )}
 
           {/* Submit Actions */}
-          <div className="flex flex-col-reverse sm:flex-row gap-3 sm:items-center sm:justify-between border-t border-outline-variant pt-6">
+          <div className="flex flex-col-reverse sm:flex-row gap-3 sm:items-center sm:justify-between border-t border-border/80 pt-6">
             <Button
               type="button"
               variant="outline"
               onClick={() => router.push("/changing-sentences")}
-              className="w-full sm:w-auto rounded-lg border border-outline px-6 py-2.5 text-sm font-bold text-primary hover:bg-surface-container-low cursor-pointer h-auto justify-center"
+              className="w-full sm:w-auto rounded-lg border border-border px-6 py-2.5 text-sm font-bold text-primary hover:bg-muted/40 cursor-pointer h-auto justify-center"
             >
               Cancel
             </Button>
@@ -999,7 +1049,7 @@ export function ImportChangingSentenceView() {
               type="button"
               disabled={parsedItems.length === 0 || Boolean(parseError) || importMutation.isPending}
               onClick={handleImport}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg bg-primary-container px-8 py-2.5 text-sm font-bold text-on-primary-container shadow-md hover:bg-primary hover:text-white disabled:opacity-50 cursor-pointer h-auto"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-8 py-2.5 text-sm font-bold text-white shadow-md hover:bg-primary hover:text-white disabled:opacity-50 cursor-pointer h-auto"
             >
               {importMutation.isPending ? (
                 <Wand2Icon className="size-4 animate-spin shrink-0" />

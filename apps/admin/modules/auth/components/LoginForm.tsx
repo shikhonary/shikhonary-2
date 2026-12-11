@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import Link from 'next/link';
 import { UseFormRegister, FieldErrors, UseFormSetValue, Control } from 'react-hook-form';
 import { User, Lock, Eye, EyeOff, Users, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -40,10 +40,10 @@ export default function LoginForm({
       {/* Header Row */}
       <div className="flex items-center justify-between mb-8">
         <h2 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">
-          Log In
+          লগইন
         </h2>
         <span className="px-3 py-1 bg-muted text-muted-foreground text-[10px] font-extrabold tracking-wider rounded-full uppercase">
-          ADMINISTRATIVE ACCESS
+          অ্যাডমিন অ্যাক্সেস
         </span>
       </div>
 
@@ -51,7 +51,7 @@ export default function LoginForm({
       {showVerifiedNotice && !resendSuccess && (
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 text-xs text-emerald-600">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-          <span>Email verified successfully! You can now log in.</span>
+          <span>ইমেইল সফলভাবে যাচাই হয়েছে! এখন আপনি লগইন করতে পারেন।</span>
         </div>
       )}
 
@@ -59,7 +59,7 @@ export default function LoginForm({
       {showResetSuccessNotice && (
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 text-xs text-emerald-600">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-          <span>Password reset successful! You can now log in with your new password.</span>
+          <span>পাসওয়ার্ড সফলভাবে রিসেট হয়েছে! নতুন পাসওয়ার্ড দিয়ে লগইন করুন।</span>
         </div>
       )}
 
@@ -67,7 +67,7 @@ export default function LoginForm({
       {resendSuccess && (
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 text-xs text-emerald-600">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-          <span>A new verification link has been sent to your email.</span>
+          <span>আপনার ইমেইলে নতুন একটি যাচাইকরণ লিংক পাঠানো হয়েছে।</span>
         </div>
       )}
 
@@ -85,7 +85,7 @@ export default function LoginForm({
               onClick={onResend}
               className="text-xs text-primary font-bold hover:underline self-start ml-7 mt-1 disabled:opacity-50 cursor-pointer"
             >
-              {resending ? 'Resending link...' : 'Resend verification link'}
+              {resending ? 'লিংক পাঠানো হচ্ছে...' : 'যাচাইকরণ লিংক পুনরায় পাঠান'}
             </button>
           )}
         </div>
@@ -107,7 +107,7 @@ export default function LoginForm({
               disabled={loading}
               id="email"
               type="email"
-              placeholder="Email Address"
+              placeholder="ইমেইল ঠিকানা"
               autoComplete="email"
               className="w-full text-foreground placeholder:text-muted-foreground text-sm outline-none bg-transparent"
             />
@@ -131,7 +131,7 @@ export default function LoginForm({
               disabled={loading}
               id="password"
               type={showPassword ? 'text' : 'password'}
-              placeholder="Password"
+              placeholder="পাসওয়ার্ড"
               autoComplete="current-password"
               className="w-full text-foreground placeholder:text-muted-foreground text-sm outline-none bg-transparent pr-8"
             />
@@ -160,14 +160,14 @@ export default function LoginForm({
               className="w-4 h-4 rounded border-input text-primary accent-primary focus:ring-primary/30 cursor-pointer disabled:opacity-50"
             />
             <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-              Remember me
+              মনে রাখুন
             </span>
           </label>
           <Link
             href="/auth/forgot-password"
             className={`text-xs font-bold text-primary hover:underline inline-block ${loading ? 'pointer-events-none opacity-50' : ''}`}
           >
-            Forgot Password?
+            পাসওয়ার্ড ভুলে গেছেন?
           </Link>
         </div>
 
@@ -180,10 +180,10 @@ export default function LoginForm({
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>LOGGING IN...</span>
+              <span>লগইন হচ্ছে...</span>
             </>
           ) : (
-            <span>LOG IN</span>
+            <span>লগইন করুন</span>
           )}
         </button>
 
@@ -191,13 +191,13 @@ export default function LoginForm({
 
       {/* Card Footer: Sign Up */}
       <div className="mt-8 text-center text-xs md:text-sm text-muted-foreground font-medium">
-        <span>Don&apos;t have an account? </span>
+        <span>অ্যাকাউন্ট নেই? </span>
         <Link
           href="/auth/sign-up"
           className={`font-extrabold text-foreground hover:underline ${loading ? 'pointer-events-none opacity-50' : ''
             }`}
         >
-          Sign Up.
+          নিবন্ধন করুন
         </Link>
       </div>
     </div>

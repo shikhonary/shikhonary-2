@@ -303,7 +303,7 @@ export const DanBamMilkoronBlock = ({ item }: { item: any }) => {
       }`}
     >
       {/* Hover Controls */}
-      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md flex overflow-hidden z-10 print:hidden">
+      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden">
         <button
           type="button"
           onClick={() => setShowAddAlternative(true)}

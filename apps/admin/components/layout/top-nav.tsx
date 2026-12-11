@@ -1,14 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import { authClient } from "@workspace/auth/client"
 import { useCurrentUser } from "@/modules/user/services/use-user"
 import { NotificationBell } from "@/modules/notification/ui/notification-bell"
 import { useNotifications } from "@/modules/notification/hooks/use-notifications"
 import { MODULE_KEYS } from "@workspace/utils"
-import { usePermissions } from "@/hooks/use-permissions"
 import { PermissionGate } from "@/components/shared/permission-gate"
 import {
   Menu,
@@ -16,7 +14,7 @@ import {
   LogOut,
   GraduationCap,
 } from "lucide-react"
-import { adminNavGroups } from "./nav-config"
+import { SidebarNavList } from "./sidebar-nav-list"
 import {
   Sheet,
   SheetTrigger,
@@ -37,18 +35,8 @@ import {
 
 export function TopNav() {
   const { user, roles, isLoading } = useCurrentUser()
-  const { can } = usePermissions()
-  const pathname = usePathname()
-  const router = useRouter()
   const queryClient = useQueryClient()
   const { unregisterDeviceToken } = useNotifications()
-
-  const visibleGroups = adminNavGroups
-    .map((group) => ({
-      ...group,
-      items: group.items.filter((item) => can(item.module, "read")),
-    }))
-    .filter((group) => group.items.length > 0)
 
   const handleSignOut = async () => {
     if (typeof window !== "undefined") {
@@ -90,64 +78,45 @@ export function TopNav() {
             </button>
           </SheetTrigger>
 
-          <SheetContent side="left" className="w-[280px] p-0 flex flex-col h-full bg-surface">
+          <SheetContent
+            side="left"
+            className="w-[280px] p-0 flex flex-col h-full bg-card border-r border-slate-200/80 dark:border-white/[0.08] font-solaiman"
+          >
             {/* Header / Brand */}
-            <SheetHeader className="p-4 border-b border-outline-variant flex flex-row items-center gap-3">
-              <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-outline-variant/40 flex items-center justify-center bg-primary/10">
-                <GraduationCap className="w-6 h-6 text-primary" />
+            <SheetHeader className="p-4 border-b border-slate-200/80 dark:border-white/[0.08] flex flex-row items-center gap-3">
+              <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0 border border-indigo-200/60 dark:border-indigo-800/40 flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400">
+                <GraduationCap className="w-5 h-5" />
               </div>
               <div className="text-left">
-                <SheetTitle className="font-heading text-sm font-extrabold text-primary leading-tight">
-                  Shikhonary
+                <SheetTitle className="font-solaiman text-base font-extrabold text-slate-900 dark:text-foreground leading-tight">
+                  শিক্ষণারী
                 </SheetTitle>
-                <SheetDescription className="text-[10px] text-on-surface-variant leading-none mt-0.5">
-                  Educational SaaS
+                <SheetDescription className="font-solaiman text-[11px] text-slate-500 dark:text-muted-foreground leading-none mt-0.5">
+                  অ্যাডমিন প্যানেল
                 </SheetDescription>
               </div>
             </SheetHeader>
 
-            {/* Navigation Lists */}
-            <div className="flex-grow overflow-y-auto px-2 py-4 select-none flex flex-col gap-4">
-              {visibleGroups.map((group) => (
-                <div key={group.groupLabel} className="flex flex-col gap-1">
-                  <span className="px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-outline block">
-                    {group.groupLabel}
-                  </span>
-                  {group.items.map((item) => {
-                    const isActive =
-                      item.href === "/"
-                        ? pathname === "/"
-                        : pathname === item.href || pathname.startsWith(`${item.href}/`)
-                    const Icon = item.icon
-                    return (
-                      <SheetClose asChild key={item.href}>
-                        <Link
-                          href={item.href}
-                          className={`flex items-center gap-3 px-3 py-2 transition-all duration-200 ease-in-out border-l-4 ${isActive
-                              ? "bg-surface-container-high text-primary rounded-r-lg font-bold border-primary"
-                              : "text-on-surface-variant hover:bg-surface-variant border-transparent"
-                            }`}
-                        >
-                          <Icon className="h-5 w-5 shrink-0" />
-                          <span className="text-sm font-medium whitespace-nowrap overflow-hidden text-ellipsis">
-                            {item.label}
-                          </span>
-                        </Link>
-                      </SheetClose>
-                    )
-                  })}
-                </div>
-              ))}
+            {/* Shared Navigation Lists */}
+            <div className="flex-1 flex flex-col min-h-0 pt-3">
+              <SidebarNavList
+                wrapLink={(linkNode, key) => (
+                  <SheetClose asChild key={key}>
+                    {linkNode}
+                  </SheetClose>
+                )}
+              />
             </div>
 
             {/* CTA & Footer */}
-            <div className="mt-auto flex flex-col gap-3 p-4 border-t border-outline-variant/30 bg-muted/20">
+            <div className="mt-auto flex flex-col gap-2 p-3 border-t border-slate-200/80 dark:border-white/[0.08]">
               <button
+                type="button"
                 onClick={handleSignOut}
-                className="flex items-center gap-3 text-on-surface-variant hover:bg-surface-variant rounded-lg py-2 px-3 transition-all duration-200 ease-in-out cursor-pointer"
+                className="flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30 dark:hover:text-rose-400 rounded-xl py-2 px-3 transition-all duration-200 cursor-pointer"
               >
-                <LogOut className="h-5 w-5 shrink-0" />
-                <span className="text-sm font-medium">Logout</span>
+                <LogOut className="h-4 w-4 shrink-0" />
+                <span className="font-solaiman text-sm font-semibold">লগআউট</span>
               </button>
             </div>
           </SheetContent>

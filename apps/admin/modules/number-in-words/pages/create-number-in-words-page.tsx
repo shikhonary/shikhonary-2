@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { CreateNumberInWordsView } from "../components/create-number-in-words-view"
 

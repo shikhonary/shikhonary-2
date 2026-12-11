@@ -5,7 +5,7 @@ import { useBuilderStore } from "../../../store/use-builder-store";
 import { AlignLeft, AlignCenter, AlignRight, AlignJustify, Bold, Trash2, Loader2 } from "lucide-react";
 import { useRemoveQuestion, useQuestionPaperDistributionStatuses } from "@/modules/question-paper/services/use-question-paper";
 import { EditableSectionLabel } from "./editable-section-label";
-import { McqOptionLabel, isCorrectMcqOption, getIndicatorFontSize, getMcqOptionGridClass } from "./mcq-option-label";
+import { McqOptionLabel, isCorrectMcqOption, getIndicatorFontSize, getMcqOptionGridClass, useBuilderRenderMode } from "./mcq-option-label";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "";
@@ -153,9 +153,10 @@ export const CorrectAnswerBlock = ({ item, hideContext = false, contextInstructi
       ? "break-after-column"
       : "";
 
+  const isFlowMode = useBuilderRenderMode() === "flow";
   const displayOptions = item.overrides?.shuffledOptions || data.options || item.contentSnapshot?.options || [];
   const columns = settings.mcqOptionLayouts?.[item.id] || settings.mcqOptionColumns || 2;
-  const gridClass = getMcqOptionGridClass(columns, displayOptions);
+  const gridClass = getMcqOptionGridClass(columns, displayOptions, isFlowMode);
 
   const hasStatements = Boolean(data.statements && data.statements.length > 0);
   const stmtColumns = settings.mcqStatementLayouts?.[item.id] || settings.mcqStatementColumns || 1;

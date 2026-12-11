@@ -314,8 +314,15 @@ export async function getFormFillupStats(db: PrismaClient, input: FormFillupStat
     db.formFillup.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.formFillup.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.formFillup.count({ where: { ...where, isActive: true } }),
+    db.formFillup.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -323,4 +330,19 @@ export async function getFormFillupStats(db: PrismaClient, input: FormFillupStat
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkToggleFormFillupActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.formFillup.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

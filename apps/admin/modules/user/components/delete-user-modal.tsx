@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { toast } from "@workspace/ui/components/sonner"
 import { useDeleteUser } from "../services/use-user"
@@ -25,11 +25,11 @@ export function DeleteUserModal() {
     try {
       await deleteMutation.mutateAsync({ id: userId })
       toast.success(
-        `User "${userName || "User"}" deleted successfully.`
+        `ব্যবহারকারী "${userName || "ব্যবহারকারী"}" সফলভাবে মুছে ফেলা হয়েছে।`
       )
       closeModal()
     } catch (err: any) {
-      toast.error(err.message || "Failed to delete user")
+      toast.error(err.message || "ব্যবহারকারী মুছতে সমস্যা হয়েছে")
     }
   }
 
@@ -38,7 +38,7 @@ export function DeleteUserModal() {
       <DialogContent
         showCloseButton={false}
         style={{ minWidth: "320px", maxWidth: "480px", width: "calc(100vw - 2rem)" }}
-        className="overflow-hidden rounded-2xl border border-outline-variant/40 bg-white p-5 sm:p-6 shadow-xl text-left gap-4"
+        className="overflow-hidden rounded-2xl border border-border/80 bg-white p-5 sm:p-6 shadow-xl text-left gap-4"
       >
         {/* Warning Header Icon */}
         <div className="flex items-center gap-3">
@@ -46,23 +46,23 @@ export function DeleteUserModal() {
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div>
-            <DialogTitle className="font-headline-md text-lg font-bold tracking-tight text-on-surface normal-case">
-              Delete User?
+            <DialogTitle className="font-headline text-lg font-bold tracking-tight text-foreground normal-case">
+              ব্যবহারকারী মুছতে চান?
             </DialogTitle>
             <p className="text-xs text-outline mt-0.5">
-              This action requires confirmation
+              এই কাজের জন্য নিশ্চিতকরণ প্রয়োজন
             </p>
           </div>
         </div>
 
         {/* Textual Description */}
         <DialogHeader className="pt-1">
-          <DialogDescription className="font-body-md text-sm leading-relaxed text-on-surface-variant">
-            Are you sure you want to delete{" "}
-            <span className="font-bold text-on-surface">
-              &quot;{userName || "selected user"}&quot;
-            </span>
-            ? All associated session records, account links, and role bindings will be permanently deleted.
+          <DialogDescription className=" text-sm leading-relaxed text-muted-foreground">
+            আপনি কি নিশ্চিত যে{" "}
+            <span className="font-bold text-foreground">
+              &quot;{userName || "নির্বাচিত ব্যবহারকারী"}&quot;
+            </span>{" "}
+            মুছে ফেলতে চান? সংশ্লিষ্ট সকল সেশন রেকর্ড, অ্যাকাউন্ট লিংক এবং রোল স্থায়ীভাবে মুছে যাবে।
           </DialogDescription>
         </DialogHeader>
 
@@ -70,7 +70,7 @@ export function DeleteUserModal() {
         <div className="flex items-start gap-2.5 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-xs text-red-700">
           <Info className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />
           <p className="leading-snug">
-            This action cannot be undone. The user will be logged out and will lose all access.
+            এই কাজটি আর ফেরানো যাবে না। ব্যবহারকারী লগআউট হয়ে যাবেন এবং সকল অ্যাক্সেস হারাবেন।
           </p>
         </div>
 
@@ -81,9 +81,9 @@ export function DeleteUserModal() {
             variant="outline"
             disabled={deleteMutation.isPending}
             onClick={closeModal}
-            className="w-full sm:w-auto rounded-lg border border-outline-variant px-5 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-high cursor-pointer h-10 normal-case tracking-normal"
+            className="w-full sm:w-auto rounded-lg border border-border/80 px-5 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer h-10 normal-case tracking-normal"
           >
-            Cancel
+            বাতিল
           </Button>
           <Button
             type="button"
@@ -95,12 +95,12 @@ export function DeleteUserModal() {
             {deleteMutation.isPending ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Deleting...</span>
+                <span>মুছে ফেলা হচ্ছে...</span>
               </>
             ) : (
               <>
                 <Trash2 className="h-4 w-4" />
-                <span>Delete User</span>
+                <span>ব্যবহারকারী মুছুন</span>
               </>
             )}
           </Button>

@@ -1,4 +1,5 @@
 "use client"
+import { QuestionBulkToolbar } from "@/components/shared/question-bulk-toolbar"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -37,6 +38,8 @@ export type { QuestionReportItem }
 export interface ParagraphItem {
   id: string
   name: string
+  word?: number | null
+  questions?: string[]
   reference: string[]
   difficulty: string
   popularityCount: number
@@ -83,7 +86,10 @@ interface ParagraphTableProps {
   isLoading: boolean
   isError: boolean
   onDelete: (id: string, nameSnippet: string) => void
+  buildEditHref?: (id: string) => string
   onBulkDelete: (selectedIds: string[]) => void
+  onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
+  isBulkUpdatingActive?: boolean
   onResolveReport?: (item: ParagraphItem) => void
   onAssignReport?: (item: ParagraphItem) => void
   currentPage: number
@@ -96,10 +102,13 @@ interface ParagraphTableProps {
 
 export function ParagraphTable({
   items,
+  buildEditHref,
   isLoading,
   isError,
   onDelete,
   onBulkDelete,
+  onBulkToggleActive,
+  isBulkUpdatingActive = false,
   onResolveReport,
   onAssignReport,
   currentPage,
@@ -132,41 +141,19 @@ export function ParagraphTable({
 
   return (
     <div className="w-full space-y-6">
-      {/* Selection Toolbar */}
-      {items.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card p-3 sm:p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={allSelected}
-                onChange={(e) => handleSelectAll(e.target.checked)}
-                className="h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500/20 cursor-pointer"
-              />
-              <span className="text-xs font-bold text-foreground font-headline">
-                সবগুলো নির্বাচন করুন ({toBengaliDigits(items.length)}টি)
-              </span>
-            </label>
-
-            {selectedIds.length > 0 && (
-              <div className="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-white/[0.08]">
-                <span className="text-xs font-semibold text-indigo-600 dark:text-primary font-body">
-                  {toBengaliDigits(selectedIds.length)}টি নির্বাচিত
-                </span>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => onBulkDelete(selectedIds)}
-                  className="h-8 px-3 rounded-xl text-xs font-bold gap-1.5 cursor-pointer shadow-xs"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>নির্বাচিতগুলো মুছুন</span>
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
+      {!isLoading && !isError && items.length > 0 && (
+        <QuestionBulkToolbar
+          totalCount={items.length}
+          selectedIds={selectedIds}
+          allSelected={allSelected}
+          onSelectAll={handleSelectAll}
+          onBulkDelete={(ids) => {
+            onBulkDelete(ids)
+            setSelectedIds([])
+          }}
+          onBulkToggleActive={onBulkToggleActive ? async (ids, isActive) => { await onBulkToggleActive(ids, isActive); setSelectedIds([]); } : undefined}
+          isBulkUpdatingActive={isBulkUpdatingActive}
+        />
       )}
 
       {/* Loading Skeleton State */}
@@ -279,11 +266,16 @@ export function ParagraphTable({
                         academicClassName={className}
                         subjectName={item.subject?.nameBn || item.subject?.nameEn}
                         chapterName={chapterName}
-                        isMath={Boolean((item as any).isMath)}
                       >
                         <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 rounded-lg text-[11px] font-semibold border border-blue-200/60 dark:border-blue-800/40 font-body">
                           {item.questionType?.nameBn || item.questionType?.nameEn || "অনুচ্ছেদ"}
                         </span>
+
+                        {typeof item.word === "number" && item.word > 0 && (
+                          <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 rounded-lg text-[11px] font-semibold border border-indigo-200/60 dark:border-indigo-800/40 font-body">
+                            শব্দ সীমা: {toBengaliDigits(item.word)}
+                          </span>
+                        )}
 
                         {item.isActive === false && (
                           <span className="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 rounded-lg text-[11px] font-bold border border-amber-200/60 dark:border-amber-800/40 font-body">
@@ -340,6 +332,22 @@ export function ParagraphTable({
                         <RenderMath text={item.name} isMath={true} />
                       </Link>
 
+                      {Array.isArray(item.questions) && item.questions.length > 0 && (
+                        <div className="space-y-1 pl-3 border-l-2 border-indigo-400/50">
+                          {item.questions.map((q, qIdx) => (
+                            <div
+                              key={qIdx}
+                              className="text-xs sm:text-sm font-body text-slate-700 dark:text-slate-300 leading-relaxed"
+                            >
+                              <span className="font-semibold text-indigo-600 dark:text-indigo-400 mr-1.5">
+                                ({String.fromCharCode(97 + qIdx)})
+                              </span>
+                              <span>{q}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
                       {/* Shared Footer with Reference Tags */}
                       <QuestionCardFooter
                         references={item.reference}
@@ -351,7 +359,7 @@ export function ParagraphTable({
 
                   {/* Actions Column */}
                   <QuestionCardActions
-                    editHref={`/paragraphs/${item.id}/edit`}
+                    editHref={buildEditHref ? buildEditHref(item.id) : `/paragraphs/${item.id}/edit`}
                     onDelete={() => onDelete(item.id, snippet)}
                     editTitle="অনুচ্ছেদ সম্পাদনা করুন"
                     deleteTitle="অনুচ্ছেদ মুছুন"

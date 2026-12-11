@@ -123,8 +123,15 @@ export async function getShortCompositionStats(db: PrismaClient, input: ShortCom
     (db as any).shortComposition.count({ where: { ...where, difficulty: "MEDIUM" } }),
     (db as any).shortComposition.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    (db as any).shortComposition.count({ where: { ...where, isActive: true } }),
+    (db as any).shortComposition.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     total,
     easy,
     medium,
@@ -292,4 +299,19 @@ export async function bulkImportShortCompositions(
   return {
     count: res.count,
   }
+}
+
+export async function bulkToggleShortCompositionActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await (db as any).shortComposition.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

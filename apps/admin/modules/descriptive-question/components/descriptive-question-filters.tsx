@@ -38,6 +38,8 @@ interface DescriptiveQuestionFiltersProps {
   selectedBoard: string
   onBoardChange: (value: string) => void
   boardYears?: any[]
+  selectedIsActive: string
+  onIsActiveChange: (value: string) => void
   selectedSort: string
   onSortChange: (value: string) => void
   onResetAll?: () => void
@@ -58,6 +60,8 @@ export function DescriptiveQuestionFilters({
   selectedBoard,
   onBoardChange,
   boardYears = [],
+  selectedIsActive,
+  onIsActiveChange,
   selectedSort,
   onSortChange,
   onResetAll,
@@ -134,6 +138,14 @@ export function DescriptiveQuestionFilters({
       onRemove: () => onBoardChange("All"),
     })
   }
+  if (selectedIsActive && selectedIsActive !== "All") {
+    activeFilterChips.push({
+      id: "isActive",
+      label: `স্ট্যাটাস: ${selectedIsActive === "ACTIVE" ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"}`,
+      onRemove: () => onIsActiveChange("All"),
+    })
+  }
+
 
   if (selectedSort && selectedSort !== "All") {
     activeFilterChips.push({
@@ -226,7 +238,7 @@ export function DescriptiveQuestionFilters({
           }}
           disabled={!selectedSubjectId || selectedSubjectId === "All"}
         >
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer disabled:opacity-50">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সকল অধ্যায়" />
           </SelectTrigger>
           <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
@@ -247,7 +259,7 @@ export function DescriptiveQuestionFilters({
           onValueChange={(val) => onBoardChange(val ?? "All")}
           disabled={isBoardDisabled}
         >
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer disabled:opacity-50">
+          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সকল বোর্ড" />
           </SelectTrigger>
           <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
@@ -274,7 +286,7 @@ export function DescriptiveQuestionFilters({
           <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
             <SelectValue placeholder="সাজানো" />
           </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl font-body">
+          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
             <SelectItem value="All">ডিফল্ট ক্রম</SelectItem>
             <SelectItem value="newest">নতুন যুক্ত</SelectItem>
             <SelectItem value="oldest">পুরাতন যুক্ত</SelectItem>

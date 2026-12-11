@@ -37,19 +37,19 @@ function UsageBar({
             <span className="text-sm font-bold text-foreground block leading-none">{label}</span>
             {isOverridden && (
               <span className="inline-flex items-center text-[9px] font-black uppercase tracking-widest text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-md mt-1.5">
-                Custom Override
+                কাস্টম সীমা
               </span>
             )}
           </div>
         </div>
         <div className="text-right flex flex-col items-end shrink-0">
           <div className="flex items-baseline gap-1">
-            <span className="text-sm font-black text-foreground">{used.toLocaleString()}</span>
-            <span className="text-xs text-muted-foreground"> / {max.toLocaleString()}</span>
+            <span className="text-sm font-black text-foreground">{used.toLocaleString("bn-BD")}</span>
+            <span className="text-xs text-muted-foreground"> / {max.toLocaleString("bn-BD")}</span>
           </div>
           {isOverridden && (
             <span className="text-[9px] text-muted-foreground mt-0.5 font-medium">
-              Plan Default: {defaultMax.toLocaleString()}
+              প্ল্যান ডিফল্ট: {defaultMax.toLocaleString("bn-BD")}
             </span>
           )}
         </div>
@@ -63,8 +63,8 @@ function UsageBar({
         />
       </div>
       <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-        <span>{pct}% utilized</span>
-        <span>{(max - used) >= 0 ? `${(max - used).toLocaleString()} remaining` : "Limit exceeded"}</span>
+        <span>{pct}% ব্যবহৃত</span>
+        <span>{(max - used) >= 0 ? `${(max - used).toLocaleString("bn-BD")} বাকি` : "সীমা অতিক্রম করেছে"}</span>
       </div>
     </div>
   )
@@ -97,13 +97,13 @@ export function TenantDetailsUsage({ tenant }: TenantDetailsUsageProps) {
             <div className="p-2 bg-primary/10 rounded-xl text-primary border border-primary/20">
               <TrendingUp className="w-4 h-4" />
             </div>
-            Resource Usage & Quotas
+            রিসোর্স ব্যবহার ও কোটা
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <UsageBar
-              label="Enrolled Students"
+              label="ভর্তি হওয়া শিক্ষার্থী"
               used={tenant.studentCount ?? 0}
               max={maxStudents}
               defaultMax={defaultStudents}
@@ -112,7 +112,7 @@ export function TenantDetailsUsage({ tenant }: TenantDetailsUsageProps) {
               colorClass="bg-primary"
             />
             <UsageBar
-              label="Teacher Seats"
+              label="শিক্ষক আসন"
               used={tenant.teacherCount ?? 0}
               max={maxTeachers}
               defaultMax={defaultTeachers}
@@ -121,7 +121,7 @@ export function TenantDetailsUsage({ tenant }: TenantDetailsUsageProps) {
               colorClass="bg-blue-500"
             />
             <UsageBar
-              label="Exams Created"
+              label="তৈরিকৃত পরীক্ষা"
               used={tenant.examCount ?? 0}
               max={maxExams}
               defaultMax={defaultExams}
@@ -130,7 +130,7 @@ export function TenantDetailsUsage({ tenant }: TenantDetailsUsageProps) {
               colorClass="bg-purple-500"
             />
             <UsageBar
-              label="Storage Capacity (MB)"
+              label="স্টোরেজ ধারণক্ষমতা (MB)"
               used={tenant.storageUsedMB ?? 0}
               max={maxStorage}
               defaultMax={defaultStorage}

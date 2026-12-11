@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+﻿import { Suspense } from "react"
 import { EditPodNirnoyView } from "../components/edit-pod-nirnoy-view"
 
 interface EditPodNirnoyPageProps {

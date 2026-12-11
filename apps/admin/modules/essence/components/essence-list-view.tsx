@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import {
   useEssencesList,
   useEssenceStats,
@@ -12,6 +13,7 @@ import {
   useBulkDeleteEssences,
   useResolveEssenceReport,
   useAssignEssenceReport,
+  useBulkToggleEssenceActive,
 } from "../services/use-essence"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
@@ -42,6 +44,20 @@ export function EssenceListView() {
     },
     setSearchParams,
   ] = useEssenceSearchParams()
+
+  const searchParams = useSearchParams()
+  const bulkToggleActiveMutation = useBulkToggleEssenceActive()
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+    } catch (err: any) {
+      toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+    }
+  }
+  const queryString = searchParams?.toString()
+  const buildEditHref = (id: string) =>
+    queryString ? `/essences/${id}/edit?${queryString}` : `/essences/${id}/edit`
 
   const handleAcademicClassChange = (classId: string) => {
     setSelectedAcademicClassId(classId)
@@ -231,6 +247,9 @@ export function EssenceListView() {
 
       {/* Data Table / Question Cards */}
       <EssenceTable
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
+        buildEditHref={buildEditHref}
         items={items as any}
         isLoading={isLoading}
         isError={isError}

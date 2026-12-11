@@ -1,10 +1,12 @@
-"use client"
+﻿"use client"
 
 import { useRouter } from "next/navigation"
 import { useUsersList, useUserStats } from "../services/use-user"
 import { useDeleteUserModalStore } from "../store/use-delete-user-modal-store"
 import { useChangeRoleModalStore } from "../store/use-change-role-modal-store"
-import { UserPageHeader } from "./user-page-header"
+import { Users, Plus } from "lucide-react"
+import { MODULE_KEYS } from "@workspace/utils"
+import { PageHeader } from "@/components/shared/page-header"
 import { UserStatsCards } from "./user-stats-cards"
 import { UserFilterBar } from "./user-filter-bar"
 import { UserDataTable, type UserItem } from "./user-data-table"
@@ -36,9 +38,19 @@ export function UserManagementView() {
   const totalPages = usersData?.totalPages ?? 1
 
   return (
-    <div className="w-full">
-      {/* Page Header */}
-      <UserPageHeader />
+    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200">
+      <PageHeader
+        title="ব্যবহারকারী ব্যবস্থাপনা"
+        description="প্ল্যাটফর্মের ব্যবহারকারী, রোল ও যাচাইকরণ অবস্থা পরিচালনা করুন।"
+        icon={Users}
+        badge={{ label: "ব্যবহারকারী মডিউল", variant: "indigo" }}
+        action={{
+          label: "নতুন ব্যবহারকারী তৈরি করুন",
+          href: "/users/create",
+          icon: Plus,
+          permission: { module: MODULE_KEYS.USER, action: "create" },
+        }}
+      />
 
       {/* Stats Cards */}
       <UserStatsCards

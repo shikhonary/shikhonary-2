@@ -1,5 +1,7 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { EditOppositeWordView } from "../components/edit-opposite-word-view"
 
 interface EditOppositeWordPageProps {
@@ -7,5 +9,8 @@ interface EditOppositeWordPageProps {
 }
 
 export function EditOppositeWordPage({ id }: EditOppositeWordPageProps) {
-  return <EditOppositeWordView id={id} />
-}
+  return (
+    <Suspense>
+      <EditOppositeWordView id={id} />
+    </Suspense>
+  )}

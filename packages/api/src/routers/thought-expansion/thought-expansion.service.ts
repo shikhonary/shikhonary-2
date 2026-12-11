@@ -654,3 +654,18 @@ export async function assignThoughtExpansionReport(
     assignee,
   }
 }
+
+export async function bulkToggleThoughtExpansionActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.thoughtExpansion.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
+}

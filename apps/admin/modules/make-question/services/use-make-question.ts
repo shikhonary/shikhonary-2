@@ -151,3 +151,14 @@ export function useEssencesForSelection(input?: { subjectId?: string }) {
     enabled: input === undefined || (subjectId !== undefined && subjectId !== ""),
   })
 }
+
+export function useBulkToggleMakeQuestionActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.makeQuestion.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.makeQuestion.pathFilter())
+    },
+  })
+}

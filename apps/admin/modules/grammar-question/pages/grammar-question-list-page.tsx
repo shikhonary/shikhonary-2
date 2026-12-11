@@ -1,7 +1,12 @@
 "use client"
 
+import { Suspense } from "react"
+
 import { GrammarQuestionListView } from "../components/grammar-question-list-view"
 
 export function GrammarQuestionListPage() {
-  return <GrammarQuestionListView />
-}
+  return (
+    <Suspense>
+      <GrammarQuestionListView />
+    </Suspense>
+  )}

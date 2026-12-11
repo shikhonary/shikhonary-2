@@ -1,0 +1,597 @@
+[
+  {
+    "name": "A Book Fair/Your Visit to a Book Fair",
+    "word": 200,
+    "reference": [
+      "J. B. 2026",
+      "Din. B. 2024",
+      "Syl. B. 2024",
+      "R. B. 2022 & 2020",
+      "D. B. 2015"
+    ],
+    "questions": [
+      "What does a book fair mean?",
+      "Did you visit any book fair?",
+      "What was the occasion of the fair you visited and where was it held?",
+      "What types of book were available in the book fair?",
+      "How was the environment of the fair?",
+      "What is the importance of a book fair?",
+      "What experiences did you gather by visiting the fair?"
+    ]
+  },
+  {
+    "name": "Traffic Jam",
+    "word": 200,
+    "reference": [
+      "Syl. B. 2026",
+      "J. B. 2025",
+      "2017 & 2015",
+      "M. B. 2023",
+      "R. B. 2017"
+    ],
+    "questions": [
+      "What do you mean by traffic jam?",
+      "What are the causes of traffic jam?",
+      "What are the effects of traffic jam?",
+      "When does it occur more?",
+      "Who are the worst sufferers for traffic jam?",
+      "How can we remove it?"
+    ]
+  },
+  {
+    "name": "Early Rising",
+    "word": 200,
+    "reference": [
+      "Din. B. 2026",
+      "C. B. 2026",
+      "Syl. B. 2023",
+      "J. B. 2022 & 2020"
+    ],
+    "questions": [
+      "What do you mean by early rising?",
+      "What facilities can an early riser get?",
+      "How does nature look early in the morning?",
+      "How is early rising beneficial to good health?",
+      "Why is it important for the students?",
+      "How can you form the habit of early rising?"
+    ]
+  },
+  {
+    "name": "Deforestation",
+    "word": 200,
+    "reference": [
+      "R. B. 2026",
+      "B. B. 2026 & 2020",
+      "M. B. 2020",
+      "Syl. B. 2020",
+      "SSC Exam. 2018"
+    ],
+    "questions": [
+      "What is deforestation?",
+      "What are the causes of deforestation?",
+      "What are the adverse effects of deforestation?",
+      "How is it a global problem?",
+      "How can deforestation be prevented?"
+    ]
+  },
+  {
+    "name": "Load-shedding",
+    "word": 200,
+    "reference": [
+      "D. B. 2026",
+      "C. B. 2023",
+      "Ctg. B. 2016"
+    ],
+    "questions": [
+      "What does the term 'load-shedding' mean?",
+      "What are the causes of load-shedding?",
+      "How does it hamper us?",
+      "Who suffer most?",
+      "How can this problem be solved?"
+    ]
+  },
+  {
+    "name": "Drug Addiction",
+    "word": 200,
+    "reference": [
+      "Ctg. B. 2026",
+      "C. B. 2020"
+    ],
+    "questions": [
+      "What is drug addiction?",
+      "What are the causes of drug addiction?",
+      "How does it affect young generation?",
+      "Why should the young generation have knowledge on the effect of drug addiction?",
+      "Give your own suggestion to get rid of this menace."
+    ]
+  },
+  {
+    "name": "A Street Accident",
+    "word": 200,
+    "reference": [
+      "M. B. 2026",
+      "Ctg. B. 2024 & 2020",
+      "B. B. 2017"
+    ],
+    "questions": [
+      "What do you mean by street accident?",
+      "Why is it caused?",
+      "What type of accident is a daily incident in Bangladesh?",
+      "When and where did the accident occur which you witnessed?",
+      "What is your opinion about such accident?",
+      "How can street accident be reduced?"
+    ]
+  },
+  {
+    "name": "Tree Plantation",
+    "word": 200,
+    "reference": [
+      "Ctg. B. 2025 & 2015",
+      "D. B. 2023 & 2020",
+      "B. B. 2023 & 2016",
+      "J. B. 2019",
+      "Din. B. 2016"
+    ],
+    "questions": [
+      "What is tree plantation?",
+      "What does a tree do for us?",
+      "What happens if there were no trees?",
+      "Why should we plant trees?",
+      "When and where should we plant trees?",
+      "What should the government do in this regard?"
+    ]
+  },
+  {
+    "name": "Your School Magazine",
+    "word": 200,
+    "reference": [
+      "D. B. 2025",
+      "M. B. 2024",
+      "Din. B. 2020",
+      "J. B. 2016"
+    ],
+    "questions": [
+      "What is a school magazine?",
+      "What does it contain?",
+      "What is the name of your school magazine?",
+      "How is the magazine committee formed?",
+      "What is the importance of a school magazine?"
+    ]
+  },
+  {
+    "name": "A Winter Morning",
+    "word": 200,
+    "reference": [
+      "Ctg. B. 2023",
+      "B. B. 2019",
+      "Syl. B. 2017",
+      "Din. B. 2015"
+    ],
+    "questions": [
+      "How is a winter morning?",
+      "What happens in a winter morning?",
+      "What do people do at that time?",
+      "How does it look?",
+      "What is the food habit of the people in the winter morning?",
+      "How long does it last?",
+      "Do you like winter morning? Why?"
+    ]
+  },
+  {
+    "name": "Environment Pollution",
+    "word": 200,
+    "reference": [
+      "Din. B. 2019",
+      "Syl. B. 2016"
+    ],
+    "questions": [
+      "What is environment pollution?",
+      "What are the elements of the environment?",
+      "How are the elements of the environment being polluted?",
+      "What is the effect of pollution?",
+      "How are people responsible for environment pollution?",
+      "What should we do to stop environment pollution?"
+    ]
+  },
+  {
+    "name": "Dengue Fever",
+    "word": 200,
+    "reference": [
+      "M. B. 2025"
+    ],
+    "questions": [
+      "What is dengue fever and how is it caused?",
+      "How does dengue fever spread from person to person?",
+      "What are the common symptoms of dengue fever?",
+      "Is there any vaccine available to prevent dengue fever?",
+      "How can people protect themselves from dengue fever?"
+    ]
+  },
+  {
+    "name": "Our National Flag",
+    "word": 200,
+    "reference": [
+      "Din. B. 2025",
+      "R. B. 2023",
+      "Ctg. B. 2017"
+    ],
+    "questions": [
+      "What does it symbolize?",
+      "What is its measurement?",
+      "What is it made of?",
+      "What are its colours?",
+      "What do the colours indicate?",
+      "Where is it hoisted?",
+      "When is the national flag kept half mast?",
+      "How can you uphold its honour?"
+    ]
+  },
+  {
+    "name": "A Rainy Day",
+    "word": 200,
+    "reference": [
+      "R. B. 2025",
+      "2024 & 2019",
+      "Syl. B. 2015"
+    ],
+    "questions": [
+      "How is a rainy day?",
+      "What usually happens on this day?",
+      "What do people do on this day?",
+      "What do children do on this day?",
+      "How do you spend the day?"
+    ]
+  },
+  {
+    "name": "Your School Library",
+    "word": 200,
+    "reference": [
+      "D. B. 2022",
+      "C. B. 2019 & 2015",
+      "Ctg. B. 2019"
+    ],
+    "questions": [
+      "What is a school library?",
+      "Where is it situated?",
+      "What kinds of books are there in your school library?",
+      "What is the use of a school library?",
+      "How can you borrow books from the library?",
+      "What is the importance of a school library?"
+    ]
+  },
+  {
+    "name": "A Tea Stall",
+    "word": 200,
+    "reference": [
+      "D. B. 2024",
+      "M. B. 2022",
+      "Syl. B. 2019"
+    ],
+    "questions": [
+      "What is a tea stall?",
+      "Where is it seen?",
+      "What is sold there along with tea?",
+      "How long does it remain open?",
+      "Does a tea stall play an important role? If so, how?",
+      "Why is it called a \"Mini Sangsad\"?"
+    ]
+  },
+  {
+    "name": "The Life of a Farmer",
+    "word": 200,
+    "reference": [
+      "C. B. 2024",
+      "B. B. 2022"
+    ],
+    "questions": [
+      "Who is a farmer?",
+      "When does he starts his daily work?",
+      "How does he lead his life?",
+      "What is his contribution to the nation?",
+      "How can we improve his condition?"
+    ]
+  },
+  {
+    "name": "The Importance of Learning English",
+    "word": 200,
+    "reference": [
+      "C. B. 2025"
+    ],
+    "questions": [
+      "What are the benefits of learning English?",
+      "What will happen if you do not learn English?",
+      "Why is English globally used?",
+      "How can you learn English effectively?"
+    ]
+  },
+  {
+    "name": "Water Pollution",
+    "word": 200,
+    "reference": [
+      "B. B. 2025",
+      "Din. B. 2022",
+      "C. B. 2022 & 2016",
+      "D. B. 2019",
+      "R. B. 2016"
+    ],
+    "questions": [
+      "What is water pollution?",
+      "Why is water called life?",
+      "How is water polluted?",
+      "What are the effects of water pollution?",
+      "What measures should we take to prevent water pollution?"
+    ]
+  },
+  {
+    "name": "Smartphone",
+    "word": 200,
+    "reference": [
+      "J. B. 2024"
+    ],
+    "questions": [
+      "What is smartphone?",
+      "What are the uses of it?",
+      "What are the abuses of it?",
+      "What are the effects of smartphone on human life?",
+      "How can we control it?"
+    ]
+  },
+  {
+    "name": "A Rickshaw Puller",
+    "word": 200,
+    "reference": [
+      "B. B. 2015"
+    ],
+    "questions": [
+      "Who is a rickshaw puller?",
+      "Where is he seen?",
+      "How long does he work every day?",
+      "How tiresome is his job?",
+      "How does he behave with the passengers?",
+      "How much is his income?",
+      "What is his social status?"
+    ]
+  },
+  {
+    "name": "The Importance of Learning Computer",
+    "word": 200,
+    "reference": [
+      "B. B. 2024"
+    ],
+    "questions": [
+      "Why is computer so important?",
+      "Where do we use computer?",
+      "What things can a computer do?",
+      "Which jobs need the knowledge of computer?",
+      "Why does a student need to learn computer?"
+    ]
+  },
+  {
+    "name": "A Street Hawker",
+    "word": 200,
+    "reference": [
+      "J. B. 2023",
+      "C. B. 2017",
+      "R. B. 2015"
+    ],
+    "questions": [
+      "Who is a street hawker?",
+      "Where does he usually live?",
+      "How does he earn his livelihood?",
+      "How does he attract the customers?",
+      "How is his lifestyle?"
+    ]
+  },
+  {
+    "name": "Air Pollution",
+    "word": 200,
+    "reference": [
+      "D. B. 2016"
+    ],
+    "questions": [
+      "What is air pollution?",
+      "How is air polluted?",
+      "What are the main reasons of air pollution?",
+      "What are the adverse effects of air pollution?",
+      "How can we prevent air pollution?"
+    ]
+  },
+  {
+    "name": "A Railway Station",
+    "word": 200,
+    "reference": [
+      "Din. B. 2023 & 2017"
+    ],
+    "questions": [
+      "What is a railway station?",
+      "What kind of people are seen in a railway station?",
+      "What happens when a train arrives in the station?",
+      "How does a station look when a train leaves?",
+      "What type of stalls are there in a railway station?",
+      "Why do we need a railway station?"
+    ]
+  },
+  {
+    "name": "A Village Fair You Experienced",
+    "word": 200,
+    "reference": [
+      "Syl. B. 2022"
+    ],
+    "questions": [
+      "Where and when is a village fair usually held?",
+      "Who come to the fair and why?",
+      "When did you visit a fair and who were with you?",
+      "What did you do there?",
+      "Who enjoyed the most and why?",
+      "What is the role of a village fair in our economy?"
+    ]
+  },
+  {
+    "name": "Your Visit to a Place of Historical Interest",
+    "word": 200,
+    "reference": [
+      "D. B. 2017"
+    ],
+    "questions": [
+      "Where did you visit?",
+      "What did you see there?",
+      "What is the place famous for?",
+      "How long did you stay there?",
+      "What experience did you gather after visiting the place?"
+    ]
+  },
+  {
+    "name": "A Traffic Jam You Experienced",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What is traffic jam?",
+      "When and where did you become a victim of traffic jam?",
+      "How did you suffer then?",
+      "What impression did you get from the traffic jam?"
+    ]
+  },
+  {
+    "name": "Your Homeland",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What is the name of your homeland and where is it located?",
+      "When and how did Bangladesh achieve her independence?",
+      "How do people of different communities live here?",
+      "Why do you feel proud of your homeland?"
+    ]
+  },
+  {
+    "name": "Food Adulteration",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What is food adulteration?",
+      "How is food adulterated?",
+      "Who are responsible for food adulteration?",
+      "What is the impact of adulterated food in our body?",
+      "What can be the remedies?"
+    ]
+  },
+{
+    "name": "Global Warming",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What is global warming?",
+      "What are the causes responsible for warming up the atmosphere?",
+      "How is mankind affected by it?",
+      "Why is it a global problem?"
+    ]
+  },
+  {
+    "name": "The Uses and Abuses of Internet",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What do you understand by Internet?",
+      "How does it work?",
+      "What is the importance of Internet?",
+      "Has it widely spread all over Bangladesh?",
+      "What are the abuses of Internet?"
+    ]
+  },
+  {
+    "name": "Price Hike",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What is price hike?",
+      "What are the causes of price hike?",
+      "Who are responsible for price hike?",
+      "What are the effects of price hike on human life?",
+      "What measures should be taken to control price hike?"
+    ]
+  },
+  {
+    "name": "Artificial Intelligence (AI)",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What is Artificial Intelligence (AI)?",
+      "What kinds of tasks can AI perform that usually require human intelligence?",
+      "Can you name an example of AI used in everyday life?",
+      "How is AI helping in areas like healthcare and transportation?",
+      "Why can't AI fully replace human intelligence?",
+      "What are some challenges we need to manage as AI technology improves?"
+    ]
+  },
+  {
+    "name": "Earthquake",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What is an earthquake?",
+      "Which countries are most hit by quake?",
+      "What are the effects of an earthquake?",
+      "Why do the experts think earthquake as a major threat for Bangladesh?",
+      "How can we get rid of it?"
+    ]
+  },
+  {
+    "name": "The Uses and Abuses of Mobile Phone",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What is a mobile phone?",
+      "How does it function?",
+      "Who are the users of it?",
+      "What are its uses?",
+      "What are its abuses?"
+    ]
+  },
+  {
+    "name": "Graffiti",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What is graffiti?",
+      "When did graffiti start in Bangladesh?",
+      "Can you name some historical events where graffiti was used for protest in Bangladesh?",
+      "Why is graffiti considered a powerful form of protest?",
+      "How does graffiti help in bringing attention to social issues?"
+    ]
+  },
+  {
+    "name": "A Moonlit Night",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What is a moonlit night?",
+      "What does it provide us with?",
+      "When does it make the earth bright and joyous?",
+      "What do the children do at a moonlit night?",
+      "What do we feel and forget then?"
+    ]
+  },
+  {
+    "name": "The July Uprising-2024",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "What do you mean by July Uprising-2024?",
+      "Why did it happen?",
+      "How did the government react to it?",
+      "What happened in consequence of the government's brutal repression?",
+      "What does July Uprising represent?"
+    ]
+  },
+  {
+    "name": "A Day Labourer",
+    "word": 200,
+    "reference": [],
+    "questions": [
+      "Who is a day labourer?",
+      "What work does he usually do?",
+      "What sort of life does he lead?",
+      "What happens when he earns more?",
+      "What happens when he cannot find work?"
+    ]
+  }
+]

@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { z } from "zod"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
@@ -23,6 +24,7 @@ import {
   getBoardYears,
   importMakeQuestion,
   getMakeQuestionStats,
+  bulkToggleMakeQuestionActive,
 } from "./make-question.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -73,4 +75,8 @@ export const makeQuestionRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importMakeQuestionSchema)
     .mutation(({ ctx, input }) => importMakeQuestion(ctx.db, input, ctx.session?.user?.id)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleMakeQuestionActive(ctx.db, input)),
 })

@@ -292,8 +292,15 @@ export async function getPoemEssenceStats(db: PrismaClient, input: PoemEssenceSt
     db.poemEssence.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.poemEssence.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.poemEssence.count({ where: { ...where, isActive: true } }),
+    db.poemEssence.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     totalCount,
     difficultyCounts: {
       EASY: easyCount,
@@ -301,4 +308,19 @@ export async function getPoemEssenceStats(db: PrismaClient, input: PoemEssenceSt
       HARD: hardCount,
     },
   }
+}
+
+export async function bulkTogglePoemEssenceActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.poemEssence.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

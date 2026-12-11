@@ -122,3 +122,14 @@ export function useSubjectsForSelection(input?: { academicClassId?: string }) {
     select: (data) => data.academicSubjects ?? [],
   })
 }
+
+export function useBulkToggleChangingSentenceActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.changingSentence.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.changingSentence.pathFilter())
+    },
+  })
+}

@@ -1,14 +1,61 @@
 {
-  "subjectId": "cmxahlr8y0000egtoc1l7smr0",
+  "subjectId": "cmxhfh3an0000rktoakllcu1o",
   "className": "Nine",
-  "chapterTitle": "চতুর্থ অধ্যায়: জীবনীশক্তি",
+  "chapterTitle": "পোশাকের যত্ন ও পারিপাট্য",
   "questions": [
     {
-      "question": "জৈব মুদ্রা বলতে কী বোঝ?",
+      "question": "স্যাপোনিন নামক পদার্থ কোন পরিষ্কারক দ্রব্যে থাকে? ব্যাখ্যা করো।",
       "answer": null,
       "reference": [
-        "বরিশাল ক্যাডেট কলেজ",
-        "মোহাম্মদপুর প্রিপারেটরি স্কুল এন্ড কলেজ, ঢাকা"
+        "শেরপুর সরকারি বালিকা উচ্চ বিদ্যালয়"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "বস্ত্র ধৌতকরণের পূর্ব প্রস্তুতির ধাপসমূহ ধারাবাহিকভাবে লেখো।",
+      "answer": null,
+      "reference": [
+        "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "ধৌত করার পূর্বে কাপড় মেরামত করে নিতে হয় কেন?",
+      "answer": null,
+      "reference": [
+        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "পশমি বস্ত্র ধোয়ার পূর্বে সমতল কাগজে নকশা এঁকে নিতে হয় কেন?",
+      "answer": null,
+      "reference": [
+        "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": false,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "ড্রাই ক্লিনিং বা শুষ্ক ধৌতকরণ বলতে কী বোঝায়?",
+      "answer": null,
+      "reference": [
+        "চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ"
       ],
       "difficulty": "EASY",
       "isMath": false,
@@ -17,11 +64,10 @@
       "attachmentDescription": null
     },
     {
-      "question": "ATP কে আত্মীকরণ শক্তি বলা হয় কেন?",
+      "question": "কাপড় দীর্ঘদিন সংরক্ষণের উপায় ব্যাখ্যা করো।",
       "answer": null,
       "reference": [
-        "মণিপুর উচ্চ বিদ্যালয় ও কলেজ, ঢাকা",
-        "চট্টগ্রাম সিটি কর্পোরেশন আন্তঃ বিদ্যালয়"
+        "মনিপুর উচ্চ বিদ্যালয় ও কলেজ, ঢাকা"
       ],
       "difficulty": "MEDIUM",
       "isMath": false,
@@ -30,10 +76,10 @@
       "attachmentDescription": null
     },
     {
-      "question": "ATP কে মুক্ত শক্তির বাহক বলা হয় কেন? ব্যাখ্যা করো।",
+      "question": "কাপড় সংরক্ষণের ক্ষেত্রে লক্ষণীয় বিষয়গুলো উল্লেখ করো।",
       "answer": null,
       "reference": [
-        "সি. বো. ২০২৬"
+        "জামালপুর সরকারি বালিকা উচ্চ বিদ্যালয়"
       ],
       "difficulty": "MEDIUM",
       "isMath": false,
@@ -42,11 +88,10 @@
       "attachmentDescription": null
     },
     {
-      "question": "ATP কে রিচার্জেবল ব্যাটারি বলা হয় কেন? ব্যাখ্যা করো।",
+      "question": "দৈহিক পরিচ্ছন্নতা বলতে কী বোঝায়? ব্যাখ্যা করো।",
       "answer": null,
       "reference": [
-        "চট্টগ্রাম সরকারি উচ্চ বিদ্যালয়",
-        "জালালাবাদ ক্যান্টনমেন্ট পাবলিক স্কুল এন্ড কলেজ, সিলেট"
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
       ],
       "difficulty": "MEDIUM",
       "isMath": false,
@@ -55,10 +100,10 @@
       "attachmentDescription": null
     },
     {
-      "question": "উদ্ভিদ স্বভোজী কিন্তু মানুষ পরভোজী– ব্যাখ্যা করো।",
+      "question": "পোশাকের পরিচ্ছন্নতার সাথে দেহের সুস্থতা জড়িত কেন? ব্যাখ্যা করো।",
       "answer": null,
       "reference": [
-        "ময়মনসিংহ গার্লস ক্যাডেট কলেজ"
+        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
       ],
       "difficulty": "MEDIUM",
       "isMath": false,
@@ -67,373 +112,10 @@
       "attachmentDescription": null
     },
     {
-      "question": "আলোক পর্যায়ে পানি ভাঙনের গুরুত্ব ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "মতিঝিল মডেল স্কুল এন্ড কলেজ, ঢাকা",
-        "বরিশাল জিলা স্কুল"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সালোকসংশ্লেষণ একটি জারণ-বিজারণ প্রক্রিয়া— ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "সফিউদ্দিন সরকার একাডেমি এন্ড কলেজ, গাজীপুর"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সালোকসংশ্লেষণের কোন পর্যায়ে পানি বিয়োজিত হয়? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "রা. বো. ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "পাতাকে শর্করা উৎপাদনের প্রাকৃতিক কারখানা বলা হয় কেন?",
-      "answer": null,
-      "reference": [
-        "নাসিরাবাদ সরকারি উচ্চ বিদ্যালয়, চট্টগ্রাম"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সালোকসংশ্লেষণের আলোক পর্যায় প্রয়োজনীয় কেন?",
-      "answer": null,
-      "reference": [
-        "ময়মনসিংহ গার্লস ক্যাডেট কলেজ"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "$C_3$ ও $C_4$ চক্রের মধ্যে পার্থক্য লেখো।",
+      "question": "পোশাকের মাধ্যমে ব্যক্তিত্ব প্রকাশ পায়— ব্যাখ্যা করো।",
       "answer": null,
       "reference": [
         "রাজউক উত্তরা মডেল কলেজ, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "$C_3$ ও $C_4$ উদ্ভিদের পার্থক্য লেখো।",
-      "answer": null,
-      "reference": [
-        "গভঃ ল্যাবরেটরি হাই স্কুল, ঢাকা",
-        "সরকারি অগ্রগামী বালিকা উচ্চ বিদ্যালয় ও কলেজ, সিলেট",
-        "কুমিল্লা জিলা স্কুল"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "ক্যালভিন চক্রকে $C_3$ গতিপথ বলা হয় কেন?",
-      "answer": null,
-      "reference": [
-        "সিলেট ক্যাডেট কলেজ"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "আখকে $C_4$ উদ্ভিদ বলা হয় কেন?",
-      "answer": null,
-      "reference": [
-        "ব. বো. ২০২৬",
-        "সরকারি সতীশ চন্দ্র বালিকা উচ্চ বিদ্যালয়, সুনামগঞ্জ"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "$C_3$ উদ্ভিদ অপেক্ষা $C_4$ উদ্ভিদের সালোকসংশ্লেষণের হার বেশি কেন?",
-      "answer": null,
-      "reference": [
-        "য. বো. ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "জলজ উদ্ভিদে সালোকসংশ্লেষণ হার স্থলজ উদ্ভিদ থেকে বেশি কেন?",
-      "answer": null,
-      "reference": [
-        "ম. বো. ২০২৬",
-        "গভর্নমেন্ট সায়েন্স হাই স্কুল, তেজগাঁও, ঢাকা",
-        "সরকারি প্রমথনাথ বালিকা উচ্চ বিদ্যালয়, রাজশাহী"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সালোকসংশ্লেষণ প্রক্রিয়ার সাথে ক্লোরোফিল কীভাবে সম্পর্কিত?",
-      "answer": null,
-      "reference": [
-        "ঢা. বো. ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সালোকসংশ্লেষণে ক্লোরোফিলের ভূমিকা ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "কু. বো. ২০২৬",
-        "ধানমন্ডি গভঃ বয়েজ হাই স্কুল, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "$CO_2$ কীভাবে সালোকসংশ্লেষণ প্রক্রিয়াকে প্রভাবিত করে? অথবা, বায়ুমণ্ডলে $CO_2$ এর পরিমাণের সাথে সালোকসংশ্লেষণের হার কীভাবে সম্পর্কিত?",
-      "answer": null,
-      "reference": [
-        "রাজশাহী ক্যাডেট কলেজ",
-        "বাংলাদেশ নৌবাহিনী স্কুল ও কলেজ, চট্টগ্রাম"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": true,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সালোকসংশ্লেষণ প্রক্রিয়ায় আলোর প্রভাব কী?",
-      "answer": null,
-      "reference": [
-        "শহিদ বীর-উত্তম লে. আনোয়ার গার্লস স্কুল ও কলেজ, ঢাকা",
-        "যশোর জিলা স্কুল"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "বিকেলে সালোকসংশ্লেষণের হার মন্থর হওয়ার কারণ ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "মিরপুর ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "অত্যাধিক রৌদ্রোজ্জ্বল দিনে সালোকসংশ্লেষণের হার কম হয় কেন?",
-      "answer": null,
-      "reference": [
-        "ময়মনসিংহ জিলা স্কুল"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সালোকসংশ্লেষণে তাপমাত্রার প্রভাব ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "উত্তরা হাই স্কুল এন্ড কলেজ, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "ক্লোরোফর্মের উপস্থিতিতে সালোকসংশ্লেষণের হার হ্রাস পায় কেন? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "নাহিমা কাদির মোল্লা হাই স্কুল এন্ড হোমস্, নরসিংদী"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সালোকসংশ্লেষণ ও শ্বসনের পার্থক্য লেখো।",
-      "answer": null,
-      "reference": [
-        "ফেনী গার্লস ক্যাডেট কলেজ"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সালোকসংশ্লেষণ ও শ্বসনের মধ্যে সম্পর্ক কী ব্যাখ্যা করো। অথবা, সালোকসংশ্লেষণ ও শ্বসন পরস্পর সম্পর্কযুক্ত– বুঝিয়ে লেখো।",
-      "answer": null,
-      "reference": [
-        "দিনাজপুর জিলা স্কুল",
-        "বাংলাদেশ মহিলা সমিতি বালিকা উচ্চ বিদ্যালয় ও কলেজ, চট্টগ্রাম"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সবাত ও অবাত উভয় প্রকার শ্বসনের প্রথম পর্যায় ব্যাখ্যা করো। অথবা, গ্লাইকোলাইসিসকে কেন দুই ধরনের শ্বসন প্রক্রিয়ারই সাধারণ গতিপথ হিসেবে বিবেচনা করা হয়? অথবা, গ্লাইকোলাইসিস বলতে কী বোঝায়? অথবা, গ্লাইকোলাইসিসকে শ্বসনের প্রথম পর্যায় বলা হয় কেন? অথবা, গ্লাইকোলাইসিস ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "শহিদ বীর-উত্তম লে. আনোয়ার গার্লস স্কুল ও কলেজ, ঢাকা",
-        "জয়পুরহাট গার্লস ক্যাডেট কলেজ",
-        "নওগাঁ জিলা স্কুল",
-        "চট্টগ্রাম কলেজিয়েট স্কুল",
-        "বান্দরবান সরকারি উচ্চ বিদ্যালয়"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "ইলেকট্রন প্রবাহতন্ত্র বলতে কী বোঝ?",
-      "answer": null,
-      "reference": [
-        "রাজউক উত্তরা মডেল কলেজ, ঢাকা"
-      ],
-      "difficulty": "EASY",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "ব্যাকটেরিয়াতে সবাত শ্বসন হয় না কেন?",
-      "answer": null,
-      "reference": [
-        "মণিপুর উচ্চ বিদ্যালয় ও কলেজ, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "সবাত ও অবাত শ্বসনের পার্থক্য লেখো। অথবা, সবাত ও অবাত শ্বসনের মধ্যে ২টি পার্থক্য লেখো।",
-      "answer": null,
-      "reference": [
-        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা",
-        "ধানমন্ডি গভঃ বয়েজ হাই স্কুল, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "শ্বসনে তাপমাত্রা ও আলোর ভূমিকা কী?",
-      "answer": null,
-      "reference": [
-        "মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "শ্বসনে পানির প্রয়োজনীয়তা ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "অঙ্কুরিত বীজে শ্বসনের হার বেশি কেন?",
-      "answer": null,
-      "reference": [
-        "দি. বো. ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "রুটি তৈরির সময় রুটি ফুলে যায় কেন?",
-      "answer": null,
-      "reference": [
-        "চ. বো. ২০২৬"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "ইস্টের শ্বসন প্রক্রিয়া অর্থনীতিতে কীভাবে অবদান রাখে, ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "ব. বো. ২০২৬"
       ],
       "difficulty": "MEDIUM",
       "isMath": false,

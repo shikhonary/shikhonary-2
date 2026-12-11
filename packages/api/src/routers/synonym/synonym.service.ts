@@ -47,7 +47,7 @@ async function resolveSynonymTypeId(db: any) {
 }
 
 export async function listSynonym(db: PrismaClient, input: ListSynonymInput) {
-  const { page, limit, query, subjectId, chapterId, academicChapterId, difficulty, source, session, sort } = input
+  const { page, limit, query, subjectId, chapterId, academicChapterId, difficulty, source, session, sort, isActive } = input
   const resolvedPage = page ?? 1
   const resolvedLimit = limit ?? 20
   const skip = (resolvedPage - 1) * resolvedLimit
@@ -55,6 +55,14 @@ export async function listSynonym(db: PrismaClient, input: ListSynonymInput) {
   const targetChapterId = academicChapterId || chapterId
 
   const where: any = {}
+
+  if (isActive !== undefined && isActive !== "All" && isActive !== "ALL") {
+    if (isActive === true || isActive === "true" || isActive === "ACTIVE") {
+      where.isActive = true
+    } else if (isActive === false || isActive === "false" || isActive === "INACTIVE") {
+      where.isActive = false
+    }
+  }
 
   if (subjectId) where.subjectId = subjectId
   if (targetChapterId) where.academicChapterId = targetChapterId
@@ -326,11 +334,33 @@ export async function getSynonymStats(db: PrismaClient, input: SynonymStatsInput
     db.synonym.count({ where: { ...where, difficulty: "MEDIUM" } }),
     db.synonym.count({ where: { ...where, difficulty: "HARD" } }),
   ])
+  const [activeCount, inactiveCount] = await Promise.all([
+    db.synonym.count({ where: { ...where, isActive: true } }),
+    db.synonym.count({ where: { ...where, isActive: false } }),
+  ])
+
 
   return {
+    activeCount,
+    inactiveCount,
     total,
     easyCount,
     mediumCount,
     hardCount,
   }
+}
+
+export async function bulkToggleSynonymActive(
+  db: PrismaClient,
+  input: { ids: string[]; isActive: boolean }
+) {
+  const res = await db.synonym.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      isActive: input.isActive,
+    },
+  })
+  return { updatedCount: res.count, isActive: input.isActive }
 }

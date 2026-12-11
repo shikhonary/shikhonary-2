@@ -166,3 +166,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: input === undefined || (subjectId !== undefined && subjectId !== ""),
   })
 }
+
+export function useBulkToggleSeenComprehensionActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.seenComprehension.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.seenComprehension.pathFilter())
+    },
+  })
+}

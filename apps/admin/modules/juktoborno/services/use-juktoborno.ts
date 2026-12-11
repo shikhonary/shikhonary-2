@@ -139,3 +139,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: input === undefined || (subjectId !== undefined && subjectId !== ""),
   })
 }
+
+export function useBulkToggleJuktobornoActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.juktoborno.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.juktoborno.pathFilter())
+    },
+  })
+}

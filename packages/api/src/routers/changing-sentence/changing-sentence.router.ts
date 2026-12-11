@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeleteChangingSentences,
   importChangingSentences,
   getChangingSentencesStats,
+  bulkToggleChangingSentenceActive,
 } from "./changing-sentence.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,4 +57,8 @@ export const changingSentenceRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importChangingSentencesSchema)
     .mutation(({ ctx, input }) => importChangingSentences(ctx.db, input)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkToggleChangingSentenceActive(ctx.db, input)),
 })

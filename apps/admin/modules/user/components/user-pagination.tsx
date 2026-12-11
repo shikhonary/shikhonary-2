@@ -1,6 +1,7 @@
-"use client"
+﻿"use client"
 
 import { Button } from "@workspace/ui/components/button"
+import { toBengaliDigits } from "@workspace/utils"
 
 interface UserPaginationProps {
   currentPage: number
@@ -22,13 +23,13 @@ export function UserPagination({
   if (totalItems === 0) return null
 
   return (
-    <div className="px-6 py-4 border-t border-outline-variant flex flex-col sm:flex-row items-center justify-between gap-4 bg-surface-container-lowest rounded-b-2xl">
-      <p className="font-body-md text-[14px] text-outline">
-        Showing{" "}
-        <span className="font-semibold text-on-surface">
-          {startIndex} - {endIndex}
+    <div className="px-6 py-4 border-t border-border/80 flex flex-col sm:flex-row items-center justify-between gap-4 bg-card rounded-b-2xl">
+      <p className=" text-[14px] text-outline">
+        মোট <span className="font-semibold text-foreground">{toBengaliDigits(String(totalItems))}</span> জন ব্যবহারকারীর মধ্যে{" "}
+        <span className="font-semibold text-foreground">
+          {toBengaliDigits(`${startIndex} - ${endIndex}`)}
         </span>{" "}
-        of <span className="font-semibold text-on-surface">{totalItems}</span> users
+        দেখানো হচ্ছে
       </p>
 
       <div className="flex gap-2 items-center">
@@ -36,7 +37,7 @@ export function UserPagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
           type="button"
-          className="p-2 h-auto border border-outline-variant rounded-lg text-outline hover:bg-surface-container-high disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer bg-transparent normal-case shadow-none"
+          className="p-2 h-auto border border-border/80 rounded-lg text-outline hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer bg-transparent normal-case shadow-none"
         >
           <span className="material-symbols-outlined text-[20px]" data-icon="chevron_left">
             chevron_left
@@ -48,12 +49,12 @@ export function UserPagination({
             key={page}
             onClick={() => onPageChange(page)}
             type="button"
-            className={`px-4 py-2 h-auto rounded-lg font-body-md font-medium text-[14px] transition-colors cursor-pointer border-0 normal-case shadow-none ${page === currentPage
-                ? "bg-primary-container text-white"
-                : "hover:bg-surface-container-high text-on-surface bg-transparent"
+            className={`px-4 py-2 h-auto rounded-lg  font-medium text-[14px] transition-colors cursor-pointer border-0 normal-case shadow-none ${page === currentPage
+                ? "bg-indigo-600 text-white"
+                : "hover:bg-muted text-foreground bg-transparent"
               }`}
           >
-            {page}
+            {toBengaliDigits(String(page))}
           </Button>
         ))}
 
@@ -61,7 +62,7 @@ export function UserPagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
           type="button"
-          className="p-2 h-auto border border-outline-variant rounded-lg text-outline hover:bg-surface-container-high disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer bg-transparent normal-case shadow-none"
+          className="p-2 h-auto border border-border/80 rounded-lg text-outline hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer bg-transparent normal-case shadow-none"
         >
           <span className="material-symbols-outlined text-[20px]" data-icon="chevron_right">
             chevron_right

@@ -43,6 +43,10 @@ import {
   Phone,
   Calendar,
 } from "lucide-react"
+import {
+  CardGridSkeleton,
+  TableRowsSkeleton,
+} from "@/components/skeletons/benchmark-skeletons"
 import { cn } from "@workspace/ui/lib/utils"
 import { toBengaliDigits, formatBengaliDate } from "@/modules/subscription-plan/utils"
 import { ChangeRoleDialog } from "../components/change-role-dialog"
@@ -439,9 +443,11 @@ export function TeamView() {
         <div className="space-y-3 md:hidden">
           {activeTab !== "INVITATIONS" ? (
             isMembersLoading ? (
-              <div className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-8 text-center text-xs text-muted-foreground animate-pulse font-body">
-                সদস্য তালিকা লোড হচ্ছে...
-              </div>
+              <CardGridSkeleton
+                count={4}
+                variant="notification"
+                columnsClassName="grid-cols-1 gap-3"
+              />
             ) : filteredMembers.length === 0 ? (
               <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card shadow-xs py-12 px-6 text-center">
                 <div className="size-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 mx-auto flex items-center justify-center mb-3">
@@ -536,9 +542,11 @@ export function TeamView() {
           ) : (
             /* Mobile Invitations Card List */
             isInvitationsLoading ? (
-              <div className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-8 text-center text-xs text-muted-foreground animate-pulse font-body">
-                আমন্ত্রণপত্র লোড হচ্ছে...
-              </div>
+              <CardGridSkeleton
+                count={3}
+                variant="notification"
+                columnsClassName="grid-cols-1 gap-3"
+              />
             ) : invitations.length === 0 ? (
               <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card shadow-xs py-12 px-6 text-center">
                 <div className="size-10 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center mb-2">
@@ -627,11 +635,7 @@ export function TeamView() {
               </TableHeader>
               <TableBody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
                 {isMembersLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="py-12 text-center text-xs text-muted-foreground font-body">
-                      টিম মেম্বার লোড হচ্ছে...
-                    </TableCell>
-                  </TableRow>
+                  <TableRowsSkeleton rows={5} columns={canManageMembers ? 5 : 4} />
                 ) : filteredMembers.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="py-14 text-center">
@@ -778,11 +782,7 @@ export function TeamView() {
               </TableHeader>
               <TableBody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
                 {isInvitationsLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="py-12 text-center text-xs text-muted-foreground font-body">
-                      আমন্ত্রণপত্র লোড হচ্ছে...
-                    </TableCell>
-                  </TableRow>
+                  <TableRowsSkeleton rows={4} columns={5} />
                 ) : invitations.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="py-14 text-center">

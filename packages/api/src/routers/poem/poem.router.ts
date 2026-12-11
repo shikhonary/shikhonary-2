@@ -1,3 +1,4 @@
+import { bulkToggleActiveSchema } from "../../schemas/common"
 import { MODULE_KEYS } from "@workspace/utils"
 import { createTRPCRouter, createQuestionRbacProcedures } from "../../trpc"
 import {
@@ -19,6 +20,7 @@ import {
   bulkDeletePoems,
   importPoems,
   getPoemStats,
+  bulkTogglePoemActive,
 } from "./poem.service"
 
 const qRbac = createQuestionRbacProcedures(MODULE_KEYS.QUESTION_LANGUAGE)
@@ -55,4 +57,8 @@ export const poemRouter = createTRPCRouter({
   import: qRbac.manage
     .input(importPoemsSchema)
     .mutation(({ ctx, input }) => importPoems(ctx.db, input)),
+
+  bulkToggleActive: qRbac.update
+    .input(bulkToggleActiveSchema)
+    .mutation(({ ctx, input }) => bulkTogglePoemActive(ctx.db, input)),
 })

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { useRouter, useParams } from "next/navigation"
+import { useRouter, useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -14,7 +14,6 @@ import {
   useChaptersForSelection,
   useAcademicClassesForSelection,
 } from "../services/use-cs"
-import { useQuestionTypesList } from "@/modules/question-type/services/use-question-type"
 import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -70,7 +69,6 @@ const editCsFormSchema = z.object({
   referenceText: z.string().optional(),
   difficulty: z.nativeEnum(QUESTION_DIFFICULTY),
   source: z.string().optional(),
-  questionTypeId: z.string().optional(),
   isActive: z.boolean(),
 })
 
@@ -82,6 +80,9 @@ export interface EditCsViewProps {
 
 export function EditCsView({ id }: EditCsViewProps = {}) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const qs = searchParams?.toString()
+  const listHref = qs ? `/cs?${qs}` : "/cs"
   const params = useParams()
   const targetId = (id || (params?.id as string) || "") as string
 
@@ -91,8 +92,6 @@ export function EditCsView({ id }: EditCsViewProps = {}) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
-  const { data: questionTypesData } = useQuestionTypesList({ limit: 100 })
-  const questionTypes = questionTypesData?.questionTypes ?? []
 
   const initialClassId = useMemo(() => {
     if (!cs) return ""
@@ -141,6 +140,7 @@ export function EditCsView({ id }: EditCsViewProps = {}) {
       )
     ) {
       mediaAttachments.push({
+        id: undefined,
         type: "text",
         content: cs.context?.trim() || "",
         caption: cs.contextCaption?.trim() || "",
@@ -165,7 +165,6 @@ export function EditCsView({ id }: EditCsViewProps = {}) {
       referenceText: refText,
       difficulty: (cs.difficulty as any) || QUESTION_DIFFICULTY.MEDIUM,
       source: cs.source || DEFAULT_SOURCE,
-      questionTypeId: cs.questionTypeId || "",
       isActive: cs.isActive ?? true,
     }
   }, [cs, initialClassId])
@@ -192,7 +191,6 @@ export function EditCsView({ id }: EditCsViewProps = {}) {
       referenceText: "",
       difficulty: QUESTION_DIFFICULTY.MEDIUM,
       source: DEFAULT_SOURCE,
-      questionTypeId: "",
       isActive: true,
     },
     values: formValues,
@@ -327,13 +325,12 @@ export function EditCsView({ id }: EditCsViewProps = {}) {
         difficulty: data.difficulty,
         source: data.source?.trim() || null,
         reference: referenceArray,
-        questionTypeId: data.questionTypeId || null,
         isActive: data.isActive,
       })
 
       toast.success("CS প্রশ্নটি সফলভাবে হালনাগাদ করা হয়েছে।")
       setTimeout(() => {
-        router.push("/cs")
+        router.push(listHref)
       }, 800)
     } catch (err: any) {
       const msg = err.message || "CS প্রশ্ন হালনাগাদ করা সম্ভব হয়নি"
@@ -363,7 +360,7 @@ export function EditCsView({ id }: EditCsViewProps = {}) {
           asChild
           className="mt-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-10 px-5 text-sm shadow-xs font-headline"
         >
-          <Link href="/cs" prefetch={true}>
+          <Link href={listHref} prefetch={true}>
             CS তালিকায় ফিরে যান
           </Link>
         </Button>
@@ -389,7 +386,7 @@ export function EditCsView({ id }: EditCsViewProps = {}) {
           variant="outline"
           className="h-10 px-4 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer shadow-xs"
         >
-          <Link href="/cs" prefetch={true}>
+          <Link href={listHref} prefetch={true}>
             <ArrowLeft className="w-4 h-4" />
             <span>তালিকায় ফিরে যান</span>
           </Link>
@@ -684,37 +681,6 @@ export function EditCsView({ id }: EditCsViewProps = {}) {
                   />
                 </div>
 
-                {/* Question Type Template */}
-                <div className="space-y-2">
-                  <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    প্রশ্ন কাঠামো টেমপ্লেট (ঐচ্ছিক)
-                  </Label>
-                  <Controller
-                    name="questionTypeId"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        key={`type-select-${field.value}`}
-                        disabled={isSubmitting}
-                        value={field.value || "none"}
-                        onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
-                      >
-                        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] text-foreground text-sm focus:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-11 px-4 justify-between">
-                          <SelectValue placeholder="টেমপ্লেট নির্বাচন করুন..." />
-                        </SelectTrigger>
-                        <SelectContent className="bg-popover text-popover-foreground border border-slate-200/80 dark:border-white/[0.08] rounded-xl shadow-lg max-h-64 font-body">
-                          <SelectItem value="none">কোনোটি নয় (None)</SelectItem>
-                          {questionTypes.map((t: any) => (
-                            <SelectItem key={t.id} value={t.id}>
-                              {t.nameEn} ({t.label} - {t.mark} নম্বর)
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
-
                 {/* References */}
                 <div className="space-y-2 sm:col-span-2 md:col-span-3">
                   <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -768,7 +734,7 @@ export function EditCsView({ id }: EditCsViewProps = {}) {
                   disabled={isSubmitting}
                   className="w-full sm:w-auto rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold px-6 h-11 text-sm transition-all active:scale-95 cursor-pointer font-headline"
                 >
-                  <Link href="/cs" prefetch={true}>
+                  <Link href={listHref} prefetch={true}>
                     বাতিল
                   </Link>
                 </Button>

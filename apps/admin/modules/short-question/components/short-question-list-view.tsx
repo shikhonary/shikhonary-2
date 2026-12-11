@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import {
   useShortQuestionsList,
   useShortQuestionStats,
@@ -10,6 +11,7 @@ import {
   useChaptersForSelection,
   useDeleteShortQuestion,
   useBulkDeleteShortQuestions,
+  useBulkToggleShortQuestionActive,
 } from "../services/use-short-question"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
@@ -30,12 +32,27 @@ export function ShortQuestionListView() {
       subjectId: selectedSubjectId,
       chapterId: selectedChapterId,
       board: selectedBoard,
+      isActive: selectedIsActive,
       sort: selectedSort,
       page: currentPage,
       limit,
     },
     setSearchParams,
   ] = useShortQuestionSearchParams()
+
+  const searchParams = useSearchParams()
+  const bulkToggleActiveMutation = useBulkToggleShortQuestionActive()
+  const handleBulkToggleActive = async (ids: string[], isActive: boolean) => {
+    try {
+      const res = await bulkToggleActiveMutation.mutateAsync({ ids, isActive })
+      toast.success(`${res.updatedCount}টি প্রশ্ন ${isActive ? "অ্যাক্টিভ" : "ইনঅ্যাক্টিভ"} করা হয়েছে`)
+    } catch (err: any) {
+      toast.error(err.message || "স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে")
+    }
+  }
+  const queryString = searchParams?.toString()
+  const buildEditHref = (id: string) =>
+    queryString ? `/short-questions/${id}/edit?${queryString}` : `/short-questions/${id}/edit`
 
   const { data: academicClasses = [] } = useAcademicClassesForSelection()
 
@@ -125,6 +142,7 @@ export function ShortQuestionListView() {
     chapterId: selectedChapterId !== "All" ? selectedChapterId : undefined,
     source: boardSource,
     year: boardYear,
+    isActive: selectedIsActive === "ACTIVE" ? true : selectedIsActive === "INACTIVE" ? false : undefined,
     sort: selectedSort === "All" ? undefined : selectedSort,
   })
 
@@ -185,12 +203,17 @@ export function ShortQuestionListView() {
         chapters={chapters}
         selectedBoard={selectedBoard}
         onBoardChange={(board) => setSearchParams({ board, page: 1 })}
+        selectedIsActive={selectedIsActive}
+        onIsActiveChange={(isActive) => setSearchParams({ isActive, page: 1 })}
         selectedSort={selectedSort}
         onSortChange={(sort) => setSearchParams({ sort: sort as ShortQuestionSortOption, page: 1 })}
       />
 
       {/* Questions List Cards & Table */}
       <ShortQuestionTable
+        onBulkToggleActive={handleBulkToggleActive}
+        isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
+        buildEditHref={buildEditHref}
         items={items as any}
         isLoading={isListLoading}
         isError={isError}

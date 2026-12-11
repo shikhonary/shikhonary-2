@@ -44,25 +44,12 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
       ? (qbFeatures.creditsYearly ?? plan.defaultCreditLimit * 12)
       : (qbFeatures.creditsMonthly ?? plan.defaultCreditLimit)
 
-  const paperLimit =
-    billingCycle === "YEARLY"
-      ? (qbFeatures.paperLimitYearly ?? plan.defaultExamLimit)
-      : (qbFeatures.paperLimitMonthly ?? Math.round(plan.defaultExamLimit / 12))
-
-  const aiChatbotLimit =
-    billingCycle === "YEARLY"
-      ? (qbFeatures.aiChatbotPaperLimitYearly ?? 60)
-      : (qbFeatures.aiChatbotPaperLimitMonthly ?? 5)
-
-  const omrSheetsLimit =
-    billingCycle === "YEARLY"
-      ? (qbFeatures.omrSheetsYearly ?? 1200)
-      : (qbFeatures.omrSheetsMonthly ?? 100)
-
-  const onlineExamsLimit =
-    billingCycle === "YEARLY"
-      ? (qbFeatures.onlineExamsYearly ?? 60)
-      : (qbFeatures.onlineExamsMonthly ?? 5)
+  const teacherLimit = plan.defaultTeacherLimit || 10
+  const studentLimit = plan.defaultStudentLimit || 1000
+  const storageDisplay =
+    plan.defaultStorageLimit >= 1024
+      ? `${toBengaliDigits(Math.round((plan.defaultStorageLimit / 1024) * 10) / 10)} GB`
+      : `${toBengaliDigits(plan.defaultStorageLimit || 500)} MB`
 
   return (
     <div
@@ -126,64 +113,66 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
           )}
 
           {/* Auto Credit Badge */}
-          <div className="mt-3.5 p-2 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center gap-2">
-            <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 fill-amber-500/20" />
-            <p className="text-xs font-medium text-amber-800 dark:text-amber-300 font-body">
-              স্বয়ংক্রিয়ভাবে{" "}
-              <strong
-                className="font-bold font-solaiman text-amber-900 dark:text-amber-200"
-                style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
-              >
-                {toBengaliDigits(creditsIncluded)} ক্রেডিট
-              </strong>{" "}
-              ওয়ালেটে যোগ হবে
+          <div className="mt-3.5 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-0.5">
+            <div className="flex items-center gap-2">
+              <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 fill-amber-500/20" />
+              <p className="text-xs font-medium text-amber-800 dark:text-amber-300 font-body">
+                স্বয়ংক্রিয়ভাবে{" "}
+                <strong
+                  className="font-bold font-solaiman text-amber-900 dark:text-amber-200"
+                  style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
+                >
+                  {toBengaliDigits(creditsIncluded)} ক্রেডিট
+                </strong>{" "}
+                ওয়ালেটে যোগ হবে
+              </p>
+            </div>
+            <p className="text-[10px] text-amber-700/80 dark:text-amber-300/80 pl-6 font-body">
+              ক্রেডিটের কোনো মেয়াদ নেই • সক্রিয় প্ল্যানে ব্যবহারযোগ্য
             </p>
           </div>
         </div>
 
-        {/* Resource Limits Matrix */}
+        {/* Coaching & Institution Capacity Matrix */}
         <div className="py-4 border-b border-border/50 space-y-2 text-xs font-body">
           <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            নির্ধারিত ব্যবহার কোটা ({billingCycle === "YEARLY" ? "বার্ষিক" : "মাসিক"})
+            প্রতিষ্ঠান ও কোচিং ক্যাপাসিটি
           </p>
           <div className="grid grid-cols-2 gap-2 text-foreground pt-1">
             <div className="p-2.5 rounded-xl bg-muted/40 border border-border/40">
-              <span className="text-[10px] text-muted-foreground block">প্রশ্নপত্র কোটা</span>
+              <span className="text-[10px] text-muted-foreground block">শিক্ষক ও স্টাফ</span>
               <strong
                 className="text-sm font-bold text-foreground font-solaiman"
                 style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
               >
-                {toBengaliDigits(paperLimit)}টি
+                সর্বোচ্চ {toBengaliDigits(teacherLimit)} জন
               </strong>
             </div>
 
             <div className="p-2.5 rounded-xl bg-muted/40 border border-border/40">
-              <span className="text-[10px] text-muted-foreground block">AI চ্যাটবট পেপার</span>
+              <span className="text-[10px] text-muted-foreground block">শিক্ষার্থী ধারণক্ষমতা</span>
               <strong
                 className="text-sm font-bold text-foreground font-solaiman"
                 style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
               >
-                {toBengaliDigits(aiChatbotLimit)}টি পেপার
+                {toBengaliDigits(studentLimit)} জন
               </strong>
             </div>
 
             <div className="p-2.5 rounded-xl bg-muted/40 border border-border/40">
-              <span className="text-[10px] text-muted-foreground block">OMR খাতা মূল্যায়ন</span>
+              <span className="text-[10px] text-muted-foreground block">ক্লাউড স্টোরেজ</span>
               <strong
                 className="text-sm font-bold text-foreground font-solaiman"
                 style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
               >
-                {toBengaliDigits(omrSheetsLimit)}টি খাতা
+                {storageDisplay}
               </strong>
             </div>
 
             <div className="p-2.5 rounded-xl bg-muted/40 border border-border/40">
-              <span className="text-[10px] text-muted-foreground block">অনলাইন পরীক্ষা</span>
-              <strong
-                className="text-sm font-bold text-foreground font-solaiman"
-                style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
-              >
-                {toBengaliDigits(onlineExamsLimit)}টি পরীক্ষা
+              <span className="text-[10px] text-muted-foreground block">প্রশ্নপত্র / AI / OMR</span>
+              <strong className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                ক্রেডিট-ভিত্তিক (সীমাহীন)
               </strong>
             </div>
           </div>

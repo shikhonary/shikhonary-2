@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
-import { useRouter, useParams } from "next/navigation"
+import { useRouter, useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -58,6 +58,9 @@ type EditShortQuestionFormData = z.infer<typeof editShortQuestionFormSchema>
 
 export function EditShortQuestionView({ shortQuestionId }: { shortQuestionId?: string }) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const qs = searchParams?.toString()
+  const listHref = qs ? `/short-questions?${qs}` : "/short-questions"
   const params = useParams()
   const id = shortQuestionId || (params?.id as string)
 
@@ -65,13 +68,41 @@ export function EditShortQuestionView({ shortQuestionId }: { shortQuestionId?: s
   const updateMutation = useUpdateShortQuestion()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
+  const initialClassId =
+    item?.subject?.classSubjects?.[0]?.academicClass?.id ||
+    (item?.subject?.classSubjects?.[0] as any)?.academicClassId ||
+    ""
+
+  const formValues = useMemo<EditShortQuestionFormData | undefined>(() => {
+    if (!item) return undefined
+    const rawDiff = item.difficulty as string
+    const validDiff: EditShortQuestionFormData["difficulty"] =
+      rawDiff === QUESTION_DIFFICULTY.EASY ||
+      rawDiff === QUESTION_DIFFICULTY.MEDIUM ||
+      rawDiff === QUESTION_DIFFICULTY.HARD
+        ? rawDiff
+        : QUESTION_DIFFICULTY.MEDIUM
+
+    return {
+      classId: initialClassId,
+      subjectId: item.subjectId,
+      chapterId: item.chapterId,
+      question: item.question,
+      difficulty: validDiff,
+      referenceText: item.reference ? item.reference.join(", ") : "",
+      source: item.source || DEFAULT_SOURCE,
+      session: item.session || new Date().getFullYear().toString(),
+      year: item.session && /^\d{4}$/.test(item.session) ? item.session : "",
+      isActive: item.isActive !== false,
+    }
+  }, [item, initialClassId])
+
   const {
     register,
     handleSubmit,
     control,
     watch,
     setValue,
-    reset,
     formState: { errors, isSubmitting: isFormSubmitting },
   } = useForm<EditShortQuestionFormData>({
     resolver: zodResolver(editShortQuestionFormSchema),
@@ -87,6 +118,8 @@ export function EditShortQuestionView({ shortQuestionId }: { shortQuestionId?: s
       year: "",
       isActive: true,
     },
+    values: formValues,
+    resetOptions: { keepDirtyValues: true },
   })
 
   const selectedClassId = watch("classId")
@@ -136,27 +169,6 @@ export function EditShortQuestionView({ shortQuestionId }: { shortQuestionId?: s
     return list
   }, [item])
 
-  useEffect(() => {
-    if (item) {
-      const classId =
-        item.subject?.classSubjects?.[0]?.academicClass?.id ||
-        (item.subject?.classSubjects?.[0] as any)?.academicClassId ||
-        ""
-      reset({
-        classId,
-        subjectId: item.subjectId,
-        chapterId: item.chapterId,
-        question: item.question,
-        difficulty: (item.difficulty as any) || QUESTION_DIFFICULTY.MEDIUM,
-        referenceText: item.reference ? item.reference.join(", ") : "",
-        source: item.source || DEFAULT_SOURCE,
-        session: item.session || new Date().getFullYear().toString(),
-        year: item.session && /^\d{4}$/.test(item.session) ? item.session : "",
-        isActive: item.isActive !== false,
-      })
-    }
-  }, [item, reset])
-
   const isSubmitting = updateMutation.isPending || isFormSubmitting
 
   const onSubmit = async (data: EditShortQuestionFormData) => {
@@ -186,7 +198,7 @@ export function EditShortQuestionView({ shortQuestionId }: { shortQuestionId?: s
 
       toast.success("সংক্ষিপ্ত প্রশ্নটি সফলভাবে হালনাগাদ করা হয়েছে।")
       setTimeout(() => {
-        router.push("/short-questions")
+        router.push(listHref)
       }, 800)
     } catch (err: any) {
       const msg = err.message || "সংক্ষিপ্ত প্রশ্ন হালনাগাদে সমস্যা হয়েছে"
@@ -216,7 +228,7 @@ export function EditShortQuestionView({ shortQuestionId }: { shortQuestionId?: s
           asChild
           className="mt-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-10 px-5 text-sm shadow-xs font-headline cursor-pointer"
         >
-          <Link href="/short-questions" prefetch={true}>সংক্ষিপ্ত প্রশ্ন তালিকায় ফিরে যান</Link>
+          <Link href={listHref} prefetch={true}>সংক্ষিপ্ত প্রশ্ন তালিকায় ফিরে যান</Link>
         </Button>
       </div>
     )
@@ -240,7 +252,7 @@ export function EditShortQuestionView({ shortQuestionId }: { shortQuestionId?: s
           variant="outline"
           className="h-10 px-4 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer shadow-xs font-headline"
         >
-          <Link href="/short-questions" prefetch={true}>
+          <Link href={listHref} prefetch={true}>
             <ArrowLeft className="w-4 h-4" />
             <span>তালিকায় ফিরে যান</span>
           </Link>
@@ -586,7 +598,7 @@ export function EditShortQuestionView({ shortQuestionId }: { shortQuestionId?: s
                   disabled={isSubmitting}
                   className="w-full sm:w-auto rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-200 font-bold px-6 h-11 text-sm transition-all active:scale-95 cursor-pointer font-headline"
                 >
-                  <Link href="/short-questions" prefetch={true}>
+                  <Link href={listHref} prefetch={true}>
                     বাতিল
                   </Link>
                 </Button>

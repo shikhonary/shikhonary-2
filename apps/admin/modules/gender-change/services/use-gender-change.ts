@@ -104,3 +104,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: input === undefined || (subjectId !== undefined && subjectId !== ""),
   })
 }
+
+export function useBulkToggleGenderChangeActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.genderChange.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.genderChange.pathFilter())
+    },
+  })
+}

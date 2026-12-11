@@ -9,6 +9,7 @@ import type {
   DeleteQuestionPaperSubSectionInput,
   UpsertQuestionPaperSubjectInput,
   DeleteQuestionPaperSubjectInput,
+  ReorderSectionSlotsInput,
 } from "../question-paper.schema"
 import { logHistory } from "./helpers/history-logger"
 
@@ -414,6 +415,95 @@ export async function deleteQuestionPaperSubject(
     action: "SUBJECT_REMOVED",
     actorId,
     changes: { subjectId: input.id, name: existing.subjectName },
+  })
+
+  return { success: true }
+}
+
+export async function reorderSectionSlots(
+  tenantDb: TenantPrismaClient,
+  input: ReorderSectionSlotsInput,
+  actorId?: string
+) {
+  const paper = await tenantDb.questionPaper.findUnique({
+    where: { id: input.questionPaperId },
+    select: { id: true, deletedAt: true, status: true },
+  })
+  if (!paper || paper.deletedAt) throw notFound("QuestionPaper")
+  if (paper.status === "Published") {
+    throw badRequest("পাবলিশড প্রশ্নপত্রের প্রশ্নের অবস্থান পরিবর্তন করা যাবে না।")
+  }
+
+  const section = await tenantDb.questionPaperSection.findFirst({
+    where: { id: input.sectionId, questionPaperId: input.questionPaperId },
+    select: { id: true },
+  })
+  if (!section) throw notFound("QuestionPaperSection")
+
+  const ids = Array.from(new Set(input.orders.map((o) => o.id)))
+  if (ids.length !== input.orders.length) {
+    throw badRequest("ডুপ্লিকেট আইডি পাওয়া গেছে।")
+  }
+
+  if (input.targetType === "SUB_SECTION") {
+    const subSections = await tenantDb.questionPaperSubSection.findMany({
+      where: { id: { in: ids }, sectionId: input.sectionId },
+      select: { id: true },
+    })
+    if (subSections.length !== ids.length) {
+      throw badRequest("সবগুলো উপ-বিভাগ অবশ্যই একই সেকশনের হতে হবে।")
+    }
+
+    await tenantDb.$transaction(
+      input.orders.map((o) =>
+        tenantDb.questionPaperSubSection.update({
+          where: { id: o.id },
+          data: { orderIndex: o.orderIndex },
+        })
+      )
+    )
+  } else {
+    const distributions = await tenantDb.questionPaperSubjectMarkDistribution.findMany({
+      where: {
+        id: { in: ids },
+        paperSubject: { questionPaperId: input.questionPaperId },
+      },
+      include: {
+        subSections: { include: { subSection: { select: { sectionId: true } } } },
+        questions: { select: { sectionId: true }, take: 5 },
+      },
+    })
+    const allInSameSection =
+      distributions.length === ids.length &&
+      distributions.every(
+        (d) =>
+          d.sectionId === input.sectionId ||
+          d.subSections.some((rel) => rel.subSection.sectionId === input.sectionId) ||
+          (d.sectionId === null && d.questions.some((q) => q.sectionId === input.sectionId))
+      )
+    if (!allInSameSection) {
+      throw badRequest("সবগুলো প্রশ্ন ধরন অবশ্যই একই সেকশনের হতে হবে।")
+    }
+
+    await tenantDb.$transaction(
+      input.orders.map((o) =>
+        tenantDb.questionPaperSubjectMarkDistribution.update({
+          where: { id: o.id },
+          data: { orderIndex: o.orderIndex },
+        })
+      )
+    )
+  }
+
+  await logHistory(tenantDb, {
+    questionPaperId: input.questionPaperId,
+    action: "SECTION_SLOTS_REORDERED",
+    actorId,
+    changes: {
+      sectionId: input.sectionId,
+      targetType: input.targetType,
+      count: input.orders.length,
+    },
   })
 
   return { success: true }

@@ -44,6 +44,7 @@ export async function addQuestionPaperQuestion(
     input.thoughtExpansionId,
     input.letterId,
     input.applicationId,
+    input.emailId,
     input.summaryId,
     input.essenceId,
     input.poemEssenceId,
@@ -54,6 +55,10 @@ export async function addQuestionPaperQuestion(
     input.partsOfSpeechId,
     input.rightFormOfVerbId,
     input.changingSentenceId,
+    input.tagQuestionId,
+    input.suffixPrefixId,
+    input.appropriatePrepositionId,
+    input.connectorId,
     input.fillInTheBlanksWithCluesId,
     input.fillInTheBlanksWithoutCluesId,
     input.substitutionTableId,
@@ -80,6 +85,9 @@ export async function addQuestionPaperQuestion(
     input.grammarQuestionId,
     input.rearrangeId,
     input.seenComprehensionId,
+    input.unseenComprehensionId,
+    input.poemQuestionId,
+    input.storyQuestionId,
   ].filter(Boolean)
 
   if (idsSet.length !== 1) {
@@ -203,6 +211,36 @@ export async function addQuestionPaperQuestion(
     if (!item) throw notFound("ChangingSentence")
     resolvedQuestionTypeId = (item as any).questionTypeId ?? null
     questionLabel = "ChangingSentence: " + item.id
+    if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
+  } else if (input.tagQuestionId) {
+    const item = await (db as any).tagQuestion.findUnique({ where: { id: input.tagQuestionId } })
+    if (!item) throw notFound("TagQuestion")
+    resolvedQuestionTypeId = (item as any).questionTypeId ?? null
+    questionLabel = "TagQuestion: " + item.id
+    if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
+  } else if (input.suffixPrefixId) {
+    const item = await (db as any).suffixPrefix.findUnique({ where: { id: input.suffixPrefixId } })
+    if (!item) throw notFound("SuffixPrefix")
+    resolvedQuestionTypeId = (item as any).questionTypeId ?? null
+    questionLabel = "SuffixPrefix: " + item.id
+    if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
+  } else if (input.appropriatePrepositionId) {
+    const item = await (db as any).appropriatePreposition.findUnique({ where: { id: input.appropriatePrepositionId } })
+    if (!item) throw notFound("AppropriatePreposition")
+    resolvedQuestionTypeId = (item as any).questionTypeId ?? null
+    questionLabel = "AppropriatePreposition: " + item.id
+    if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
+  } else if (input.connectorId) {
+    const item = await (db as any).connector.findUnique({ where: { id: input.connectorId } })
+    if (!item) throw notFound("Connector")
+    resolvedQuestionTypeId = (item as any).questionTypeId ?? null
+    questionLabel = "Connector: " + item.id
+    if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
+  } else if (input.emailId) {
+    const item = await (db as any).email.findUnique({ where: { id: input.emailId } })
+    if (!item) throw notFound("Email")
+    resolvedQuestionTypeId = (item as any).questionTypeId ?? null
+    questionLabel = "Email: " + item.id
     if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
   } else if (input.fillInTheBlanksWithCluesId) {
     const item = await db.fillInTheBlanksWithClues.findUnique({ where: { id: input.fillInTheBlanksWithCluesId } })
@@ -363,6 +401,27 @@ export async function addQuestionPaperQuestion(
     resolvedQuestionTypeId = (item as any).questionTypeId ?? null
     questionLabel = "SeenComprehension: " + item.id
     if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
+  } else if (input.unseenComprehensionId) {
+    const item = await (db as any).unseenComprehension.findUnique({
+      where: { id: input.unseenComprehensionId },
+      include: { questions: { orderBy: [{ groupNumber: "asc" }, { orderIndex: "asc" }] } },
+    })
+    if (!item) throw notFound("UnseenComprehension")
+    resolvedQuestionTypeId = (item as any).questionTypeId ?? null
+    questionLabel = "UnseenComprehension: " + item.id
+    if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
+  } else if (input.poemQuestionId) {
+    const item = await (db as any).poemQuestion.findUnique({ where: { id: input.poemQuestionId } })
+    if (!item) throw notFound("PoemQuestion")
+    resolvedQuestionTypeId = (item as any).questionTypeId ?? null
+    questionLabel = "PoemQuestion: " + item.id
+    if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
+  } else if (input.storyQuestionId) {
+    const item = await (db as any).storyQuestion.findUnique({ where: { id: input.storyQuestionId } })
+    if (!item) throw notFound("StoryQuestion")
+    resolvedQuestionTypeId = (item as any).questionTypeId ?? null
+    questionLabel = "StoryQuestion: " + item.id
+    if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
   }
 
   const dist = await tenantDb.questionPaperSubjectMarkDistribution.findUnique({
@@ -402,6 +461,7 @@ export async function addQuestionPaperQuestion(
       thoughtExpansionId: input.thoughtExpansionId,
       letterId: input.letterId,
       applicationId: input.applicationId,
+      emailId: input.emailId,
       summaryId: input.summaryId,
       essenceId: input.essenceId,
       poemEssenceId: input.poemEssenceId,
@@ -412,6 +472,10 @@ export async function addQuestionPaperQuestion(
       partsOfSpeechId: input.partsOfSpeechId,
       rightFormOfVerbId: input.rightFormOfVerbId,
       changingSentenceId: input.changingSentenceId,
+      tagQuestionId: input.tagQuestionId,
+      suffixPrefixId: input.suffixPrefixId,
+      appropriatePrepositionId: input.appropriatePrepositionId,
+      connectorId: input.connectorId,
       fillInTheBlanksWithCluesId: input.fillInTheBlanksWithCluesId,
       fillInTheBlanksWithoutCluesId: input.fillInTheBlanksWithoutCluesId,
       substitutionTableId: input.substitutionTableId,
@@ -438,6 +502,9 @@ export async function addQuestionPaperQuestion(
       grammarQuestionId: input.grammarQuestionId,
       rearrangeId: input.rearrangeId,
       seenComprehensionId: input.seenComprehensionId,
+      unseenComprehensionId: input.unseenComprehensionId,
+      poemQuestionId: input.poemQuestionId,
+      storyQuestionId: input.storyQuestionId,
       selectedSubQuestionIds: input.selectedSubQuestionIds || [],
       distributionId: input.distributionId,
       sectionId: finalSectionId,
@@ -485,6 +552,7 @@ export async function removeQuestionPaperQuestion(
     THOUGHT_EXPANSION: "thoughtExpansionId",
     LETTER: "letterId",
     APPLICATION: "applicationId",
+    EMAIL: "emailId",
     SUMMARY: "summaryId",
     ESSENCE: "essenceId",
     POEM_ESSENCE: "poemEssenceId",
@@ -495,6 +563,10 @@ export async function removeQuestionPaperQuestion(
     PARTS_OF_SPEECH: "partsOfSpeechId",
     RIGHT_FORM_OF_VERBS: "rightFormOfVerbId",
     CHANGING_SENTENCES: "changingSentenceId",
+    TAG_QUESTION: "tagQuestionId",
+    SUFFIX_PREFIX: "suffixPrefixId",
+    APPROPRIATE_PREPOSITION: "appropriatePrepositionId",
+    CONNECTOR: "connectorId",
     FILL_IN_THE_BLANKS_WITH_CLUES: "fillInTheBlanksWithCluesId",
     FILL_IN_THE_BLANKS_WITHOUT_CLUES: "fillInTheBlanksWithoutCluesId",
     SUBSTITUTION_TABLE: "substitutionTableId",
@@ -524,6 +596,9 @@ export async function removeQuestionPaperQuestion(
     SEEN_COMPREHENSION_1: "seenComprehensionId",
     SEEN_COMPREHENSION_2: "seenComprehensionId",
     SEEN_COMPREHENSION: "seenComprehensionId",
+    UNSEEN_COMPREHENSION: "unseenComprehensionId",
+    POEM_QUESTION: "poemQuestionId",
+    STORY_QUESTION: "storyQuestionId",
   }
 
   const field = typeFieldMap[input.questionType]
@@ -886,6 +961,71 @@ export async function bulkAssignQuestions(
     }
   }
 
+  if (input.tagQuestionIds && input.tagQuestionIds.length > 0) {
+    for (const tagQuestionId of input.tagQuestionIds) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        tagQuestionId,
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  }
+
+  if (input.suffixPrefixIds && input.suffixPrefixIds.length > 0) {
+    for (const suffixPrefixId of input.suffixPrefixIds) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        suffixPrefixId,
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  }
+
+  if (input.appropriatePrepositionIds && input.appropriatePrepositionIds.length > 0) {
+    for (const appropriatePrepositionId of input.appropriatePrepositionIds) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        appropriatePrepositionId,
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  }
+
+  if (input.connectorIds && input.connectorIds.length > 0) {
+    for (const connectorId of input.connectorIds) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        connectorId,
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  }
+
+  if (input.emailIds && input.emailIds.length > 0) {
+    for (const emailId of input.emailIds) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        emailId,
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  }
+
   if (input.fillInTheBlanksWithCluesIds && input.fillInTheBlanksWithCluesIds.length > 0) {
     for (const fillInTheBlanksWithCluesId of input.fillInTheBlanksWithCluesIds) {
       recordsToCreate.push({
@@ -1237,6 +1377,58 @@ export async function bulkAssignQuestions(
     }
   }
 
+  if (input.unseenComprehensionItems && input.unseenComprehensionItems.length > 0) {
+    for (const item of input.unseenComprehensionItems) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        unseenComprehensionId: item.id,
+        selectedSubQuestionIds: item.selectedSubQuestionIds || [],
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  } else if (input.unseenComprehensionIds && input.unseenComprehensionIds.length > 0) {
+    for (const unseenComprehensionId of input.unseenComprehensionIds) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        unseenComprehensionId,
+        selectedSubQuestionIds: [],
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  }
+
+  if (input.poemQuestionIds && input.poemQuestionIds.length > 0) {
+    for (const poemQuestionId of input.poemQuestionIds) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        poemQuestionId,
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  }
+
+  if (input.storyQuestionIds && input.storyQuestionIds.length > 0) {
+    for (const storyQuestionId of input.storyQuestionIds) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        storyQuestionId,
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  }
+
   if (recordsToCreate.length === 0) {
     return { success: true, count: 0 }
   }
@@ -1305,6 +1497,16 @@ export async function bulkAssignQuestions(
         record.contentSnapshot = (await (db as any).rightFormOfVerb.findUnique({ where: { id: record.rightFormOfVerbId } })) as any
       } else if (record.changingSentenceId) {
         record.contentSnapshot = (await (db as any).changingSentence.findUnique({ where: { id: record.changingSentenceId } })) as any
+      } else if (record.tagQuestionId) {
+        record.contentSnapshot = (await (db as any).tagQuestion.findUnique({ where: { id: record.tagQuestionId } })) as any
+      } else if (record.suffixPrefixId) {
+        record.contentSnapshot = (await (db as any).suffixPrefix.findUnique({ where: { id: record.suffixPrefixId } })) as any
+      } else if (record.appropriatePrepositionId) {
+        record.contentSnapshot = (await (db as any).appropriatePreposition.findUnique({ where: { id: record.appropriatePrepositionId } })) as any
+      } else if (record.connectorId) {
+        record.contentSnapshot = (await (db as any).connector.findUnique({ where: { id: record.connectorId } })) as any
+      } else if (record.emailId) {
+        record.contentSnapshot = (await (db as any).email.findUnique({ where: { id: record.emailId } })) as any
       } else if (record.fillInTheBlanksWithCluesId) {
         record.contentSnapshot = (await (db as any).fillInTheBlanksWithClues.findUnique({ where: { id: record.fillInTheBlanksWithCluesId } })) as any
       } else if (record.fillInTheBlanksWithoutCluesId) {
@@ -1360,6 +1562,15 @@ export async function bulkAssignQuestions(
           where: { id: record.seenComprehensionId },
           include: { questions: { orderBy: [{ groupNumber: "asc" }, { orderIndex: "asc" }] } },
         })) as any
+      } else if (record.unseenComprehensionId) {
+        record.contentSnapshot = (await (db as any).unseenComprehension.findUnique({
+          where: { id: record.unseenComprehensionId },
+          include: { questions: { orderBy: [{ groupNumber: "asc" }, { orderIndex: "asc" }] } },
+        })) as any
+      } else if (record.poemQuestionId) {
+        record.contentSnapshot = (await (db as any).poemQuestion.findUnique({ where: { id: record.poemQuestionId } })) as any
+      } else if (record.storyQuestionId) {
+        record.contentSnapshot = (await (db as any).storyQuestion.findUnique({ where: { id: record.storyQuestionId } })) as any
       }
     }
 
@@ -1402,6 +1613,16 @@ export async function bulkAssignQuestions(
       whereCondition = { questionPaperId_rightFormOfVerbId: { questionPaperId: input.questionPaperId, rightFormOfVerbId: record.rightFormOfVerbId } }
     } else if (record.changingSentenceId) {
       whereCondition = { questionPaperId_changingSentenceId: { questionPaperId: input.questionPaperId, changingSentenceId: record.changingSentenceId } }
+    } else if (record.tagQuestionId) {
+      whereCondition = { questionPaperId_tagQuestionId: { questionPaperId: input.questionPaperId, tagQuestionId: record.tagQuestionId } }
+    } else if (record.suffixPrefixId) {
+      whereCondition = { questionPaperId_suffixPrefixId: { questionPaperId: input.questionPaperId, suffixPrefixId: record.suffixPrefixId } }
+    } else if (record.appropriatePrepositionId) {
+      whereCondition = { questionPaperId_appropriatePrepositionId: { questionPaperId: input.questionPaperId, appropriatePrepositionId: record.appropriatePrepositionId } }
+    } else if (record.connectorId) {
+      whereCondition = { questionPaperId_connectorId: { questionPaperId: input.questionPaperId, connectorId: record.connectorId } }
+    } else if (record.emailId) {
+      whereCondition = { questionPaperId_emailId: { questionPaperId: input.questionPaperId, emailId: record.emailId } }
     } else if (record.fillInTheBlanksWithCluesId) {
       whereCondition = { questionPaperId_fillInTheBlanksWithCluesId: { questionPaperId: input.questionPaperId, fillInTheBlanksWithCluesId: record.fillInTheBlanksWithCluesId } }
     } else if (record.fillInTheBlanksWithoutCluesId) {
@@ -1460,6 +1681,18 @@ export async function bulkAssignQuestions(
           seenComprehensionId: record.seenComprehensionId,
         },
       }
+    } else if (record.unseenComprehensionId) {
+      whereCondition = {
+        questionPaperId_distributionId_unseenComprehensionId: {
+          questionPaperId: input.questionPaperId,
+          distributionId: input.distributionId,
+          unseenComprehensionId: record.unseenComprehensionId,
+        },
+      }
+    } else if (record.poemQuestionId) {
+      whereCondition = { questionPaperId_poemQuestionId: { questionPaperId: input.questionPaperId, poemQuestionId: record.poemQuestionId } }
+    } else if (record.storyQuestionId) {
+      whereCondition = { questionPaperId_storyQuestionId: { questionPaperId: input.questionPaperId, storyQuestionId: record.storyQuestionId } }
     }
 
     await tenantDb.questionPaperQuestion.upsert({
@@ -1523,6 +1756,11 @@ export async function bulkRemoveQuestions(
         { partsOfSpeechId: { in: input.questionIds } },
         { rightFormOfVerbId: { in: input.questionIds } },
         { changingSentenceId: { in: input.questionIds } },
+        { tagQuestionId: { in: input.questionIds } },
+        { suffixPrefixId: { in: input.questionIds } },
+        { appropriatePrepositionId: { in: input.questionIds } },
+        { connectorId: { in: input.questionIds } },
+        { emailId: { in: input.questionIds } },
         { fillInTheBlanksWithCluesId: { in: input.questionIds } },
         { fillInTheBlanksWithoutCluesId: { in: input.questionIds } },
         { substitutionTableId: { in: input.questionIds } },
@@ -1548,6 +1786,9 @@ export async function bulkRemoveQuestions(
         { grammarQuestionId: { in: input.questionIds } },
         { rearrangeId: { in: input.questionIds } },
         { seenComprehensionId: { in: input.questionIds } },
+        { unseenComprehensionId: { in: input.questionIds } },
+        { poemQuestionId: { in: input.questionIds } },
+        { storyQuestionId: { in: input.questionIds } },
       ],
     },
     select: { id: true, distributionId: true },

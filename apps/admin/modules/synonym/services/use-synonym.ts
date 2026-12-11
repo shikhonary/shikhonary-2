@@ -104,3 +104,14 @@ export function useChaptersForSelection(input?: { subjectId?: string }) {
     enabled: input === undefined || (subjectId !== undefined && subjectId !== ""),
   })
 }
+
+export function useBulkToggleSynonymActive() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.synonym.bulkToggleActive.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.synonym.pathFilter())
+    },
+  })
+}

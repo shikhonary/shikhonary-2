@@ -36,6 +36,7 @@ import { shortAnswerRouter } from "./routers/short-answer/short-answer.router"
 import { subjectStructureRouter } from "./routers/subject-structure/subject-structure.router"
 import { paragraphRouter } from "./routers/paragraph/paragraph.router"
 import { letterRouter } from "./routers/letter/letter.router"
+import { emailRouter } from "./routers/email/email.router"
 import { applicationRouter } from "./routers/application/application.router"
 import { summaryRouter } from "./routers/summary/summary.router"
 import { essenceRouter } from "./routers/essence/essence.router"
@@ -44,13 +45,19 @@ import { newsReportRouter } from "./routers/news-report/news-report.router"
 import { essayRouter } from "./routers/essay/essay.router"
 import { partsOfSpeechRouter } from "./routers/parts-of-speech/parts-of-speech.router"
 import { rightFormOfVerbRouter } from "./routers/right-form-of-verb/right-form-of-verb.router"
+import { suffixPrefixRouter } from "./routers/suffix-prefix/suffix-prefix.router"
+import { appropriatePrepositionRouter } from "./routers/appropriate-preposition/appropriate-preposition.router"
+import { connectorRouter } from "./routers/connector/connector.router"
+import { punctuationRouter } from "./routers/punctuation/punctuation.router"
 import { changingSentenceRouter } from "./routers/changing-sentence/changing-sentence.router"
+import { tagQuestionRouter } from "./routers/tag-question/tag-question.router"
 import { fillInTheBlanksWithCluesRouter } from "./routers/fill-in-the-blanks-with-clues/fill-in-the-blanks-with-clues.router"
 import { fillInTheBlanksWithoutCluesRouter } from "./routers/fill-in-the-blanks-without-clues/fill-in-the-blanks-without-clues.router"
 import { substitutionTableRouter } from "./routers/substitution-table/substitution-table.router"
-import { punctuationRouter } from "./routers/punctuation/punctuation.router"
 import { notificationRouter } from "./routers/notification/notification.router"
 import { shortCompositionRouter } from "./routers/short-composition/short-composition.router"
+import { poemQuestionRouter } from "./routers/poem-question/poem-question.router"
+import { storyQuestionRouter } from "./routers/story-question/story-question.router"
 import { poemRouter } from "./routers/poem/poem.router"
 import { descriptiveQuestionRouter } from "./routers/descriptive-question/descriptive-question.router"
 import { shortQuestionRouter } from "./routers/short-question/short-question.router"
@@ -73,6 +80,7 @@ import { synonymRouter } from "./routers/synonym/synonym.router"
 import { formFillupRouter } from "./routers/form-fillup/form-fillup.router"
 import { shuddhoAshuddhoRouter } from "./routers/shuddho-ashuddho/shuddho-ashuddho.router"
 import { danBamMilkoronRouter } from "./routers/dan-bam-milkoron/dan-bam-milkoron.router"
+import { unseenComprehensionRouter } from "./routers/unseen-comprehension/unseen-comprehension.router"
 import { seenComprehensionRouter } from "./routers/seen-comprehension/seen-comprehension.router"
 import { numberInWordsRouter } from "./routers/number-in-words/number-in-words.router"
 import { contentTrackerRouter } from "./routers/content-tracker/content-tracker.router"
@@ -138,6 +146,7 @@ export const appRouter = createTRPCRouter({
   subjectStructure: subjectStructureRouter,
   paragraph: paragraphRouter,
   letter: letterRouter,
+  email: emailRouter,
   application: applicationRouter,
   summary: summaryRouter,
   essence: essenceRouter,
@@ -146,12 +155,18 @@ export const appRouter = createTRPCRouter({
   essay: essayRouter,
   partsOfSpeech: partsOfSpeechRouter,
   rightFormOfVerb: rightFormOfVerbRouter,
+  suffixPrefix: suffixPrefixRouter,
+  appropriatePreposition: appropriatePrepositionRouter,
+  connector: connectorRouter,
+  punctuation: punctuationRouter,
   changingSentence: changingSentenceRouter,
+  tagQuestion: tagQuestionRouter,
   fillInTheBlanksWithClues: fillInTheBlanksWithCluesRouter,
   fillInTheBlanksWithoutClues: fillInTheBlanksWithoutCluesRouter,
   substitutionTable: substitutionTableRouter,
-  punctuation: punctuationRouter,
   shortComposition: shortCompositionRouter,
+  poemQuestion: poemQuestionRouter,
+  storyQuestion: storyQuestionRouter,
   poem: poemRouter,
   poemEssence: poemEssenceRouter,
   proseEssence: proseEssenceRouter,
@@ -159,6 +174,7 @@ export const appRouter = createTRPCRouter({
   formFilling: formFillupRouter,
   shuddhoAshuddho: shuddhoAshuddhoRouter,
   danBamMilkoron: danBamMilkoronRouter,
+  unseenComprehension: unseenComprehensionRouter,
   seenComprehension: seenComprehensionRouter,
   numberInWords: numberInWordsRouter,
   numbersInWord: numberInWordsRouter,
