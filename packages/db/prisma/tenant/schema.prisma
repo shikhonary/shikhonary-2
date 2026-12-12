@@ -285,6 +285,8 @@ model QuestionPaperQuestion {
   unseenComprehensionId         String?
   poemQuestionId                String?
   storyQuestionId               String?
+  storyId                       String?
+  dialogueId                    String?
   selectedSubQuestionIds        String[] @default([])
 
   // ── Alternative / OR Question Relationship ─────────────────
@@ -377,6 +379,8 @@ model QuestionPaperQuestion {
   @@unique([questionPaperId, rearrangeId])
   @@unique([questionPaperId, poemQuestionId])
   @@unique([questionPaperId, storyQuestionId])
+  @@unique([questionPaperId, storyId])
+  @@unique([questionPaperId, dialogueId])
   @@unique([questionPaperId, distributionId, seenComprehensionId], map: "qpq_qp_dist_seen_comp_key")
   @@unique([questionPaperId, distributionId, unseenComprehensionId], map: "qpq_qp_dist_unseen_comp_key")
   @@index([parentQuestionId])
@@ -436,6 +440,8 @@ model QuestionPaperQuestion {
   @@index([unseenComprehensionId])
   @@index([poemQuestionId])
   @@index([storyQuestionId])
+  @@index([storyId])
+  @@index([dialogueId])
   @@index([distributionId])
   @@index([sectionId])
   @@index([subSectionId])

@@ -12,6 +12,7 @@ export const QUESTION_TYPES = {
   LETTER: "Letter",
   APPLICATION: "Application",
   EMAIL: "Email",
+  DIALOGUE: "Dialogue",
   SUMMARY: "Summary",
   ESSENCE: "Essence",
   POEM: "Poem",
@@ -57,6 +58,7 @@ export const QUESTION_TYPES = {
   UNSEEN_COMPREHENSION: "Unseen Comprehension",
   POEM_QUESTION: "Poem Question",
   STORY_QUESTION: "Story Question",
+  STORY: "Story",
   REARRANGE: "Rearrange",
 } as const
 
@@ -183,6 +185,7 @@ export const QUESTION_TYPE_CODES = {
   LETTER: "LETTER",
   APPLICATION: "APPLICATION",
   EMAIL: "EMAIL",
+  DIALOGUE: "DIALOGUE",
   SUMMARY: "SUMMARY",
   ESSENCE: "ESSENCE",
   POEM: "POEM",
@@ -228,6 +231,7 @@ export const QUESTION_TYPE_CODES = {
   UNSEEN_COMPREHENSION: "UNSEEN_COMPREHENSION",
   POEM_QUESTION: "POEM_QUESTION",
   STORY_QUESTION: "STORY_QUESTION",
+  STORY: "STORY",
   REARRANGE: "REARRANGE",
 } as const
 
@@ -620,6 +624,20 @@ export const QUESTION_TYPE_MAP: Record<QuestionTypeName, QuestionTypeDefinition>
     defaultMark: 2,
     defaultPosition: 39,
   },
+  [QUESTION_TYPES.STORY]: {
+    nameEn: QUESTION_TYPES.STORY,
+    nameBn: "গল্প লিখন (Completing Story)",
+    code: QUESTION_TYPE_CODES.STORY,
+    defaultMark: 10,
+    defaultPosition: 40,
+  },
+  [QUESTION_TYPES.DIALOGUE]: {
+    nameEn: QUESTION_TYPES.DIALOGUE,
+    nameBn: "সংলাপ (Dialogue)",
+    code: QUESTION_TYPE_CODES.DIALOGUE,
+    defaultMark: 10,
+    defaultPosition: 41,
+  },
   [QUESTION_TYPES.REARRANGE]: {
     nameEn: QUESTION_TYPES.REARRANGE,
     nameBn: "পুনর্বিন্যাস",
@@ -737,6 +755,9 @@ export function normalizeQuestionTypeName(raw?: string | null): QuestionTypeName
   if (lower === "email" || lower === "e-mail" || lower.includes("email") || lower.includes("e-mail") || lower.includes("ইমেইল") || lower.includes("ই-মেইল")) {
     return QUESTION_TYPES.EMAIL
   }
+  if (lower === "dialogue" || lower === "dialog" || lower.includes("dialogue") || lower.includes("dialog") || lower.includes("সংলাপ") || lower.includes("ডায়ালগ") || lower.includes("ডায়ালগ")) {
+    return QUESTION_TYPES.DIALOGUE
+  }
   if (lower === "application" || lower.includes("application") || lower.includes("দরখাস্ত") || lower.includes("আবেদন")) {
     return QUESTION_TYPES.APPLICATION
   }
@@ -768,6 +789,21 @@ export function normalizeQuestionTypeName(raw?: string | null): QuestionTypeName
     lower.includes("গল্প প্রশ্ন")
   ) {
     return QUESTION_TYPES.STORY_QUESTION
+  }
+  if (
+    lower === "story" ||
+    lower === "completing story" ||
+    lower === "completing_story" ||
+    lower === "story writing" ||
+    lower.includes("completing story") ||
+    lower.includes("completing_story") ||
+    lower.includes("story writing") ||
+    lower.includes("story") ||
+    lower.includes("গল্প লিখন") ||
+    lower.includes("অসমাপ্ত গল্প") ||
+    lower.includes("গল্প")
+  ) {
+    return QUESTION_TYPES.STORY
   }
   if (lower === "poem" || lower.includes("poem") || lower.includes("কবিতা")) {
     return QUESTION_TYPES.POEM

@@ -699,6 +699,8 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         let unseenComprehensionIdx = 0;
         let poemQuestionIdx = 0;
         let storyQuestionIdx = 0;
+        let storyIdx = 0;
+        let dialogueIdx = 0;
         let makeQuestionIdx = 0;
         let pbqIdx = 0;
         let mcqIdx = 0;
@@ -707,6 +709,8 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         const totalUnseenComprehensions = questions.filter((q: any) => q.unseenComprehension).length;
         const totalPoemQuestions = questions.filter((q: any) => q.poemQuestion).length;
         const totalStoryQuestions = questions.filter((q: any) => q.storyQuestion).length;
+        const totalStories = questions.filter((q: any) => q.story).length;
+        const totalDialogues = questions.filter((q: any) => q.dialogue).length;
         const totalMathQuestions = questions.filter((q: any) => q.mathQuestion).length;
         const totalGrammarQuestions = questions.filter((q: any) => q.grammarQuestion).length;
         const totalEssences = questions.filter((q: any) => q.essence).length;
@@ -1092,6 +1096,78 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
               gap: storyQuestionIdx === totalStoryQuestions - 1 ? 4 : 0,
             });
             storyQuestionIdx++;
+          }
+          if (q.story) {
+            if (storyIdx === 0) {
+              globalWrittenNumber++;
+            }
+            newBlocks.push({
+              id: `q-${q.id}`,
+              type: "question-story",
+              data: {
+                item: {
+                  id: q.id,
+                  type: "STORY",
+                  data: q.story,
+                  orderIndex: storyIdx,
+                  masterNumber: globalWrittenNumber,
+                  canMoveUp,
+                  canMoveDown,
+                  siblingQuestions,
+                  isFirstStory: storyIdx === 0,
+                  totalQuestions: totalStories,
+                  attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
+                  marksPerQuestion: dist.marksPerQuestion ?? statusInfo?.marksPerQuestion,
+                  questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Read the beginning of a story. Add at least ten new sentences to complete the story:",
+                  distributionId: dist.id,
+                  distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
+                  markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
+                  alternatives: q.alternatives || [],
+                  subjectId: subject.subjectId,
+                  assignedMarks: q.assignedMarks,
+                  paperId,
+                },
+              },
+              gap: storyIdx === totalStories - 1 ? 4 : 0,
+            });
+            storyIdx++;
+          }
+          if (q.dialogue) {
+            if (dialogueIdx === 0) {
+              globalWrittenNumber++;
+            }
+            newBlocks.push({
+              id: `q-${q.id}`,
+              type: "question-dialogue",
+              data: {
+                item: {
+                  id: q.id,
+                  type: "DIALOGUE",
+                  data: q.dialogue,
+                  orderIndex: dialogueIdx,
+                  masterNumber: globalWrittenNumber,
+                  canMoveUp,
+                  canMoveDown,
+                  siblingQuestions,
+                  isFirstDialogue: dialogueIdx === 0,
+                  totalQuestions: totalDialogues,
+                  attemptCount: attemptCount ?? (statusInfo as any)?.questionsToAttempt ?? statusInfo?.targetCount,
+                  marksPerQuestion: dist.marksPerQuestion ?? statusInfo?.marksPerQuestion,
+                  questionTypeLabel: dist.questionTypeLabel || q.distribution?.questionTypeLabel || statusInfo?.questionTypeLabel || dist.questionType?.label || dist.questionType?.nameBn || dist.questionType?.nameEn || "Write a dialogue on any one of the following:",
+                  distributionId: dist.id,
+                  distribution: dist,
+                  renderMethod: dist.renderMethod ?? statusInfo?.renderMethod ?? 1,
+                  markDistribution: dist.markDistribution ?? statusInfo?.markDistribution,
+                  alternatives: q.alternatives || [],
+                  subjectId: subject.subjectId,
+                  assignedMarks: q.assignedMarks,
+                  paperId,
+                },
+              },
+              gap: dialogueIdx === totalDialogues - 1 ? 4 : 0,
+            });
+            dialogueIdx++;
           }
           if (q.shortAnswer) {
             if (shortAnswerIdx === 0) {
@@ -3026,6 +3102,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       "question-rearrange",
       "question-poem-question",
       "question-story-question",
+      "question-story",
     ]);
 
     const pushSplitParts = (
@@ -3455,9 +3532,9 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
               );
               return;
             }
-          } else if (typeof qData.content === "string" && qData.content.trim()) {
+          } else if (typeof (qData.content || qData.preview) === "string" && (qData.content || qData.preview).trim()) {
             const split = splitPassageForPagination(
-              qData.content,
+              qData.content || qData.preview,
               hBody,
               remainingH - hHeader
             );

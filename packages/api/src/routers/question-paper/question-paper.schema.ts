@@ -297,6 +297,8 @@ export const addQuestionPaperQuestionSchema = z.object({
   unseenComprehensionId: z.string().optional().nullable(),
   poemQuestionId: z.string().optional().nullable(),
   storyQuestionId: z.string().optional().nullable(),
+  storyId: z.string().optional().nullable(),
+  dialogueId: z.string().optional().nullable(),
   selectedSubQuestionIds: z.array(z.string()).optional(),
   distributionId: z.string().min(1),
   sectionId: z.string().optional().nullable(),
@@ -521,6 +523,8 @@ export const bulkAssignQuestionsSchema = z.object({
   unseenComprehensionIds: z.array(z.string()).optional(),
   poemQuestionIds: z.array(z.string()).optional(),
   storyQuestionIds: z.array(z.string()).optional(),
+  storyIds: z.array(z.string()).optional(),
+  dialogueIds: z.array(z.string()).optional(),
   unseenComprehensionItems: z.array(
     z.object({
       id: z.string().min(1),

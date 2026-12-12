@@ -95,6 +95,8 @@ export async function addAlternativeQuestion(
     UNSEEN_COMPREHENSION: "unseenComprehensionId",
     POEM_QUESTION: "poemQuestionId",
     STORY_QUESTION: "storyQuestionId",
+    STORY: "storyId",
+    DIALOGUE: "dialogueId",
   }
 
   const fkField = typeFieldMap[input.questionType]
@@ -215,6 +217,10 @@ export async function addAlternativeQuestion(
     altContent = await (db as any).poemQuestion.findUnique({ where: { id: input.questionId } })
   } else if (input.questionType === "STORY_QUESTION") {
     altContent = await (db as any).storyQuestion.findUnique({ where: { id: input.questionId } })
+  } else if (input.questionType === "STORY") {
+    altContent = await (db as any).story.findUnique({ where: { id: input.questionId } })
+  } else if (input.questionType === "DIALOGUE") {
+    altContent = await (db as any).dialogue.findUnique({ where: { id: input.questionId } })
   }
   if (!altContent) throw notFound(input.questionType)
 
@@ -411,7 +417,7 @@ export async function swapAlternativeQuestion(
   const fkFields = [
     "mcqId", "cqId", "csId", "pbqId", "shortAnswerId", "paragraphId", "thoughtExpansionId",
     "letterId", "applicationId", "emailId", "summaryId", "essenceId", "poemEssenceId", "proseEssenceId", "poemId", "essayId", "newsReportId", "partsOfSpeechId", "rightFormOfVerbId", "changingSentenceId", "tagQuestionId", "suffixPrefixId", "appropriatePrepositionId", "connectorId", "fillInTheBlanksWithCluesId", "fillInTheBlanksWithoutCluesId", "substitutionTableId", "punctuationId", "shortCompositionId",
-    "descriptiveQuestionId", "shortQuestionId", "makeQuestionId", "wordMeaningId", "numberInWordsId", "makeSentencesId", "oppositeWordId", "genderChangeId", "juktobornoId", "ekKothayProkashId", "synonymId", "sadhuToCholitoId", "podNirnoyId", "verbTenseId", "formFillupId", "shuddhoAshuddhoId", "danBamMilkoronId", "mathQuestionId", "grammarQuestionId", "rearrangeId", "seenComprehensionId", "unseenComprehensionId", "poemQuestionId", "storyQuestionId"
+    "descriptiveQuestionId", "shortQuestionId", "makeQuestionId", "wordMeaningId", "numberInWordsId", "makeSentencesId", "oppositeWordId", "genderChangeId", "juktobornoId", "ekKothayProkashId", "synonymId", "sadhuToCholitoId", "podNirnoyId", "verbTenseId", "formFillupId", "shuddhoAshuddhoId", "danBamMilkoronId", "mathQuestionId", "grammarQuestionId", "rearrangeId", "seenComprehensionId", "unseenComprehensionId", "poemQuestionId", "storyQuestionId", "storyId", "dialogueId"
   ] as const
 
   const questionFields = [

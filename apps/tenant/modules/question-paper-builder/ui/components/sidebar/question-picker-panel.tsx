@@ -261,6 +261,10 @@ export const QuestionPickerPanel: React.FC = () => {
         await assignQuestion({ ...payloadBase, poemQuestionIds: [questionId] });
       } else if (category === "STORY_QUESTION") {
         await assignQuestion({ ...payloadBase, storyQuestionIds: [questionId] });
+      } else if (category === "STORY") {
+        await assignQuestion({ ...payloadBase, storyIds: [questionId] });
+      } else if (category === "DIALOGUE") {
+        await assignQuestion({ ...payloadBase, dialogueIds: [questionId] });
       } else {
         await assignQuestion({ ...payloadBase, mcqIds: [questionId] });
       }

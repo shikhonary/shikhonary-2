@@ -70,6 +70,8 @@ const CATEGORY_TO_BULK_FIELD: Record<string, string> = {
   UNSEEN_COMPREHENSION: "unseenComprehensionIds",
   POEM_QUESTION: "poemQuestionIds",
   STORY_QUESTION: "storyQuestionIds",
+  STORY: "storyIds",
+  DIALOGUE: "dialogueIds",
 };
 
 const CATEGORY_TO_SINGLE_FIELD: Record<string, string> = {
@@ -128,6 +130,8 @@ const CATEGORY_TO_SINGLE_FIELD: Record<string, string> = {
   UNSEEN_COMPREHENSION: "unseenComprehensionId",
   POEM_QUESTION: "poemQuestionId",
   STORY_QUESTION: "storyQuestionId",
+  STORY: "storyId",
+  DIALOGUE: "dialogueId",
 };
 
 /**
@@ -279,6 +283,8 @@ export async function replaceQuestion(
         { unseenComprehensionId: input.questionPaperQuestionId },
         { poemQuestionId: input.questionPaperQuestionId },
         { storyQuestionId: input.questionPaperQuestionId },
+        { storyId: input.questionPaperQuestionId },
+        { dialogueId: input.questionPaperQuestionId },
       ],
     },
     include: {

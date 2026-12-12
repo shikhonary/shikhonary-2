@@ -60,6 +60,8 @@ import { SeenComprehensionPickerCard } from "./seen-comprehension-picker-card";
 import { UnseenComprehensionPickerCard } from "./unseen-comprehension-picker-card";
 import { PoemQuestionPickerCard } from "./poem-question-picker-card";
 import { StoryQuestionPickerCard } from "./story-question-picker-card";
+import { StoryPickerCard } from "./story-picker-card";
+import { DialoguePickerCard } from "./dialogue-picker-card";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "০";
@@ -604,6 +606,10 @@ export const QuestionGrid: React.FC<QuestionGridProps> = ({
         return <PoemQuestionPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
       case "STORY_QUESTION":
         return <StoryQuestionPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
+      case "STORY":
+        return <StoryPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
+      case "DIALOGUE":
+        return <DialoguePickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle} index={globalIndex} />;
       case "CS":
         return <CsPickerCard key={q.id} question={q} isSelected={isSelected} onToggle={onToggle}  index={globalIndex} />;
       case "SA":

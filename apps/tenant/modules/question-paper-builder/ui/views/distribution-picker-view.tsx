@@ -262,6 +262,10 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
       category = QUESTION_TYPE_CODES.POEM_QUESTION;
     } else if (lowerName.includes("story question") || lowerName.includes("story_question") || lowerName.includes("from stories") || lowerName.includes("from the stories") || lowerName.includes("গল্পের প্রশ্ন") || lowerName.includes("গল্প প্রশ্ন")) {
       category = QUESTION_TYPE_CODES.STORY_QUESTION;
+    } else if (lowerName.includes("completing story") || lowerName.includes("completing_story") || lowerName.includes("story writing") || lowerName.includes("story") || lowerName.includes("গল্প লিখন") || lowerName.includes("অসমাপ্ত গল্প") || lowerName.includes("গল্প")) {
+      category = QUESTION_TYPE_CODES.STORY;
+    } else if (lowerName.includes("dialogue") || lowerName.includes("dialog") || lowerName.includes("সংলাপ") || lowerName.includes("ডায়ালগ") || lowerName.includes("ডায়ালগ")) {
+      category = QUESTION_TYPE_CODES.DIALOGUE;
     } else if (lowerName.includes("unseen comprehension") || lowerName.includes("unseen_comprehension") || lowerName.includes("unseen passage") || lowerName.includes("অপঠিত অনুচ্ছেদ") || lowerName.includes("আনসিন") || lowerName.includes("আনসীন")) {
       category = QUESTION_TYPE_CODES.UNSEEN_COMPREHENSION;
     } else if (lowerName.includes("seen comprehension 2") || lowerName.includes("seen_comprehension_2") || lowerName.includes("seen 2") || lowerName.includes("সীন কম্প্রিহেনশন ২") || lowerName.includes("সীন ২")) {
@@ -765,6 +769,10 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
         await bulkAssign({ ...payloadBase, poemQuestionIds: selectedIds });
       } else if (category === "STORY_QUESTION") {
         await bulkAssign({ ...payloadBase, storyQuestionIds: selectedIds });
+      } else if (category === "STORY") {
+        await bulkAssign({ ...payloadBase, storyIds: selectedIds });
+      } else if (category === "DIALOGUE") {
+        await bulkAssign({ ...payloadBase, dialogueIds: selectedIds });
       } else {
         await bulkAssign({ ...payloadBase, mcqIds: selectedIds });
       }

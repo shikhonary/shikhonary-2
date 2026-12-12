@@ -1,0 +1,334 @@
+"use client"
+
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { useForm, Controller } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { toast } from "@workspace/ui/components/sonner"
+import {
+  useCreateDialogue,
+  useAcademicClassesForSelection,
+  useSubjectsForSelection,
+} from "../services/use-dialogue"
+import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
+import { Button } from "@workspace/ui/components/button"
+import { Input } from "@workspace/ui/components/input"
+import { Label } from "@workspace/ui/components/label"
+import { Textarea } from "@workspace/ui/components/textarea"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
+import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
+import { DIALOGUE_SOURCE_OPTIONS, DEFAULT_SOURCE } from "../constants"
+import { PageHeader } from "@/components/shared/page-header"
+import { ArrowLeft, MessageSquare, AlertCircle, Loader2, Save } from "lucide-react"
+
+const createDialogueFormSchema = z.object({
+  classId: z.string().min(1, "শ্রেণি নির্বাচন করুন"),
+  subjectId: z.string().min(1, "বিষয় নির্বাচন করুন"),
+  title: z.string().min(1, "ডায়ালগের বিষয়/শিরোনাম আবশ্যক"),
+  referenceText: z.string().optional(),
+  difficulty: z.enum([
+    QUESTION_DIFFICULTY.EASY,
+    QUESTION_DIFFICULTY.MEDIUM,
+    QUESTION_DIFFICULTY.HARD,
+  ]),
+  popularityCount: z.string().refine((val) => !isNaN(Number(val)), {
+    message: "জনপ্রিয়তা সংখ্যা হতে হবে",
+  }),
+  source: z.string().optional(),
+  session: z.string().optional(),
+  isActive: z.boolean(),
+})
+
+type CreateDialogueFormData = z.infer<typeof createDialogueFormSchema>
+
+const difficultyLabels: Record<string, string> = {
+  EASY: "সহজ (Easy)",
+  MEDIUM: "মাঝারি (Medium)",
+  HARD: "কঠিন (Hard)",
+}
+
+export function CreateDialogueView() {
+  const router = useRouter()
+  const createMutation = useCreateDialogue()
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const { data: academicClasses = [] } = useAcademicClassesForSelection()
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    watch,
+    setValue,
+    formState: { errors, isSubmitting: isFormSubmitting },
+  } = useForm<CreateDialogueFormData>({
+    resolver: zodResolver(createDialogueFormSchema),
+    defaultValues: {
+      classId: "",
+      subjectId: "",
+      title: "",
+      referenceText: "",
+      difficulty: QUESTION_DIFFICULTY.MEDIUM,
+      popularityCount: "0",
+      source: DEFAULT_SOURCE,
+      session: new Date().getFullYear().toString(),
+      isActive: true,
+    },
+  })
+
+  const selectedClassId = watch("classId")
+
+  const { data: subjects = [] } = useSubjectsForSelection(
+    selectedClassId ? { academicClassId: selectedClassId } : undefined
+  )
+
+  const isSubmitting = createMutation.isPending || isFormSubmitting
+
+  const onSubmit = async (data: CreateDialogueFormData) => {
+    setErrorMessage(null)
+
+    const referenceList = data.referenceText
+      ? data.referenceText
+          .split(",")
+          .map((r) => r.trim())
+          .filter(Boolean)
+      : []
+
+    try {
+      await createMutation.mutateAsync({
+        subjectId: data.subjectId,
+        title: data.title.trim(),
+        reference: referenceList,
+        difficulty: data.difficulty,
+        popularityCount: Number(data.popularityCount) || 0,
+        source: data.source?.trim() || DEFAULT_SOURCE,
+        session: data.session?.trim() || new Date().getFullYear().toString(),
+        isActive: data.isActive,
+      })
+
+      toast.success("ডায়ালগটি সফলভাবে তৈরি করা হয়েছে।")
+      setTimeout(() => {
+        router.push("/dialogues")
+      }, 600)
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "ডায়ালগ তৈরি করতে সমস্যা হয়েছে।"
+      setErrorMessage(msg)
+      toast.error(msg)
+    }
+  }
+
+  return (
+    <div className="space-y-6 pb-10">
+      <PageHeader
+        title="নতুন ডায়ালগ তৈরি করুন"
+        description="ডায়ালগ / সংলাপ রচনার বিষয় ও রেফারেন্স যুক্ত করুন।"
+        action={{
+          label: "তালিকায় ফিরুন",
+          href: "/dialogues",
+          icon: ArrowLeft,
+        }}
+      />
+
+      {errorMessage && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 flex items-center gap-3 text-destructive">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          <p className="text-sm font-medium">{errorMessage}</p>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <MessageSquare className="h-4 w-4 text-primary" />
+                ডায়ালগের তথ্য
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="title">
+                  ডায়ালগের বিষয় / শিরোনাম (Title) <span className="text-destructive">*</span>
+                </Label>
+                <Textarea
+                  id="title"
+                  rows={5}
+                  placeholder="যেমন: Write a dialogue between you and your friend about the importance of reading newspaper."
+                  {...register("title")}
+                />
+                {errors.title && (
+                  <p className="text-xs text-destructive">{errors.title.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="referenceText">রেফারেন্স (কমা দিয়ে আলাদা করুন)</Label>
+                <Input
+                  id="referenceText"
+                  placeholder="যেমন: Dhaka Board 2024, Cumilla Board 2023"
+                  {...register("referenceText")}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">একাডেমিক ও মেটাডেটা</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label>
+                  শ্রেণি <span className="text-destructive">*</span>
+                </Label>
+                <Controller
+                  control={control}
+                  name="classId"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={(val) => {
+                        field.onChange(val)
+                        setValue("subjectId", "")
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="শ্রেণি নির্বাচন করুন" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {academicClasses.map((cls) => (
+                          <SelectItem key={cls.id} value={cls.id}>
+                            {cls.nameBn || cls.nameEn}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                {errors.classId && (
+                  <p className="text-xs text-destructive">{errors.classId.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label>
+                  বিষয় <span className="text-destructive">*</span>
+                </Label>
+                <Controller
+                  control={control}
+                  name="subjectId"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      disabled={!selectedClassId}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="বিষয় নির্বাচন করুন" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {subjects.map((sub) => (
+                          <SelectItem key={sub.id} value={sub.id}>
+                            {sub.nameBn || sub.nameEn}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                {errors.subjectId && (
+                  <p className="text-xs text-destructive">{errors.subjectId.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label>কঠিনতা</Label>
+                <Controller
+                  control={control}
+                  name="difficulty"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {QUESTION_DIFFICULTY_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {difficultyLabels[opt.value] || opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>উৎস (Source)</Label>
+                <Controller
+                  control={control}
+                  name="source"
+                  render={({ field }) => (
+                    <Select value={field.value || DEFAULT_SOURCE} onValueChange={field.onChange}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DIALOGUE_SOURCE_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label htmlFor="session">সেশন / সাল</Label>
+                  <Input id="session" placeholder="2025" {...register("session")} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="popularityCount">জনপ্রিয়তা</Label>
+                  <Input id="popularityCount" type="number" {...register("popularityCount")} />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2">
+                <input
+                  id="isActive"
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-input accent-primary"
+                  {...register("isActive")}
+                />
+                <Label htmlFor="isActive" className="cursor-pointer">
+                  সক্রিয় (Active)
+                </Label>
+              </div>
+
+              <Button type="submit" className="w-full gap-2" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+                সংরক্ষণ করুন
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </form>
+    </div>
+  )
+}

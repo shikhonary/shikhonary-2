@@ -54,6 +54,8 @@ const BLOCK_TYPE_TO_CATEGORY: Record<string, string> = {
   "question-unseen-comprehension": QUESTION_TYPE_CODES.UNSEEN_COMPREHENSION,
   "question-poem-question": QUESTION_TYPE_CODES.POEM_QUESTION,
   "question-story-question": QUESTION_TYPE_CODES.STORY_QUESTION,
+  "question-story": QUESTION_TYPE_CODES.STORY,
+  "question-dialogue": QUESTION_TYPE_CODES.DIALOGUE,
 };
 
 const BLOCK_TYPES_WITHOUT_ALTERNATIVE = new Set<string>([

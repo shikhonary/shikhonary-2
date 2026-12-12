@@ -493,6 +493,8 @@ export type {
 
 export * from "./routers/poem-question/poem-question.schema"
 export * from "./routers/story-question/story-question.schema"
+export * from "./routers/story/story.schema"
+export * from "./routers/dialogue/dialogue.schema"
 
 export type {
   ListPoemsInput,

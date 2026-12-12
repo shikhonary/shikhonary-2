@@ -9,6 +9,12 @@ raw = raw.replace(/(?<!\\)\\(text|times|div|sum|frac|sqrt|cdot|pm|leq|geq|neq|ap
 // Fix any remaining invalid JSON backslash escapes
 raw = raw.replace(/(?<!\\)\\(?![\\"\/bfnrtu])/g, "\\\\");
 
+const chapterMatches = raw.match(/"chapterTitle"\s*:/g) || [];
+if (chapterMatches.length > 1) {
+  console.error(`Detected ${chapterMatches.length} "chapterTitle" keys in file; refusing to overwrite with JSON.parse().`);
+  process.exit(2);
+}
+
 const d = JSON.parse(raw);
 let cleaned = 0;
 for (const q of d.questions) {
@@ -18,7 +24,7 @@ for (const q of d.questions) {
   }
 }
 
-d.subjectId = "cmxhfh3an0000rktoakllcu1o";
+d.subjectId = "cmxk5lnd0000018to6hkwzgi7";
 d.className = "Nine";
 writeFileSync(
   p,

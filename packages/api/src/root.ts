@@ -37,6 +37,7 @@ import { subjectStructureRouter } from "./routers/subject-structure/subject-stru
 import { paragraphRouter } from "./routers/paragraph/paragraph.router"
 import { letterRouter } from "./routers/letter/letter.router"
 import { emailRouter } from "./routers/email/email.router"
+import { dialogueRouter } from "./routers/dialogue/dialogue.router"
 import { applicationRouter } from "./routers/application/application.router"
 import { summaryRouter } from "./routers/summary/summary.router"
 import { essenceRouter } from "./routers/essence/essence.router"
@@ -58,6 +59,7 @@ import { notificationRouter } from "./routers/notification/notification.router"
 import { shortCompositionRouter } from "./routers/short-composition/short-composition.router"
 import { poemQuestionRouter } from "./routers/poem-question/poem-question.router"
 import { storyQuestionRouter } from "./routers/story-question/story-question.router"
+import { storyRouter } from "./routers/story/story.router"
 import { poemRouter } from "./routers/poem/poem.router"
 import { descriptiveQuestionRouter } from "./routers/descriptive-question/descriptive-question.router"
 import { shortQuestionRouter } from "./routers/short-question/short-question.router"
@@ -147,6 +149,7 @@ export const appRouter = createTRPCRouter({
   paragraph: paragraphRouter,
   letter: letterRouter,
   email: emailRouter,
+  dialogue: dialogueRouter,
   application: applicationRouter,
   summary: summaryRouter,
   essence: essenceRouter,
@@ -167,6 +170,7 @@ export const appRouter = createTRPCRouter({
   shortComposition: shortCompositionRouter,
   poemQuestion: poemQuestionRouter,
   storyQuestion: storyQuestionRouter,
+  story: storyRouter,
   poem: poemRouter,
   poemEssence: poemEssenceRouter,
   proseEssence: proseEssenceRouter,

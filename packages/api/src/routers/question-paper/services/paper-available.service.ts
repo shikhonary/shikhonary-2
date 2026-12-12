@@ -480,6 +480,22 @@ export const CATEGORY_QUERY_CONFIG: Record<string, CategoryQueryConfig> = {
     hasIsActive: true,
     fallbackWithoutTypeFilter: true,
   },
+  STORY: {
+    model: "story",
+    searchFields: ["title", "preview", "source", "reference"],
+    includes: { questionType: true, subject: true, academicChapter: true },
+    excludedIdField: "storyId",
+    hasIsActive: true,
+    fallbackWithoutTypeFilter: true,
+  },
+  DIALOGUE: {
+    model: "dialogue",
+    searchFields: ["title", "source", "reference"],
+    includes: { questionType: true, subject: true },
+    excludedIdField: "dialogueId",
+    hasIsActive: true,
+    fallbackWithoutTypeFilter: true,
+  },
 }
 
 export const NORMALIZED_TO_CATEGORY: Record<string, string> = {
@@ -495,6 +511,8 @@ export const NORMALIZED_TO_CATEGORY: Record<string, string> = {
   [QUESTION_TYPES.UNSEEN_COMPREHENSION]: "UNSEEN_COMPREHENSION",
   [QUESTION_TYPES.POEM_QUESTION]: "POEM_QUESTION",
   [QUESTION_TYPES.STORY_QUESTION]: "STORY_QUESTION",
+  [QUESTION_TYPES.STORY]: "STORY",
+  [QUESTION_TYPES.DIALOGUE]: "DIALOGUE",
   [QUESTION_TYPES.THOUGHT_EXPANSION]: "THOUGHT_EXPANSION",
   [QUESTION_TYPES.LETTER]: "LETTER",
   [QUESTION_TYPES.APPLICATION]: "APPLICATION",
@@ -612,11 +630,14 @@ const EXCLUDED_PAPER_QUESTION_SELECT = {
   unseenComprehensionId: true,
   poemQuestionId: true,
   storyQuestionId: true,
+  storyId: true,
+  dialogueId: true,
 } as const
 
 const NO_CHAPTER_FILTER_CATEGORIES = new Set([
   "APPLICATION",
   "EMAIL",
+  "DIALOGUE",
   "LETTER",
   "SUMMARY",
   "ESSENCE",
@@ -664,6 +685,7 @@ const ACADEMIC_CHAPTER_CATEGORIES = new Set([
   "UNSEEN_COMPREHENSION",
   "POEM_QUESTION",
   "STORY_QUESTION",
+  "STORY",
 ])
 
 function shuffleInPlace<T>(items: T[]): T[] {

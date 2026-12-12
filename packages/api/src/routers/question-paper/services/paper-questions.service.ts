@@ -88,6 +88,8 @@ export async function addQuestionPaperQuestion(
     input.unseenComprehensionId,
     input.poemQuestionId,
     input.storyQuestionId,
+    input.storyId,
+    input.dialogueId,
   ].filter(Boolean)
 
   if (idsSet.length !== 1) {
@@ -422,6 +424,18 @@ export async function addQuestionPaperQuestion(
     resolvedQuestionTypeId = (item as any).questionTypeId ?? null
     questionLabel = "StoryQuestion: " + item.id
     if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
+  } else if (input.storyId) {
+    const item = await (db as any).story.findUnique({ where: { id: input.storyId } })
+    if (!item) throw notFound("Story")
+    resolvedQuestionTypeId = (item as any).questionTypeId ?? null
+    questionLabel = "Story: " + item.id
+    if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
+  } else if (input.dialogueId) {
+    const item = await (db as any).dialogue.findUnique({ where: { id: input.dialogueId } })
+    if (!item) throw notFound("Dialogue")
+    resolvedQuestionTypeId = (item as any).questionTypeId ?? null
+    questionLabel = "Dialogue: " + item.id
+    if (paper.status === "Published") contentSnapshot = JSON.parse(JSON.stringify(item))
   }
 
   const dist = await tenantDb.questionPaperSubjectMarkDistribution.findUnique({
@@ -505,6 +519,8 @@ export async function addQuestionPaperQuestion(
       unseenComprehensionId: input.unseenComprehensionId,
       poemQuestionId: input.poemQuestionId,
       storyQuestionId: input.storyQuestionId,
+      storyId: input.storyId,
+      dialogueId: input.dialogueId,
       selectedSubQuestionIds: input.selectedSubQuestionIds || [],
       distributionId: input.distributionId,
       sectionId: finalSectionId,
@@ -599,6 +615,8 @@ export async function removeQuestionPaperQuestion(
     UNSEEN_COMPREHENSION: "unseenComprehensionId",
     POEM_QUESTION: "poemQuestionId",
     STORY_QUESTION: "storyQuestionId",
+    STORY: "storyId",
+    DIALOGUE: "dialogueId",
   }
 
   const field = typeFieldMap[input.questionType]
@@ -1429,6 +1447,32 @@ export async function bulkAssignQuestions(
     }
   }
 
+  if (input.storyIds && input.storyIds.length > 0) {
+    for (const storyId of input.storyIds) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        storyId,
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  }
+
+  if (input.dialogueIds && input.dialogueIds.length > 0) {
+    for (const dialogueId of input.dialogueIds) {
+      recordsToCreate.push({
+        questionPaperId: input.questionPaperId,
+        dialogueId,
+        distributionId: input.distributionId,
+        sectionId: finalSectionId,
+        subSectionId: finalSubSectionId,
+        orderIndex: nextOrder++,
+      })
+    }
+  }
+
   if (recordsToCreate.length === 0) {
     return { success: true, count: 0 }
   }
@@ -1571,6 +1615,10 @@ export async function bulkAssignQuestions(
         record.contentSnapshot = (await (db as any).poemQuestion.findUnique({ where: { id: record.poemQuestionId } })) as any
       } else if (record.storyQuestionId) {
         record.contentSnapshot = (await (db as any).storyQuestion.findUnique({ where: { id: record.storyQuestionId } })) as any
+      } else if (record.storyId) {
+        record.contentSnapshot = (await (db as any).story.findUnique({ where: { id: record.storyId } })) as any
+      } else if (record.dialogueId) {
+        record.contentSnapshot = (await (db as any).dialogue.findUnique({ where: { id: record.dialogueId } })) as any
       }
     }
 
@@ -1693,6 +1741,10 @@ export async function bulkAssignQuestions(
       whereCondition = { questionPaperId_poemQuestionId: { questionPaperId: input.questionPaperId, poemQuestionId: record.poemQuestionId } }
     } else if (record.storyQuestionId) {
       whereCondition = { questionPaperId_storyQuestionId: { questionPaperId: input.questionPaperId, storyQuestionId: record.storyQuestionId } }
+    } else if (record.storyId) {
+      whereCondition = { questionPaperId_storyId: { questionPaperId: input.questionPaperId, storyId: record.storyId } }
+    } else if (record.dialogueId) {
+      whereCondition = { questionPaperId_dialogueId: { questionPaperId: input.questionPaperId, dialogueId: record.dialogueId } }
     }
 
     await tenantDb.questionPaperQuestion.upsert({
@@ -1789,6 +1841,8 @@ export async function bulkRemoveQuestions(
         { unseenComprehensionId: { in: input.questionIds } },
         { poemQuestionId: { in: input.questionIds } },
         { storyQuestionId: { in: input.questionIds } },
+        { storyId: { in: input.questionIds } },
+        { dialogueId: { in: input.questionIds } },
       ],
     },
     select: { id: true, distributionId: true },

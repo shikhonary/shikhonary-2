@@ -1,0 +1,166 @@
+{
+  "appliedAt": "2026-12-12T11:10:38.661Z",
+  "tenantId": "cmtr7knpm0000mgtyw2l0zugk",
+  "originalTenantFields": {
+    "address": null,
+    "eiin": null,
+    "board": null,
+    "phone": null,
+    "principalName": null
+  },
+  "originalSubscriptionPlanId": "cmv2324sp0000ucmkcfhw5dlt",
+  "originalOwnerName": "Anis",
+  "ownerUserId": "KgIojvj698WuCOYaY5MIy5wzV5xekAiR",
+  "createdUserIds": [
+    "cmxkbd4ih0000cgtola1t4eou",
+    "cmxkbd4lx0002cgto5qpv9hpk",
+    "cmxkbd4ow0004cgto1dktw7em",
+    "cmxkbd4rq0006cgtoez0bl10l",
+    "cmxkbd4uk0008cgtoo0tgo2ei"
+  ],
+  "createdMemberIds": [
+    "cmxkbd4kb0001cgto3a5ui832",
+    "cmxkbd4ng0003cgto0jbdjy57",
+    "cmxkbd4qa0005cgtob3fy7hwk",
+    "cmxkbd4t40007cgtoy45js5yn",
+    "cmxkbd4w00009cgtod3d5hmjz"
+  ],
+  "createdInvitationIds": [
+    "cmxkbd58g000acgto8ym8m6cn",
+    "cmxkbd5a2000bcgto2iz78klf"
+  ],
+  "deletedOriginalInvitations": [
+    {
+      "id": "cmtr7lo200002mgtyc6yin0cb",
+      "tenantId": "cmtr7knpm0000mgtyw2l0zugk",
+      "email": "anichuranis1000@gmail.com",
+      "role": "ADMIN",
+      "token": "0012d5a346d29007fc4f9234d4a6eebf444f78fc3b177aaa3a0727d05d690951",
+      "expiresAt": "2026-09-14T12:20:52.865Z",
+      "invitedBy": "Super Admin",
+      "acceptedAt": "2026-09-07T12:21:40.968Z",
+      "acceptedBy": "KgIojvj698WuCOYaY5MIy5wzV5xekAiR",
+      "message": null,
+      "name": "Anis",
+      "status": "ACCEPTED",
+      "referralCode": null,
+      "createdAt": "2026-09-07T12:20:52.872Z",
+      "updatedAt": "2026-09-07T12:21:41.088Z"
+    },
+    {
+      "id": "cmx1x4hs80000jctou3dokgn6",
+      "tenantId": "cmtr7knpm0000mgtyw2l0zugk",
+      "email": "shikhonary@gmail.com",
+      "role": "TEACHER",
+      "token": "00dd936c6f4b2153d235df509525df53b5da85a5f98e42b200bb8ae5dc26d8ba",
+      "expiresAt": "2026-12-06T14:12:10.351Z",
+      "invitedBy": "Anis",
+      "acceptedAt": "2026-11-29T14:12:59.167Z",
+      "acceptedBy": "XLDO10FBEwftpwlhE2EW5WGcxp7L53SP",
+      "message": null,
+      "name": "Anis",
+      "status": "ACCEPTED",
+      "referralCode": null,
+      "createdAt": "2026-11-29T14:12:10.376Z",
+      "updatedAt": "2026-11-29T14:12:59.288Z"
+    }
+  ],
+  "softHiddenPaperIds": [
+    "cmw4hz96r0000f8ej1clcbfcg",
+    "cmvxpz30j0000p8ejun582m6n",
+    "cmw24ppn10000wcejl4c1snaf",
+    "cmw24q0ty000dwcej99nn3rot",
+    "cmw26escg001mwcejzxn0mbdk",
+    "cmw28d7a40020wcejd0cakexk",
+    "cmw4ipdlm000ff8ej41uoeyei",
+    "cmw3j8yeh000mf0ejskm7pq6b",
+    "cmw3kw7cf0000pkej3o1upmrg",
+    "cmw3kwfrq000epkejhdrvxd3q",
+    "cmw4ipviu000kf8ej7o0upxky",
+    "cmw4j5ms1000uf8ej88ulfh13",
+    "cmw4jq0jc001hf8ejj3wougup",
+    "cmwah8ydx0000f4ejlkeonwhf",
+    "cmwaj9lwf0007f4ej7m35re2z",
+    "cmwam3we8000qf4ejb2ktrhst",
+    "cmwam82hw0016f4ejjlz6t693",
+    "cmwamxrb6001pf4ejkd66q3pm",
+    "cmwan07o3001wf4ejtb9xwi32",
+    "cmwan6640002mf4ejogq67q0d",
+    "cmwao7nfs002tf4ejo8m8jrvs",
+    "cmwaodscv0030f4ej5jzuot7p",
+    "cmwap03q20035f4ejkzipsrmb",
+    "cmwap8x170041f4ejijjk7vqa",
+    "cmwap9ghp004ff4ejerln7nzq",
+    "cmwapwqhn000h2cej0eem47pd",
+    "cmwapz9o7000v2cejpijjvszm",
+    "cmwasyke20000m0ejjiow3mac",
+    "cmwbrvi120000qcejk7d885km",
+    "cmwbsd3w10000moej9oeo4qhv",
+    "cmx62l5f900008oto17ydg3qa",
+    "cmx5ynxdi000050toyj89ug2d",
+    "cmx6hb581000g01lj3vfyca2o",
+    "cmx7d54900000hgto8n8uivra",
+    "cmx0bc1qp000101vwyvmao4s5",
+    "cmx7ey07m003bhgtoxbydttyu",
+    "cmx7gy2e90047hgtoa3q9z7yr",
+    "cmx7hnkcb004yhgto7v7r7erj",
+    "cmxeh03ar0000nwtougoffqka",
+    "cmxei3qv2000lnwto1wlbhor1",
+    "cmxh6sm3z00007cto5pgypsxu",
+    "cmxh1gsnb0000a0toshxwrlra",
+    "cmxh71si8000o7cto65g3y7sc",
+    "cmxeise7r00005ctowhfmhbzf",
+    "cmxh3o6ke0000ukto4gypdhhm",
+    "cmxh3sej60008uktoy3v0utgk",
+    "cmxj9ikz70000j8to2qvpovco"
+  ],
+  "softHiddenOmrSessionIds": [
+    "cmx636ueb0000g8tonbc4vsde",
+    "cmx68upmh0008awtoplmwrugq",
+    "cmx6h0l8u000f01ljrr7i3mpp",
+    "cmx7dpus10033hgto4qd5rvmu",
+    "cmx7f1x520043hgtozqw18c0t",
+    "cmx7l84i50004q0toshzcq9wv"
+  ],
+  "softHiddenOnlineExamIds": [
+    "cmx38xbop0000hktooywrqd53"
+  ],
+  "createdPaperIds": [
+    "cmxkbd7le000ccgtozrx3wq6v"
+  ],
+  "createdHistoryIds": [
+    "cmxkbd9pd001dcgto3v5epsyd",
+    "cmxkbd9r6001ecgtobv57l3p7",
+    "cmxkbd9t0001fcgtowv4hv3jy",
+    "cmxkbd9ui001gcgtod9h71bk5",
+    "cmxkbd9w9001hcgtohg7r0yvc"
+  ],
+  "touchedPapersOriginalUpdatedAt": [
+    {
+      "id": "cmxh7q4ci000x7ctomqxky9mi",
+      "updatedAt": "2026-12-10T07:05:31.201Z"
+    },
+    {
+      "id": "cmvf99znm00dgiosxh7lb66s7",
+      "updatedAt": "2026-10-19T12:54:03.780Z"
+    },
+    {
+      "id": "cmxjbe8lr0000zwtopt5r2qbf",
+      "updatedAt": "2026-12-11T18:23:46.032Z"
+    },
+    {
+      "id": "cmwgi1u5j0010mwej0cuzmc10",
+      "updatedAt": "2026-11-16T13:21:15.105Z"
+    },
+    {
+      "id": "cmx0bc9f8000d01vwk2ojd211",
+      "updatedAt": "2026-12-03T14:47:52.654Z"
+    }
+  ],
+  "createdOmrSessionIds": [
+    "cmxkbd9xx001icgtooll96pov"
+  ],
+  "createdOnlineExamIds": [
+    "cmxkbddk1002bcgtoxe7rh4qp"
+  ]
+}

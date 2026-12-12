@@ -24,6 +24,8 @@ import { SeenComprehensionBlock } from "../blocks/seen-comprehension-block";
 import { UnseenComprehensionBlock } from "../blocks/unseen-comprehension-block";
 import { PoemQuestionBlock } from "../blocks/poem-question-block";
 import { StoryQuestionBlock } from "../blocks/story-question-block";
+import { StoryBlock } from "../blocks/story-block";
+import { DialogueBlock } from "../blocks/dialogue-block";
 import { NewsReportBlock } from "../blocks/news-report-block";
 import { EssayBlock } from "../blocks/essay-block";
 import { NumberInWordsBlock } from "../blocks/number-in-words-block";
@@ -877,6 +879,17 @@ export const BlockRenderer = ({ block }: { block: PaperBlock }) => {
           hideAlternatives={block.data.hideAlternatives}
         />
       );
+    case "question-story":
+      return (
+        <StoryBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
+    case "question-dialogue":
+      return <DialogueBlock item={block.data.item} />;
     case "question-correct-answer":
       return <CorrectAnswerBlock item={block.data.item} hideContext={block.data.hideContext} contextInstruction={block.data.contextInstruction} />;
     case "dist-action":

@@ -1,61 +1,157 @@
 {
-  "subjectId": "cmxhfh3an0000rktoakllcu1o",
-  "className": "Nine",
-  "chapterTitle": "পোশাকের যত্ন ও পারিপাট্য",
+  "chapterTitle": "ব্যবহারিক জ্যামিতি",
   "questions": [
     {
-      "question": "স্যাপোনিন নামক পদার্থ কোন পরিষ্কারক দ্রব্যে থাকে? ব্যাখ্যা করো।",
-      "answer": null,
-      "reference": [
-        "শেরপুর সরকারি বালিকা উচ্চ বিদ্যালয়"
-      ],
-      "difficulty": "MEDIUM",
-      "isMath": false,
-      "hasAttachment": false,
-      "attachmentType": null,
-      "attachmentDescription": null
-    },
-    {
-      "question": "বস্ত্র ধৌতকরণের পূর্ব প্রস্তুতির ধাপসমূহ ধারাবাহিকভাবে লেখো।",
+      "question": "পেন্সিল কম্পাসের সাহায্যে $75^\\circ$ কোণ অঙ্কন কর।",
       "answer": null,
       "reference": [
         "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা"
       ],
       "difficulty": "MEDIUM",
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null
     },
     {
-      "question": "ধৌত করার পূর্বে কাপড় মেরামত করে নিতে হয় কেন?",
+      "question": "কম্পাসের সাহায্যে $105^\\circ$ কোণ আঁক।",
       "answer": null,
       "reference": [
-        "বীরশ্রেষ্ঠ নূর মোহাম্মদ পাবলিক কলেজ, ঢাকা"
+        "আজিমপুর গভঃ গার্লস স্কুল এন্ড কলেজ, ঢাকা",
+        "ধানমন্ডি গভঃ বয়েজ হাই স্কুল, ঢাকা",
+        "আঞ্জুমান আদর্শ সরকারি উচ্চ বিদ্যালয়, নেত্রকোণা",
+        "চিটাগাং আইডিয়াল হাই স্কুল"
       ],
       "difficulty": "MEDIUM",
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null
     },
     {
-      "question": "পশমি বস্ত্র ধোয়ার পূর্বে সমতল কাগজে নকশা এঁকে নিতে হয় কেন?",
+      "question": "7 সে.মি. দৈর্ঘ্যের বাহুকে সমান তিন ভাগে ভাগ করে দেখাও।",
       "answer": null,
       "reference": [
-        "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা"
+        "ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
       ],
       "difficulty": "MEDIUM",
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null
     },
     {
-      "question": "ড্রাই ক্লিনিং বা শুষ্ক ধৌতকরণ বলতে কী বোঝায়?",
+      "question": "4.5 সে.মি. দৈর্ঘ্যবিশিষ্ট একটি সমবাহু ত্রিভুজ অঙ্কন কর।",
       "answer": null,
       "reference": [
-        "চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ"
+        "রাজশাহী বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "সমবাহু ত্রিভুজের পরিসীমা দেওয়া আছে। ত্রিভুজটি আঁক।",
+      "answer": null,
+      "reference": [
+        "ফরিদপুর জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "সমবাহু ত্রিভুজের পরিসীমা 12 সে.মি. হলে ত্রিভুজটি আঁক।",
+      "answer": null,
+      "reference": [
+        "আদমজী ক্যান্টনমেন্ট পাবলিক স্কুল, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "সমবাহু ত্রিভুজের পরিসীমা 9 সেমি হলে ত্রিভুজটি অঙ্কন কর।",
+      "answer": null,
+      "reference": [
+        "ডাঃ খাস্তগীর সরকারি বালিকা উচ্চ বিদ্যালয়, চট্টগ্রাম"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "কোনো ত্রিভুজের ভূমি, ভূমি সংলগ্ন কোণ ও অপর দুই বাহুর অন্তর দেওয়া আছে। ত্রিভুজটি অঙ্কন কর।",
+      "answer": null,
+      "reference": [
+        "মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "এমন একটি ত্রিভুজ অঙ্কন কর যার দুই বাহুর দৈর্ঘ্য যথাক্রমে 5 সে.মি., 8 সে.মি. এবং দ্বিতীয় বাহুর বিপরীত কোণ $65^\\circ$।",
+      "answer": null,
+      "reference": [
+        "ময়মনসিংহ গার্লস ক্যাডেট কলেজ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "একটি সমকোণী ত্রিভুজের অতিভুজ ও একটি বাহুর দৈর্ঘ্য দেওয়া আছে। ত্রিভুজটি আঁক। (অঙ্কনের চিহ্ন আবশ্যক)",
+      "answer": null,
+      "reference": [
+        "বরিশাল জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "সমকোণী ত্রিভুজের সূক্ষ্মকোণদ্বয়ের পার্থক্য $12^\\circ$ হলে বৃহত্তম সূক্ষ্মকোণটির মান নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "ময়মনসিংহ বোর্ড ২০২৬",
+        "রাজউক উত্তরা মডেল কলেজ, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "4.5 সে.মি., 8 সে.মি. ও 3.5 সে.মি. বাহুত্রয় দ্বারা ত্রিভুজ অঙ্কন করা যাবে কিনা— শর্ত উল্লেখপূর্বক যাচাই কর।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "একটি নির্দিষ্ট চতুর্ভুজ আঁকার জন্য কোন কোন স্বতন্ত্র উপাত্তের প্রয়োজন তা লিখ।",
+      "answer": null,
+      "reference": [
+        "যশোর জিলা স্কুল"
       ],
       "difficulty": "EASY",
       "isMath": false,
@@ -64,61 +160,721 @@
       "attachmentDescription": null
     },
     {
-      "question": "কাপড় দীর্ঘদিন সংরক্ষণের উপায় ব্যাখ্যা করো।",
+      "question": "কোনো সামান্তরিকের কর্ণদ্বয় 8 সে.মি. ও 6 সে.মি. এবং একটি বাহু 7 সে.মি. দেওয়া আছে। সামান্তরিকটি অঙ্কন কর।",
       "answer": null,
       "reference": [
-        "মনিপুর উচ্চ বিদ্যালয় ও কলেজ, ঢাকা"
+        "মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+{
+      "question": "এমন একটি সামান্তরিক অঙ্কন কর যার কর্ণদ্বয়ের মধ্যবর্তী কোণ $60^\\circ$। (বিবরণ আবশ্যক নয়)",
+      "answer": null,
+      "reference": [
+        "জয়পুরহাট গার্লস ক্যাডেট কলেজ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "রম্বসের একটি বাহুর দৈর্ঘ্য 3.5 সে.মি. এবং একটি কোণ $60^\\circ$। রম্বসটি আঁক।",
+      "answer": null,
+      "reference": [
+        "বরিশাল বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "কোনো রম্বসের পরিসীমা এবং একটি কোণ দেওয়া থাকলে রম্বসটি অঙ্কন কর।",
+      "answer": null,
+      "reference": [
+        "সেন্ট গ্রেগরী হাই স্কুল অ্যান্ড কলেজ, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "একটি রম্বসের পরিসীমা 12 সে.মি.। একটি কোণ $\\angle x = 60^\\circ$। রম্বসটি অঙ্কন কর।",
+      "answer": null,
+      "reference": [
+        "ময়মনসিংহ বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "রম্বসের দুইটি কর্ণের দৈর্ঘ্য দেওয়া আছে। রম্বসটি আঁক।",
+      "answer": null,
+      "reference": [
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা",
+        "ফরিদপুর জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "একটি রম্বসের কর্ণদ্বয়ের দৈর্ঘ্য 6 সে.মি. ও 8 সে.মি. হলে, রম্বসটি অঙ্কন কর। (অঙ্কনের চিহ্ন আবশ্যক)",
+      "answer": null,
+      "reference": [
+        "যশোর বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "বর্গক্ষেত্রের পরিসীমা দেওয়া আছে। বর্গক্ষেত্রটি আঁক। [অঙ্কনের চিহ্ন ও বিবরণ আবশ্যক]",
+      "answer": null,
+      "reference": [
+        "রংপুর জিলা স্কুল",
+        "বরিশাল জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "11 সে.মি. পরিসীমা বিশিষ্ট একটি বর্গ অঙ্কন কর।",
+      "answer": null,
+      "reference": [
+        "বর্ডার গার্ড পাবলিক স্কুল এন্ড কলেজ, সিলেট"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "একটি বর্গের পরিসীমা 12 সে.মি. হলে, বর্গটি আঁক।",
+      "answer": null,
+      "reference": [
+        "বরিশাল সরকারি বালিকা উচ্চ বিদ্যালয়",
+        "খাগড়াছড়ি ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "বর্গের একটি বাহুর দৈর্ঘ্য 5 সে.মি. হলে বর্গটি আঁক।",
+      "answer": null,
+      "reference": [
+        "চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "6 সে.মি. কর্ণবিশিষ্ট একটি বর্গক্ষেত্র অঙ্কন কর।",
+      "answer": null,
+      "reference": [
+        "কুমিল্লা বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "$PQRS$ সামান্তরিকের $PR$ একটি কর্ণ। $\\angle RQP = 115^\\circ$, $\\angle QPR = 35^\\circ$ হলে, $\\angle SPR$ এর মান নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "সফিউদ্দিন সরকার একাডেমি এন্ড কলেজ, গাজীপুর"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চিত্রে, প্রতিটি বর্গের ক্ষেত্রফল 16 বর্গসে.মি. হলে $BE$ এর দৈর্ঘ্য কত?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: দুটি সংলগ্ন বর্গক্ষেত্র ABCD ও DEFC যেখানে কর্ণ BE অঙ্কিত"
+    },
+    {
+      "question": "ট্রাপিজিয়াম সামান্তরিক নয় কেন? যুক্তি দাও।",
+      "answer": null,
+      "reference": [
+        "কুমিল্লা বোর্ড ২০২৬"
       ],
       "difficulty": "MEDIUM",
       "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null
-    },
+    }
+  ],
+"chapterTitle": "বৃত্ত",
+  "questions": [
     {
-      "question": "কাপড় সংরক্ষণের ক্ষেত্রে লক্ষণীয় বিষয়গুলো উল্লেখ করো।",
+      "question": "প্রমাণ কর যে, বৃত্তের ব্যাসই বৃহত্তম জ্যা।",
       "answer": null,
       "reference": [
-        "জামালপুর সরকারি বালিকা উচ্চ বিদ্যালয়"
+        "কুমিল্লা বোর্ড ২০২৬",
+        "ময়মনসিংহ বোর্ড ২০২৬",
+        "ফেনী গার্লস ক্যাডেট কলেজ",
+        "রাজউক উত্তরা মডেল কলেজ, ঢাকা",
+        "ঢাকা রেসিডেনসিয়াল মডেল কলেজ",
+        "বিন্দুবাসিনী সরকারি বালক উচ্চ বিদ্যালয়, টাঙ্গাইল"
       ],
       "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "$C$ কেন্দ্রবিশিষ্ট বৃত্তের ব্যাস ভিন্ন জ্যা $PQ$ এর মধ্যবিন্দু $M$ হলে, প্রমাণ কর যে, $CM \\perp PQ$।",
+      "answer": null,
+      "reference": [
+        "দিনাজপুর বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "বৃত্তের ব্যাসার্ধ ১০ সে.মি. হলে, এর বৃহত্তম জ্যা এর দৈর্ঘ্য নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "কুমিল্লা জিলা স্কুল"
+      ],
+      "difficulty": "EASY",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "$O$ কেন্দ্রবিশিষ্ট বৃত্তে $AB$ জ্যা এবং $OD \\perp AB$। $AB = 6$ সে.মি., $OA = 5$ সে.মি. হলে $OD$ = কত?",
+      "answer": null,
+      "reference": [
+        "রাণী বিলাসমণি সরকারি বালক উচ্চ বিদ্যালয়, গাজীপুর"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "২৬ সে.মি. ব্যাসবিশিষ্ট বৃত্তের কেন্দ্র থেকে ৫ সে.মি. দূরে অবস্থিত জ্যা এর দৈর্ঘ্য নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "রাজশাহী বোর্ড ২০২৬",
+        "কুমিল্লা জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "একটি বৃত্তের ব্যাস ভিন্ন কোনো জ্যা এর দৈর্ঘ্য ২৪ সে.মি.। কেন্দ্র থেকে ঐ জ্যা এর উপর অঙ্কিত লম্ব ৫ সে.মি. হলে বৃত্তটির ব্যাস কত?",
+      "answer": null,
+      "reference": [
+        "ময়মনসিংহ জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চিত্রে, $OP = OQ = 6$ সে.মি., $AE = 8$ সে.মি. এবং $E$, $CQ$ এর মধ্যবিন্দু হলে $OE$ এর মান নির্ণয় কর।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট বৃত্তে E বিন্দুতে ছেদকারী দুটি জ্যা AB ও CD এবং কেন্দ্র থেকে অঙ্কিত লম্ব OP ও OQ"
+    },
+    {
+      "question": "চিত্রে $OB = 15$ সেমি হলে $AC$ এর মান নির্ণয় কর।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট দুটি সমকেন্দ্রিক বৃত্তে সাধারণ রেখাংশ AB, যেখানে লম্ব OE = 12 সেমি এবং OD = 13 সেমি"
+    },
+    {
+      "question": "চিত্রসহ কেন্দ্রস্থ ও বৃত্তস্থ কোণের সংজ্ঞা দাও।",
+      "answer": null,
+      "reference": [
+        "আদমজী ক্যান্টনমেন্ট পাবলিক স্কুল, ঢাকা",
+        "মতিঝিল মডেল স্কুল এন্ড কলেজ, ঢাকা",
+        "বরিশাল জিলা স্কুল"
+      ],
+      "difficulty": "EASY",
       "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null
     },
     {
-      "question": "দৈহিক পরিচ্ছন্নতা বলতে কী বোঝায়? ব্যাখ্যা করো।",
+      "question": "প্রমাণ কর যে, অর্ধবৃত্তস্থ কোণ এক সমকোণ।",
       "answer": null,
       "reference": [
-        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
+        "যশোর বোর্ড ২০২৬",
+        "শহিদ বীর উত্তম লে. আনোয়ার গার্লস স্কুল ও কলেজ, ঢাকা",
+        "সফিউদ্দিন সরকার একাডেমি এন্ড কলেজ, গাজীপুর",
+        "ফরিদপুর জিলা স্কুল",
+        "চট্টগ্রাম ক্যান্টনমেন্ট পাবলিক কলেজ"
       ],
       "difficulty": "MEDIUM",
-      "isMath": false,
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null
     },
     {
-      "question": "পোশাকের পরিচ্ছন্নতার সাথে দেহের সুস্থতা জড়িত কেন? ব্যাখ্যা করো।",
+      "question": "$BC = 6$ সে.মি. এবং $OB = 5$ সে.মি. হলে, $DC$ এর দৈর্ঘ্য নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "দিনাজপুর বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট বৃত্তে BD ব্যাস এবং বৃত্তে অন্তর্লিখিত চতুর্ভুজ ABCD"
+    },
+    {
+      "question": "$O$ কেন্দ্রবিশিষ্ট বৃত্তে একটি অন্তর্লিখিত কোণ আঁক।",
+      "answer": null,
+      "reference": [
+        "গভঃ ল্যাবরেটরী হাই স্কুল, রাজশাহী"
+      ],
+      "difficulty": "EASY",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "প্রমাণ কর যে, বৃত্তের অধিচাপে অন্তর্লিখিত কোণ সূক্ষ্মকোণ।",
+      "answer": null,
+      "reference": [
+        "দিনাজপুর জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "দেখাও যে, কোনো বৃত্তের উপচাপে অন্তর্লিখিত কোণ স্থূলকোণ।",
+      "answer": null,
+      "reference": [
+        "পাবনা ক্যাডেট কলেজ",
+        "মনিপুর উচ্চ বিদ্যালয় এন্ড কলেজ, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "কোন বৃত্তের একই চাপের উপর দণ্ডায়মান কেন্দ্রস্থ কোণ $x + 40^\\circ$ এবং বৃত্তস্থ কোণ $x + 10^\\circ$ হলে, $x$ এর মান নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "আইডিয়াল স্কুল অ্যান্ড কলেজ, মতিঝিল, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চিত্রে $\\angle x = 55^\\circ$ হলে $\\angle y$ = কত?",
+      "answer": null,
+      "reference": [
+        "যশোর জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট বৃত্তে বৃত্তস্থ কোণ ACB = x এবং প্রবৃদ্ধ কেন্দ্রস্থ কোণ AOB = y"
+    },
+    {
+      "question": "পাশের চিত্রে $O$ বৃত্তের কেন্দ্র। $\\angle QRS$ এর মান নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "ময়মনসিংহ বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট বৃত্তে অন্তর্লিখিত চতুর্ভুজ PQRS, যেখানে বৃত্তস্থ কোণ QPS = 3x এবং কেন্দ্রস্থ কোণ QOS = 2x + 60°"
+    },
+    {
+      "question": "চিত্রে $x$-এর মান কত?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট বৃত্তে বৃত্তস্থ কোণ BAD = 2x এবং কেন্দ্রস্থ কোণ BOD = 3x + 45°"
+    },
+    {
+      "question": "চিত্রে, $\\angle QOR$ এর মান কত?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট বৃত্তে PS ব্যাস এবং কোণ QPS = 30°, কোণ RPS = 40° সহ কেন্দ্রস্থ কোণ QOR"
+    },
+    {
+      "question": "কোনো বৃত্তের একই চাপের উপর দণ্ডায়মান বৃত্তস্থ কোণ ও কেন্দ্রস্থ কোণ যথাক্রমে $(2y + 10)^\\circ$ এবং $(y + 110)^\\circ$ হলে $y$ এর মান নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "দিনাজপুর বোর্ড ২০২৬",
+        "মির্জাপুর ক্যাডেট কলেজ, টাঙ্গাইল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "$ABCD$ বৃত্তস্থ চতুর্ভুজের $AD$ বাহুকে $E$ পর্যন্ত বর্ধিত করা হলো। প্রমাণ কর যে, $\\angle ABC = \\angle CDE$।",
+      "answer": null,
+      "reference": [
+        "ঢাকা বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+{
+      "question": "প্রমাণ কর যে, বৃত্তে অন্তর্লিখিত সামান্তরিক একটি আয়ত।",
+      "answer": null,
+      "reference": [
+        "ঢাকা বোর্ড ২০২৬",
+        "চট্টগ্রাম বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "বৃত্তে অন্তর্লিখিত চতুর্ভুজের দুটি বিপরীত কোণের একটি অন্যটির দ্বিগুণ হলে, কোণ দুটির পরিমাণ নির্ণয় কর।",
       "answer": null,
       "reference": [
         "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
       ],
       "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চিত্রে $\\angle ABC + \\angle BAD$ এর মান নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "যশোর জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: বৃত্তে অন্তর্লিখিত চতুর্ভুজ ABCD-এর AD বাহু E পর্যন্ত বর্ধিত, যেখানে ∠CDE = 130° এবং ∠BCD = 70°"
+    },
+    {
+      "question": "চিত্রে, $\\angle ABC$ এর মান কত?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট বৃত্তে অন্তর্লিখিত চতুর্ভুজ ABCD, যেখানে ∠BDC = 55° এবং ∠ACB = 70°"
+    },
+    {
+      "question": "$O$ কেন্দ্রবিশিষ্ট বৃত্তে $PQRS$ অন্তর্লিখিত চতুর্ভুজের $\\angle QOS = 100^\\circ$ হলে $\\angle QRS$ এর মান নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "রাজশাহী বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চিত্রে, $y$ এর মান কত?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট বৃত্তে অন্তর্লিখিত চতুর্ভুজ ABCD, যেখানে ∠ABC = 3x, কেন্দ্রস্থ ∠AOC = 90° + 2x এবং ∠ADC = y"
+    },
+    {
+      "question": "চিত্রে, $x + y$ এর মান কত?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: বৃত্তে অন্তর্লিখিত চতুর্ভুজ ABCD, যেখানে ∠A = 3x - 5°, ∠B = 85°, ∠C = x + 25° এবং ∠D = 3y - 10°"
+    },
+    {
+      "question": "বৃত্তের স্পর্শক কাকে বলে? স্পর্শকের বৈশিষ্ট্য লিখ।",
+      "answer": null,
+      "reference": [
+        "বরিশাল জিলা স্কুল"
+      ],
+      "difficulty": "EASY",
       "isMath": false,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null
     },
     {
-      "question": "পোশাকের মাধ্যমে ব্যক্তিত্ব প্রকাশ পায়— ব্যাখ্যা করো।",
+      "question": "$O$ কেন্দ্রবিশিষ্ট বৃত্তের বহিঃস্থ বিন্দু $P$ হতে $PA$ স্পর্শক, $OP = 13$ সে.মি. এবং $OA = 5$ সে.মি. হলে, $PA$ এর দৈর্ঘ্য নির্ণয় কর।",
       "answer": null,
       "reference": [
-        "রাজউক উত্তরা মডেল কলেজ, ঢাকা"
+        "কুমিল্লা জিলা স্কুল"
       ],
       "difficulty": "MEDIUM",
-      "isMath": false,
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চিত্রে $PA$ এর দৈর্ঘ্য কত একক?",
+      "answer": null,
+      "reference": [
+        "হলি ক্রস উচ্চ বালিকা বিদ্যালয়, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট বৃত্তের বহিঃস্থ বিন্দু P থেকে অঙ্কিত দুটি স্পর্শক PA = 2x + 3 এবং PB = x + 4"
+    },
+    {
+      "question": "$O$ কেন্দ্রবিশিষ্ট বৃত্তের বহিঃস্থ বিন্দু $P$ হতে $PA$ ও $PB$ দুটি স্পর্শক। $\\angle PAB = 35^\\circ$ হলে, $\\angle AOB$ = কত?",
+      "answer": null,
+      "reference": [
+        "বিদ্যাময়ী সরকারি বালিকা উচ্চ বিদ্যালয়, ময়মনসিংহ"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "তিনটি বৃত্তের ব্যাসার্ধ ৫ সে.মি., ৬.৫ সে.মি. ও ৪.৫ সে.মি.। বৃত্ত তিনটি পরস্পরকে বহিঃস্থভাবে স্পর্শ করলে কেন্দ্রগুলি দ্বারা গঠিত ত্রিভুজের পরিসীমা কত?",
+      "answer": null,
+      "reference": [
+        "অন্নদা সরকারি উচ্চ বিদ্যালয়, ব্রাহ্মণবাড়িয়া"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চিত্রে, $AB$, $BC$ ও $AC$ রেখা বৃত্তটিকে $P$, $R$ ও $Q$ বিন্দুতে স্পর্শ করে। $BR$ এর দৈর্ঘ্য নির্ণয় কর।",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: ত্রিভুজ ABC-এর অন্তর্বৃত্ত বাহুগুলোকে P, R ও Q বিন্দুতে স্পর্শ করেছে, যেখানে AP = 3x + 2, AQ = x + 11 এবং BP = x + 6"
+    },
+    {
+      "question": "বৃত্তের কোনো বিন্দুতে একটি স্পর্শক আঁক।",
+      "answer": null,
+      "reference": [
+        "বরিশাল বোর্ড ২০২৬"
+      ],
+      "difficulty": "EASY",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "৪ সে.মি. ব্যাসার্ধবিশিষ্ট একটি বৃত্তের কোনো বিন্দুতে একটি স্পর্শক অঙ্কন কর। [অঙ্কনের চিহ্ন আবশ্যক]",
+      "answer": null,
+      "reference": [
+        "ঢাকা বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "৫ সে.মি. বাহুবিশিষ্ট একটি সমবাহু ত্রিভুজ অঙ্কন করে এর পরিবৃত্ত অঙ্কন কর। [অঙ্কনের চিহ্ন ও বিবরণ আবশ্যক]",
+      "answer": null,
+      "reference": [
+        "রংপুর জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "৩ সে.মি., ৪ সে.মি., ৫ সে.মি. বাহুবিশিষ্ট ত্রিভুজের পরিবৃত্ত আঁক।",
+      "answer": null,
+      "reference": [
+        "চিটাগাং আইডিয়্যাল হাই স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "একটি ত্রিভুজের অন্তর্বৃত্ত অঙ্কন কর।",
+      "answer": null,
+      "reference": [
+        "ফৌজদারহাট ক্যাডেট কলেজ, চট্টগ্রাম",
+        "ভিকারুননিসা নূন স্কুল এন্ড কলেজ, ঢাকা"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "একটি বর্গের পরিবৃত্ত অঙ্কন কর। (অঙ্কনের চিহ্ন আবশ্যক)",
+      "answer": null,
+      "reference": [
+        "চট্টগ্রাম বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "একটি বর্গের বাহুর দৈর্ঘ্য ৫ সে.মি. হলে, এর পরিবৃত্তের ব্যাসার্ধ নির্ণয় কর।",
+      "answer": null,
+      "reference": [
+        "কুমিল্লা জিলা স্কুল"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "চিত্রে, $O$ কেন্দ্রবিশিষ্ট বৃত্তটি $\\triangle ABC$ এর বহির্বৃত্ত হলে $\\angle ACO$ এর মান কত?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": true,
+      "attachmentType": "DIAGRAM",
+      "attachmentDescription": "চিত্র: O কেন্দ্রবিশিষ্ট বৃত্তটি ত্রিভুজ ABC-এর বহির্বৃত্ত, যেখানে ∠BAC = 52° এবং ∠ABC = 53°"
+    },
+    {
+      "question": "$PQR$ সমবাহু ত্রিভুজ অঙ্কন করা হলো, যার পরিকেন্দ্র $C$। প্রবৃদ্ধ $\\angle QCR$ এর মান কত?",
+      "answer": null,
+      "reference": [],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "যে কোনো বৃত্ত $PQR$ এর কেন্দ্র নির্ণয় করো।",
+      "answer": null,
+      "reference": [
+        "সিলেট বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
+      "hasAttachment": false,
+      "attachmentType": null,
+      "attachmentDescription": null
+    },
+    {
+      "question": "$ABC$ যে কোনো ত্রিভুজের পরিবৃত্তের কেন্দ্র নির্ণয় করো।",
+      "answer": null,
+      "reference": [
+        "সিলেট বোর্ড ২০২৬"
+      ],
+      "difficulty": "MEDIUM",
+      "isMath": true,
       "hasAttachment": false,
       "attachmentType": null,
       "attachmentDescription": null

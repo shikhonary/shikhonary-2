@@ -315,6 +315,8 @@ export async function getQuestionPaperById(
   const unseenComprehensionIds = allPaperQuestions.map((q: any) => q.unseenComprehensionId).filter(Boolean) as string[]
   const poemQuestionIds = allPaperQuestions.map((q: any) => q.poemQuestionId).filter(Boolean) as string[]
   const storyQuestionIds = allPaperQuestions.map((q: any) => q.storyQuestionId).filter(Boolean) as string[]
+  const storyIds = allPaperQuestions.map((q: any) => q.storyId).filter(Boolean) as string[]
+  const dialogueIds = allPaperQuestions.map((q: any) => q.dialogueId).filter(Boolean) as string[]
 
   const subjectIds = Array.from(new Set(paper.subjects.map((s) => s.subjectId).filter(Boolean)))
   const questionTypeIds = Array.from(
@@ -375,6 +377,8 @@ export async function getQuestionPaperById(
     unseenComprehensions,
     poemQuestions,
     storyQuestions,
+    stories,
+    dialogues,
     academicClass,
     academicSubjects,
     questionTypes,
@@ -859,6 +863,23 @@ export async function getQuestionPaperById(
         },
       })
       : [],
+    storyIds.length > 0
+      ? (db as any).story.findMany({
+        where: { id: { in: storyIds } },
+        include: {
+          questionType: true,
+          academicChapter: true,
+        },
+      })
+      : [],
+    dialogueIds.length > 0
+      ? (db as any).dialogue.findMany({
+        where: { id: { in: dialogueIds } },
+        include: {
+          questionType: true,
+        },
+      })
+      : [],
     paper.classId ? db.academicClass.findUnique({ where: { id: paper.classId } }) : null,
     subjectIds.length > 0 ? db.academicSubject.findMany({ where: { id: { in: subjectIds } } }) : [],
     questionTypeIds.length > 0 ? db.questionType.findMany({ where: { id: { in: questionTypeIds } } }) : [],
@@ -917,6 +938,8 @@ export async function getQuestionPaperById(
   const unseenComprehensionMap = new Map((unseenComprehensions as any[]).map((uc: any) => [uc.id, { ...uc, chapter: uc.academicChapter }]))
   const poemQuestionMap = new Map((poemQuestions as any[]).map((pq: any) => [pq.id, { ...pq, chapter: pq.academicChapter }]))
   const storyQuestionMap = new Map((storyQuestions as any[]).map((sq: any) => [sq.id, { ...sq, chapter: sq.academicChapter }]))
+  const storyMap = new Map((stories as any[]).map((st: any) => [st.id, { ...st, chapter: st.academicChapter }]))
+  const dialogueMap = new Map((dialogues as any[]).map((dl: any) => [dl.id, dl]))
   const subjectMap = new Map(academicSubjects.map((s) => [s.id, s]))
   const qTypeMap = new Map(questionTypes.map((t) => [t.id, t]))
 
@@ -1000,6 +1023,8 @@ export async function getQuestionPaperById(
     let resolvedUnseenComprehension = q.unseenComprehensionId ? unseenComprehensionMap.get(q.unseenComprehensionId) || null : null
     let resolvedPoemQuestion = q.poemQuestionId ? poemQuestionMap.get(q.poemQuestionId) || null : null
     let resolvedStoryQuestion = q.storyQuestionId ? storyQuestionMap.get(q.storyQuestionId) || null : null
+    let resolvedStory = q.storyId ? storyMap.get(q.storyId) || null : null
+    let resolvedDialogue = q.dialogueId ? dialogueMap.get(q.dialogueId) || null : null
 
     // If published snapshot exists and live wasn't found (or is published), fallback to snapshot
     if (!resolvedMcq && q.mcqId && q.contentSnapshot) {
@@ -1161,6 +1186,12 @@ export async function getQuestionPaperById(
     if (!resolvedStoryQuestion && q.storyQuestionId && q.contentSnapshot) {
       resolvedStoryQuestion = q.contentSnapshot as any
     }
+    if (!resolvedStory && q.storyId && q.contentSnapshot) {
+      resolvedStory = q.contentSnapshot as any
+    }
+    if (!resolvedDialogue && q.dialogueId && q.contentSnapshot) {
+      resolvedDialogue = q.contentSnapshot as any
+    }
 
     if (resolvedSeenComprehension && q.selectedSubQuestionIds && Array.isArray(q.selectedSubQuestionIds) && q.selectedSubQuestionIds.length > 0) {
       const selectedSet = new Set(q.selectedSubQuestionIds)
@@ -1189,6 +1220,8 @@ export async function getQuestionPaperById(
     const actualQuestionTypeId =
       (resolvedPoemQuestion as any)?.questionTypeId ||
       (resolvedStoryQuestion as any)?.questionTypeId ||
+      (resolvedStory as any)?.questionTypeId ||
+      (resolvedDialogue as any)?.questionTypeId ||
       (resolvedUnseenComprehension as any)?.questionTypeId ||
       (resolvedSeenComprehension as any)?.questionTypeId ||
       (resolvedMathQuestion as any)?.questionTypeId ||
@@ -1243,6 +1276,8 @@ export async function getQuestionPaperById(
         const matchesCategory =
           (resolvedPoemQuestion && (dist.questionTypeName?.toLowerCase().includes("poem question") || dist.questionTypeName?.toLowerCase().includes("from poems") || dist.questionTypeName?.toLowerCase().includes("from the poems") || dist.questionTypeName?.includes("কবিতার প্রশ্ন") || dist.questionTypeName?.includes("কবিতা প্রশ্ন"))) ||
           (resolvedStoryQuestion && (dist.questionTypeName?.toLowerCase().includes("story question") || dist.questionTypeName?.toLowerCase().includes("from stories") || dist.questionTypeName?.toLowerCase().includes("from the stories") || dist.questionTypeName?.includes("গল্পের প্রশ্ন") || dist.questionTypeName?.includes("গল্প প্রশ্ন"))) ||
+          (resolvedStory && !dist.questionTypeName?.toLowerCase().includes("story question") && !dist.questionTypeName?.includes("গল্পের প্রশ্ন") && (dist.questionTypeName?.toLowerCase().includes("story") || dist.questionTypeName?.includes("গল্প"))) ||
+          (resolvedDialogue && (dist.questionTypeName?.toLowerCase().includes("dialogue") || dist.questionTypeName?.toLowerCase().includes("dialog") || dist.questionTypeName?.includes("সংলাপ") || dist.questionTypeName?.includes("ডায়ালগ") || dist.questionTypeName?.includes("ডায়ালগ"))) ||
           (resolvedUnseenComprehension && (dist.questionTypeName?.toLowerCase().includes("unseen") || dist.questionTypeName?.includes("অপঠিত") || dist.questionTypeName?.includes("আনসিন") || dist.questionTypeName?.includes("আনসীন"))) ||
           (resolvedSeenComprehension && !dist.questionTypeName?.toLowerCase().includes("unseen") && (dist.questionTypeName?.toLowerCase().includes("seen") || dist.questionTypeName?.toLowerCase().includes("comprehension") || dist.questionTypeName?.includes("পঠিত অনুচ্ছেদ"))) ||
           (resolvedGrammarQuestion && (dist.questionTypeName?.includes("ব্যাকরণ") || dist.questionTypeName?.toLowerCase().includes("grammar"))) ||
@@ -1354,6 +1389,8 @@ export async function getQuestionPaperById(
       unseenComprehension: sanitizeEntity(resolvedUnseenComprehension),
       poemQuestion: sanitizeEntity(resolvedPoemQuestion),
       storyQuestion: sanitizeEntity(resolvedStoryQuestion),
+      story: sanitizeEntity(resolvedStory),
+      dialogue: sanitizeEntity(resolvedDialogue),
       selectedSubQuestionIds: q.selectedSubQuestionIds ?? [],
       alternatives: (q.alternatives || []).map(enrichSingleQuestion),
     }
@@ -1928,6 +1965,8 @@ const QUESTION_BANK_FK_FIELDS = [
   "unseenComprehensionId",
   "poemQuestionId",
   "storyQuestionId",
+  "storyId",
+  "dialogueId",
 ] as const
 
 function pickQuestionForeignKeys(q: Record<string, any>): Record<string, any> {

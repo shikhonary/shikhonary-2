@@ -61,6 +61,8 @@ const CATEGORY_OPTIONS: { code: QuestionTypeCode; nameBn: string; nameEn: string
   { code: QUESTION_TYPE_CODES.UNSEEN_COMPREHENSION, nameBn: "আনসীন কম্প্রিহেনশন", nameEn: "Unseen Comprehension", desc: "অপঠিত অনুচ্ছেদ ও সংশ্লিষ্ট প্রশ্ন (ইনফরমেশন ট্রান্সফার/সামারি)" },
   { code: QUESTION_TYPE_CODES.POEM_QUESTION, nameBn: "কবিতা প্রশ্ন", nameEn: "Poem Question", desc: "কবিতা ভিত্তিক প্রশ্ন" },
   { code: QUESTION_TYPE_CODES.STORY_QUESTION, nameBn: "গল্প প্রশ্ন", nameEn: "Story Question", desc: "গল্প ভিত্তিক প্রশ্ন" },
+  { code: QUESTION_TYPE_CODES.STORY, nameBn: "গল্প লিখন", nameEn: "Completing Story", desc: "অসমাপ্ত গল্প সম্পূর্ণ করা" },
+  { code: QUESTION_TYPE_CODES.DIALOGUE, nameBn: "সংলাপ", nameEn: "Dialogue", desc: "দুইজনের মধ্যে সংলাপ রচনা" },
   { code: QUESTION_TYPE_CODES.SA, nameBn: "সংক্ষিপ্ত-উত্তর", nameEn: "Short Answer", desc: "সংক্ষিপ্ত রচনামূলক প্রশ্ন" },
   { code: QUESTION_TYPE_CODES.PARTS_OF_SPEECH, nameBn: "পদ প্রকরণ / Parts of Speech", nameEn: "Parts of Speech", desc: "শব্দের পদ চিহ্নিতকরণ ও ব্যাকরণ" },
   { code: QUESTION_TYPE_CODES.PUNCTUATION, nameBn: "বিরাম চিহ্ন ও ক্যাপিটালাইজেশন", nameEn: "Punctuation and Capitalization", desc: "উপযুক্ত বিরাম চিহ্ন ও ক্যাপিটাল লেটার ব্যবহার" },
