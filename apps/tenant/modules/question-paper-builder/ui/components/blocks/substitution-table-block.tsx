@@ -11,6 +11,7 @@ import { AddAlternativeModal } from "../modals/add-alternative-modal";
 import { EditableSectionLabel } from "./editable-section-label";
 import { BlockBreakButton, BlockBreakIndicator } from "./block-break-control";
 import { QuestionPositionControl } from "./question-position-control";
+import { InlineEditableText } from "./inline-editable-text";
 import { cn } from "@workspace/ui/lib/utils";
 
 const toBengaliDigits = (num?: number | string | null): string => {
@@ -42,6 +43,7 @@ export function RenderSubstitutionTable({
   className = "",
   style,
   compact = false,
+  itemKeyPrefix,
 }: {
   columnA?: string[];
   columnB?: string[];
@@ -50,11 +52,27 @@ export function RenderSubstitutionTable({
   className?: string;
   style?: React.CSSProperties;
   compact?: boolean;
+  itemKeyPrefix?: string;
 }) {
   const maxRows = Math.max(columnA?.length || 0, columnB?.length || 0, columnC?.length || 0);
   if (maxRows === 0) return null;
 
   const isMatchingColumns = renderMethod === 2;
+  const renderCellText = (text: string, cellKey: string) => {
+    if (itemKeyPrefix) {
+      return (
+        <InlineEditableText
+          text={text}
+          itemKey={`${itemKeyPrefix}-${cellKey}`}
+          defaultStyle={style || {}}
+          wrapperClassName="relative group w-full"
+          singleLine
+          disableStyleToolbar
+        />
+      );
+    }
+    return <RenderMath text={text} />;
+  };
 
   return (
     <div
@@ -66,7 +84,7 @@ export function RenderSubstitutionTable({
       <table
         className={cn(
           "w-full table-auto border-collapse border border-black text-left bg-white",
-          compact ? "text-xs sm:text-[13px]" : "text-sm"
+          !style?.fontSize && (compact ? "text-xs sm:text-[13px]" : "text-sm")
         )}
         style={style}
       >
@@ -76,7 +94,7 @@ export function RenderSubstitutionTable({
               {["Column A", "Column B", "Column C"].map((colTitle) => (
                 <th
                   key={colTitle}
-                  className="border border-black px-1.5 py-0.5 text-center font-bold text-black align-middle leading-snug"
+                  className="border border-black px-1.5 py-0.5 text-center font-bold text-black align-middle"
                   style={style ? { fontSize: style.fontSize, fontFamily: style.fontFamily } : undefined}
                 >
                   {colTitle}
@@ -91,8 +109,8 @@ export function RenderSubstitutionTable({
             const valB = columnB?.[rIdx] || "";
             const valC = columnC?.[rIdx] || "";
             const cellClass = isMatchingColumns
-              ? "border border-black px-1.5 py-0.5 text-black align-top font-normal leading-snug break-words [overflow-wrap:anywhere]"
-              : "border border-black px-1.5 py-1 text-black align-top font-medium leading-normal break-words [overflow-wrap:anywhere]";
+              ? "border border-black px-1.5 py-0.5 text-black align-top font-normal break-words [overflow-wrap:anywhere]"
+              : "border border-black px-1.5 py-1 text-black align-top font-medium break-words [overflow-wrap:anywhere]";
 
             const alphaLabel = String.fromCharCode(97 + rIdx);
             const romanLabel = ROMAN_NUMERALS[rIdx] || String(rIdx + 1);
@@ -108,11 +126,11 @@ export function RenderSubstitutionTable({
                       <div className="flex items-start gap-1.5">
                         <span className="shrink-0 min-w-[1.45em]">({alphaLabel})</span>
                         <span className="flex-1 min-w-0">
-                          <RenderMath text={stripLeadingPrefix(valA)} />
+                          {renderCellText(stripLeadingPrefix(valA), `a-${rIdx}`)}
                         </span>
                       </div>
                     ) : (
-                      <RenderMath text={valA} />
+                      renderCellText(valA, `a-${rIdx}`)
                     )
                   ) : (
                     ""
@@ -127,11 +145,11 @@ export function RenderSubstitutionTable({
                       <div className="flex items-start gap-1.5">
                         <span className="shrink-0 min-w-[1.6em]">({romanLabel})</span>
                         <span className="flex-1 min-w-0">
-                          <RenderMath text={stripLeadingPrefix(valB)} />
+                          {renderCellText(stripLeadingPrefix(valB), `b-${rIdx}`)}
                         </span>
                       </div>
                     ) : (
-                      <RenderMath text={valB} />
+                      renderCellText(valB, `b-${rIdx}`)
                     )
                   ) : (
                     ""
@@ -146,11 +164,11 @@ export function RenderSubstitutionTable({
                       <div className="flex items-start gap-1.5">
                         <span className="shrink-0 min-w-[1.6em]">({romanLabel})</span>
                         <span className="flex-1 min-w-0">
-                          <RenderMath text={stripLeadingPrefix(valC)} />
+                          {renderCellText(stripLeadingPrefix(valC), `c-${rIdx}`)}
                         </span>
                       </div>
                     ) : (
-                      <RenderMath text={valC} />
+                      renderCellText(valC, `c-${rIdx}`)
                     )
                   ) : (
                     ""
@@ -334,7 +352,7 @@ export const SubstitutionTableBlock = ({ item }: { item: any }) => {
       <BlockBreakIndicator id={item.id} />
 
       {isFirstItem && (
-        <div className="flex justify-between items-end w-full mb-1">
+        <div className="flex justify-between items-end w-full mb-0.5">
           <div 
             className="font-bold ml-[0px] flex items-start gap-2 flex-1" 
             style={{
@@ -403,6 +421,7 @@ export const SubstitutionTableBlock = ({ item }: { item: any }) => {
                 columnB={data.columnB || []}
                 columnC={data.columnC || []}
                 renderMethod={renderMethod}
+                itemKeyPrefix={item.id}
                 style={{
                   fontSize: questionStyle.fontSize,
                   fontFamily: questionStyle.fontFamily,

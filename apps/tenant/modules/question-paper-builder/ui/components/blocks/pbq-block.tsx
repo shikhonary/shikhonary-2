@@ -8,6 +8,7 @@ import { AddAlternativeModal } from "../modals/add-alternative-modal";
 import { EditableSectionLabel } from "./editable-section-label";
 import { BlockBreakButton, BlockBreakIndicator } from "./block-break-control";
 import { QuestionPositionControl } from "./question-position-control";
+import { InlineEditableText } from "./inline-editable-text";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "";
@@ -29,81 +30,26 @@ const PBQEditableText = ({
   itemKey: string, 
   defaultStyle: any,
   className?: string
+}) => (
+  <InlineEditableText
+    text={text}
+    itemKey={itemKey}
+    defaultStyle={defaultStyle}
+    className={className}
+  />
+);
+
+export const PBQBlock = ({
+  item,
+  isContinuation = false,
+  subQuestionsToRender,
+  hideStimulus = false,
+}: {
+  item: any;
+  isContinuation?: boolean;
+  subQuestionsToRender?: string[];
+  hideStimulus?: boolean;
 }) => {
-  const [isActive, setIsActive] = useState(false);
-  const toolbarRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  const setItemStyle = useBuilderStore(state => state.setItemStyle);
-  const itemStyles = useBuilderStore(state => state.settings.itemStyles);
-  
-  const customStyle = itemStyles?.[itemKey] || {};
-  const mergedStyle = { ...defaultStyle, ...customStyle };
-  
-  useEffect(() => {
-    if (!isActive) return;
-    const handleClick = (e: MouseEvent) => {
-      if (toolbarRef.current?.contains(e.target as Node)) return;
-      if (textRef.current?.contains(e.target as Node)) return;
-      setIsActive(false);
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [isActive]);
-  
-  const toggleBold = () => {
-    const isBold = mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 || mergedStyle.fontWeight === 600;
-    setItemStyle(itemKey, { fontWeight: isBold ? "normal" : "bold" });
-  };
-  
-  const changeSize = (delta: number) => {
-    const currentSize = typeof mergedStyle.fontSize === "number" ? mergedStyle.fontSize : (parseFloat(String(mergedStyle.fontSize || 12)) || 12);
-    setItemStyle(itemKey, { fontSize: currentSize + delta });
-  };
-  
-  const changeAlign = (align: "left" | "center" | "right" | "justify") => {
-    setItemStyle(itemKey, { textAlign: align });
-  };
-
-  return (
-    <div className="relative group flex-1">
-      {isActive && (
-        <div ref={toolbarRef} className="absolute -top-10 left-0 bg-white border border-border shadow-md rounded-md flex items-center p-1 gap-1 z-50 print:hidden text-xs text-foreground">
-          <button onClick={() => changeAlign("left")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "left" ? "bg-primary/10 text-primary" : ""}`} title="Align Left"><AlignLeft size={14} /></button>
-          <button onClick={() => changeAlign("center")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "center" ? "bg-primary/10 text-primary" : ""}`} title="Align Center"><AlignCenter size={14} /></button>
-          <button onClick={() => changeAlign("right")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "right" ? "bg-primary/10 text-primary" : ""}`} title="Align Right"><AlignRight size={14} /></button>
-          <button onClick={() => changeAlign("justify")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "justify" ? "bg-primary/10 text-primary" : ""}`} title="Justify"><AlignJustify size={14} /></button>
-          
-          <div className="w-px h-4 bg-border mx-1"></div>
-          
-          <button onClick={toggleBold} className={`p-1 rounded hover:bg-muted ${mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 ? "bg-primary/10 text-primary" : ""}`} title="Toggle Bold"><Bold size={14} /></button>
-          
-          <div className="w-px h-4 bg-border mx-1"></div>
-          
-          <button onClick={() => changeSize(-1)} className="p-1 px-2 rounded hover:bg-muted font-mono leading-none" title="Decrease Font Size">-</button>
-          <span className="text-[10px] w-4 text-center font-medium">{parseFloat(String(mergedStyle.fontSize || 12)) || 12}</span>
-          <button onClick={() => changeSize(1)} className="p-1 px-2 rounded hover:bg-muted font-mono leading-none" title="Increase Font Size">+</button>
-        </div>
-      )}
-      
-      <div 
-        ref={textRef}
-        onClick={() => setIsActive(true)}
-        className={`cursor-pointer transition-colors ${isActive ? "bg-primary/5 ring-1 ring-primary/20 rounded-sm" : "hover:bg-muted/30 rounded-sm"} ${className}`}
-        style={{
-          fontSize: typeof mergedStyle.fontSize === "number" ? `${mergedStyle.fontSize}pt` : mergedStyle.fontSize,
-          fontFamily: mergedStyle.fontFamily,
-          lineHeight: mergedStyle.lineHeight,
-          textAlign: mergedStyle.textAlign,
-          fontWeight: mergedStyle.fontWeight,
-        }}
-      >
-        <RenderMath text={text} />
-      </div>
-    </div>
-  );
-};
-
-export const PBQBlock = ({ item }: { item: any }) => {
   const paperId = useBuilderStore((state) => state.paperId);
   const settings = useBuilderStore((state) => state.settings);
   const data = item.data || {};
@@ -196,13 +142,16 @@ export const PBQBlock = ({ item }: { item: any }) => {
     return defaultMark;
   };
 
-  const subQuestions = [
+  const allSubQuestions = [
     { id: "A", label: "ক", text: data.questionA, marks: getSubQuestionMark("A", 0, 1) },
     { id: "B", label: "খ", text: data.questionB, marks: getSubQuestionMark("B", 1, 1) },
     { id: "C", label: "গ", text: data.questionC, marks: getSubQuestionMark("C", 2, 1) },
     { id: "D", label: "ঘ", text: data.questionD, marks: getSubQuestionMark("D", 3, 1) },
     { id: "E", label: "ঙ", text: data.questionE, marks: getSubQuestionMark("E", 4, 1) },
   ].filter((sq) => sq.text);
+  const subQuestions = subQuestionsToRender
+    ? allSubQuestions.filter((sq) => subQuestionsToRender.includes(sq.id))
+    : allSubQuestions;
 
   const subLabels = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ", "ঝ", "ঞ", "ট", "ঠ", "ড", "ঢ", "ণ", "ত", "থ", "দ", "ধ", "ন"];
   const label = subLabels[item.orderIndex] || "";
@@ -230,6 +179,7 @@ export const PBQBlock = ({ item }: { item: any }) => {
   return (
     <div className={`group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid ${isFirst ? "pt-0.5 pb-0" : "py-0 my-0"}`}>
       {/* Hover Controls */}
+      {!isContinuation && (
       <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden">
         <BlockBreakButton id={item.id} className="border-r" />
         <QuestionPositionControl
@@ -260,10 +210,11 @@ export const PBQBlock = ({ item }: { item: any }) => {
           ডিলিট
         </button>
       </div>
+      )}
 
-      <BlockBreakIndicator id={item.id} />
+      {!isContinuation && <BlockBreakIndicator id={item.id} />}
 
-      {isFirst && (
+      {!isContinuation && isFirst && (
         <div className="flex justify-between items-start w-full">
           <div 
             className="font-bold ml-[0px] flex items-baseline gap-2 flex-1" 
@@ -314,11 +265,13 @@ export const PBQBlock = ({ item }: { item: any }) => {
             >
               {toBengaliDigits(masterNum)}।
             </span>
-            {renderSubQuestionLabel(label)}
+            {!isContinuation ? renderSubQuestionLabel(label) : (
+              <span className="font-bold shrink-0 min-w-[1.6em] invisible select-none pointer-events-none" aria-hidden="true">({label})</span>
+            )}
             <div className="flex-1 w-full min-w-0">
               {/* Reading Passage Stimulus / Context */}
-              {data.context && (
-                <div className="mb-2 whitespace-pre-wrap leading-relaxed text-justify w-full">
+              {!hideStimulus && !isContinuation && data.context && (
+                <div className="mb-2 whitespace-pre-wrap text-justify w-full">
                   <PBQEditableText
                     text={data.context}
                     itemKey={`${item.id}-context`}
@@ -357,7 +310,7 @@ export const PBQBlock = ({ item }: { item: any }) => {
               )}
 
               {/* Attached Alternatives */}
-              {item.alternatives && item.alternatives.length > 0 && (
+              {(!isContinuation || subQuestions.some((sq) => sq.id === allSubQuestions[allSubQuestions.length - 1]?.id)) && item.alternatives && item.alternatives.length > 0 && (
                 <AlternativeQuestionRenderer
                   paperId={paperId || ""}
                   parentQuestionId={item.id}

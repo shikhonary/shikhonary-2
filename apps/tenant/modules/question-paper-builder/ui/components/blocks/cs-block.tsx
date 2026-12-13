@@ -6,6 +6,7 @@ import { AlignLeft, AlignCenter, AlignRight, AlignJustify, Bold, Trash2, Loader2
 import { useRemoveQuestion, useQuestionPaperDistributionStatuses } from "@/modules/question-paper/services/use-question-paper";
 import { BlockBreakButton, BlockBreakIndicator } from "./block-break-control";
 import { QuestionPositionControl } from "./question-position-control";
+import { InlineEditableText } from "./inline-editable-text";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "";
@@ -27,79 +28,14 @@ const CSEditableText = ({
   itemKey: string, 
   defaultStyle: any,
   className?: string
-}) => {
-  const [isActive, setIsActive] = useState(false);
-  const toolbarRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  const setItemStyle = useBuilderStore(state => state.setItemStyle);
-  const itemStyles = useBuilderStore(state => state.settings.itemStyles);
-  
-  const customStyle = itemStyles?.[itemKey] || {};
-  const mergedStyle = { ...defaultStyle, ...customStyle };
-  
-  useEffect(() => {
-    if (!isActive) return;
-    const handleClick = (e: MouseEvent) => {
-      if (toolbarRef.current?.contains(e.target as Node)) return;
-      if (textRef.current?.contains(e.target as Node)) return;
-      setIsActive(false);
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [isActive]);
-  
-  const toggleBold = () => {
-    const isBold = mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 || mergedStyle.fontWeight === 600;
-    setItemStyle(itemKey, { fontWeight: isBold ? "normal" : "bold" });
-  };
-  
-  const changeSize = (delta: number) => {
-    const currentSize = typeof mergedStyle.fontSize === "number" ? mergedStyle.fontSize : (parseFloat(String(mergedStyle.fontSize || 12)) || 12);
-    setItemStyle(itemKey, { fontSize: currentSize + delta });
-  };
-  
-  const changeAlign = (align: "left" | "center" | "right" | "justify") => {
-    setItemStyle(itemKey, { textAlign: align });
-  };
-
-  return (
-    <div className="relative group flex-1">
-      {isActive && (
-        <div ref={toolbarRef} className="absolute -top-10 left-0 bg-white border border-border shadow-md rounded-md flex items-center p-1 gap-1 z-50 print:hidden text-xs text-foreground">
-          <button onClick={() => changeAlign("left")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "left" ? "bg-primary/10 text-primary" : ""}`} title="Align Left"><AlignLeft size={14} /></button>
-          <button onClick={() => changeAlign("center")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "center" ? "bg-primary/10 text-primary" : ""}`} title="Align Center"><AlignCenter size={14} /></button>
-          <button onClick={() => changeAlign("right")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "right" ? "bg-primary/10 text-primary" : ""}`} title="Align Right"><AlignRight size={14} /></button>
-          <button onClick={() => changeAlign("justify")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "justify" ? "bg-primary/10 text-primary" : ""}`} title="Justify"><AlignJustify size={14} /></button>
-          
-          <div className="w-px h-4 bg-border mx-1"></div>
-          
-          <button onClick={toggleBold} className={`p-1 rounded hover:bg-muted ${mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 ? "bg-primary/10 text-primary" : ""}`} title="Toggle Bold"><Bold size={14} /></button>
-          
-          <div className="w-px h-4 bg-border mx-1"></div>
-          
-          <button onClick={() => changeSize(-1)} className="p-1 px-2 rounded hover:bg-muted font-mono leading-none" title="Decrease Font Size">-</button>
-          <span className="text-[10px] w-4 text-center font-medium">{parseFloat(String(mergedStyle.fontSize || 12)) || 12}</span>
-          <button onClick={() => changeSize(1)} className="p-1 px-2 rounded hover:bg-muted font-mono leading-none" title="Increase Font Size">+</button>
-        </div>
-      )}
-      
-      <div 
-        ref={textRef}
-        onClick={() => setIsActive(true)}
-        className={`cursor-pointer transition-colors ${isActive ? "bg-primary/5 ring-1 ring-primary/20 rounded-sm" : "hover:bg-muted/30 rounded-sm"} ${className}`}
-        style={{
-          fontSize: typeof mergedStyle.fontSize === "number" ? `${mergedStyle.fontSize}pt` : mergedStyle.fontSize,
-          fontFamily: mergedStyle.fontFamily,
-          lineHeight: mergedStyle.lineHeight,
-          textAlign: mergedStyle.textAlign,
-          fontWeight: mergedStyle.fontWeight,
-        }}
-      >
-        <RenderMath text={text} />
-      </div>
-    </div>
-  );
-};
+}) => (
+  <InlineEditableText
+    text={text}
+    itemKey={itemKey}
+    defaultStyle={defaultStyle}
+    className={className}
+  />
+);
 
 export const CSBlock = ({ 
   item,
@@ -214,7 +150,7 @@ export const CSBlock = ({
   };
 
   return (
-    <div className="group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col mb-1 break-inside-avoid">
+    <div className="group relative -mx-4 px-4 hover:bg-muted/10 rounded-lg transition-colors flex flex-col break-inside-avoid">
       {/* Hover Controls */}
       {!isContinuation && (
         <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-white border shadow-sm rounded-md hidden xl:flex overflow-hidden z-10 print:hidden">

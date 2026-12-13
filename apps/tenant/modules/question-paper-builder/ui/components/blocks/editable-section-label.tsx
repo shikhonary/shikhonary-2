@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Check, X, Pencil, Loader2 } from "lucide-react";
+import { Check, X, Pencil, Loader2, AlignLeft, AlignCenter, AlignRight, AlignJustify, Bold, RotateCcw } from "lucide-react";
 import { useUpdateDistributionLabel } from "@/modules/question-paper/services/use-question-paper";
 import { useBuilderStore } from "../../../store/use-builder-store";
 import { toast } from "sonner";
@@ -100,6 +100,12 @@ export const EditableSectionLabel = ({
   readOnly = false,
 }: EditableSectionLabelProps) => {
   const paperId = useBuilderStore((state) => state.paperId);
+  const itemTexts = useBuilderStore((state) => state.settings.itemTexts);
+  const itemStyles = useBuilderStore((state) => state.settings.itemStyles);
+  const defaultFontSize = useBuilderStore((state) => state.settings.fontSize);
+  const setItemText = useBuilderStore((state) => state.setItemText);
+  const clearItemText = useBuilderStore((state) => state.clearItemText);
+  const setItemStyle = useBuilderStore((state) => state.setItemStyle);
   const { mutateAsync: updateLabel, isPending } = useUpdateDistributionLabel();
 
   // Resolve active label text
@@ -117,11 +123,75 @@ export const EditableSectionLabel = ({
     ))
   ) : false;
 
-  const effectiveLabel = cleanInitial && !isMismatchedLabel(cleanInitial, questionType) && !isLanguageMismatch ? cleanInitial : fallbackLabel;
+  const baseEffectiveLabel =
+    cleanInitial && !isMismatchedLabel(cleanInitial, questionType) && !isLanguageMismatch
+      ? cleanInitial
+      : fallbackLabel;
 
+  const labelKey = `section-label-${distributionId || questionType || fallbackLabel.slice(0, 40)}`;
+  const hasLocalOverride =
+    itemTexts !== undefined &&
+    Object.prototype.hasOwnProperty.call(itemTexts, labelKey) &&
+    itemTexts[labelKey] !== undefined;
+  const effectiveLabel: string = hasLocalOverride
+    ? (itemTexts![labelKey] ?? baseEffectiveLabel)
+    : baseEffectiveLabel;
+
+  const [isActive, setIsActive] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [value, setValue] = useState(effectiveLabel);
   const inputRef = useRef<HTMLInputElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+
+  const customStyle = itemStyles?.[labelKey] || {};
+  const mergedStyle: React.CSSProperties = {
+    ...style,
+    ...customStyle,
+    fontSize:
+      customStyle.fontSize !== undefined
+        ? typeof customStyle.fontSize === "number"
+          ? `${customStyle.fontSize}pt`
+          : customStyle.fontSize
+        : style.fontSize,
+  };
+
+  useEffect(() => {
+    if (!isActive) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (toolbarRef.current?.contains(e.target as Node)) return;
+      if (labelRef.current?.contains(e.target as Node)) return;
+      setIsActive(false);
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [isActive]);
+
+  const toggleBold = () => {
+    const currentWeight = customStyle.fontWeight ?? style.fontWeight ?? "bold";
+    const isBold = currentWeight === "bold" || currentWeight === 700 || currentWeight === 600;
+    setItemStyle(labelKey, { fontWeight: isBold ? "normal" : "bold" });
+  };
+
+  const changeSize = (delta: number) => {
+    const rawSize = customStyle.fontSize ?? style.fontSize ?? defaultFontSize ?? 15;
+    const currentRaw =
+      typeof rawSize === "number" ? rawSize : parseFloat(String(rawSize)) || 15;
+    const currentDisplay = Math.max(6, Math.round((currentRaw - 2) * 100) / 100);
+    const nextDisplay = Math.max(6, Math.min(36, Math.round((currentDisplay + delta) * 100) / 100));
+    setItemStyle(labelKey, { fontSize: Math.round((nextDisplay + 2) * 100) / 100 });
+  };
+
+  const changeAlign = (align: "left" | "center" | "right" | "justify") => {
+    setItemStyle(labelKey, { textAlign: align });
+  };
+
+  const isCurrentlyBold =
+    (customStyle.fontWeight ?? style.fontWeight ?? "bold") === "bold" ||
+    (customStyle.fontWeight ?? style.fontWeight) === 700;
+  const rawLabelFontSize =
+    parseFloat(String(customStyle.fontSize ?? style.fontSize ?? defaultFontSize ?? 15)) || 15;
+  const displayFontSize = Math.max(6, Math.round((rawLabelFontSize - 2) * 100) / 100);
 
   useEffect(() => {
     if (!isEditing) {
@@ -136,24 +206,37 @@ export const EditableSectionLabel = ({
     }
   }, [isEditing]);
 
+  const isLocalOnlyMode = readOnly || !distributionId || !paperId;
+
   const handleSave = async () => {
     const trimmed = value.trim();
     if (!trimmed) {
+      if (isLocalOnlyMode) {
+        setValue(effectiveLabel);
+        setIsEditing(false);
+        return;
+      }
       toast.error("লেবেল খালি রাখা যাবে না");
       return;
     }
 
-    if (!paperId || !distributionId) {
+    if (isLocalOnlyMode) {
+      if (trimmed === baseEffectiveLabel) {
+        if (hasLocalOverride) clearItemText(labelKey);
+      } else if (trimmed !== effectiveLabel) {
+        setItemText(labelKey, trimmed);
+      }
       setIsEditing(false);
       return;
     }
 
     try {
       await updateLabel({
-        questionPaperId: paperId,
-        id: distributionId,
+        questionPaperId: paperId!,
+        id: distributionId!,
         questionTypeLabel: trimmed,
       });
+      if (hasLocalOverride) clearItemText(labelKey);
       toast.success("নির্দেশিকা লেবেল আপডেট হয়েছে");
       setIsEditing(false);
     } catch (err: any) {
@@ -196,6 +279,22 @@ export const EditableSectionLabel = ({
   const formattedDisplay = `${baseLabel}${trailingChar}${attemptSuffix}`;
 
   if (isEditing) {
+    if (isLocalOnlyMode) {
+      return (
+        <input
+          ref={inputRef}
+          type="text"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onBlur={handleSave}
+          onKeyDown={handleKeyDown}
+          onClick={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+          className={`w-full px-1 -mx-1 bg-background/95 ring-1 ring-primary/60 rounded-sm focus:outline-none ${className}`}
+          style={mergedStyle}
+        />
+      );
+    }
     return (
       <div className="inline-flex items-center gap-1 z-20 print:hidden" onClick={(e) => e.stopPropagation()}>
         <input
@@ -206,7 +305,7 @@ export const EditableSectionLabel = ({
           onKeyDown={handleKeyDown}
           disabled={isPending}
           className="px-2 py-0.5 text-xs font-bold border border-primary rounded bg-background focus:outline-none focus:ring-1 focus:ring-primary min-w-[200px]"
-          style={style}
+          style={mergedStyle}
         />
         <button
           type="button"
@@ -233,9 +332,116 @@ export const EditableSectionLabel = ({
     );
   }
 
+  const styleToolbar = isActive && (
+    <div
+      ref={toolbarRef}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => e.stopPropagation()}
+      className="absolute -top-10 left-0 bg-white border border-border shadow-md rounded-md flex items-center p-1 gap-1 z-50 print:hidden text-xs font-normal text-foreground"
+    >
+      <button
+        type="button"
+        onClick={() => changeAlign("left")}
+        className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "left" ? "bg-primary/10 text-primary" : ""}`}
+        title="Align Left"
+      >
+        <AlignLeft size={14} />
+      </button>
+      <button
+        type="button"
+        onClick={() => changeAlign("center")}
+        className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "center" ? "bg-primary/10 text-primary" : ""}`}
+        title="Align Center"
+      >
+        <AlignCenter size={14} />
+      </button>
+      <button
+        type="button"
+        onClick={() => changeAlign("right")}
+        className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "right" ? "bg-primary/10 text-primary" : ""}`}
+        title="Align Right"
+      >
+        <AlignRight size={14} />
+      </button>
+      <button
+        type="button"
+        onClick={() => changeAlign("justify")}
+        className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "justify" ? "bg-primary/10 text-primary" : ""}`}
+        title="Justify"
+      >
+        <AlignJustify size={14} />
+      </button>
+
+      <div className="w-px h-4 bg-border mx-1"></div>
+
+      <button
+        type="button"
+        onClick={toggleBold}
+        className={`p-1 rounded hover:bg-muted ${isCurrentlyBold ? "bg-primary/10 text-primary" : ""}`}
+        title="Toggle Bold"
+      >
+        <Bold size={14} />
+      </button>
+
+      <div className="w-px h-4 bg-border mx-1"></div>
+
+      <button
+        type="button"
+        onClick={() => changeSize(-0.5)}
+        className="p-1 px-2 rounded hover:bg-muted font-mono leading-none"
+        title="Decrease Font Size (-0.5 pt)"
+      >
+        -
+      </button>
+      <span className="text-[10px] min-w-[2.2rem] text-center font-medium tabular-nums">
+        {displayFontSize}pt
+      </span>
+      <button
+        type="button"
+        onClick={() => changeSize(0.5)}
+        className="p-1 px-2 rounded hover:bg-muted font-mono leading-none"
+        title="Increase Font Size (+0.5 pt)"
+      >
+        +
+      </button>
+
+      {hasLocalOverride && (
+        <>
+          <div className="w-px h-4 bg-border mx-1"></div>
+          <button
+            type="button"
+            onClick={() => clearItemText(labelKey)}
+            className="p-1 rounded hover:bg-muted text-amber-600 hover:text-amber-700"
+            title="মূল টেক্সটে ফিরে যান"
+          >
+            <RotateCcw size={13} />
+          </button>
+        </>
+      )}
+    </div>
+  );
+
   if (readOnly || !distributionId) {
     return (
-      <span className={className} style={style}>
+      <span
+        ref={labelRef}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsActive(true);
+        }}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          setIsActive(false);
+          setValue(effectiveLabel);
+          setIsEditing(true);
+        }}
+        className={`relative inline-block cursor-pointer rounded-sm transition-colors ${
+          mergedStyle.textAlign ? "w-full" : ""
+        } ${isActive ? "bg-primary/5 ring-1 ring-primary/20" : "hover:bg-muted/30"} ${className}`}
+        style={mergedStyle}
+        title="স্টাইল করতে ক্লিক, এডিট করতে ডাবল-ক্লিক করুন"
+      >
+        {styleToolbar}
         <span>{formattedDisplay}</span>
       </span>
     );
@@ -243,18 +449,39 @@ export const EditableSectionLabel = ({
 
   return (
     <span
+      ref={labelRef}
       onClick={(e) => {
-        if (!distributionId) return;
         e.stopPropagation();
+        setIsActive(true);
+      }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        setIsActive(false);
+        setValue(effectiveLabel);
         setIsEditing(true);
       }}
-      className={`group/label relative inline-flex items-center gap-1 cursor-pointer hover:bg-primary/10 rounded px-1 -mx-1 transition-colors ${className}`}
-      style={style}
-      title={distributionId ? "ক্লিক করে এই লেবেল পরিবর্তন করুন" : undefined}
+      className={`group/label relative inline-flex items-center gap-1 cursor-pointer rounded px-1 -mx-1 transition-colors ${
+        mergedStyle.textAlign ? "w-full" : ""
+      } ${isActive ? "bg-primary/5 ring-1 ring-primary/20" : "hover:bg-primary/10"} ${className}`}
+      style={mergedStyle}
+      title="স্টাইল করতে ক্লিক, এডিট করতে ডাবল-ক্লিক করুন"
     >
-      <span>{formattedDisplay}</span>
+      {styleToolbar}
+      <span className={mergedStyle.textAlign ? "w-full" : undefined}>{formattedDisplay}</span>
       {distributionId && (
-        <Pencil className="w-3 h-3 text-muted-foreground opacity-0 group-hover/label:opacity-100 transition-opacity print:hidden shrink-0" />
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsActive(false);
+            setValue(effectiveLabel);
+            setIsEditing(true);
+          }}
+          className="text-muted-foreground opacity-0 group-hover/label:opacity-100 hover:text-primary transition-opacity print:hidden shrink-0"
+          title="লেবেল এডিট করুন"
+        >
+          <Pencil className="w-3 h-3" />
+        </button>
       )}
     </span>
   );

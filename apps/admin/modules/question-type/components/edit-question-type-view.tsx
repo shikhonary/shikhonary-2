@@ -23,7 +23,7 @@ const editQuestionTypeFormSchema = z.object({
   label: z.string().optional().or(z.literal("")),
   mark: z.coerce.number().min(0, "Mark must be at least 0"),
   position: z.coerce.number().int().min(0, "Position must be at least 0"),
-  creditCost: z.coerce.number().int().min(0, "Credit cost must be at least 0"),
+  creditCost: z.coerce.number().min(0, "Credit cost must be at least 0"),
   descriptionEn: z.string().optional().or(z.literal("")),
   descriptionBn: z.string().optional().or(z.literal("")),
   isActive: z.boolean(),
@@ -319,8 +319,9 @@ function EditQuestionTypeForm({ questionType, questionTypeId }: EditQuestionType
                     <Input
                       type="number"
                       min="0"
+                      step="any"
                       disabled={isSubmitting}
-                      placeholder="e.g. 1"
+                      placeholder="e.g. 0.5"
                       {...register("creditCost")}
                       className="w-full rounded-lg border border-border/80 py-2.5 sm:py-3 pl-10 pr-4  text-sm text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-auto"
                     />

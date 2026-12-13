@@ -666,7 +666,14 @@ export const BlockRenderer = ({ block }: { block: PaperBlock }) => {
         />
       );
     case "question-pbq":
-      return <PBQBlock item={block.data.item} />;
+      return (
+        <PBQBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          subQuestionsToRender={block.data.subQuestionsToRender}
+          hideStimulus={block.data.hideStimulus}
+        />
+      );
     case "question-short":
       return <ShortAnswerBlock item={block.data.item} />;
     case "question-paragraph":
@@ -688,11 +695,25 @@ export const BlockRenderer = ({ block }: { block: PaperBlock }) => {
     case "question-essay":
       return <EssayBlock item={block.data.item} />;
     case "question-poem-essence":
-      return <PoemEssenceBlock item={block.data.item} />;
+      return (
+        <PoemEssenceBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
     case "question-form-fillup":
       return <FormFillupBlock item={block.data.item} />;
     case "question-prose-essence":
-      return <ProseEssenceBlock item={block.data.item} />;
+      return (
+        <ProseEssenceBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
     case "question-number-in-words":
       return <NumberInWordsBlock item={block.data.item} />;
     case "question-word-meaning":
@@ -718,7 +739,14 @@ export const BlockRenderer = ({ block }: { block: PaperBlock }) => {
     case "question-verb-tense":
       return <VerbTenseBlock item={block.data.item} />;
     case "question-parts-of-speech":
-      return <PartsOfSpeechBlock item={block.data.item} />;
+      return (
+        <PartsOfSpeechBlock
+          item={block.data.item}
+          isContinuation={block.data.isContinuation}
+          contentOverride={block.data.contentOverride}
+          hideAlternatives={block.data.hideAlternatives}
+        />
+      );
     case "question-right-form-of-verb":
       return (
         <RightFormOfVerbBlock

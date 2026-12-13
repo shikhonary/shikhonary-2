@@ -7,6 +7,7 @@ import { Trash2, Loader2, Split } from "lucide-react";
 import { useRemoveQuestion, useQuestionPaperDistributionStatuses } from "@/modules/question-paper/services/use-question-paper";
 import { AlternativeQuestionRenderer } from "./alternative-question-renderer";
 import { AddAlternativeModal } from "../modals/add-alternative-modal";
+import { InlineEditableText } from "./inline-editable-text";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "";
@@ -197,15 +198,12 @@ export const PoemBlock = ({ item }: { item: any }) => {
               </span>
             )}
             <div className="flex-1 w-full min-w-0">
-              <span
+              <InlineEditableText
+                text={`কবি ও কবিতার নামসহ ${data.title || data.name || ""} কবিতাটি লেখো।`}
+                itemKey={`${item.id}-poem-prompt`}
+                defaultStyle={{ ...questionStyle, fontWeight: "bold" }}
                 className="font-bold mr-1.5"
-                style={{
-                  fontSize: questionStyle.fontSize,
-                  fontFamily: questionStyle.fontFamily,
-                }}
-              >
-                <RenderMath text={`কবি ও কবিতার নামসহ ${data.title || data.name || ""} কবিতাটি লেখো।`} />
-              </span>
+              />
             </div>
             {marksPerQuestion !== undefined && marksPerQuestion !== null && (
               <span

@@ -218,12 +218,12 @@ export interface McqOptionLabelProps {
   className?: string;
 }
 
-/** Computes option indicator font size (1pt lower than the given base/paper font size). */
+/** Computes option indicator font size (~85% of the given base/option font size) so it scales smoothly. */
 export function getIndicatorFontSize(baseFontSize?: string | number | null): string | undefined {
   if (baseFontSize === undefined || baseFontSize === null || baseFontSize === "") return undefined;
   const num = typeof baseFontSize === "number" ? baseFontSize : parseFloat(String(baseFontSize));
   if (isNaN(num)) return typeof baseFontSize === "string" ? baseFontSize : undefined;
-  return `${Math.max(4, Math.round((num - 1) * 100) / 100)}pt`;
+  return `${Math.max(4, Math.round(num * 0.85 * 100) / 100)}pt`;
 }
 
 /** Renders the option indicator (`ক`, `(ক)`, `ক.`, circle, or solid black circle in answer mode). */
@@ -250,18 +250,18 @@ export const McqOptionLabel: React.FC<McqOptionLabelProps> = ({
           className
         )}
         style={{
-          width: "1.35em",
-          height: "1.35em",
-          minWidth: "1.35em",
-          maxWidth: "1.35em",
-          minHeight: "1.35em",
-          maxHeight: "1.35em",
+          width: "1.18em",
+          height: "1.18em",
+          minWidth: "1.18em",
+          maxWidth: "1.18em",
+          minHeight: "1.18em",
+          maxHeight: "1.18em",
           aspectRatio: "1 / 1",
           padding: 0,
           boxSizing: "border-box",
           fontSize: sizeStyle,
           fontFamily,
-          marginTop: "0.08em",
+          marginTop: "0.12em",
           lineHeight: "1",
           borderColor: "#000000",
           backgroundColor: "#000000",
@@ -319,15 +319,15 @@ export const McqOptionLabel: React.FC<McqOptionLabelProps> = ({
             fontFamily,
             color: "#000000",
             borderColor: "#000000",
-            width: "1.35em",
-            height: "1.35em",
-            minWidth: "1.35em",
-            maxWidth: "1.35em",
-            minHeight: "1.35em",
-            maxHeight: "1.35em",
+            width: "1.18em",
+            height: "1.18em",
+            minWidth: "1.18em",
+            maxWidth: "1.18em",
+            minHeight: "1.18em",
+            maxHeight: "1.18em",
             aspectRatio: "1 / 1",
             padding: 0,
-            marginTop: "0.08em",
+            marginTop: "0.12em",
             lineHeight: 1,
             boxSizing: "border-box",
             ...style,
@@ -336,11 +336,11 @@ export const McqOptionLabel: React.FC<McqOptionLabelProps> = ({
           <span
             className="flex items-center justify-center select-none w-full h-full text-center"
             style={{
-              fontSize: "0.82em",
+              fontSize: "0.78em",
               lineHeight: 1,
               padding: 0,
               margin: 0,
-              transform: "translateY(0.095em)",
+              transform: "translateY(0.08em)",
             }}
           >
             {label}

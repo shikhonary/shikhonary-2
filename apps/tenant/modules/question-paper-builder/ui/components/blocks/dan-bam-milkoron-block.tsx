@@ -8,6 +8,7 @@ import { useRemoveQuestion, useQuestionPaperDistributionStatuses } from "@/modul
 import { AlternativeQuestionRenderer } from "./alternative-question-renderer";
 import { AddAlternativeModal } from "../modals/add-alternative-modal";
 import { EditableSectionLabel } from "./editable-section-label";
+import { InlineEditableText } from "./inline-editable-text";
 import { cn } from "@workspace/ui/lib/utils";
 import { isResourceEnglish } from "@workspace/utils";
 
@@ -52,12 +53,14 @@ export function RenderDanBamMilkoronTable({
   className = "",
   style,
   isEnglish: propIsEnglish,
+  itemKeyPrefix,
 }: {
   leftColumn?: string[];
   rightColumn?: string[];
   className?: string;
   style?: React.CSSProperties;
   isEnglish?: boolean;
+  itemKeyPrefix?: string;
 }) {
   const safeLeft = parseDanBamColumn(leftColumn);
   const safeRight = parseDanBamColumn(rightColumn);
@@ -71,10 +74,29 @@ export function RenderDanBamMilkoronTable({
           content: `${safeLeft.join(" ")} ${safeRight.join(" ")}`.trim(),
         });
 
+  const renderCellText = (text: string, cellKey: string) => {
+    if (itemKeyPrefix) {
+      return (
+        <InlineEditableText
+          text={text}
+          itemKey={`${itemKeyPrefix}-${cellKey}`}
+          defaultStyle={style || {}}
+          wrapperClassName="relative group w-full"
+          singleLine
+          disableStyleToolbar
+        />
+      );
+    }
+    return <RenderMath text={text} />;
+  };
+
   return (
     <div className={cn("w-full max-w-3xl overflow-x-auto my-1.5", className)}>
       <table
-        className="w-full table-auto border-collapse border border-black text-left bg-white text-sm"
+        className={cn(
+          "w-full table-auto border-collapse border border-black text-left bg-white",
+          !style?.fontSize && "text-sm"
+        )}
         style={style}
       >
         <thead>
@@ -107,14 +129,14 @@ export function RenderDanBamMilkoronTable({
             return (
               <tr key={rIdx}>
                 <td
-                  className="border border-black px-2.5 py-1 text-black align-top font-medium leading-normal break-words"
+                  className="border border-black px-2.5 py-1 text-black align-top font-medium break-words"
                   style={style ? { fontSize: style.fontSize, fontFamily: style.fontFamily } : undefined}
                 >
                   {valLeft ? (
                     <div className="flex items-start gap-1.5">
                       <span className="font-bold shrink-0 select-none">{leftLabel}</span>
-                      <span className="flex-1 leading-normal">
-                        <RenderMath text={valLeft} />
+                      <span className="flex-1">
+                        {renderCellText(valLeft, `l-${rIdx}`)}
                       </span>
                     </div>
                   ) : (
@@ -122,14 +144,14 @@ export function RenderDanBamMilkoronTable({
                   )}
                 </td>
                 <td
-                  className="border border-black px-2.5 py-1 text-black align-top font-medium leading-normal break-words"
-                  style={style ? { fontSize: style.fontSize, fontFamily: style.fontFamily } : undefined}
+                  className="border border-black px-2.5 py-1 text-black align-top font-medium break-words"
+                  style={style ? { fontSize: style.fontSize, fontFamily: style.fontFamily, lineHeight: style.lineHeight } : undefined}
                 >
                   {valRight ? (
                     <div className="flex items-start gap-1.5">
                       <span className="font-bold shrink-0 select-none">{rightLabel}</span>
-                      <span className="flex-1 leading-normal">
-                        <RenderMath text={valRight} />
+                      <span className="flex-1">
+                        {renderCellText(valRight, `r-${rIdx}`)}
                       </span>
                     </div>
                   ) : (
@@ -327,7 +349,7 @@ export const DanBamMilkoronBlock = ({ item }: { item: any }) => {
       </div>
 
       {isFirstItem && (
-        <div className="flex justify-between items-start w-full mb-1">
+        <div className="flex justify-between items-start w-full mb-0.5">
           <div
             className="font-bold ml-[0px] flex items-baseline gap-2 flex-1"
             style={{
@@ -405,6 +427,7 @@ export const DanBamMilkoronBlock = ({ item }: { item: any }) => {
                 leftColumn={leftCol}
                 rightColumn={rightCol}
                 isEnglish={isEnglish}
+                itemKeyPrefix={item.id}
                 style={{
                   fontSize: questionStyle.fontSize,
                   fontFamily: questionStyle.fontFamily,

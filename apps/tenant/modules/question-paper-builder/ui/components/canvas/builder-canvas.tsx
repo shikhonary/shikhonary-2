@@ -13,7 +13,15 @@ import {
 } from "@/modules/question-paper/services/use-question-paper";
 import { LayoutList, FileText, ZoomIn, Eye, Sparkles, ArrowLeftRight, Trash2, Scissors, Lock, Unlock, Split, ListFilter } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
-import { normalizeTableData } from "@workspace/ui/components/question-attachments";
+import {
+  normalizeTableData,
+  QuestionAttachmentTextRendererContext,
+  type QuestionAttachmentTextRenderer,
+  QuestionAttachmentImageRendererContext,
+  type QuestionAttachmentImageRenderer,
+} from "@workspace/ui/components/question-attachments";
+import { InlineEditableText } from "../blocks/inline-editable-text";
+import { ResizableAttachmentImage } from "../blocks/resizable-attachment-image";
 import { buildOmrSheetPages, getPaperMcqSummary, resolveEffectiveOmrColumns, toBengaliDigits, resolvePaperSlots, type ResolvedSlot, type QuestionTypeCode } from "@workspace/utils";
 import { 
   getQuestionCategoryFromBlockType, 
@@ -3061,7 +3069,20 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
     setMeasuredHeights(newHeights);
     setMeasuredSplitHeaders(newHeaderHeights);
     setMeasuredSeenParts(newSeenParts);
-  }, [blocks, settings.fontSize, settings.fontFamily, settings.margins, canvasMinHeight, settings.mcqOptionLayouts, settings.mcqOptionColumns, settings.mcqStatementLayouts, settings.mcqStatementColumns, settings.itemStyles, settings.columns, settings.hiddenSectionTitleIds, settings.hiddenSectionInstructionIds]);
+  }, [blocks, settings.fontSize, settings.fontFamily, settings.lineHeight, settings.margins, canvasMinHeight, settings.mcqOptionLayouts, settings.mcqOptionColumns, settings.mcqStatementLayouts, settings.mcqStatementColumns, settings.itemStyles, settings.itemTexts, settings.columns, settings.hiddenSectionTitleIds, settings.hiddenSectionInstructionIds]);
+
+  const getEffectiveBlockGap = React.useCallback(
+    (b: PaperBlock): number => {
+      if (!b.gap || b.gap <= 0) return 0;
+      if (!b.type.startsWith("question-")) return b.gap;
+      const baseGap = settings.questionGap !== undefined ? Number(settings.questionGap) : 8;
+      if (b.type === "question-mcq" || b.type === "question-correct-answer") {
+        return Math.max(0, Math.round(baseGap * 0.5));
+      }
+      return baseGap;
+    },
+    [settings.questionGap]
+  );
 
   const pages = useMemo(() => {
     if (!blocks || blocks.length === 0) return [];
@@ -3103,6 +3124,9 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       "question-poem-question",
       "question-story-question",
       "question-story",
+      "question-poem-essence",
+      "question-prose-essence",
+      "question-parts-of-speech",
     ]);
 
     const pushSplitParts = (
@@ -3181,7 +3205,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
           if (!ahead) break;
           if (ahead.type.startsWith("question-")) {
             const totalAheadH = measuredHeights[ahead.id] || (ahead.type.startsWith("question-") ? 80 : 40);
-            const isCqCs = ahead.type === "question-cq" || ahead.type === "question-cs";
+            const isCqCs = ahead.type === "question-cq" || ahead.type === "question-cs" || ahead.type === "question-pbq";
             const isSeenComp = ahead.type === "question-seen-comprehension" || ahead.type === "question-unseen-comprehension";
             const isPassageSplittable = PASSAGE_SPLITTABLE_TYPES.has(ahead.type);
             // For splittable questions, only the start (header + initial lines/subquestion)
@@ -3278,7 +3302,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             };
 
             currentPage.columns[currentColumnIdx]?.push(chunkBlock);
-            currentColumnHeight += chunkHeight + (isFinal ? (b.gap || 0) : 0);
+            currentColumnHeight += chunkHeight + (isFinal ? getEffectiveBlockGap(b) : 0);
             chunkIdx++;
 
             chunkShowPassage = false;
@@ -3387,61 +3411,67 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       // ── Splittable multi-part question flow (MS Word style) ──────────────────
       // If a CQ, CS, or tall passage/options block cannot fit completely in the remaining
       // column height, but its header/clues + initial part can fit, split it cleanly!
-      const isCqOrCs = b.type === "question-cq" || b.type === "question-cs";
+      const isCqOrCs = b.type === "question-cq" || b.type === "question-cs" || b.type === "question-pbq";
       const isPassageSplittable = PASSAGE_SPLITTABLE_TYPES.has(b.type);
       const isSplittableType = isCqOrCs || isPassageSplittable;
 
       if (isSplittableType && !hasManualBreak && currentColumnHeight > 0 && currentColumnHeight + h > availableHeight) {
         const remainingH = availableHeight - currentColumnHeight;
 
-        if (b.type === "question-cq") {
-          const allSubKeys = ["A", "B", "C", "D"];
-          const hStem = Math.max(65, Math.round(h * 0.42));
-          const hSub = Math.max(24, Math.round((h - hStem) / allSubKeys.length));
+        if (b.type === "question-cq" || b.type === "question-pbq") {
+          const qData = (b.data as any)?.item?.data || {};
+          const allSubKeys =
+            b.type === "question-pbq"
+              ? ["A", "B", "C", "D", "E"].filter((k) => Boolean(qData[`question${k}`]))
+              : ["A", "B", "C", "D"];
+          if (allSubKeys.length >= 2) {
+            const hStem = Math.max(65, Math.round(h * 0.42));
+            const hSub = Math.max(24, Math.round((h - hStem) / allSubKeys.length));
 
-          if (hStem + hSub <= remainingH) {
-            let fitCount = 1;
-            for (let k = 2; k < allSubKeys.length; k++) {
-              if (hStem + k * hSub <= remainingH) {
-                fitCount = k;
-              } else {
-                break;
+            if (hStem + hSub <= remainingH) {
+              let fitCount = 1;
+              for (let k = 2; k < allSubKeys.length; k++) {
+                if (hStem + k * hSub <= remainingH) {
+                  fitCount = k;
+                } else {
+                  break;
+                }
               }
+
+              const part1Keys = allSubKeys.slice(0, fitCount);
+              const part2Keys = allSubKeys.slice(fitCount);
+
+              const hPart1 = hStem + fitCount * hSub;
+              const hPart2 = Math.max(30, h - hPart1);
+
+              pushSplitParts(
+                {
+                  ...b,
+                  id: `${b.id}-part1`,
+                  data: {
+                    ...b.data,
+                    isContinuation: false,
+                    subQuestionsToRender: part1Keys,
+                    hideStimulus: false,
+                  },
+                  gap: 0,
+                },
+                hPart1,
+                {
+                  ...b,
+                  id: `${b.id}-part2`,
+                  data: {
+                    ...b.data,
+                    isContinuation: true,
+                    subQuestionsToRender: part2Keys,
+                    hideStimulus: true,
+                  },
+                  gap: b.gap,
+                },
+                hPart2
+              );
+              return;
             }
-
-            const part1Keys = allSubKeys.slice(0, fitCount);
-            const part2Keys = allSubKeys.slice(fitCount);
-
-            const hPart1 = hStem + fitCount * hSub;
-            const hPart2 = Math.max(30, h - hPart1);
-
-            pushSplitParts(
-              {
-                ...b,
-                id: `${b.id}-part1`,
-                data: {
-                  ...b.data,
-                  isContinuation: false,
-                  subQuestionsToRender: part1Keys,
-                  hideStimulus: false,
-                },
-                gap: 0,
-              },
-              hPart1,
-              {
-                ...b,
-                id: `${b.id}-part2`,
-                data: {
-                  ...b.data,
-                  isContinuation: true,
-                  subQuestionsToRender: part2Keys,
-                  hideStimulus: true,
-                },
-                gap: b.gap,
-              },
-              hPart2
-            );
-            return;
           }
         } else if (b.type === "question-cs") {
           const hStem = Math.max(50, Math.round(h * 0.5));
@@ -3532,9 +3562,9 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
               );
               return;
             }
-          } else if (typeof (qData.content || qData.preview) === "string" && (qData.content || qData.preview).trim()) {
+          } else if (typeof (qData.content || qData.preview || qData.poemStanza || qData.prosePassage) === "string" && (qData.content || qData.preview || qData.poemStanza || qData.prosePassage).trim()) {
             const split = splitPassageForPagination(
-              qData.content || qData.preview,
+              qData.content || qData.preview || qData.poemStanza || qData.prosePassage,
               hBody,
               remainingH - hHeader
             );
@@ -3587,7 +3617,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       }
       
       currentPage.columns[currentColumnIdx]?.push(b);
-      currentColumnHeight += h + (isHidden ? 0 : (b.gap || 0));
+      currentColumnHeight += h + (isHidden ? 0 : getEffectiveBlockGap(b));
 
       // ── Manual Break (Page or Column After) ────────────────────────────
       if (idx < contentBlocks.length - 1) {
@@ -3688,6 +3718,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
     settings.hiddenSectionTitleIds,
     settings.hiddenSectionInstructionIds,
     settings.blockBreaks,
+    getEffectiveBlockGap,
   ]);
 
   React.useEffect(() => {
@@ -3732,6 +3763,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
           paddingRight: (page.isOMRPage || page.isBlank) ? '0mm' : `${settings.margins.right}mm`,
           fontFamily: settings.fontFamily,
           fontSize: `${settings.fontSize}pt`,
+          lineHeight: settings.lineHeight,
         }}
       >
         {settings.showWatermark && !page.isBlank && (settings.watermark || settings.institutionName) && (
@@ -3804,7 +3836,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                           <div 
                             key={`${b.id}-${bIdx}`} 
                             className={cn("w-full relative group/paged-block", isHidden && "print:hidden")} 
-                            style={{ marginBottom: isHidden ? "0px" : `${b.gap || 0}px` }}
+                            style={{ marginBottom: isHidden ? "0px" : `${getEffectiveBlockGap(b)}px` }}
                           >
                             <BlockRenderer block={b} />
 
@@ -3843,9 +3875,43 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
     );
   };
 
+  const attachmentTextRenderer = React.useCallback<QuestionAttachmentTextRenderer>(
+    ({ text, itemKey, isMath, singleLine, disableStyleToolbar, className }) => (
+      <InlineEditableText
+        text={text}
+        itemKey={itemKey}
+        defaultStyle={{
+          fontSize: settings.fontSize ? `${settings.fontSize}pt` : undefined,
+          fontFamily: settings.fontFamily,
+          lineHeight: settings.lineHeight,
+        }}
+        className={className}
+        wrapperClassName="relative group w-full"
+        isMath={isMath}
+        singleLine={singleLine}
+        disableStyleToolbar={disableStyleToolbar}
+      />
+    ),
+    [settings.fontSize, settings.fontFamily, settings.lineHeight]
+  );
+
+  const attachmentImageRenderer = React.useCallback<QuestionAttachmentImageRenderer>(
+    ({ src, alt, itemKey, imageClassName }) => (
+      <ResizableAttachmentImage
+        src={src}
+        alt={alt}
+        itemKey={itemKey}
+        imageClassName={imageClassName}
+      />
+    ),
+    []
+  );
+
   if (!paperQuery) return null;
 
   return (
+    <QuestionAttachmentTextRendererContext.Provider value={attachmentTextRenderer}>
+    <QuestionAttachmentImageRendererContext.Provider value={attachmentImageRenderer}>
     <div
       ref={containerRef}
       id="print-container"
@@ -3875,6 +3941,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
           width: `${canvasWidth}mm`,
           fontFamily: settings.fontFamily,
           fontSize: `${settings.fontSize}pt`,
+          lineHeight: settings.lineHeight,
           paddingTop: `${settings.margins.top}mm`,
           paddingBottom: `${settings.margins.bottom}mm`,
           paddingLeft: `${settings.margins.left}mm`,
@@ -4336,6 +4403,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         style={{
           fontFamily: settings.fontFamily,
           fontSize: `${settings.fontSize}pt`,
+          lineHeight: settings.lineHeight,
         }}
       >
         {settings.showWatermark && (settings.watermark || settings.institutionName) && (
@@ -4392,7 +4460,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                           : "break-inside-avoid";
                       
                       return (
-                        <div key={`print-block-${b.id}-${idx}`} className={`w-full ${breakClass}`} style={{ marginBottom: `${b.gap || 0}px` }}>
+                        <div key={`print-block-${b.id}-${idx}`} className={`w-full ${breakClass}`} style={{ marginBottom: `${getEffectiveBlockGap(b)}px` }}>
                           <BlockRenderer block={b} />
                         </div>
                       );
@@ -4440,5 +4508,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         />
       )}
     </div>
+    </QuestionAttachmentImageRendererContext.Provider>
+    </QuestionAttachmentTextRendererContext.Provider>
   );
 };

@@ -208,12 +208,12 @@ const HeaderInstructions = ({ settings }: { settings: any }) => {
     <>
       {settings.showInstructions && (
         <div className="mb-0 px-1 text-sm font-bold pt-0 -mt-0.5 text-center">
-          <EditableField value={settings.instructions} field="instructions" as="textarea" className="w-full font-bold leading-tight text-center" placeholder="নির্দেশনা লিখুন..." />
+          <EditableField value={settings.instructions} field="instructions" as="textarea" className="w-full font-bold text-center" placeholder="নির্দেশনা লিখুন..." />
         </div>
       )}
       {settings.showNoMarkingNote && (
         <div className="text-center -mt-1 mb-0">
-          <p className="text-[13px] font-bold inline-block px-4 leading-tight">প্রশ্নপত্রে কোনো প্রকার দাগ/চিহ্ন দেয়া যাবেনা।</p>
+          <p className="text-[13px] font-bold inline-block px-4">প্রশ্নপত্রে কোনো প্রকার দাগ/চিহ্ন দেয়া যাবেনা।</p>
         </div>
       )}
     </>

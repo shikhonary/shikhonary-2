@@ -8,6 +8,7 @@ import { useRemoveQuestion, useQuestionPaperDistributionStatuses } from "@/modul
 import { AlternativeQuestionRenderer } from "./alternative-question-renderer";
 import { AddAlternativeModal } from "../modals/add-alternative-modal";
 import { cn } from "@workspace/ui/lib/utils";
+import { InlineEditableText } from "./inline-editable-text";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "";
@@ -105,79 +106,15 @@ const FormFillupEditableText = ({
   itemKey: string; 
   defaultStyle: any;
   className?: string;
-}) => {
-  const [isActive, setIsActive] = useState(false);
-  const toolbarRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  const setItemStyle = useBuilderStore((state) => state.setItemStyle);
-  const itemStyles = useBuilderStore((state) => state.settings.itemStyles);
-  
-  const customStyle = itemStyles?.[itemKey] || {};
-  const mergedStyle = { ...defaultStyle, ...customStyle };
-  
-  useEffect(() => {
-    if (!isActive) return;
-    const handleClick = (e: MouseEvent) => {
-      if (toolbarRef.current?.contains(e.target as Node)) return;
-      if (textRef.current?.contains(e.target as Node)) return;
-      setIsActive(false);
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [isActive]);
-  
-  const toggleBold = () => {
-    const isBold = mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 || mergedStyle.fontWeight === 600;
-    setItemStyle(itemKey, { fontWeight: isBold ? "normal" : "bold" });
-  };
-  
-  const changeSize = (delta: number) => {
-    const currentSize = typeof mergedStyle.fontSize === "number" ? mergedStyle.fontSize : (parseFloat(String(mergedStyle.fontSize || 12)) || 12);
-    setItemStyle(itemKey, { fontSize: currentSize + delta });
-  };
-  
-  const changeAlign = (align: "left" | "center" | "right" | "justify") => {
-    setItemStyle(itemKey, { textAlign: align });
-  };
-
-  return (
-    <div className="relative group flex-1">
-      {isActive && (
-        <div ref={toolbarRef} className="absolute -top-10 left-0 bg-white border border-border shadow-md rounded-md flex items-center p-1 gap-1 z-50 print:hidden text-xs text-foreground">
-          <button onClick={() => changeAlign("left")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "left" ? "bg-primary/10 text-primary" : ""}`} title="Align Left"><AlignLeft size={14} /></button>
-          <button onClick={() => changeAlign("center")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "center" ? "bg-primary/10 text-primary" : ""}`} title="Align Center"><AlignCenter size={14} /></button>
-          <button onClick={() => changeAlign("right")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "right" ? "bg-primary/10 text-primary" : ""}`} title="Align Right"><AlignRight size={14} /></button>
-          <button onClick={() => changeAlign("justify")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "justify" ? "bg-primary/10 text-primary" : ""}`} title="Justify"><AlignJustify size={14} /></button>
-          
-          <div className="w-px h-4 bg-border mx-1"></div>
-          
-          <button onClick={toggleBold} className={`p-1 rounded hover:bg-muted ${mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 ? "bg-primary/10 text-primary" : ""}`} title="Toggle Bold"><Bold size={14} /></button>
-          
-          <div className="w-px h-4 bg-border mx-1"></div>
-          
-          <button onClick={() => changeSize(-1)} className="p-1 px-2 rounded hover:bg-muted font-mono leading-none" title="Decrease Font Size">-</button>
-          <span className="text-[10px] w-4 text-center font-medium">{parseFloat(String(mergedStyle.fontSize || 12)) || 12}</span>
-          <button onClick={() => changeSize(1)} className="p-1 px-2 rounded hover:bg-muted font-mono leading-none" title="Increase Font Size">+</button>
-        </div>
-      )}
-      
-      <div 
-        ref={textRef}
-        onClick={() => setIsActive(true)}
-        className={`cursor-pointer transition-colors ${isActive ? "bg-primary/5 ring-1 ring-primary/20 rounded-sm" : "hover:bg-muted/30 rounded-sm"} ${className}`}
-        style={{
-          fontSize: typeof mergedStyle.fontSize === "number" ? `${mergedStyle.fontSize}pt` : mergedStyle.fontSize,
-          fontFamily: mergedStyle.fontFamily,
-          lineHeight: mergedStyle.lineHeight,
-          textAlign: mergedStyle.textAlign,
-          fontWeight: mergedStyle.fontWeight || "bold",
-        }}
-      >
-        <RenderMath text={text} className="font-bold" />
-      </div>
-    </div>
-  );
-};
+}) => (
+  <InlineEditableText
+    text={text}
+    itemKey={itemKey}
+    defaultStyle={defaultStyle}
+    className={className}
+    renderContent={(val) => <RenderMath text={val} className="font-bold" />}
+  />
+);
 
 export const FormFillupBlock = ({ item }: { item: any }) => {
   const paperId = useBuilderStore((state) => state.paperId);
@@ -356,7 +293,7 @@ export const FormFillupBlock = ({ item }: { item: any }) => {
 
             {/* 3. AUTHENTIC FORM BOX (aligned with question label) */}
             <div className="w-full mt-0.5">
-              <div className="border border-neutral-900 rounded-xs bg-white px-2.5 py-1.5 sm:px-3 sm:py-2 space-y-1.5 text-neutral-900 font-solaiman text-[12px] leading-tight relative">
+              <div className="border border-neutral-900 rounded-xs bg-white px-2.5 py-1.5 sm:px-3 sm:py-2 space-y-1.5 text-neutral-900 font-solaiman text-[12px] relative">
                 {/* Photo Slot (Top Right Corner) */}
                 {data.hasPhoto && (
                   <div className="absolute right-2 top-2 w-10 h-12 border border-neutral-900 rounded-xs flex items-center justify-center bg-white text-neutral-900 font-bold text-[10px] select-none z-10">
@@ -370,17 +307,17 @@ export const FormFillupBlock = ({ item }: { item: any }) => {
                   data.hasPhoto ? "pr-14 pl-1" : "px-1"
                 )}>
                   {data.institution && (
-                    <h3 className="text-[12px] font-bold tracking-tight text-neutral-900 leading-tight">
+                    <h3 className="text-[12px] font-bold tracking-tight text-neutral-900">
                       {data.institution}
                     </h3>
                   )}
                   {data.title && (
-                    <h4 className="text-[12px] font-bold text-neutral-900 leading-tight">
+                    <h4 className="text-[12px] font-bold text-neutral-900">
                       {data.title}
                     </h4>
                   )}
                   {data.description && (
-                    <p className="text-[11px] font-medium text-neutral-700 leading-tight">
+                    <p className="text-[11px] font-medium text-neutral-700">
                       {data.description}
                     </p>
                   )}
@@ -390,7 +327,7 @@ export const FormFillupBlock = ({ item }: { item: any }) => {
                 <div className="space-y-0.5 pt-0.5">
                   {fields.length > 0 ? (
                     fields.map((field, fIdx) => (
-                      <div key={fIdx} className="flex items-baseline text-[12px] leading-tight">
+                      <div key={fIdx} className="flex items-baseline text-[12px]">
                         {/* Label with serial and colon */}
                         <div className="flex items-baseline shrink-0 gap-1 min-w-[100px] sm:min-w-[120px]">
                           {field.sl && <span className="font-bold">{field.sl}</span>}
@@ -413,7 +350,7 @@ export const FormFillupBlock = ({ item }: { item: any }) => {
 
                 {/* Declaration Note */}
                 {data.declaration && (
-                  <div className="pt-0.5 text-[11px] text-neutral-900 leading-tight font-medium">
+                  <div className="pt-0.5 text-[11px] text-neutral-900 font-medium">
                     {data.declaration}
                   </div>
                 )}

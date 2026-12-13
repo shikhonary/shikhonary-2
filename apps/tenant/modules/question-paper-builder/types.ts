@@ -3,6 +3,7 @@ export interface ElementStyle {
   fontFamily?: string;
   textAlign?: "left" | "center" | "right" | "justify";
   fontWeight?: string | number;
+  height?: number;
 }
 
 export type PaperItemType = "MCQ" | "CQ" | "CS" | "PBQ" | "HEADER";
@@ -122,6 +123,7 @@ export interface PaperSettings {
   fontSize: number;
   fontWeight: "normal" | "medium" | "semibold" | "bold";
   lineHeight: number;
+  questionGap?: number;
   textAlign: "left" | "center" | "right" | "justify";
 
   showLogo: boolean;

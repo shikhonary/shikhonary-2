@@ -10,6 +10,7 @@ import { EditableSectionLabel } from "./editable-section-label";
 import { RenderCluesTable } from "./fill-in-the-blanks-with-clues-block";
 import { BlockBreakButton, BlockBreakIndicator } from "./block-break-control";
 import { QuestionPositionControl } from "./question-position-control";
+import { InlineEditableText } from "./inline-editable-text";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "";
@@ -75,79 +76,16 @@ const RightFormOfVerbEditableText = ({
   defaultStyle: any,
   className?: string,
   isMath?: boolean,
-}) => {
-  const [isActive, setIsActive] = useState(false);
-  const toolbarRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  const setItemStyle = useBuilderStore(state => state.setItemStyle);
-  const itemStyles = useBuilderStore(state => state.settings.itemStyles);
-  
-  const customStyle = itemStyles?.[itemKey] || {};
-  const mergedStyle = { ...defaultStyle, ...customStyle };
-  
-  useEffect(() => {
-    if (!isActive) return;
-    const handleClick = (e: MouseEvent) => {
-      if (toolbarRef.current?.contains(e.target as Node)) return;
-      if (textRef.current?.contains(e.target as Node)) return;
-      setIsActive(false);
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [isActive]);
-  
-  const toggleBold = () => {
-    const isBold = mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 || mergedStyle.fontWeight === 600;
-    setItemStyle(itemKey, { fontWeight: isBold ? "normal" : "bold" });
-  };
-  
-  const changeSize = (delta: number) => {
-    const currentSize = typeof mergedStyle.fontSize === "number" ? mergedStyle.fontSize : (parseFloat(String(mergedStyle.fontSize || 12)) || 12);
-    setItemStyle(itemKey, { fontSize: currentSize + delta });
-  };
-  
-  const changeAlign = (align: "left" | "center" | "right" | "justify") => {
-    setItemStyle(itemKey, { textAlign: align });
-  };
-
-  return (
-    <div className="relative group flex-1">
-      {isActive && (
-        <div ref={toolbarRef} className="absolute -top-10 left-0 bg-white border border-border shadow-md rounded-md flex items-center p-1 gap-1 z-50 print:hidden text-xs text-foreground">
-          <button onClick={() => changeAlign("left")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "left" ? "bg-primary/10 text-primary" : ""}`} title="Align Left"><AlignLeft size={14} /></button>
-          <button onClick={() => changeAlign("center")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "center" ? "bg-primary/10 text-primary" : ""}`} title="Align Center"><AlignCenter size={14} /></button>
-          <button onClick={() => changeAlign("right")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "right" ? "bg-primary/10 text-primary" : ""}`} title="Align Right"><AlignRight size={14} /></button>
-          <button onClick={() => changeAlign("justify")} className={`p-1 rounded hover:bg-muted ${mergedStyle.textAlign === "justify" ? "bg-primary/10 text-primary" : ""}`} title="Justify"><AlignJustify size={14} /></button>
-          
-          <div className="w-px h-4 bg-border mx-1"></div>
-          
-          <button onClick={toggleBold} className={`p-1 rounded hover:bg-muted ${mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 ? "bg-primary/10 text-primary" : ""}`} title="Toggle Bold"><Bold size={14} /></button>
-          
-          <div className="w-px h-4 bg-border mx-1"></div>
-          
-          <button onClick={() => changeSize(-1)} className="p-1 px-2 rounded hover:bg-muted font-mono leading-none" title="Decrease Font Size">-</button>
-          <span className="text-[10px] w-4 text-center font-medium">{parseFloat(String(mergedStyle.fontSize || 12)) || 12}</span>
-          <button onClick={() => changeSize(1)} className="p-1 px-2 rounded hover:bg-muted font-mono leading-none" title="Increase Font Size">+</button>
-        </div>
-      )}
-      
-      <div 
-        ref={textRef}
-        onClick={() => setIsActive(true)}
-        className={`cursor-pointer transition-colors ${isActive ? "bg-primary/5 ring-1 ring-primary/20 rounded-sm" : "hover:bg-muted/30 rounded-sm"} ${className}`}
-        style={{
-          fontSize: typeof mergedStyle.fontSize === "number" ? `${mergedStyle.fontSize}pt` : mergedStyle.fontSize,
-          fontFamily: mergedStyle.fontFamily,
-          lineHeight: mergedStyle.lineHeight,
-          textAlign: mergedStyle.textAlign,
-          fontWeight: mergedStyle.fontWeight,
-        }}
-      >
-        <RenderRightFormOfVerbContent text={text} isMath={isMath} />
-      </div>
-    </div>
-  );
-};
+}) => (
+  <InlineEditableText
+    text={text}
+    itemKey={itemKey}
+    defaultStyle={defaultStyle}
+    className={className}
+    isMath={isMath}
+    renderContent={(val) => <RenderRightFormOfVerbContent text={val} isMath={isMath} />}
+  />
+);
 
 export const RightFormOfVerbBlock = ({
   item,
@@ -375,7 +313,7 @@ export const RightFormOfVerbBlock = ({
       {!isContinuation && <BlockBreakIndicator id={item.id} />}
 
       {!isContinuation && item.isFirstRightFormOfVerb && (
-        <div className="flex justify-between items-end w-full mb-1">
+        <div className="flex justify-between items-end w-full mb-0.5">
           <div 
             className="font-bold ml-[0px] flex items-start gap-2 flex-1" 
             style={{
@@ -432,7 +370,7 @@ export const RightFormOfVerbBlock = ({
             {!isContinuation && item.totalQuestions > 1 && renderSubQuestionLabel(label)}
             <div className="flex-1 w-full min-w-0 flex flex-col items-center">
               {!isContinuation && Array.isArray(data.words) && data.words.length > 0 && (
-                <RenderCluesTable clues={data.words} style={{ ...questionStyle, textAlign: "center" }} />
+                <RenderCluesTable clues={data.words} itemKeyPrefix={item.id} style={{ ...questionStyle, textAlign: "center" }} />
               )}
               <div data-split-body={item.id} className="w-full">
                 {hasPassageContent && (
@@ -440,7 +378,7 @@ export const RightFormOfVerbBlock = ({
                     text={resolvedPassage || ""}
                     itemKey={`${item.id}-question`}
                     defaultStyle={questionStyle}
-                    className="m-0 w-full whitespace-pre-wrap leading-relaxed text-justify"
+                    className="m-0 w-full whitespace-pre-wrap text-justify"
                     isMath={data.isMath}
                   />
                 )}
@@ -461,7 +399,7 @@ export const RightFormOfVerbBlock = ({
                               text={optText}
                               itemKey={`${item.id}-option-${realOptIdx}`}
                               defaultStyle={questionStyle}
-                              className="m-0 w-full leading-relaxed text-justify"
+                              className="m-0 w-full text-justify"
                               isMath={data.isMath}
                             />
                           </div>

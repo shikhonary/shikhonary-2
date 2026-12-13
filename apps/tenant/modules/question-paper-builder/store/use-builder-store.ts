@@ -87,6 +87,7 @@ interface BuilderState {
   setMcqStatementLayout: (id: string, columns: number) => void;
   setItemStyle: (key: string, style: Partial<ElementStyle>) => void;
   setItemText: (key: string, text: string) => void;
+  clearItemText: (key: string) => void;
   setOMRSetting: (key: keyof PaperSettings["omrSettings"], value: any) => void;
   toggleOMRSheet: (show: boolean) => void;
   setBlockBreak: (id: string, type: BlockBreakType) => void;
@@ -127,7 +128,8 @@ const defaultSettings: PaperSettings = {
   fontFamily: "SolaimanLipi",
   fontSize: 15,
   fontWeight: "normal",
-  lineHeight: 1.5,
+  lineHeight: 1.3,
+  questionGap: 8,
   textAlign: "left",
   showLogo: false,
   showAddress: false,
@@ -520,6 +522,19 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
         },
       },
     }));
+  },
+
+  clearItemText: (key) => {
+    recordSettingsChange("টেক্সট রিসেট", (curr) => {
+      const next = { ...(curr.itemTexts || {}) };
+      delete next[key];
+      return {
+        settings: {
+          ...curr,
+          itemTexts: next,
+        },
+      };
+    });
   },
 
   toggleOMRSheet: (show) => {

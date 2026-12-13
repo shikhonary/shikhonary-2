@@ -87,6 +87,7 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<SignUpFormValues>({
     resolver: zodResolver(schema),
@@ -96,6 +97,16 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
       password: "",
     },
   });
+
+  const watchedPassword = watch("password") || "";
+  const passwordStrength =
+    watchedPassword.length === 0
+      ? 0
+      : watchedPassword.length < 8
+      ? 1
+      : /[A-Z]/.test(watchedPassword) && /[0-9]/.test(watchedPassword) && watchedPassword.length >= 10
+      ? 3
+      : 2;
 
   const onSubmit = async (data: SignUpFormValues) => {
     try {
@@ -279,16 +290,19 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
         />
         {/* Full Name */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block font-body">
+          <label
+            htmlFor="signup-name"
+            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+          >
             পুরো নাম
           </label>
-          <div className="relative">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+          <div className="relative group">
+            <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
             <Input
               id="signup-name"
               type="text"
               placeholder="আপনার পুরো নাম লিখুন"
-              className="pl-9 h-11 rounded-xl border-border/60 bg-muted/30 text-sm placeholder:text-muted-foreground/50 focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/20"
+              className="pl-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
               disabled={isLoading}
               {...register("name")}
             />
@@ -302,16 +316,19 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
 
         {/* Email */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block font-body">
+          <label
+            htmlFor="signup-email"
+            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+          >
             ইমেইল ঠিকানা
           </label>
-          <div className="relative">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+          <div className="relative group">
+            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
             <Input
               id="signup-email"
               type="email"
-              placeholder="আপনার ইমেইল ঠিকানা লিখুন"
-              className="pl-9 h-11 rounded-xl border-border/60 bg-muted/30 text-sm placeholder:text-muted-foreground/50 focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/20"
+              placeholder="name@institution.edu"
+              className="pl-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
               disabled={isLoading}
               {...register("email")}
             />
@@ -325,23 +342,26 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
 
         {/* Password */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block font-body">
+          <label
+            htmlFor="signup-password"
+            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+          >
             পাসওয়ার্ড
           </label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+          <div className="relative group">
+            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
             <Input
               id="signup-password"
               type={showPassword ? "text" : "password"}
               placeholder="কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড তৈরি করুন"
-              className="pl-9 pr-10 h-11 rounded-xl border-border/60 bg-muted/30 text-sm placeholder:text-muted-foreground/50 focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/20"
+              className="pl-10 pr-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
               disabled={isLoading}
               {...register("password")}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               aria-label={showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"}
             >
               {showPassword ? (
@@ -351,6 +371,27 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
               )}
             </button>
           </div>
+          {watchedPassword.length > 0 && (
+            <div className="flex items-center gap-1.5 pt-0.5">
+              {[1, 2, 3].map((level) => (
+                <div
+                  key={level}
+                  className={`h-1 flex-1 rounded-full transition-all duration-300 ${
+                    passwordStrength >= level
+                      ? passwordStrength === 1
+                        ? "bg-amber-500"
+                        : passwordStrength === 2
+                        ? "bg-cyan-500"
+                        : "bg-emerald-500"
+                      : "bg-slate-200 dark:bg-white/10"
+                  }`}
+                />
+              ))}
+              <span className="text-[10px] font-medium text-muted-foreground pl-1">
+                {passwordStrength === 1 ? "দুর্বল" : passwordStrength === 2 ? "মাঝারি" : "শক্তিশালী"}
+              </span>
+            </div>
+          )}
           {errors.password && (
             <p className="text-xs text-destructive font-medium font-body">
               {errors.password.message}
@@ -363,12 +404,15 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
           id="signup-submit"
           type="submit"
           disabled={isLoading}
-          className="w-full h-11 rounded-xl font-display font-bold text-sm shadow-md hover:shadow-lg hover:shadow-primary/20 transition-all duration-200 cursor-pointer"
+          className="group w-full h-11 mt-1 rounded-xl border-0 bg-gradient-to-r from-[#2e268c] via-[#3446c8] to-[#12b886] hover:brightness-110 text-white font-display font-bold text-sm shadow-lg shadow-indigo-600/20 dark:shadow-emerald-500/15 transition-all duration-200 cursor-pointer active:scale-[0.99]"
         >
           {isLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            "অ্যাকাউন্ট তৈরি করুন"
+            <span className="inline-flex items-center gap-2">
+              <span>অ্যাকাউন্ট তৈরি করুন</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
           )}
         </Button>
 

@@ -41,6 +41,7 @@ import {
 import { toast } from "sonner";
 import { BlockBreakButton, BlockBreakIndicator } from "./block-break-control";
 import { QuestionPositionControl } from "./question-position-control";
+import { InlineEditableText } from "./inline-editable-text";
 
 const toBengaliDigits = (num?: number | string | null): string => {
   if (num === null || num === undefined || num === "") return "";
@@ -260,125 +261,15 @@ const ComprehensionEditableText = ({
   itemKey: string, 
   defaultStyle: any,
   className?: string
-}) => {
-  const [isActive, setIsActive] = useState(false);
-  const toolbarRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  const setItemStyle = useBuilderStore(state => state.setItemStyle);
-  const itemStyles = useBuilderStore(state => state.settings.itemStyles);
-  
-  const customStyle = itemStyles?.[itemKey] || {};
-  const mergedStyle = { ...defaultStyle, ...customStyle };
-  
-  useEffect(() => {
-    if (!isActive) return;
-    const handleClick = (e: MouseEvent) => {
-      if (toolbarRef.current?.contains(e.target as Node)) return;
-      if (textRef.current?.contains(e.target as Node)) return;
-      setIsActive(false);
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [isActive]);
-  
-  const toggleBold = () => {
-    const isBold = mergedStyle.fontWeight === "bold" || mergedStyle.fontWeight === 700 || mergedStyle.fontWeight === 600;
-    setItemStyle(itemKey, { fontWeight: isBold ? "normal" : "bold" });
-  };
-  
-  const changeSize = (delta: number) => {
-    const currentSize = typeof mergedStyle.fontSize === "number" ? mergedStyle.fontSize : (parseFloat(String(mergedStyle.fontSize || 12)) || 12);
-    setItemStyle(itemKey, { fontSize: currentSize + delta });
-  };
-  
-  const setAlign = (align: "left" | "center" | "right" | "justify") => {
-    setItemStyle(itemKey, { textAlign: align });
-  };
-
-  return (
-    <div className={`relative w-full ${className}`}>
-      <div 
-        ref={textRef}
-        onClick={() => setIsActive(true)}
-        className="cursor-pointer transition-all duration-150 rounded text-justify w-full"
-        style={{
-          ...mergedStyle,
-          textAlign: mergedStyle.textAlign || "justify",
-          textJustify: "inter-word",
-          textAlignLast: "left",
-        }}
-      >
-        <RenderMath text={text} as="div" className="text-justify w-full" />
-      </div>
-
-      {isActive && (
-        <div 
-          ref={toolbarRef}
-          className="absolute -top-11 left-0 z-50 flex items-center gap-1 bg-white border border-gray-200 shadow-md rounded-md p-1 text-xs select-none print:hidden"
-        >
-          <button 
-            type="button"
-            onClick={toggleBold} 
-            className={`p-1 rounded hover:bg-gray-100 ${mergedStyle.fontWeight === "bold" ? "bg-gray-200" : ""}`}
-            title="Toggle Bold"
-          >
-            <Bold className="w-3.5 h-3.5" />
-          </button>
-          <div className="h-4 w-[1px] bg-gray-200 mx-0.5" />
-          <button 
-            type="button"
-            onClick={() => changeSize(1)} 
-            className="px-1.5 py-0.5 rounded hover:bg-gray-100 font-bold"
-            title="Increase Size"
-          >
-            A+
-          </button>
-          <button 
-            type="button"
-            onClick={() => changeSize(-1)} 
-            className="px-1.5 py-0.5 rounded hover:bg-gray-100 font-bold"
-            title="Decrease Size"
-          >
-            A-
-          </button>
-          <div className="h-4 w-[1px] bg-gray-200 mx-0.5" />
-          <button 
-            type="button"
-            onClick={() => setAlign("left")} 
-            className={`p-1 rounded hover:bg-gray-100 ${mergedStyle.textAlign === "left" ? "bg-gray-200" : ""}`}
-            title="Align Left"
-          >
-            <AlignLeft className="w-3.5 h-3.5" />
-          </button>
-          <button 
-            type="button"
-            onClick={() => setAlign("center")} 
-            className={`p-1 rounded hover:bg-gray-100 ${mergedStyle.textAlign === "center" ? "bg-gray-200" : ""}`}
-            title="Align Center"
-          >
-            <AlignCenter className="w-3.5 h-3.5" />
-          </button>
-          <button 
-            type="button"
-            onClick={() => setAlign("right")} 
-            className={`p-1 rounded hover:bg-gray-100 ${mergedStyle.textAlign === "right" ? "bg-gray-200" : ""}`}
-            title="Align Right"
-          >
-            <AlignRight className="w-3.5 h-3.5" />
-          </button>
-          <button 
-            type="button"
-            onClick={() => setAlign("justify")} 
-            className={`p-1 rounded hover:bg-gray-100 ${mergedStyle.textAlign === "justify" ? "bg-gray-200" : ""}`}
-            title="Align Justify"
-          >
-            <AlignJustify className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
+}) => (
+  <InlineEditableText
+    text={text}
+    itemKey={itemKey}
+    defaultStyle={defaultStyle}
+    className={className}
+    renderContent={(val) => <RenderMath text={val} as="div" className="text-justify w-full" />}
+  />
+);
 
 function RenderSeenGapContent({
   text,
@@ -1020,7 +911,7 @@ export const SeenComprehensionBlock = ({
                 text={effectivePassage}
                 itemKey={`seen-comp-context-${data.id || item.id}`}
                 defaultStyle={contextStyle}
-                className="text-justify font-body leading-relaxed w-full"
+                className="text-justify font-body w-full"
               />
             </div>
           </div>
@@ -1189,7 +1080,7 @@ export const SeenComprehensionBlock = ({
                               </span>
                             )}
                             <span
-                              className={`flex-1 ${isMcqGroup ? "font-bold" : "font-body"} text-justify ${isContentBasedGap ? "whitespace-pre-wrap leading-relaxed" : ""}`}
+                              className={`flex-1 ${isMcqGroup ? "font-bold" : "font-body"} text-justify ${isContentBasedGap ? "whitespace-pre-wrap" : ""}`}
                               style={{ fontWeight: isMcqGroup ? "bold" : "normal" }}
                             >
                               {isFillInTheGapGroup ? (
@@ -1421,7 +1312,7 @@ export const SeenComprehensionBlock = ({
                             );
                           }}
                           className={cn(
-                            "flex items-start gap-1.5 sm:gap-2.5 px-2 py-1 sm:p-2 rounded-md sm:rounded-lg border text-[11px] sm:text-xs leading-snug sm:leading-normal cursor-pointer transition-colors",
+                            "flex items-start gap-1.5 sm:gap-2.5 px-2 py-1 sm:p-2 rounded-md sm:rounded-lg border text-[11px] sm:text-xs leading-snug sm: cursor-pointer transition-colors",
                             checked
                               ? "bg-primary/[0.04] border-primary/35 text-foreground"
                               : "bg-card/40 border-border/40 hover:bg-muted/30 text-muted-foreground"

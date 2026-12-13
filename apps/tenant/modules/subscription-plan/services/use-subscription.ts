@@ -5,11 +5,21 @@ import { trpc } from "@/trpc/client"
 import { toast } from "@workspace/ui/components/sonner"
 import { authClient } from "@workspace/auth/client"
 
+function isActivelySigningOut(): boolean {
+  if (typeof window === "undefined") return false
+  const raw = sessionStorage.getItem("shikhonary_signing_out")
+  if (!raw) return false
+  const ts = Number(raw)
+  if (!Number.isFinite(ts) || Date.now() - ts > 5000) {
+    sessionStorage.removeItem("shikhonary_signing_out")
+    return false
+  }
+  return true
+}
+
 export function useMySubscription() {
   const { data: session } = authClient.useSession()
-  const isSigningOut =
-    typeof window !== "undefined" &&
-    sessionStorage.getItem("shikhonary_signing_out") === "true"
+  const isSigningOut = isActivelySigningOut()
 
   return useQuery({
     ...trpc.subscription.getMySubscription.queryOptions(),
@@ -19,9 +29,7 @@ export function useMySubscription() {
 
 export function useAvailableSubscriptionPlans() {
   const { data: session } = authClient.useSession()
-  const isSigningOut =
-    typeof window !== "undefined" &&
-    sessionStorage.getItem("shikhonary_signing_out") === "true"
+  const isSigningOut = isActivelySigningOut()
 
   return useQuery({
     ...trpc.subscription.listAvailablePlans.queryOptions(),
@@ -31,9 +39,7 @@ export function useAvailableSubscriptionPlans() {
 
 export function useSubscriptionInvoices() {
   const { data: session } = authClient.useSession()
-  const isSigningOut =
-    typeof window !== "undefined" &&
-    sessionStorage.getItem("shikhonary_signing_out") === "true"
+  const isSigningOut = isActivelySigningOut()
 
   return useQuery({
     ...trpc.subscription.getMyInvoices.queryOptions(),
@@ -64,9 +70,7 @@ export function useChangeSubscriptionPlan() {
 
 export function useCreditBalance() {
   const { data: session } = authClient.useSession()
-  const isSigningOut =
-    typeof window !== "undefined" &&
-    sessionStorage.getItem("shikhonary_signing_out") === "true"
+  const isSigningOut = isActivelySigningOut()
 
   return useQuery({
     ...trpc.credit.getBalance.queryOptions(),
@@ -76,9 +80,7 @@ export function useCreditBalance() {
 
 export function useCreditTransactions(limit: number = 10) {
   const { data: session } = authClient.useSession()
-  const isSigningOut =
-    typeof window !== "undefined" &&
-    sessionStorage.getItem("shikhonary_signing_out") === "true"
+  const isSigningOut = isActivelySigningOut()
 
   return useQuery({
     ...trpc.credit.getTransactions.queryOptions({ limit }),
@@ -88,9 +90,7 @@ export function useCreditTransactions(limit: number = 10) {
 
 export function useCreditPacks() {
   const { data: session } = authClient.useSession()
-  const isSigningOut =
-    typeof window !== "undefined" &&
-    sessionStorage.getItem("shikhonary_signing_out") === "true"
+  const isSigningOut = isActivelySigningOut()
 
   return useQuery({
     ...trpc.credit.listPacks.queryOptions(),

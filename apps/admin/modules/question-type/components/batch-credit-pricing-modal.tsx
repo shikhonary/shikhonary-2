@@ -26,8 +26,8 @@ export function BatchCreditPricingModal({
   onOpenChange,
 }: BatchCreditPricingModalProps) {
   const [search, setSearch] = useState("")
-  // Local state for modified costs: id -> creditCost
-  const [creditCosts, setCreditCosts] = useState<Record<string, number>>({})
+  // Local state for modified costs: id -> raw string input (supports decimals like 0.25, 0.5, 1.5)
+  const [creditCosts, setCreditCosts] = useState<Record<string, string>>({})
 
   // Fetch all question types (large limit to list all)
   const { data, isLoading } = useQuestionTypesList({
@@ -41,9 +41,9 @@ export function BatchCreditPricingModal({
   // Initialize/reset local costs when data loads
   useEffect(() => {
     if (items.length > 0) {
-      const initialMap: Record<string, number> = {}
+      const initialMap: Record<string, string> = {}
       items.forEach((item) => {
-        initialMap[item.id] = item.creditCost ?? 1
+        initialMap[item.id] = String(item.creditCost ?? 1)
       })
       setCreditCosts(initialMap)
     }
@@ -57,18 +57,24 @@ export function BatchCreditPricingModal({
   )
 
   const handleCostChange = (id: string, value: string) => {
-    const num = parseInt(value, 10)
     setCreditCosts((prev) => ({
       ...prev,
-      [id]: isNaN(num) ? 0 : Math.max(0, num),
+      [id]: value,
     }))
   }
 
   const handleSave = () => {
-    const updates = items.map((item) => ({
-      id: item.id,
-      creditCost: creditCosts[item.id] ?? (item.creditCost ?? 1),
-    }))
+    const updates = items.map((item) => {
+      const raw = creditCosts[item.id]
+      const parsed = raw !== undefined ? parseFloat(raw) : (item.creditCost ?? 1)
+      const normalized = Number.isFinite(parsed)
+        ? Math.max(0, Math.round(parsed * 100) / 100)
+        : (item.creditCost ?? 1)
+      return {
+        id: item.id,
+        creditCost: normalized,
+      }
+    })
 
     batchMutation.mutate(
       { items: updates },
@@ -136,7 +142,7 @@ export function BatchCreditPricingModal({
               </div>
 
               {filteredItems.map((item) => {
-                const currentCost = creditCosts[item.id] ?? (item.creditCost ?? 1)
+                const currentCost = creditCosts[item.id] ?? String(item.creditCost ?? 1)
 
                 return (
                   <div
@@ -161,7 +167,7 @@ export function BatchCreditPricingModal({
                         <Input
                           type="number"
                           min="0"
-                          step="1"
+                          step="any"
                           value={currentCost}
                           onChange={(e) => handleCostChange(item.id, e.target.value)}
                           className="h-8 rounded-lg text-right pr-2 font-mono font-bold text-xs"

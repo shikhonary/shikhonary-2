@@ -1578,7 +1578,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                       <div className="flex-1 w-full min-w-0">
                         {cq.context && (
                           <div
-                            className="m-0 text-foreground whitespace-pre-wrap w-full mb-1 leading-relaxed"
+                            className="m-0 text-foreground whitespace-pre-wrap w-full mb-1"
                             style={{
                               fontSize: questionStyle.fontSize,
                               fontFamily: questionStyle.fontFamily,
@@ -1675,7 +1675,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                       <div className="flex-1 w-full min-w-0">
                         {pbq.context && (
                           <div
-                            className="m-0 text-foreground whitespace-pre-wrap w-full mb-1 leading-relaxed"
+                            className="m-0 text-foreground whitespace-pre-wrap w-full mb-1"
                             style={{
                               fontSize: questionStyle.fontSize,
                               fontFamily: questionStyle.fontFamily,
@@ -1760,7 +1760,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                         {seenComprehension.passage && (
                           <div className="my-1.5">
                             <div
-                              className="m-0 text-foreground whitespace-pre-wrap w-full mb-1 leading-relaxed text-justify"
+                              className="m-0 text-foreground whitespace-pre-wrap w-full mb-1 text-justify"
                               style={{
                                 fontSize: questionStyle.fontSize,
                                 fontFamily: questionStyle.fontFamily,
@@ -1962,7 +1962,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                         {renderSubQuestionLabel("b")}
                         <div className="flex-1 w-full min-w-0">
                           <div
-                            className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                            className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                             style={{
                               fontSize: questionStyle.fontSize,
                               fontFamily: questionStyle.fontFamily,
@@ -2031,7 +2031,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                                 const optText = match ? match[2] : option;
 
                                 return (
-                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                  <div key={optIdx} className="flex gap-2 items-start w-full">
                                     <span
                                       className="font-bold shrink-0 min-w-[1.6em]"
                                       style={{
@@ -2050,7 +2050,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                             </div>
                           ) : (
                             <div
-                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                               style={{
                                 fontSize: questionStyle.fontSize,
                                 fontFamily: questionStyle.fontFamily,
@@ -2103,10 +2103,10 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                         {renderSubQuestionLabel("b")}
                         <div className="flex-1 w-full min-w-0 flex flex-col items-center">
                           {Array.isArray(rightFormOfVerb.words) && rightFormOfVerb.words.length > 0 && (
-                            <RenderCluesTable clues={rightFormOfVerb.words} />
+                            <RenderCluesTable clues={rightFormOfVerb.words} style={{ ...questionStyle, textAlign: "center" }} />
                           )}
                           <div
-                            className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                            className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                             style={{
                               fontSize: questionStyle.fontSize,
                               fontFamily: questionStyle.fontFamily,
@@ -2161,10 +2161,10 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                         {renderSubQuestionLabel("b")}
                         <div className="flex-1 w-full min-w-0 flex flex-col items-center">
                           {fillInTheBlanksWithClues.clues && fillInTheBlanksWithClues.clues.length > 0 && (
-                            <RenderCluesTable clues={fillInTheBlanksWithClues.clues} />
+                            <RenderCluesTable clues={fillInTheBlanksWithClues.clues} style={{ ...questionStyle, textAlign: "center" }} />
                           )}
                           <div
-                            className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                            className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                             style={{
                               fontSize: questionStyle.fontSize,
                               fontFamily: questionStyle.fontFamily,
@@ -2217,7 +2217,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                         {renderSubQuestionLabel("b")}
                         <div className="flex-1 w-full min-w-0">
                           <div
-                            className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                            className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                             style={{
                               fontSize: questionStyle.fontSize,
                               fontFamily: questionStyle.fontFamily,
@@ -2338,7 +2338,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                                 const optText = match ? match[2] : option;
 
                                 return (
-                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                  <div key={optIdx} className="flex gap-2 items-start w-full">
                                     <span
                                       className="font-bold shrink-0 min-w-[1.6em]"
                                       style={{
@@ -2357,7 +2357,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                             </div>
                           ) : (
                             <div
-                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                               style={{
                                 fontSize: questionStyle.fontSize,
                                 fontFamily: questionStyle.fontFamily,
@@ -2426,7 +2426,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                                 const optText = match ? match[2] : option;
 
                                 return (
-                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                  <div key={optIdx} className="flex gap-2 items-start w-full">
                                     <span
                                       className="font-bold shrink-0 min-w-[1.6em]"
                                       style={{
@@ -2445,7 +2445,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                             </div>
                           ) : (
                             <div
-                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                               style={{
                                 fontSize: questionStyle.fontSize,
                                 fontFamily: questionStyle.fontFamily,
@@ -2515,7 +2515,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                                 const optText = match ? match[2] : option;
 
                                 return (
-                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                  <div key={optIdx} className="flex gap-2 items-start w-full">
                                     <span
                                       className="font-bold shrink-0 min-w-[1.6em]"
                                       style={{
@@ -2534,7 +2534,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                             </div>
                           ) : (
                             <div
-                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                               style={{
                                 fontSize: questionStyle.fontSize,
                                 fontFamily: questionStyle.fontFamily,
@@ -2602,7 +2602,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                                 const optText = match ? match[2] : option;
 
                                 return (
-                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                  <div key={optIdx} className="flex gap-2 items-start w-full">
                                     <span
                                       className="font-bold shrink-0 min-w-[1.6em]"
                                       style={{
@@ -2621,7 +2621,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                             </div>
                           ) : (
                             <div
-                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                               style={{
                                 fontSize: questionStyle.fontSize,
                                 fontFamily: questionStyle.fontFamily,
@@ -2690,7 +2690,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                                 const optText = match ? match[2] : option;
 
                                 return (
-                                  <div key={optIdx} className="flex gap-2 items-start w-full leading-relaxed">
+                                  <div key={optIdx} className="flex gap-2 items-start w-full">
                                     <span
                                       className="font-bold shrink-0 min-w-[1.6em]"
                                       style={{
@@ -2709,7 +2709,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                             </div>
                           ) : (
                             <div
-                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                              className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                               style={{
                                 fontSize: questionStyle.fontSize,
                                 fontFamily: questionStyle.fontFamily,
@@ -2767,7 +2767,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                         {renderNumberSpacer()}
                         <div className="flex-1 w-full min-w-0">
                           <div
-                            className="m-0 w-full whitespace-pre-wrap leading-relaxed font-bold text-foreground text-justify"
+                            className="m-0 w-full whitespace-pre-wrap font-bold text-foreground text-justify"
                             style={{
                               fontSize: questionStyle.fontSize,
                               fontFamily: questionStyle.fontFamily,
@@ -2810,7 +2810,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                         {renderSubQuestionLabel(isEnglish ? "b" : "খ")}
                         <div className="flex-1 w-full min-w-0">
                           <div
-                            className="m-0 w-full whitespace-pre-wrap leading-relaxed font-bold text-foreground text-justify"
+                            className="m-0 w-full whitespace-pre-wrap font-bold text-foreground text-justify"
                             style={{
                               fontSize: questionStyle.fontSize,
                               fontFamily: questionStyle.fontFamily,
@@ -2835,7 +2835,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                       {renderNumberSpacer()}
                       <div className="flex-1 w-full min-w-0">
                         <div
-                          className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                          className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                           style={{
                             fontSize: questionStyle.fontSize,
                             fontFamily: questionStyle.fontFamily,
@@ -2859,7 +2859,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                       {renderNumberSpacer()}
                       <div className="flex-1 w-full min-w-0">
                         <div
-                          className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                          className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                           style={{
                             fontSize: questionStyle.fontSize,
                             fontFamily: questionStyle.fontFamily,
@@ -2883,7 +2883,7 @@ export const AlternativeQuestionRenderer: React.FC<AlternativeQuestionRendererPr
                       {renderNumberSpacer()}
                       <div className="flex-1 w-full min-w-0">
                         <div
-                          className="m-0 w-full whitespace-pre-wrap font-medium text-foreground leading-relaxed"
+                          className="m-0 w-full whitespace-pre-wrap font-medium text-foreground"
                           style={{
                             fontSize: questionStyle.fontSize,
                             fontFamily: questionStyle.fontFamily,

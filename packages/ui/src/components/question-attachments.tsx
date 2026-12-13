@@ -23,12 +23,36 @@ export interface QuestionAttachmentItemData {
   position?: number | null
 }
 
+export type QuestionAttachmentTextRenderer = (params: {
+  text: string
+  itemKey: string
+  isMath?: boolean
+  singleLine?: boolean
+  disableStyleToolbar?: boolean
+  className?: string
+}) => React.ReactNode
+
+export const QuestionAttachmentTextRendererContext =
+  React.createContext<QuestionAttachmentTextRenderer | null>(null)
+
+export type QuestionAttachmentImageRenderer = (params: {
+  src: string
+  alt: string
+  itemKey: string
+  compact?: boolean
+  imageClassName?: string
+}) => React.ReactNode
+
+export const QuestionAttachmentImageRendererContext =
+  React.createContext<QuestionAttachmentImageRenderer | null>(null)
+
 export interface QuestionAttachmentsProps {
   attachments?: QuestionAttachmentItemData[] | null
   isMath?: boolean
   className?: string
   imageClassName?: string
   compact?: boolean
+  itemKeyPrefix?: string
 }
 
 /**
@@ -95,13 +119,37 @@ export function QuestionAttachmentItem({
   className,
   imageClassName,
   compact = false,
+  itemKeyPrefix,
+  attachmentIndex = 0,
 }: {
   attachment: QuestionAttachmentItemData
   isMath?: boolean
   className?: string
   imageClassName?: string
   compact?: boolean
+  itemKeyPrefix?: string
+  attachmentIndex?: number
 }) {
+  const customTextRenderer = React.useContext(QuestionAttachmentTextRendererContext)
+  const customImageRenderer = React.useContext(QuestionAttachmentImageRendererContext)
+  const attBaseKey = `${itemKeyPrefix ? `${itemKeyPrefix}-` : ""}att-${attachment.id || attachmentIndex}`
+  const renderText = (
+    text: string,
+    fieldKey: string,
+    opts?: { singleLine?: boolean; disableStyleToolbar?: boolean; className?: string }
+  ) => {
+    if (customTextRenderer) {
+      return customTextRenderer({
+        text,
+        itemKey: `${attBaseKey}-${fieldKey}`,
+        isMath,
+        singleLine: opts?.singleLine,
+        disableStyleToolbar: opts?.disableStyleToolbar,
+        className: opts?.className,
+      })
+    }
+    return <RenderMath text={text} isMath={isMath} />
+  }
   const type = (attachment.type || "").toLowerCase()
   const hasUrl = Boolean(attachment.url && attachment.url !== "text-context")
   const isTable = type === "table" || (Boolean(attachment.table) && !hasUrl)
@@ -136,11 +184,11 @@ export function QuestionAttachmentItem({
       {attachment.caption && (
         <div
           className={cn(
-            "font-semibold text-foreground leading-tight mb-0.5",
+            "font-semibold text-foreground mb-0.5",
             compact && "text-xs"
           )}
         >
-          <RenderMath text={attachment.caption.trim()} isMath={isMath} />
+          {renderText(attachment.caption.trim(), "caption")}
         </div>
       )}
 
@@ -148,27 +196,40 @@ export function QuestionAttachmentItem({
       {attachment.content && (
         <div
           className={cn(
-            "text-foreground whitespace-pre-wrap leading-snug",
+            "text-foreground whitespace-pre-wrap",
+            isText && "text-justify",
             compact && "text-xs"
           )}
         >
-          <RenderMath text={attachment.content.trim()} isMath={isMath} />
+          {renderText(attachment.content.trim(), "content", {
+            className: isText ? "text-justify" : undefined,
+          })}
         </div>
       )}
 
       {/* 3. Image (if present) */}
       {isImage && attachment.url && attachment.url !== "text-context" && (
-        <div className="relative group/att-img inline-block my-0">
-          <img
-            src={attachment.url}
-            alt={attachment.caption || "Question Attachment"}
-            className={cn(
-              "rounded-md border border-foreground/40 object-contain bg-muted/20 block",
-              compact ? "max-h-16" : "max-h-24",
-              imageClassName
-            )}
-          />
-        </div>
+        customImageRenderer && !compact ? (
+          customImageRenderer({
+            src: attachment.url,
+            alt: attachment.caption || "Question Attachment",
+            itemKey: `${attBaseKey}-img`,
+            compact,
+            imageClassName,
+          })
+        ) : (
+          <div className="relative group/att-img inline-block my-0">
+            <img
+              src={attachment.url}
+              alt={attachment.caption || "Question Attachment"}
+              className={cn(
+                "rounded-md border border-foreground/40 object-contain bg-muted/20 block",
+                compact ? "max-h-16" : "max-h-24",
+                imageClassName
+              )}
+            />
+          </div>
+        )
       )}
 
       {/* 4. Table (if present) */}
@@ -180,6 +241,7 @@ export function QuestionAttachmentItem({
               compact && "text-xs",
               hasBorder ? "border border-foreground" : "border-b border-foreground"
             )}
+            style={compact ? undefined : { fontSize: "inherit", lineHeight: "inherit" }}
           >
             {tableData.headers.length > 0 && (
               <thead className="bg-muted/40 font-semibold text-foreground">
@@ -188,11 +250,12 @@ export function QuestionAttachmentItem({
                     <th
                       key={idx}
                       className={cn(
-                        compact ? "px-1.5 py-px text-[10px]" : "px-2 py-0.5 leading-tight",
+                        compact ? "px-1.5 py-px text-[10px]" : "px-2 py-0.5",
                         hasBorder ? "border border-foreground" : "border-b border-foreground font-bold"
                       )}
+                      style={compact ? undefined : { fontSize: "inherit", lineHeight: "inherit" }}
                     >
-                      <RenderMath text={header} isMath={isMath} />
+                      {renderText(header, `th-${idx}`, { singleLine: true, disableStyleToolbar: true })}
                     </th>
                   ))}
                 </tr>
@@ -205,11 +268,12 @@ export function QuestionAttachmentItem({
                     <td
                       key={cIdx}
                       className={cn(
-                        compact ? "px-1.5 py-px text-[10px]" : "px-2 py-0.5 leading-tight text-foreground",
+                        compact ? "px-1.5 py-px text-[10px]" : "px-2 py-0.5 text-foreground",
                         hasBorder ? "border border-foreground" : "border-b border-foreground/60"
                       )}
+                      style={compact ? undefined : { fontSize: "inherit", lineHeight: "inherit" }}
                     >
-                      <RenderMath text={cell} isMath={isMath} />
+                      {renderText(cell, `td-${rIdx}-${cIdx}`, { singleLine: true, disableStyleToolbar: true })}
                     </td>
                   ))}
                 </tr>
@@ -223,11 +287,11 @@ export function QuestionAttachmentItem({
       {attachment.bottomContent && (
         <div
           className={cn(
-            "text-foreground font-medium italic whitespace-pre-wrap leading-tight mt-0.5 mb-0",
+            "text-foreground font-medium italic whitespace-pre-wrap mt-0.5 mb-0",
             compact && "text-[11px]"
           )}
         >
-          <RenderMath text={attachment.bottomContent.trim()} isMath={isMath} />
+          {renderText(attachment.bottomContent.trim(), "bottom")}
         </div>
       )}
     </div>
@@ -240,6 +304,7 @@ export function QuestionAttachments({
   className,
   imageClassName,
   compact = false,
+  itemKeyPrefix,
 }: QuestionAttachmentsProps) {
   if (!Array.isArray(attachments) || attachments.length === 0) {
     return null
@@ -258,6 +323,8 @@ export function QuestionAttachments({
           isMath={isMath}
           imageClassName={imageClassName}
           compact={compact}
+          itemKeyPrefix={itemKeyPrefix}
+          attachmentIndex={idx}
         />
       ))}
     </div>
