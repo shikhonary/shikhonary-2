@@ -47,6 +47,7 @@ RUN pnpm --filter=@workspace/db run generate
 RUN mkdir -p apps/tenant/public
 
 # 2. Build the tenant application
+ENV NODE_OPTIONS="--max-old-space-size=4096"
 RUN pnpm turbo build --filter=tenant
 
 # Stage 3: Final production image (Runner)
