@@ -255,6 +255,100 @@ export function inspectMcqOptionsStructure(options: string[]): {
   return { fixes, notes }
 }
 
+const VISUAL_ATTACHMENT_TYPES = new Set([
+  "image",
+  "diagram",
+  "chart",
+  "graph",
+  "figure",
+])
+
+const EXPLICIT_IMAGE_LABEL_REGEX =
+  /^\s*\[?\s*(?:চিত্র|ছবি|প্রতিকৃতি|ডায়াগ্রাম|ডায়াগ্রাম|প্রবাহচিত্র|ফ্লোচার্ট|flowchart|গ্রাফ|মানচিত্র|নকশা|রেখাচিত্র|ভেনচিত্র|পাইচিত্র|স্তম্ভলেখ)\s*(?:[-–—]?\s*[১-৯০-৯]+)?\s*[:ঃ\]]/im
+
+const IMPLICIT_IMAGE_CONTENT_CUES_REGEX =
+  /(?:ছবিতে\s+দেখা\s+যাচ্ছে|চিত্রে\s+দেখা\s+যাচ্ছে|উপরের\s+চিত্রে|নিচের\s+চিত্রে|পাশের\s+চিত্রে|ছবির\s+বর্ণনা|চিত্রের\s+বর্ণনা|প্রবাহচিত্র|তীরচিহ্নযুক্ত|ফ্লোচার্ট|flowchart|ভেনচিত্র|পাইচিত্র|স্তম্ভলেখ|রেখাচিত্র|প্রতিকৃতি|\[(?:চিত্র|ছবি|প্রতিকৃতি|ডায়াগ্রাম|ডায়াগ্রাম|প্রবাহচিত্র|গ্রাফ|মানচিত্র)[^\]]*\])/i
+
+const STEM_REFERENCES_IMAGE_REGEX =
+  /(?:উদ্দীপকের\s+(?:ছবি|চিত্রটি|চিত্রে|চিত্রের|চিত্রগুলো)|নিচের\s+(?:ছবি|চিত্রটি|চিত্রে|চিত্রের)|পাশের\s+(?:ছবি|চিত্রটি|চিত্রে|চিত্রের)|প্রদত্ত\s+(?:ছবি|চিত্রটি|চিত্রে|চিত্রের)|চিত্রে\s+প্রদর্শিত|চিত্র\s*[-–—]\s*[১-৯০-৯])/
+
+export interface AttachmentLikeForImageCheck {
+  id: string
+  type?: string | null
+  url?: string | null
+  content?: string | null
+  caption?: string | null
+  bottomContent?: string | null
+}
+
+/**
+ * Detects cases where a question or its PASSAGE/TEXT attachment describes an image/diagram
+ * even though no IMAGE/DIAGRAM attachment (with URL) exists on the question.
+ */
+export function detectImplicitImageAttachmentIssues(params: {
+  stems: Array<string | null | undefined>
+  attachments: AttachmentLikeForImageCheck[]
+}): {
+  notes: string[]
+  explicitConvertIds: string[]
+} {
+  const notes: string[] = []
+  const explicitConvertIds: string[] = []
+
+  const hasVisualAttachment = params.attachments.some((att) => {
+    const t = (att.type || "").toLowerCase()
+    const hasUrl = Boolean(att.url && att.url.trim() && att.url !== "text-context")
+    return VISUAL_ATTACHMENT_TYPES.has(t) || hasUrl
+  })
+
+  for (let idx = 0; idx < params.attachments.length; idx++) {
+    const att = params.attachments[idx]!
+    const t = (att.type || "").toLowerCase()
+    const hasUrl = Boolean(att.url && att.url.trim() && att.url !== "text-context")
+
+    if (VISUAL_ATTACHMENT_TYPES.has(t)) {
+      if (!hasUrl) {
+        const capPreview = att.caption?.trim()
+          ? ` (${att.caption.trim().slice(0, 80)})`
+          : ""
+        notes.push(
+          `att[${idx}] (${att.type || "IMAGE"}): চিত্র/ডায়াগ্রাম সংযুক্তিতে কোনো ছবির URL আপলোড করা নেই${capPreview} — ছবি আপলোড প্রয়োজন`,
+        )
+      }
+      continue
+    }
+
+    if (hasUrl) continue
+
+    const combined = [att.caption, att.content, att.bottomContent]
+      .filter(Boolean)
+      .join("\n")
+    if (!combined.trim()) continue
+
+    if (EXPLICIT_IMAGE_LABEL_REGEX.test(combined)) {
+      explicitConvertIds.push(att.id)
+      notes.push(
+        `att[${idx}] (${att.type || "TEXT"}): লেখাটি সরাসরি চিত্র/ছবি/ডায়াগ্রাম নির্দেশ করছে, কিন্তু attachment type IMAGE নয় এবং কোনো ছবি আপলোড করা নেই`,
+      )
+    } else if (!hasVisualAttachment && IMPLICIT_IMAGE_CONTENT_CUES_REGEX.test(combined)) {
+      notes.push(
+        `att[${idx}] (${att.type || "TEXT"}): সংযুক্তির বর্ণনায় চিত্র/ছবির ইঙ্গিত রয়েছে, কিন্তু কোনো IMAGE সংযুক্তি নেই — ইমেজ অ্যাটাচমেন্ট প্রয়োজন কি না যাচাই করুন`,
+      )
+    }
+  }
+
+  if (!hasVisualAttachment) {
+    const combinedStems = params.stems.filter(Boolean).join("\n")
+    if (combinedStems && STEM_REFERENCES_IMAGE_REGEX.test(combinedStems)) {
+      notes.push(
+        "প্রশ্নে চিত্র/ছবির উল্লেখ আছে কিন্তু এই প্রশ্নে কোনো IMAGE/DIAGRAM সংযুক্তি নেই — মিসিং ইমেজ যাচাই প্রয়োজন",
+      )
+    }
+  }
+
+  return { notes, explicitConvertIds }
+}
+
 /**
  * Returns a human-readable Bengali label for a question field path.
  */

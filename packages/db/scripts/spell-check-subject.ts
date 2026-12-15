@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../generated/main/client.js"
 import {
+  detectImplicitImageAttachmentIssues,
   detectUnmatchedMathDelimiters,
   inspectMcqOptionsStructure,
   normalizeBengaliTextSafely,
@@ -28,6 +29,8 @@ const prisma = new PrismaClient({ adapter })
 
 interface CompactAttachmentMapItem {
   id: string
+  type: string
+  url: string | null
   content: string | null
   caption: string | null
   bottomContent: string | null
@@ -239,14 +242,18 @@ function buildCompactJsonlLine(rec: CompactMapRecord): string {
 
   const compactAtts: Array<Record<string, any>> = []
   rec.attachments.forEach((att, idx) => {
-    const item: Record<string, any> = { i: idx }
+    const item: Record<string, any> = { i: idx, ty: att.type }
+    const hasUrl = Boolean(att.url && att.url.trim() && att.url !== "text-context")
+    if (hasUrl) item.u = 1
     const c = getVal("ATTACHMENT", "content", undefined, att.id)
     const cap = getVal("ATTACHMENT", "caption", undefined, att.id)
     const bc = getVal("ATTACHMENT", "bottomContent", undefined, att.id)
     if (c && c.trim()) item.c = c
     if (cap && cap.trim()) item.cap = cap
     if (bc && bc.trim()) item.bc = bc
-    if (item.c || item.cap || item.bc) compactAtts.push(item)
+    if (item.c || item.cap || item.bc || hasUrl || att.type.toLowerCase() !== "passage") {
+      compactAtts.push(item)
+    }
   })
   if (compactAtts.length > 0) out.att = compactAtts
 
@@ -1249,6 +1256,12 @@ async function main() {
         }
       }
 
+      const implicitImgMcq = detectImplicitImageAttachmentIssues({
+        stems: [mcq.question, ...mcq.statements],
+        attachments: mcq.attachments,
+      })
+      notes.push(...implicitImgMcq.notes)
+
       if (dumpCompactPath) {
         compactMapRecords.push({
           r: compactMapRecords.length + 1,
@@ -1267,6 +1280,8 @@ async function main() {
           },
           attachments: mcq.attachments.map((a) => ({
             id: a.id,
+            type: a.type,
+            url: a.url,
             content: a.content,
             caption: a.caption,
             bottomContent: a.bottomContent,
@@ -1290,6 +1305,7 @@ async function main() {
           suggestedData: {
             source: "DICTIONARY_RULE",
             model: "MCQ",
+            ...(notes.length > 0 ? { notes } : {}),
             fixes,
           },
         })
@@ -1409,6 +1425,12 @@ async function main() {
         })
       }
 
+      const implicitImgCq = detectImplicitImageAttachmentIssues({
+        stems: [cq.context, cq.questionA, cq.questionB, cq.questionC, cq.questionD],
+        attachments: cq.attachments,
+      })
+      notes.push(...implicitImgCq.notes)
+
       if (dumpCompactPath) {
         compactMapRecords.push({
           r: compactMapRecords.length + 1,
@@ -1431,6 +1453,8 @@ async function main() {
           rawArrays: {},
           attachments: cq.attachments.map((a) => ({
             id: a.id,
+            type: a.type,
+            url: a.url,
             content: a.content,
             caption: a.caption,
             bottomContent: a.bottomContent,
@@ -1454,6 +1478,7 @@ async function main() {
           suggestedData: {
             source: "DICTIONARY_RULE",
             model: "CQ",
+            ...(notes.length > 0 ? { notes } : {}),
             fixes,
           },
         })
@@ -1524,6 +1549,12 @@ async function main() {
         })
       }
 
+      const implicitImgCs = detectImplicitImageAttachmentIssues({
+        stems: [cs.questionA, cs.questionB],
+        attachments: cs.attachments,
+      })
+      notes.push(...implicitImgCs.notes)
+
       if (dumpCompactPath) {
         compactMapRecords.push({
           r: compactMapRecords.length + 1,
@@ -1538,6 +1569,8 @@ async function main() {
           rawArrays: {},
           attachments: cs.attachments.map((a) => ({
             id: a.id,
+            type: a.type,
+            url: a.url,
             content: a.content,
             caption: a.caption,
             bottomContent: a.bottomContent,
@@ -1561,6 +1594,7 @@ async function main() {
           suggestedData: {
             source: "DICTIONARY_RULE",
             model: "CS",
+            ...(notes.length > 0 ? { notes } : {}),
             fixes,
           },
         })
@@ -1642,6 +1676,12 @@ async function main() {
         })
       }
 
+      const implicitImgSa = detectImplicitImageAttachmentIssues({
+        stems: [sa.question],
+        attachments: sa.attachments,
+      })
+      notes.push(...implicitImgSa.notes)
+
       if (dumpCompactPath) {
         compactMapRecords.push({
           r: compactMapRecords.length + 1,
@@ -1658,6 +1698,8 @@ async function main() {
           },
           attachments: sa.attachments.map((a) => ({
             id: a.id,
+            type: a.type,
+            url: a.url,
             content: a.content,
             caption: a.caption,
             bottomContent: a.bottomContent,
@@ -1681,6 +1723,7 @@ async function main() {
           suggestedData: {
             source: "DICTIONARY_RULE",
             model: "SHORT_ANSWER",
+            ...(notes.length > 0 ? { notes } : {}),
             fixes,
           },
         })

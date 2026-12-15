@@ -74,6 +74,109 @@ async function detectImageMode(filePath: string): Promise<"diagram" | "photo"> {
   return colorfulRatio >= 0.06 ? "photo" : "diagram"
 }
 
+/**
+ * Detects small scan skew angle (in degrees, positive = clockwise correction)
+ * using dual-axis (horizontal + vertical) projection profile energy on ink pixels.
+ */
+async function detectDeskewAngle(
+  grayPngBuffer: Buffer,
+  maxAngle = 8,
+): Promise<number> {
+  const { data, info } = await sharp(grayPngBuffer)
+    .resize(420, 420, { fit: "inside", withoutEnlargement: true })
+    .grayscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+
+  const { width, height } = info
+  if (width < 20 || height < 20) return 0
+
+  // Collect dark ink pixel coordinates centered around (0, 0)
+  const cx = width / 2
+  const cy = height / 2
+  const xs: number[] = []
+  const ys: number[] = []
+
+  // Ignore outermost 2% border to avoid scanner edge artifacts biasing skew
+  const marginX = Math.max(2, Math.floor(width * 0.02))
+  const marginY = Math.max(2, Math.floor(height * 0.02))
+
+  for (let y = marginY; y < height - marginY; y++) {
+    const rowOff = y * width
+    for (let x = marginX; x < width - marginX; x++) {
+      if (data[rowOff + x]! < 175) {
+        xs.push(x - cx)
+        ys.push(y - cy)
+      }
+    }
+  }
+
+  // Need enough ink pixels to reliably estimate skew
+  if (xs.length < 80) return 0
+
+  const diag = Math.ceil(Math.hypot(width, height)) + 4
+  const offset = Math.floor(diag / 2)
+  const rowCounts = new Int32Array(diag)
+  const colCounts = new Int32Array(diag)
+
+  const scoreAngle = (deg: number): number => {
+    const rad = (deg * Math.PI) / 180
+    const cos = Math.cos(rad)
+    const sin = Math.sin(rad)
+    rowCounts.fill(0)
+    colCounts.fill(0)
+
+    for (let i = 0; i < xs.length; i++) {
+      const x = xs[i]!
+      const y = ys[i]!
+      const rx = Math.round(x * cos - y * sin) + offset
+      const ry = Math.round(x * sin + y * cos) + offset
+      if (ry >= 0 && ry < diag) rowCounts[ry] = (rowCounts[ry] ?? 0) + 1
+      if (rx >= 0 && rx < diag) colCounts[rx] = (colCounts[rx] ?? 0) + 1
+    }
+
+    let energy = 0
+    for (let i = 0; i < diag; i++) {
+      const r = rowCounts[i]!
+      const c = colCounts[i]!
+      if (r > 0) energy += r * r
+      if (c > 0) energy += c * c
+    }
+    return energy
+  }
+
+  const zeroScore = scoreAngle(0)
+  let bestAngle = 0
+  let bestScore = zeroScore
+
+  // Coarse search: 0.5 degree steps
+  for (let deg = -maxAngle; deg <= maxAngle + 1e-6; deg += 0.5) {
+    const s = scoreAngle(deg)
+    if (s > bestScore) {
+      bestScore = s
+      bestAngle = deg
+    }
+  }
+
+  // Fine search: 0.1 degree steps around best coarse angle
+  const fineStart = Math.max(-maxAngle, bestAngle - 0.6)
+  const fineEnd = Math.min(maxAngle, bestAngle + 0.6)
+  for (let deg = fineStart; deg <= fineEnd + 1e-6; deg += 0.1) {
+    const rounded = Math.round(deg * 10) / 10
+    const s = scoreAngle(rounded)
+    if (s > bestScore) {
+      bestScore = s
+      bestAngle = rounded
+    }
+  }
+
+  // Skip negligible angles or weak improvements
+  if (Math.abs(bestAngle) < 0.15) return 0
+  if (bestScore < zeroScore * 1.02) return 0
+
+  return Math.round(bestAngle * 10) / 10
+}
+
 function encodeBuffer(
   pipeline: sharp.Sharp,
   format: OutputFormat,
@@ -101,8 +204,17 @@ async function processSingleImage(params: {
   maxHeight: number
   pad: number
   hardThreshold: boolean
+  deskew: boolean
+  maxDeskew: number
+  manualRotate?: number
   maxKb?: number
-}): Promise<{ buffer: Buffer; width: number; height: number; usedQuality: number }> {
+}): Promise<{
+  buffer: Buffer
+  width: number
+  height: number
+  usedQuality: number
+  appliedAngle: number
+}> {
   const {
     inputPath,
     mode,
@@ -112,20 +224,48 @@ async function processSingleImage(params: {
     maxHeight,
     pad,
     hardThreshold,
+    deskew,
+    maxDeskew,
+    manualRotate,
     maxKb,
   } = params
 
   let working = sharp(inputPath).rotate().flatten({ background: "#ffffff" })
+  let appliedAngle = 0
+
+  if (manualRotate && Math.abs(manualRotate) > 0) {
+    working = working.rotate(manualRotate, { background: "#ffffff" })
+    appliedAngle += manualRotate
+  }
 
   if (mode === "diagram") {
-    working = working.grayscale().normalize()
+    // Despeckle 1-2px scanner dust/pepper dots before normalization & deskew
+    const preGrayBuf = await working.grayscale().median(3).normalize().png().toBuffer()
+
+    let deskewedPipe = sharp(preGrayBuf)
+    if (deskew && !manualRotate) {
+      const skewAngle = await detectDeskewAngle(preGrayBuf, maxDeskew)
+      if (skewAngle !== 0) {
+        deskewedPipe = deskewedPipe.rotate(skewAngle, { background: "#ffffff" })
+        appliedAngle += skewAngle
+      }
+    }
+
     if (hardThreshold) {
-      working = working.threshold(185)
+      working = deskewedPipe.threshold(185)
     } else {
-      // Push light paper background (> ~205) to pure white while keeping smooth anti-aliased lines & Bengali text
-      working = working.linear(1.35, -35).sharpen({ sigma: 0.8 })
+      // Push light paper background (> ~200) to pure white while keeping smooth anti-aliased lines & Bengali text
+      working = deskewedPipe.linear(1.45, -45).sharpen({ sigma: 0.7 })
     }
   } else {
+    if (deskew && !manualRotate) {
+      const preBuf = await working.png().toBuffer()
+      const skewAngle = await detectDeskewAngle(preBuf, maxDeskew)
+      if (skewAngle !== 0) {
+        working = sharp(preBuf).rotate(skewAngle, { background: "#ffffff" })
+        appliedAngle += skewAngle
+      }
+    }
     working = working
       .modulate({ brightness: 1.03, saturation: 1.05 })
       .sharpen({ sigma: 0.6 })
@@ -181,6 +321,7 @@ async function processSingleImage(params: {
     width: meta.width ?? 0,
     height: meta.height ?? 0,
     usedQuality,
+    appliedAngle: Math.round(appliedAngle * 10) / 10,
   }
 }
 
@@ -192,12 +333,17 @@ async function main() {
   const inputDirArg = getArgValue("--in=")
   const outputDirArg = getArgValue("--out=")
   const modeArg = (getArgValue("--mode=") || "auto").toLowerCase() as ProcessMode
-  const formatArg = (getArgValue("--format=") || "webp").toLowerCase() as OutputFormat
+  const rawFormatArg = (getArgValue("--format=") || "jpeg").toLowerCase()
+  const formatArg = (rawFormatArg === "jpg" ? "jpeg" : rawFormatArg) as OutputFormat
   const qualityArg = Number(getArgValue("--quality=") || "82")
   const maxWidth = Number(getArgValue("--max-width=") || "1200")
   const maxHeight = Number(getArgValue("--max-height=") || "1200")
   const padArg = getArgValue("--pad=")
   const maxKbArg = getArgValue("--max-kb=")
+  const manualRotateArg = getArgValue("--rotate=")
+  const maxDeskew = Number(getArgValue("--max-deskew=") || "8")
+  const forceDeskew = process.argv.includes("--deskew")
+  const noDeskew = process.argv.includes("--no-deskew")
   const hardThreshold = process.argv.includes("--hard-threshold")
   const noRecursive = process.argv.includes("--no-recursive")
   const isDryRun = process.argv.includes("--dry-run")
@@ -205,7 +351,7 @@ async function main() {
   if (!inputDirArg) {
     console.error("\x1b[31m✖ Missing required flag: --in=<input_folder>\x1b[0m")
     console.error(
-      "Usage: pnpm.cmd images:clean -- --in=<folder> [--out=<folder>] [--mode=auto|diagram|photo] [--format=webp|jpeg|png] [--quality=82] [--max-kb=120] [--dry-run]",
+      "Usage: pnpm.cmd images:clean -- --in=<folder> [--out=<folder>] [--mode=auto|diagram|photo] [--format=jpeg|png|webp] [--quality=82] [--max-kb=120] [--rotate=<deg>] [--no-deskew] [--dry-run]",
     )
     process.exit(1)
   }
@@ -226,12 +372,13 @@ async function main() {
     outputDirArg || `${inputDir}-cleaned`,
   )
   const maxKb = maxKbArg ? Number(maxKbArg) : undefined
+  const manualRotate = manualRotateArg ? Number(manualRotateArg) : undefined
 
   console.log("\n\x1b[36m━━━ Batch Scanned Image Cleaner & Compressor ━━━\x1b[0m")
   console.log(`Input  : ${inputDir}`)
   console.log(`Output : ${outputDir}`)
   console.log(
-    `Options: mode=${modeArg}, format=${formatArg}, quality=${qualityArg}, max=${maxWidth}x${maxHeight}${maxKb ? `, maxKb=${maxKb}` : ""}${hardThreshold ? ", hardThreshold" : ""}`,
+    `Options: mode=${modeArg}, format=${formatArg}, quality=${qualityArg}, max=${maxWidth}x${maxHeight}${maxKb ? `, maxKb=${maxKb}` : ""}${manualRotate ? `, rotate=${manualRotate}°` : noDeskew ? ", deskew=off" : `, deskew=±${maxDeskew}°`}${hardThreshold ? ", hardThreshold" : ""}`,
   )
   console.log(`Status : \x1b[33m${isDryRun ? "DRY RUN" : "LIVE PROCESSING"}\x1b[0m\n`)
 
@@ -275,26 +422,38 @@ async function main() {
       continue
     }
 
-    const { buffer, width, height, usedQuality } = await processSingleImage({
-      inputPath: filePath,
-      mode: resolvedMode,
-      format: formatArg,
-      quality: qualityArg,
-      maxWidth,
-      maxHeight,
-      pad,
-      hardThreshold,
-      maxKb,
-    })
+    const shouldDeskew = noDeskew
+      ? false
+      : forceDeskew || resolvedMode === "diagram"
+
+    const { buffer, width, height, usedQuality, appliedAngle } =
+      await processSingleImage({
+        inputPath: filePath,
+        mode: resolvedMode,
+        format: formatArg,
+        quality: qualityArg,
+        maxWidth,
+        maxHeight,
+        pad,
+        hardThreshold,
+        deskew: shouldDeskew,
+        maxDeskew,
+        manualRotate,
+        maxKb,
+      })
 
     mkdirSync(dirname(outPath), { recursive: true })
     writeFileSync(outPath, buffer)
 
     totalOutBytes += buffer.length
     const savedPct = inSize > 0 ? Math.round((1 - buffer.length / inSize) * 100) : 0
+    const rotInfo =
+      appliedAngle !== 0
+        ? `, rot=${appliedAngle > 0 ? `+${appliedAngle}` : appliedAngle}°`
+        : ""
 
     console.log(
-      `  \x1b[32m✔\x1b[0m [${resolvedMode.padEnd(7)}] ${relPath}: ${formatKb(inSize)} → ${formatKb(buffer.length)} (${savedPct >= 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}, ${width}x${height}, q=${usedQuality})`,
+      `  \x1b[32m✔\x1b[0m [${resolvedMode.padEnd(7)}] ${relPath}: ${formatKb(inSize)} → ${formatKb(buffer.length)} (${savedPct >= 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}, ${width}x${height}, q=${usedQuality}${rotInfo})`,
     )
   }
 
