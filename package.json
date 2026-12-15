@@ -15,7 +15,8 @@
     "seed:paragraph": "pnpm --filter @workspace/db exec tsx ../../scratch/seed-paragraph-json.ts",
     "seed:summary": "pnpm --filter @workspace/db exec tsx ../../scratch/seed-summary-json.ts",
     "seed:essence": "pnpm --filter @workspace/db exec tsx ../../scratch/seed-essence-json.ts",
-    "sync:mcq-attachment-refs": "pnpm --filter @workspace/db exec tsx scripts/sync-mcq-attachment-references.ts"
+    "sync:mcq-attachment-refs": "pnpm --filter @workspace/db exec tsx scripts/sync-mcq-attachment-references.ts",
+    "images:clean": "pnpm --filter @workspace/db exec tsx scripts/process-scanned-images.ts"
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",

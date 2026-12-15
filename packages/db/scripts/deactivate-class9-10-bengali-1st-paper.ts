@@ -58,6 +58,16 @@ async function main() {
   const explicitSubjectId = subjectIdArg?.split("=")[1]?.trim()
   const chapterIdArg = process.argv.find((arg) => arg.startsWith("--chapter-id="))
   const explicitChapterId = chapterIdArg?.split("=")[1]?.trim()
+  const excludeChapterIdArg = process.argv.find((arg) =>
+    arg.startsWith("--exclude-chapter-id=")
+  )
+  const explicitExcludeChapterId = excludeChapterIdArg?.split("=")[1]?.trim()
+  const excludeChapterPosArg = process.argv.find((arg) =>
+    arg.startsWith("--exclude-chapter-pos=")
+  )
+  const excludeChapterPos = excludeChapterPosArg
+    ? Number(excludeChapterPosArg.split("=")[1]?.trim())
+    : undefined
 
   console.log("\n\x1b[36m━━━ Deactivate Class 9-10 Bengali 1st Paper (MCQ, CQ, CS) ━━━\x1b[0m")
   console.log(`Mode: \x1b[33m${isDryRun ? "DRY RUN (no database changes)" : "LIVE UPDATE"}\x1b[0m\n`)
@@ -103,12 +113,48 @@ async function main() {
   console.log("")
 
   const subjectIds = matchedSubjects.map((s) => s.id)
-  if (explicitChapterId) {
-    console.log(`Target Chapter ID: ${explicitChapterId}\n`)
+  const excludedChapterIds: string[] = []
+
+  if (explicitExcludeChapterId) {
+    excludedChapterIds.push(explicitExcludeChapterId)
   }
-  const whereFilter = {
+
+  if (excludeChapterPos !== undefined && !Number.isNaN(excludeChapterPos)) {
+    const excludedChapters = await prisma.academicChapter.findMany({
+      where: { subjectId: { in: subjectIds }, position: excludeChapterPos },
+      select: { id: true, position: true, nameBn: true, nameEn: true },
+    })
+    for (const ch of excludedChapters) {
+      if (!excludedChapterIds.includes(ch.id)) {
+        excludedChapterIds.push(ch.id)
+      }
+      console.log(
+        `Excluding Chapter [${ch.position}]: ${ch.nameBn || ch.nameEn} (${ch.id})`
+      )
+    }
+    if (excludedChapters.length === 0) {
+      console.error(
+        `\x1b[31m✖ No chapter found at position ${excludeChapterPos} for matched subject(s).\x1b[0m`
+      )
+      process.exit(1)
+    }
+  }
+
+  if (explicitChapterId) {
+    console.log(`Target Chapter ID: ${explicitChapterId}`)
+  }
+  if (excludedChapterIds.length > 0 && excludeChapterPos === undefined) {
+    console.log(`Excluded Chapter IDs: ${excludedChapterIds.join(", ")}`)
+  }
+  console.log("")
+
+  const whereFilter: Record<string, any> = {
     subjectId: { in: subjectIds },
-    ...(explicitChapterId ? { chapterId: explicitChapterId } : {}),
+  }
+  if (explicitChapterId) {
+    whereFilter.chapterId = explicitChapterId
+  } else if (excludedChapterIds.length > 0) {
+    whereFilter.chapterId = { notIn: excludedChapterIds }
   }
   const summary: {
     model: string

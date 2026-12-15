@@ -15,10 +15,44 @@ export interface SpellingFixItem {
 }
 
 export interface SpellingSuggestionPayload {
-  source: "ANTIGRAVITY" | "DICTIONARY_RULE"
+  source: "ANTIGRAVITY" | "ANTIGRAVITY_AI" | "DICTIONARY_RULE"
   model: SpellingEntityType
+  notes?: string[]
   fixes: SpellingFixItem[]
 }
+
+/**
+ * High-confidence, context-independent Bengali typo stems/words.
+ * `exact: true` matches whole Bengali words only; `exact: false` also matches inflected suffixes (e.g., ঝারবাতির -> ঝাড়বাতির).
+ */
+export const BENGALI_COMMON_TYPOS: ReadonlyArray<{
+  wrong: string
+  right: string
+  exact?: boolean
+}> = [
+  { wrong: "বিদ্রুপ", right: "বিদ্রূপ", exact: true },
+  { wrong: "অবগুণ্ঠনবর্তী", right: "অবগুণ্ঠনবতী", exact: false },
+  { wrong: "ঝারবাতি", right: "ঝাড়বাতি", exact: false },
+  { wrong: "খ্যাঁকশিয়াল", right: "খেঁকশিয়াল", exact: false },
+  { wrong: "খ্যাঁকশিয়াল", right: "খেঁকশিয়াল", exact: false },
+  { wrong: "আমোদ-প্রম্রাদ", right: "আমোদ-প্রমোদ", exact: false },
+  { wrong: "শাখাপুলো", right: "শাখাগুলো", exact: false },
+  { wrong: "পুরষ্কার", right: "পুরস্কার", exact: false },
+  { wrong: "আবিস্কার", right: "আবিষ্কার", exact: false },
+  { wrong: "পরিস্কার", right: "পরিষ্কার", exact: false },
+  { wrong: "তিরষ্কার", right: "তিরস্কার", exact: false },
+  { wrong: "নমষ্কার", right: "নমস্কার", exact: false },
+  { wrong: "বহিস্কার", right: "বহিষ্কার", exact: false },
+  { wrong: "সহযোগীতা", right: "সহযোগিতা", exact: false },
+  { wrong: "প্রতিযোগীতা", right: "প্রতিযোগিতা", exact: false },
+  { wrong: "উপযোগীতা", right: "উপযোগিতা", exact: false },
+  { wrong: "সান্তনা", right: "সান্ত্বনা", exact: false },
+  { wrong: "দ্বন্দ", right: "দ্বন্দ্ব", exact: true },
+  { wrong: "উচ্ছাস", right: "উচ্ছ্বাস", exact: false },
+  { wrong: "জ্বাজল্যমান", right: "জাজ্বল্যমান", exact: true },
+  { wrong: "সন্নাসী", right: "সন্ন্যাসী", exact: false },
+  { wrong: "মুহুর্ত", right: "মুহূর্ত", exact: false },
+]
 
 const PROTECTED_SEGMENT_REGEX =
   /\$\$[\s\S]*?\$\$|\$(?:\\.|[^$\n])+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|https?:\/\/[^\s)]+|<[^>]+>/g
@@ -124,11 +158,101 @@ export function normalizeBengaliTextSafely(
     current = fixedDari
   }
 
+  // 5. Remove accidental duplicate parenthetical word, e.g. "মোসাহেব (মোসাহেব)" -> "মোসাহেব"
+  const fixedDupParen = current.replace(
+    /([\u0980-\u09FF]{2,})[ \t]*\(\1\)/g,
+    "$1",
+  )
+  if (fixedDupParen !== current) {
+    reasons.push("বন্ধনীর ভেতর পুনরাবৃত্ত শব্দ অপসারণ")
+    current = fixedDupParen
+  }
+
+  // 6. Apply high-confidence Bengali typo dictionary
+  const matchedTypos: string[] = []
+  for (const entry of BENGALI_COMMON_TYPOS) {
+    if (!current.includes(entry.wrong)) continue
+    const pattern = entry.exact
+      ? new RegExp(`(?<![\\u0980-\\u09FF])${entry.wrong}(?![\\u0980-\\u09FF])`, "g")
+      : new RegExp(`(?<![\\u0980-\\u09FF])${entry.wrong}`, "g")
+    const next = current.replace(pattern, entry.right)
+    if (next !== current) {
+      matchedTypos.push(`'${entry.wrong}' → '${entry.right}'`)
+      current = next
+    }
+  }
+  if (matchedTypos.length > 0) {
+    reasons.push(`প্রমিত বানান সংশোধন (${matchedTypos.join(", ")})`)
+  }
+
   const restored = restore(current)
   return {
     normalized: restored,
     reasons,
   }
+}
+
+const STANDARD_ROMAN_COMBOS = [
+  "i ও ii",
+  "i ও iii",
+  "ii ও iii",
+  "i, ii ও iii",
+] as const
+
+/**
+ * Deterministic structural validation for MCQ options (duplicate options, standard roman combo typos).
+ */
+export function inspectMcqOptionsStructure(options: string[]): {
+  fixes: SpellingFixItem[]
+  notes: string[]
+} {
+  const fixes: SpellingFixItem[] = []
+  const notes: string[] = []
+  if (options.length < 2) return { fixes, notes }
+
+  const normalizedOpts = options.map((o) => o.trim().replace(/\s+/g, " "))
+  const seen = new Map<string, number>()
+  const duplicateIndices: number[] = []
+
+  normalizedOpts.forEach((opt, idx) => {
+    if (seen.has(opt)) {
+      duplicateIndices.push(idx)
+    } else {
+      seen.set(opt, idx)
+    }
+  })
+
+  if (duplicateIndices.length === 0) return { fixes, notes }
+
+  // If this is a 4-option Roman numeral combination MCQ where 3 standard combos exist and 1 is duplicated, auto-suggest the missing one
+  if (options.length === 4 && duplicateIndices.length === 1) {
+    const presentStandard = STANDARD_ROMAN_COMBOS.filter((c) =>
+      normalizedOpts.includes(c),
+    )
+    const missingStandard = STANDARD_ROMAN_COMBOS.filter(
+      (c) => !normalizedOpts.includes(c),
+    )
+    const dupIdx = duplicateIndices[0]!
+    if (presentStandard.length === 3 && missingStandard.length === 1) {
+      fixes.push({
+        target: "MAIN",
+        field: "options",
+        arrayIndex: dupIdx,
+        original: options[dupIdx]!,
+        suggested: missingStandard[0]!,
+        reason: `ডুপ্লিকেট অপশন '${options[dupIdx]}' সংশোধন করে অনুপস্থিত '${missingStandard[0]}' বসানো হয়েছে`,
+        confidence: "HIGH",
+      })
+      return { fixes, notes }
+    }
+  }
+
+  for (const dupIdx of duplicateIndices) {
+    notes.push(
+      `options[${dupIdx}]: ডুপ্লিকেট অপশন '${options[dupIdx]}' পাওয়া গেছে`,
+    )
+  }
+  return { fixes, notes }
 }
 
 /**
