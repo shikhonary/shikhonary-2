@@ -1,185 +1,378 @@
-"use client"
+"use client";
 
-import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
-import { CheckCircle2, FileText, List, BookOpen, ClipboardList } from "lucide-react"
-import { isResourceEnglish, getQuestionTypeDisplayName } from "@workspace/utils"
-import type { WizardData, WizardSubject } from "../../types/create-wizard"
+import React, { useState } from "react";
+import {
+  CheckCircle2,
+  FileText,
+  BookOpen,
+  Pencil,
+  ChevronDown,
+  ChevronUp,
+  Bookmark,
+} from "lucide-react";
+import {
+  isResourceEnglish,
+  getQuestionTypeDisplayName,
+} from "@workspace/utils";
+import type { WizardData, WizardSubject } from "../../types/create-wizard";
 
 export function formatDurationBn(minutes: number): string {
-  if (!minutes) return "০ মিনিট"
-  const hours = Math.floor(minutes / 60)
-  const mins = minutes % 60
-
-  const toBnNums = (num: number): string => {
-    const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"]
-    return String(num)
-      .split("")
-      .map((digit) => bnDigits[parseInt(digit, 10)] || digit)
-      .join("")
-  }
+  if (!minutes) return "০ মিনিট";
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
 
   if (hours > 0 && mins > 0) {
-    return `${toBnNums(hours)} ঘণ্টা ${toBnNums(mins)} মিনিট`
-  } else if (hours > 0) {
-    return `${toBnNums(hours)} ঘণ্টা`
-  } else {
-    return `${toBnNums(mins)} মিনিট`
+    return `${toBengaliNumber(hours)} ঘণ্টা ${toBengaliNumber(mins)} মিনিট`;
   }
+  if (hours > 0) {
+    return `${toBengaliNumber(hours)} ঘণ্টা`;
+  }
+  return `${toBengaliNumber(mins)} মিনিট`;
 }
 
 export const toBengaliNumber = (num: number | string) => {
-  const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"]
+  const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
   return String(num)
     .split("")
     .map((d) => bnDigits[parseInt(d, 10)] || d)
-    .join("")
-}
+    .join("");
+};
 
 interface StepReviewProps {
-  data: WizardData
-  onGoToStep: (step: number) => void
+  data: WizardData;
+  onGoToStep: (step: number) => void;
+  onChange?: (updates: Partial<WizardData>) => void;
 }
 
-export function StepReview({ data, onGoToStep }: StepReviewProps) {
-  const getSubjectTotal = (s: WizardSubject) =>
-    s.distributions.reduce((sum, d) => sum + d.marksPerQuestion * (d.questionsToAttempt ?? d.questionCount), 0)
+export function StepReview({ data, onGoToStep, onChange }: StepReviewProps) {
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    data.subjects.forEach((s, idx) => {
+      initial[s.tempId] = data.subjects.length <= 2 || idx === 0;
+    });
+    return initial;
+  });
 
-  const grandTotal = data.subjects.reduce((sum, s) => sum + getSubjectTotal(s), 0)
+  const getSubjectTotal = (s: WizardSubject) =>
+    s.distributions.reduce(
+      (sum, d) =>
+        sum + d.marksPerQuestion * (d.questionsToAttempt ?? d.questionCount),
+      0
+    );
+
+  const getSubjectQuestionCount = (s: WizardSubject) =>
+    s.distributions.reduce((sum, d) => sum + d.questionCount, 0);
+
+  const grandTotal = data.subjects.reduce(
+    (sum, s) => sum + getSubjectTotal(s),
+    0
+  );
+  const grandQuestionCount = data.subjects.reduce(
+    (sum, s) => sum + getSubjectQuestionCount(s),
+    0
+  );
+
+  const allExpanded =
+    data.subjects.length > 0 &&
+    data.subjects.every((s) => Boolean(expandedIds[s.tempId]));
+
+  const toggleAllSubjects = () => {
+    const nextState = !allExpanded;
+    const next: Record<string, boolean> = {};
+    data.subjects.forEach((s) => {
+      next[s.tempId] = nextState;
+    });
+    setExpandedIds(next);
+  };
+
+  const toggleSubject = (tempId: string) => {
+    setExpandedIds((prev) => ({ ...prev, [tempId]: !prev[tempId] }));
+  };
 
   return (
-    <Card className="overflow-hidden rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-0 shadow-xs ring-0">
-      <CardHeader className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] p-3.5 md:p-6 flex flex-row items-center gap-2.5 md:gap-4">
-        <div className="flex size-9 md:size-11 items-center justify-center rounded-lg md:rounded-xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 text-indigo-600 dark:text-primary shrink-0">
-          <CheckCircle2 className="h-4 w-4 md:h-6 md:w-6" />
+    <section className="rounded-2xl border border-border/70 bg-card overflow-hidden font-solaiman">
+      {/* Header */}
+      <div className="px-4 py-3.5 md:px-6 md:py-4 border-b border-border/60 bg-muted/20 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-sm md:text-base font-bold text-foreground tracking-normal">
+              চূড়ান্ত পর্যালোচনা
+            </h2>
+            <p className="text-xs text-muted-foreground font-body tracking-normal">
+              তথ্য ও নম্বর বণ্টন যাচাই করে প্রশ্নপত্র তৈরি সম্পন্ন করুন
+            </p>
+          </div>
         </div>
-        <div className="flex-1 min-w-0">
-          <CardTitle className="font-headline text-sm md:text-lg font-bold text-foreground normal-case tracking-normal">
-            চূড়ান্ত পর্যালোচনা
-          </CardTitle>
-          <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5 font-body">
-            সকল তথ্য ও নম্বর বণ্টন যাচাই করে প্রশ্নপত্র তৈরি সম্পন্ন করুন
-          </p>
-        </div>
+
         {grandTotal > 0 && (
-          <Badge className="bg-indigo-600 text-white px-2.5 md:px-3 py-1 md:py-1.5 text-xs sm:text-sm font-bold rounded-lg md:rounded-xl shrink-0 font-solaiman shadow-xs">
-            মোট: {toBengaliNumber(grandTotal)} নম্বর
-          </Badge>
+          <span className="rounded-xl bg-primary/12 border border-primary/25 text-primary px-3 py-1.5 text-xs md:text-sm font-bold tabular-nums shrink-0">
+            মোট {toBengaliNumber(grandTotal)} নম্বর
+          </span>
         )}
-      </CardHeader>
-      <CardContent className="p-3.5 md:p-6 space-y-3.5 md:space-y-6 font-body">
-        {/* Basic Info */}
-        <ReviewSection
-          icon={<FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />}
-          title="প্রাথমিক তথ্য"
-          onEdit={() => onGoToStep(0)}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 md:gap-y-3">
+      </div>
+
+      {/* Flat Hairline-Divided Sections (No card-inside-card nesting) */}
+      <div className="divide-y divide-border/60">
+        {/* 1. Basic Info Section */}
+        <div className="p-4 md:p-6 space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 text-xs md:text-sm font-bold text-foreground tracking-normal">
+              <FileText className="h-4 w-4 text-primary shrink-0" />
+              প্রাথমিক তথ্য
+            </span>
+            <button
+              type="button"
+              onClick={() => onGoToStep(0)}
+              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer shrink-0"
+            >
+              <Pencil className="h-3 w-3" />
+              <span>পরিবর্তন</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <ReviewField label="পরীক্ষার নাম" value={data.examName} />
             <ReviewField label="শ্রেণি" value={data.className} />
-            <ReviewField label="পরীক্ষার সময়" value={formatDurationBn(data.timeInMinutes)} />
+            <ReviewField
+              label="পরীক্ষার সময়"
+              value={formatDurationBn(data.timeInMinutes)}
+            />
           </div>
-        </ReviewSection>
+        </div>
 
-        {/* Subjects & Distribution */}
-        <ReviewSection
-          icon={<BookOpen className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />}
-          title={`বিষয় ও মানবণ্টন (${toBengaliNumber(data.subjects.length)}টি বিষয়)`}
-          onEdit={() => onGoToStep(1)}
-        >
-          <div className="space-y-2.5 md:space-y-4">
-            {data.subjects.map((subject) => {
-              const subTotal = getSubjectTotal(subject)
+        {/* 2. Subjects & Distribution Section */}
+        <div className="p-4 md:p-6 space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 text-xs md:text-sm font-bold text-foreground tracking-normal truncate">
+              <BookOpen className="h-4 w-4 text-primary shrink-0" />
+              বিষয় ও মানবণ্টন ({toBengaliNumber(data.subjects.length)}টি বিষয়)
+            </span>
+
+            <div className="flex items-center gap-3 shrink-0">
+              {data.subjects.length > 2 && (
+                <button
+                  type="button"
+                  onClick={toggleAllSubjects}
+                  className="text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  {allExpanded ? "সব সংকুচিত" : "সব দেখুন"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onGoToStep(1)}
+                className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer"
+              >
+                <Pencil className="h-3 w-3" />
+                <span>পরিবর্তন</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="divide-y divide-border/50 border-t border-border/50">
+            {data.subjects.map((subject, sIdx) => {
+              const subTotal = getSubjectTotal(subject);
+              const subQuestions = getSubjectQuestionCount(subject);
+              const isOpen = Boolean(expandedIds[subject.tempId]);
               const isSubEng = isResourceEnglish({
                 subjectName: subject.subjectName,
-              })
+              });
 
               return (
-                <div key={subject.tempId} className="space-y-2 p-2.5 md:p-3.5 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/40 dark:bg-white/[0.02]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-foreground font-headline">{subject.subjectName}</span>
-                    <Badge className="bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 px-2 py-0.5 text-xs font-bold rounded-md font-solaiman">
-                      {isSubEng ? `${subTotal} marks` : `${toBengaliNumber(subTotal)} নম্বর`}
-                    </Badge>
-                  </div>
-                  {subject.distributions.length > 0 && (
-                    <div className="mt-2">
-                      {/* Mobile Cards View (sm:hidden) */}
-                      <div className="space-y-2 sm:hidden">
+                <div key={subject.tempId}>
+                  {/* Flat Collapsible Subject Row */}
+                  <button
+                    type="button"
+                    onClick={() => toggleSubject(subject.tempId)}
+                    className="w-full py-3 flex items-center justify-between gap-2 hover:bg-muted/20 transition-colors cursor-pointer text-left"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="h-6 w-6 rounded-md bg-primary/10 text-primary text-xs font-bold inline-flex items-center justify-center shrink-0">
+                        {toBengaliNumber(sIdx + 1)}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="text-sm font-bold text-foreground tracking-normal truncate block">
+                          {subject.subjectName}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {toBengaliNumber(subject.distributions.length)} ধরন ·{" "}
+                          {toBengaliNumber(subQuestions)}টি প্রশ্ন
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-xs font-bold text-primary tabular-nums">
+                        {isSubEng
+                          ? `${subTotal} marks`
+                          : `${toBengaliNumber(subTotal)} নম্বর`}
+                      </span>
+                      {isOpen ? (
+                        <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                      )}
+                    </div>
+                  </button>
+
+                  {isOpen && subject.distributions.length > 0 && (
+                    <div className="pb-3.5 pl-0 sm:pl-8">
+                      {/* Mobile Flat Distribution List */}
+                      <div className="divide-y divide-border/40 border-t border-border/40 sm:hidden">
                         {subject.distributions.map((d) => {
                           const displayTypeName = getQuestionTypeDisplayName(
                             {
-                              nameBn: d.questionTypeNameBn || (/[\u0980-\u09FF]/.test(d.questionTypeName || "") ? d.questionTypeName : null),
-                              nameEn: !/[\u0980-\u09FF]/.test(d.questionTypeName || "") ? d.questionTypeName : null,
+                              nameBn:
+                                d.questionTypeNameBn ||
+                                (/[\u0980-\u09FF]/.test(
+                                  d.questionTypeName || ""
+                                )
+                                  ? d.questionTypeName
+                                  : null),
+                              nameEn: !/[\u0980-\u09FF]/.test(
+                                d.questionTypeName || ""
+                              )
+                                ? d.questionTypeName
+                                : null,
                               label: d.questionTypeLabel,
                             },
                             isSubEng
-                          )
+                          );
+                          const rowTotal =
+                            d.marksPerQuestion *
+                            (d.questionsToAttempt ?? d.questionCount);
 
                           return (
-                            <div
-                              key={d.tempId}
-                              className="p-2.5 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-card shadow-2xs space-y-1.5"
-                            >
+                            <div key={d.tempId} className="py-2.5 space-y-1">
                               <div className="flex items-start justify-between gap-2">
-                                <div>
-                                  <p className="text-xs font-bold text-foreground font-headline">
-                                    {displayTypeName}
-                                  </p>
-                                  <p className="text-[11px] text-muted-foreground mt-0.5 font-body">
-                                    {isSubEng ? (
-                                      <>Marks per question: <span className="font-semibold text-foreground">{d.marksPerQuestion}</span></>
-                                    ) : (
-                                      <>প্রতি প্রশ্নের মান: <span className="font-semibold text-foreground font-solaiman">{toBengaliNumber(d.marksPerQuestion)}</span></>
-                                    )}
-                                  </p>
-                                </div>
-                                <span className={`font-bold text-xs text-indigo-600 dark:text-indigo-400 ${isSubEng ? "" : "font-solaiman"} bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-md border border-indigo-200/50 dark:border-indigo-800/40`}>
-                                  {isSubEng ? `Total: ${d.marksPerQuestion * (d.questionsToAttempt ?? d.questionCount)}` : `মোট: ${toBengaliNumber(d.marksPerQuestion * (d.questionsToAttempt ?? d.questionCount))} নম্বর`}
+                                <p className="text-xs font-bold text-foreground">
+                                  {displayTypeName}
+                                </p>
+                                <span className="text-xs font-bold text-primary tabular-nums shrink-0">
+                                  {isSubEng
+                                    ? `${rowTotal} marks`
+                                    : `${toBengaliNumber(rowTotal)} নম্বর`}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-4 text-[11px] text-muted-foreground pt-1.5 border-t border-slate-100 dark:border-white/[0.04] font-body">
-                                <span>{isSubEng ? "Total Q: " : "মোট প্রশ্ন: "}<strong className={`text-foreground ${isSubEng ? "" : "font-solaiman"}`}>{isSubEng ? d.questionCount : toBengaliNumber(d.questionCount)}</strong></span>
-                                <span>{isSubEng ? "To Answer: " : "উত্তর আবশ্যক: "}<strong className={`text-foreground ${isSubEng ? "" : "font-solaiman"}`}>{d.questionsToAttempt != null ? (isSubEng ? d.questionsToAttempt : toBengaliNumber(d.questionsToAttempt)) : (isSubEng ? "All" : "সকল")}</strong></span>
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                                <span>
+                                  {isSubEng ? "Marks/Q:" : "মান:"}{" "}
+                                  <strong className="text-foreground">
+                                    {isSubEng
+                                      ? d.marksPerQuestion
+                                      : toBengaliNumber(d.marksPerQuestion)}
+                                  </strong>
+                                </span>
+                                <span>
+                                  {isSubEng ? "Q:" : "প্রশ্ন:"}{" "}
+                                  <strong className="text-foreground">
+                                    {isSubEng
+                                      ? d.questionCount
+                                      : toBengaliNumber(d.questionCount)}
+                                  </strong>
+                                </span>
+                                <span>
+                                  {isSubEng ? "Attempt:" : "উত্তর:"}{" "}
+                                  <strong className="text-foreground">
+                                    {d.questionsToAttempt != null
+                                      ? isSubEng
+                                        ? d.questionsToAttempt
+                                        : toBengaliNumber(d.questionsToAttempt)
+                                      : isSubEng
+                                      ? "All"
+                                      : "সকল"}
+                                  </strong>
+                                </span>
                               </div>
                             </div>
-                          )
+                          );
                         })}
                       </div>
 
-                      {/* Desktop Table View (hidden sm:block) */}
-                      <div className="hidden sm:block overflow-x-auto rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-card">
-                        <table className="w-full text-xs font-body">
+                      {/* Desktop Flat Distribution Table */}
+                      <div className="hidden sm:block overflow-x-auto border-t border-border/50">
+                        <table className="w-full text-xs">
                           <thead>
-                            <tr className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/70 dark:bg-white/[0.02] text-muted-foreground">
-                              <th className="text-left py-2 px-2.5 text-[11px] font-bold font-headline uppercase">{isSubEng ? "Type" : "প্রশ্নের ধরন"}</th>
-                              <th className="text-center py-2 px-2.5 text-[11px] font-bold font-headline uppercase">{isSubEng ? "Marks/Q" : "মান"}</th>
-                              <th className="text-center py-2 px-2.5 text-[11px] font-bold font-headline uppercase">{isSubEng ? "Total Q" : "মোট প্রশ্ন"}</th>
-                              <th className="text-center py-2 px-2.5 text-[11px] font-bold font-headline uppercase">{isSubEng ? "To Answer" : "উত্তর আবশ্যক"}</th>
-                              <th className="text-center py-2 px-2.5 text-[11px] font-bold font-headline uppercase">{isSubEng ? "Total" : "মোট নম্বর"}</th>
+                            <tr className="border-b border-border/50 bg-muted/20 text-muted-foreground">
+                              <th className="text-left py-2 px-3 font-bold">
+                                {isSubEng ? "Type" : "প্রশ্নের ধরন"}
+                              </th>
+                              <th className="text-center py-2 px-3 font-bold">
+                                {isSubEng ? "Marks/Q" : "প্রতি মান"}
+                              </th>
+                              <th className="text-center py-2 px-3 font-bold">
+                                {isSubEng ? "Total Q" : "মোট প্রশ্ন"}
+                              </th>
+                              <th className="text-center py-2 px-3 font-bold">
+                                {isSubEng ? "To Answer" : "উত্তর আবশ্যক"}
+                              </th>
+                              <th className="text-right py-2 px-3 font-bold">
+                                {isSubEng ? "Total" : "মোট নম্বর"}
+                              </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
+                          <tbody className="divide-y divide-border/40">
                             {subject.distributions.map((d) => {
-                              const displayTypeName = getQuestionTypeDisplayName(
-                                {
-                                  nameBn: d.questionTypeNameBn || (/[\u0980-\u09FF]/.test(d.questionTypeName || "") ? d.questionTypeName : null),
-                                  nameEn: !/[\u0980-\u09FF]/.test(d.questionTypeName || "") ? d.questionTypeName : null,
-                                  label: d.questionTypeLabel,
-                                },
-                                isSubEng
-                              )
+                              const displayTypeName =
+                                getQuestionTypeDisplayName(
+                                  {
+                                    nameBn:
+                                      d.questionTypeNameBn ||
+                                      (/[\u0980-\u09FF]/.test(
+                                        d.questionTypeName || ""
+                                      )
+                                        ? d.questionTypeName
+                                        : null),
+                                    nameEn: !/[\u0980-\u09FF]/.test(
+                                      d.questionTypeName || ""
+                                    )
+                                      ? d.questionTypeName
+                                      : null,
+                                    label: d.questionTypeLabel,
+                                  },
+                                  isSubEng
+                                );
+                              const rowTotal =
+                                d.marksPerQuestion *
+                                (d.questionsToAttempt ?? d.questionCount);
 
                               return (
-                                <tr key={d.tempId} className="hover:bg-slate-50/50 dark:hover:bg-white/[0.02]">
-                                  <td className="py-2 px-2.5 font-semibold text-foreground">{displayTypeName}</td>
-                                  <td className={`py-2 px-2.5 text-center text-muted-foreground ${isSubEng ? "" : "font-solaiman"}`}>{isSubEng ? d.marksPerQuestion : toBengaliNumber(d.marksPerQuestion)}</td>
-                                  <td className={`py-2 px-2.5 text-center text-muted-foreground ${isSubEng ? "" : "font-solaiman"}`}>{isSubEng ? d.questionCount : toBengaliNumber(d.questionCount)}</td>
-                                  <td className={`py-2 px-2.5 text-center text-muted-foreground ${isSubEng ? "" : "font-solaiman"}`}>{d.questionsToAttempt != null ? (isSubEng ? d.questionsToAttempt : toBengaliNumber(d.questionsToAttempt)) : (isSubEng ? "All" : "সকল")}</td>
-                                  <td className={`py-2 px-2.5 text-center font-bold text-indigo-600 dark:text-indigo-400 ${isSubEng ? "" : "font-solaiman"}`}>{isSubEng ? d.marksPerQuestion * (d.questionsToAttempt ?? d.questionCount) : toBengaliNumber(d.marksPerQuestion * (d.questionsToAttempt ?? d.questionCount))}</td>
+                                <tr
+                                  key={d.tempId}
+                                  className="hover:bg-muted/15 transition-colors"
+                                >
+                                  <td className="py-2 px-3 font-semibold text-foreground">
+                                    {displayTypeName}
+                                  </td>
+                                  <td className="py-2 px-3 text-center text-muted-foreground tabular-nums">
+                                    {isSubEng
+                                      ? d.marksPerQuestion
+                                      : toBengaliNumber(d.marksPerQuestion)}
+                                  </td>
+                                  <td className="py-2 px-3 text-center text-muted-foreground tabular-nums">
+                                    {isSubEng
+                                      ? d.questionCount
+                                      : toBengaliNumber(d.questionCount)}
+                                  </td>
+                                  <td className="py-2 px-3 text-center text-muted-foreground tabular-nums">
+                                    {d.questionsToAttempt != null
+                                      ? isSubEng
+                                        ? d.questionsToAttempt
+                                        : toBengaliNumber(d.questionsToAttempt)
+                                      : isSubEng
+                                      ? "All"
+                                      : "সকল"}
+                                  </td>
+                                  <td className="py-2 px-3 text-right font-bold text-primary tabular-nums">
+                                    {isSubEng
+                                      ? rowTotal
+                                      : toBengaliNumber(rowTotal)}
+                                  </td>
                                 </tr>
-                              )
+                              );
                             })}
                           </tbody>
                         </table>
@@ -187,60 +380,73 @@ export function StepReview({ data, onGoToStep }: StepReviewProps) {
                     </div>
                   )}
                 </div>
-              )
+              );
             })}
           </div>
-        </ReviewSection>
-
-        {/* Grand Total */}
-        <div className="flex items-center justify-between rounded-xl md:rounded-2xl border border-indigo-200/80 dark:border-indigo-800/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-3.5 md:p-5 font-headline shadow-2xs">
-          <span className="text-sm md:text-base font-bold text-foreground">সর্বমোট নম্বর</span>
-          <span className="text-xl md:text-2xl font-black text-indigo-600 dark:text-indigo-400 font-solaiman">{grandTotal}</span>
         </div>
-      </CardContent>
-    </Card>
-  )
-}
 
-// ── Helper components ────────────────────────────────────────────
+        {/* 3. Optional Save as Blueprint Template Row (Flat) */}
+        {onChange && (
+          <button
+            type="button"
+            onClick={() => onChange({ isTemplate: !data.isTemplate })}
+            className="w-full px-4 py-3.5 md:px-6 flex items-center justify-between gap-3 text-left hover:bg-muted/20 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Bookmark
+                className={`h-4 w-4 shrink-0 ${
+                  data.isTemplate ? "text-primary" : "text-muted-foreground"
+                }`}
+              />
+              <div className="min-w-0">
+                <p className="text-xs md:text-sm font-bold text-foreground tracking-normal">
+                  ব্লুপ্রিন্ট টেমপ্লেট হিসেবে সংরক্ষণ করুন
+                </p>
+                <p className="text-xs text-muted-foreground font-body tracking-normal">
+                  ভবিষ্যতের পরীক্ষায় এই কাঠামো এক ক্লিকে পুনরায় ব্যবহার করা যাবে
+                </p>
+              </div>
+            </div>
 
-function ReviewSection({
-  icon,
-  title,
-  onEdit,
-  children,
-}: {
-  icon: React.ReactNode
-  title: string
-  onEdit: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <div className="rounded-xl md:rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-3 md:p-5 space-y-2.5 md:space-y-3.5 bg-card shadow-2xs">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span>{icon}</span>
-          <span className="text-xs font-bold uppercase tracking-wider text-foreground font-headline">{title}</span>
+            <span
+              className={`h-6 w-11 rounded-full p-0.5 transition-colors shrink-0 inline-flex items-center ${
+                data.isTemplate ? "bg-primary justify-end" : "bg-muted justify-start"
+              }`}
+            >
+              <span className="h-5 w-5 rounded-full bg-card shadow-xs block" />
+            </span>
+          </button>
+        )}
+
+        {/* 4. Grand Total Footer Band */}
+        <div className="px-4 py-4 md:px-6 bg-primary/6 flex items-center justify-between gap-3">
+          <div>
+            <span className="text-sm md:text-base font-bold text-foreground tracking-normal block">
+              সর্বমোট পূর্ণমান
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {toBengaliNumber(data.subjects.length)}টি বিষয় · মোট{" "}
+              {toBengaliNumber(grandQuestionCount)}টি প্রশ্ন
+            </span>
+          </div>
+          <span className="text-xl md:text-2xl font-bold text-primary tabular-nums shrink-0">
+            {toBengaliNumber(grandTotal)} নম্বর
+          </span>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onEdit}
-          className="h-8 rounded-xl px-3 text-xs font-bold text-indigo-600 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800/60 bg-indigo-50/50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors cursor-pointer"
-        >
-          এডিট
-        </Button>
       </div>
-      <div>{children}</div>
-    </div>
-  )
+    </section>
+  );
 }
 
 function ReviewField({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-0.5">
-      <p className="text-[11px] text-muted-foreground uppercase tracking-wider font-headline font-semibold">{label}</p>
-      <p className="text-sm font-semibold text-foreground font-body">{value || "—"}</p>
+      <p className="text-xs text-muted-foreground font-medium tracking-normal">
+        {label}
+      </p>
+      <p className="text-sm font-bold text-foreground tracking-normal">
+        {value || "—"}
+      </p>
     </div>
-  )
+  );
 }

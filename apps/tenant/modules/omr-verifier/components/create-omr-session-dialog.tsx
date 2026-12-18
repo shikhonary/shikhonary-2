@@ -197,17 +197,17 @@ export const CreateOmrSessionDialog: React.FC<CreateOmrSessionDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-1.25rem)] max-w-2xl max-h-[90dvh] overflow-y-auto p-4 sm:p-6 rounded-2xl border-slate-200/80 dark:border-white/[0.08]">
-        <DialogHeader>
-          <DialogTitle className="font-headline text-base sm:text-lg pr-6">
+      <DialogContent className="w-[calc(100vw-1.25rem)] max-w-[calc(100vw-1.25rem)] sm:max-w-2xl max-h-[88dvh] p-0 gap-0 rounded-2xl border border-border/70 bg-card text-foreground overflow-hidden shadow-xl flex flex-col">
+        <DialogHeader className="px-4 py-3 sm:px-5 sm:py-4 border-b border-border/60 bg-muted/20 text-left space-y-0.5 shrink-0">
+          <DialogTitle className="text-sm sm:text-base font-bold text-foreground tracking-normal pr-6">
             নতুন OMR মূল্যায়ন সেশন তৈরি করুন
           </DialogTitle>
-          <DialogDescription className="font-body text-xs sm:text-sm">
+          <DialogDescription className="text-xs text-muted-foreground">
             প্রশ্নপত্র, অনলাইন পরীক্ষা অথবা কাস্টম উত্তরপত্র নির্বাচন করে স্ক্যান ও ফলাফল তৈরি শুরু করুন।
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="px-4 py-3 sm:px-5 sm:py-4 space-y-3.5 sm:space-y-4 overflow-y-auto flex-1 min-h-0">
           <div className="space-y-1.5">
             <Label htmlFor="omr-session-title" className="text-xs font-semibold font-headline">
               সেশনের নাম

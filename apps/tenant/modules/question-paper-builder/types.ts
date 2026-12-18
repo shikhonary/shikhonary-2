@@ -171,6 +171,7 @@ export interface PaperSettings {
   dismissedSubSectionIds?: string[];
   hiddenSectionTitleIds?: string[];
   hiddenSectionInstructionIds?: string[];
+  shownSectionInstructionIds?: string[];
 
   // OMR Settings
   showOMRSheet: boolean;
@@ -363,7 +364,11 @@ export function isBlockCompletelyHidden(b: PaperBlock, settings?: Partial<PaperS
     const hasInstruction = Boolean(b.data?.instructions && typeof b.data.instructions === "string" && b.data.instructions.trim().length > 0);
 
     const isTitleHidden = !hasTitle || Boolean(secId && settings.hiddenSectionTitleIds?.includes(secId));
-    const isInstructionHidden = !hasInstruction || Boolean(secId && settings.hiddenSectionInstructionIds?.includes(secId));
+    const isInstructionHidden =
+      !hasInstruction ||
+      (secId && settings.shownSectionInstructionIds?.includes(secId)
+        ? false
+        : Boolean((secId && settings.hiddenSectionInstructionIds?.includes(secId)) || b.data?.defaultHideInstruction));
 
     return Boolean(isTitleHidden && isInstructionHidden);
   }
@@ -381,7 +386,11 @@ export function isBlockCompletelyHidden(b: PaperBlock, settings?: Partial<PaperS
     const canShowMarkFormula = !b.data?.isSharedQuestionType && b.data?.showMarkDistribution !== false && marks > 0 && attempts > 0;
 
     const isSubTitleHidden = !hasSubTitle || Boolean(subId && settings.hiddenSectionTitleIds?.includes(subId));
-    const isSubInstructionHidden = !hasSubInstruction || Boolean(subId && settings.hiddenSectionInstructionIds?.includes(subId));
+    const isSubInstructionHidden =
+      !hasSubInstruction ||
+      (subId && settings.shownSectionInstructionIds?.includes(subId)
+        ? false
+        : Boolean((subId && settings.hiddenSectionInstructionIds?.includes(subId)) || b.data?.defaultHideInstruction));
 
     return Boolean(isSubTitleHidden && isSubInstructionHidden && !canShowMarkFormula);
   }

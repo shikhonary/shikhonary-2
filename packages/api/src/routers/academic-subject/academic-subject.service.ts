@@ -304,6 +304,7 @@ export async function saveSubjectQuestionTypes(
           totalQuestions: qt.totalQuestions,
           selectionMode: qt.selectionMode ?? null,
           renderMethod: qt.renderMethod ?? 1,
+          showSectionInstruction: qt.showSectionInstruction ?? true,
           position: typeof qt.position === "number" ? qt.position : idx,
           markDistribution: qt.markDistribution ?? undefined,
         })),

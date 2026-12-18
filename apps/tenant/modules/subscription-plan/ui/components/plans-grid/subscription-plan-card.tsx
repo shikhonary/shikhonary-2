@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { Check, X, Zap, Crown, CheckCircle2, Sparkles } from "lucide-react"
+import { Check, Zap, Crown, CheckCircle2, Sparkles } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
   toBengaliDigits,
@@ -10,7 +10,11 @@ import {
   naturalizePlanDescription,
   normalizeTenantAcronyms,
 } from "@/modules/subscription-plan/utils"
-import type { SubscriptionPlanItem, BillingCycle } from "@/modules/subscription-plan/types"
+import { formatStorageLimit } from "@/modules/subscription-plan/ui/components/shared/subscription-status-helpers"
+import type {
+  SubscriptionPlanItem,
+  BillingCycle,
+} from "@/modules/subscription-plan/types"
 
 interface SubscriptionPlanCardProps {
   plan: SubscriptionPlanItem
@@ -26,7 +30,8 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
   onSelectPlan,
 }) => {
   const isPopular = plan.isPopular || plan.name === "academy"
-  const price = billingCycle === "YEARLY" ? plan.yearlyPriceBDT : plan.monthlyPriceBDT
+  const price =
+    billingCycle === "YEARLY" ? plan.yearlyPriceBDT : plan.monthlyPriceBDT
   const periodLabel = billingCycle === "YEARLY" ? "/ বছর" : "/ মাস"
 
   const qbFeatures = (plan.features as any)?.questionPaperBuilder || {}
@@ -46,149 +51,97 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
 
   const teacherLimit = plan.defaultTeacherLimit || 10
   const studentLimit = plan.defaultStudentLimit || 1000
-  const storageDisplay =
-    plan.defaultStorageLimit >= 1024
-      ? `${toBengaliDigits(Math.round((plan.defaultStorageLimit / 1024) * 10) / 10)} GB`
-      : `${toBengaliDigits(plan.defaultStorageLimit || 500)} MB`
+  const storageDisplay = formatStorageLimit(plan.defaultStorageLimit)
 
   return (
     <div
-      className={`relative flex flex-col justify-between rounded-3xl p-6 sm:p-7 transition-all duration-300 ${
+      className={`flex flex-col justify-between rounded-2xl border transition-colors bg-card overflow-hidden ${
         isCurrentPlan
-          ? "bg-card border-2 border-indigo-600 shadow-xl ring-2 ring-indigo-500/20"
+          ? "border-primary/70 ring-1 ring-primary/25"
           : isPopular
-          ? "bg-card border-2 border-indigo-500/60 shadow-lg hover:shadow-xl hover:border-indigo-500"
-          : "bg-card border border-border/60 shadow-xs hover:shadow-md hover:border-border"
+          ? "border-primary/45 bg-primary/[0.02]"
+          : "border-border/70 hover:border-border"
       }`}
     >
-      {/* Top Badges */}
-      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 flex items-center gap-2">
-        {isCurrentPlan && (
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold shadow-md">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span className="md:hidden">বর্তমান প্ল্যান অ্যাক্টিভ</span>
-            <span className="hidden md:inline">বর্তমান প্ল্যান সক্রিয়</span>
-          </span>
-        )}
-        {isPopular && !isCurrentPlan && (
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-linear-to-r from-indigo-600 to-indigo-700 text-white text-xs font-bold shadow-md">
-            <Crown className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
-            <span>সর্বাধিক জনপ্রিয়</span>
-          </span>
-        )}
-      </div>
-
-      <div>
-        {/* Plan Header */}
-        <div className="pb-5 border-b border-border/50">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold font-headline text-foreground">
-              {naturalizePlanName(plan.displayName)}
-            </h3>
-            {plan.name === "campus" && (
-              <Sparkles className="w-5 h-5 text-indigo-500 fill-indigo-500/20" />
-            )}
-          </div>
-          <p className="text-xs text-muted-foreground font-body mt-1 min-h-[32px] line-clamp-2">
-            {naturalizePlanDescription(plan.name, plan.description)}
-          </p>
-
-          {/* Pricing Display */}
-          <div className="mt-4 flex items-baseline gap-1.5">
-            <span
-              className="text-3xl sm:text-4xl font-black font-headline text-foreground tracking-tight"
-              style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
-            >
-              {formatBengaliPrice(price)}
-            </span>
-            <span className="text-xs font-semibold text-muted-foreground font-body">
-              {periodLabel}
-            </span>
-          </div>
-
-          {billingCycle === "YEARLY" && (
-            <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium font-body mt-1">
-              মাসিক হিসেবে মাত্র {formatBengaliPrice(Math.round(plan.yearlyPriceBDT / 12))}/মাস (২ মাস সাশ্রয়)
-            </p>
-          )}
-
-          {/* Auto Credit Badge */}
-          <div className="mt-3.5 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-0.5">
-            <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 fill-amber-500/20" />
-              <p className="text-xs font-medium text-amber-800 dark:text-amber-300 font-body">
-                স্বয়ংক্রিয়ভাবে{" "}
-                <strong
-                  className="font-bold font-solaiman text-amber-900 dark:text-amber-200"
-                  style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
-                >
-                  {toBengaliDigits(creditsIncluded)} ক্রেডিট
-                </strong>{" "}
-                ওয়ালেটে যোগ হবে
+      <div className="divide-y divide-border/60">
+        {/* Plan Header & Price */}
+        <div className="p-5 sm:p-6 space-y-4">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-lg font-bold text-foreground tracking-normal">
+                  {naturalizePlanName(plan.displayName)}
+                </h3>
+                {plan.name === "campus" && (
+                  <Sparkles className="size-4 text-primary shrink-0" />
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed min-h-[36px] line-clamp-2">
+                {naturalizePlanDescription(plan.name, plan.description)}
               </p>
             </div>
-            <p className="text-[10px] text-amber-700/80 dark:text-amber-300/80 pl-6 font-body">
-              ক্রেডিটের কোনো মেয়াদ নেই • সক্রিয় প্ল্যানে ব্যবহারযোগ্য
+
+            {isCurrentPlan ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/15 text-primary text-xs font-semibold shrink-0">
+                <CheckCircle2 className="size-3.5" />
+                <span>বর্তমান</span>
+              </span>
+            ) : isPopular ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-semibold shrink-0">
+                <Crown className="size-3.5" />
+                <span>জনপ্রিয়</span>
+              </span>
+            ) : null}
+          </div>
+
+          <div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-3xl font-bold text-foreground tabular-nums tracking-normal">
+                {formatBengaliPrice(price)}
+              </span>
+              <span className="text-xs font-medium text-muted-foreground">
+                {periodLabel}
+              </span>
+            </div>
+
+            {billingCycle === "YEARLY" && (
+              <p className="text-xs text-primary font-medium mt-1">
+                মাসিক মাত্র{" "}
+                {formatBengaliPrice(Math.round(plan.yearlyPriceBDT / 12))}/মাস
+                (২ মাস সাশ্রয়)
+              </p>
+            )}
+          </div>
+
+          {/* Credit Inclusion Strip */}
+          <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 flex items-center gap-2">
+            <Zap className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <p className="text-xs font-semibold text-foreground">
+              <span className="text-amber-700 dark:text-amber-300 tabular-nums">
+                +{toBengaliDigits(creditsIncluded)} ক্রেডিট
+              </span>{" "}
+              ওয়ালেটে যুক্ত হবে (মেয়াদহীন)
             </p>
           </div>
-        </div>
 
-        {/* Coaching & Institution Capacity Matrix */}
-        <div className="py-4 border-b border-border/50 space-y-2 text-xs font-body">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            প্রতিষ্ঠান ও কোচিং ক্যাপাসিটি
+          {/* Compact Inline Capacity Summary */}
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {toBengaliDigits(teacherLimit)} শিক্ষক •{" "}
+            {toBengaliDigits(studentLimit)} শিক্ষার্থী • {storageDisplay} স্টোরেজ
           </p>
-          <div className="grid grid-cols-2 gap-2 text-foreground pt-1">
-            <div className="p-2.5 rounded-xl bg-muted/40 border border-border/40">
-              <span className="text-[10px] text-muted-foreground block">শিক্ষক ও স্টাফ</span>
-              <strong
-                className="text-sm font-bold text-foreground font-solaiman"
-                style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
-              >
-                সর্বোচ্চ {toBengaliDigits(teacherLimit)} জন
-              </strong>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-muted/40 border border-border/40">
-              <span className="text-[10px] text-muted-foreground block">শিক্ষার্থী ধারণক্ষমতা</span>
-              <strong
-                className="text-sm font-bold text-foreground font-solaiman"
-                style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
-              >
-                {toBengaliDigits(studentLimit)} জন
-              </strong>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-muted/40 border border-border/40">
-              <span className="text-[10px] text-muted-foreground block">ক্লাউড স্টোরেজ</span>
-              <strong
-                className="text-sm font-bold text-foreground font-solaiman"
-                style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
-              >
-                {storageDisplay}
-              </strong>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-muted/40 border border-border/40">
-              <span className="text-[10px] text-muted-foreground block">প্রশ্নপত্র / AI / OMR</span>
-              <strong className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                ক্রেডিট-ভিত্তিক (সীমাহীন)
-              </strong>
-            </div>
-          </div>
         </div>
 
         {/* Feature Checklist */}
-        <div className="pt-4 pb-6 space-y-2.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            সুবিধাসমূহ
+        <div className="p-5 sm:p-6 space-y-3">
+          <p className="text-xs font-semibold text-muted-foreground">
+            প্ল্যানের সুবিধাসমূহ
           </p>
-          <ul className="space-y-2 text-xs font-body">
+          <ul className="space-y-2.5 text-xs text-foreground leading-relaxed">
             {bullets.map((bullet, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-foreground">
-                <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                  <Check className="w-2.5 h-2.5 stroke-[3]" />
-                </div>
+              <li key={i} className="flex items-start gap-2.5">
+                <span className="size-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-primary/15 text-primary">
+                  <Check className="size-2.5 stroke-[3]" />
+                </span>
                 <span>{toBengaliDigits(bullet)}</span>
               </li>
             ))}
@@ -196,28 +149,24 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
         </div>
       </div>
 
-      {/* Action Button */}
-      <div className="pt-2">
+      {/* Action Footer */}
+      <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-1">
         {isCurrentPlan ? (
           <Button
             disabled
             variant="outline"
-            className="w-full h-11 rounded-2xl font-bold border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400 cursor-default"
+            className="w-full h-10 rounded-xl font-semibold text-xs border-primary/30 bg-primary/5 text-primary cursor-default"
           >
-            <CheckCircle2 className="w-4 h-4 mr-2" />
-            <span className="md:hidden">বর্তমান প্ল্যান অ্যাক্টিভ</span>
-            <span className="hidden md:inline">বর্তমান প্ল্যান সক্রিয়</span>
+            <CheckCircle2 className="size-4 mr-1.5" />
+            <span>বর্তমান প্ল্যান সক্রিয়</span>
           </Button>
         ) : (
           <Button
             onClick={() => onSelectPlan(plan)}
-            className={`w-full h-11 rounded-2xl font-bold text-sm shadow-sm transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 ${
-              isPopular
-                ? "bg-indigo-600 hover:bg-indigo-700 text-white"
-                : "bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 text-white"
-            }`}
+            variant={isPopular ? "default" : "outline"}
+            className="w-full h-10 rounded-xl font-semibold text-xs cursor-pointer"
           >
-            <Zap className="w-4 h-4" />
+            <Zap className="size-4 mr-1.5" />
             <span>এই প্ল্যানটি নির্বাচন করুন</span>
           </Button>
         )}

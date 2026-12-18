@@ -133,12 +133,24 @@ const HeaderLogo = ({
     setHasError(false);
   }, [resolvedLogoUrl]);
 
+  const isExporting = useBuilderStore((state) => state.isExporting);
+
   if (!settings.showLogo) return null;
 
-  const sizeClass = isNarrow
-    ? "max-w-[54px] max-h-[54px]"
-    : "max-w-[70px] max-h-[70px]";
-  const placeholderClass = isNarrow ? "w-13 h-13" : "w-16 h-16";
+  const sizeClass = isExporting
+    ? isNarrow
+      ? "max-w-[54px] max-h-[54px]"
+      : "max-w-[70px] max-h-[70px]"
+    : isNarrow
+    ? "max-w-[42px] max-h-[42px] sm:max-w-[54px] sm:max-h-[54px] print:max-w-[54px] print:max-h-[54px]"
+    : "max-w-[44px] max-h-[44px] sm:max-w-[70px] sm:max-h-[70px] print:max-w-[70px] print:max-h-[70px]";
+  const placeholderClass = isExporting
+    ? isNarrow
+      ? "w-13 h-13"
+      : "w-16 h-16"
+    : isNarrow
+    ? "w-10 h-10 sm:w-13 sm:h-13 print:w-13 print:h-13"
+    : "w-11 h-11 sm:w-16 sm:h-16 print:w-16 print:h-16";
 
   return (
     <div className={cn("shrink-0", className)}>
@@ -229,88 +241,255 @@ const CenteredHeaderRow = ({
   isNarrow: boolean;
   children: React.ReactNode;
 }) => {
+  const isExporting = useBuilderStore((state) => state.isExporting);
   const hasSides = Boolean(settings.showLogo || settings.showSetCode);
+
+  if (!hasSides) {
+    return (
+      <div className="mb-0 flex flex-col items-center justify-center">
+        <div className="text-center -space-y-1 w-full min-w-0">{children}</div>
+      </div>
+    );
+  }
 
   return (
     <div
       className={cn(
-        "mb-0",
-        hasSides
+        "mb-0 relative",
+        isExporting
           ? cn(
               "grid items-center gap-2",
               isNarrow
                 ? "grid-cols-[58px_minmax(0,1fr)_58px]"
                 : "grid-cols-[74px_minmax(0,1fr)_74px]"
             )
-          : "flex flex-col items-center justify-center"
+          : cn(
+              "flex flex-col items-center gap-1.5 sm:grid sm:items-center sm:gap-2 print:grid print:items-center print:gap-2",
+              isNarrow
+                ? "sm:grid-cols-[58px_minmax(0,1fr)_58px] print:grid-cols-[58px_minmax(0,1fr)_58px]"
+                : "sm:grid-cols-[74px_minmax(0,1fr)_74px] print:grid-cols-[74px_minmax(0,1fr)_74px]"
+            )
       )}
     >
-      {hasSides && (
-        <div className="flex items-center justify-start">
+      {settings.showLogo ? (
+        <div className="flex items-center justify-center sm:justify-start print:justify-start">
           <HeaderLogo settings={settings} isNarrow={isNarrow} />
         </div>
+      ) : (
+        <div className="hidden sm:block print:block" />
       )}
 
-      <div className="text-center -space-y-1 w-full min-w-0">
+      <div className="text-center space-y-0.5 sm:-space-y-1 print:-space-y-1 w-full min-w-0">
         {children}
       </div>
 
-      {hasSides && (
-        <div className="flex items-center justify-end">
+      {settings.showSetCode ? (
+        <div
+          className={cn(
+            "flex items-center justify-end",
+            !isExporting &&
+              "absolute top-0 right-0 sm:static print:static"
+          )}
+        >
           <HeaderSetCode settings={settings} />
         </div>
+      ) : (
+        <div className="hidden sm:block print:block" />
       )}
     </div>
   );
 };
 
-// 1. Classic Layout (Centered text, Logo Left, Set Code Right)
-const ClassicLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; isNarrow: boolean; isEnglishPaper: boolean }) => (
-  <div className="relative mb-0.5 break-inside-avoid font-bold">
-    <CenteredHeaderRow settings={settings} isNarrow={isNarrow}>
-      <EditableField value={settings.institutionName} field="institutionName" className={cn("font-bold block leading-[1.1] mb-0 mx-auto text-center", isNarrow ? "text-xl" : "text-3xl")} />
-      {settings.showExamName && <EditableField value={settings.examName} field="examName" editable placeholder="পরীক্ষার নাম" className={cn("font-bold block leading-none mx-auto text-center", isNarrow ? "text-xl" : "text-[26px]")} />}
-      {settings.showClassName && <EditableField value={settings.className} field="className" editable placeholder={isEnglishPaper ? "Class" : "শ্রেণি"} className={cn("block font-bold leading-none mx-auto text-center", isNarrow ? "text-base" : "text-xl")} />}
-      {settings.showSubjectName && <EditableField value={settings.subjectName} field="subjectName" className={cn("block font-bold leading-none mx-auto text-center", isNarrow ? "text-sm" : "text-lg")} />}
-    </CenteredHeaderRow>
-    <HeaderTimeMarks settings={settings} isEnglishPaper={isEnglishPaper} />
-  </div>
-);
+// 1. Classic Layout (Centered text, Logo Left on desktop/print, Stacked on mobile)
+const ClassicLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; isNarrow: boolean; isEnglishPaper: boolean }) => {
+  const isExporting = useBuilderStore((state) => state.isExporting);
+  return (
+    <div className="relative mb-0.5 break-inside-avoid font-bold">
+      <CenteredHeaderRow settings={settings} isNarrow={isNarrow}>
+        <EditableField
+          value={settings.institutionName}
+          field="institutionName"
+          className={cn(
+            "font-bold block leading-[1.15] sm:leading-[1.1] print:leading-[1.1] mb-0 mx-auto text-center",
+            isExporting
+              ? isNarrow ? "text-xl" : "text-3xl"
+              : isNarrow
+              ? "text-base sm:text-xl print:text-xl"
+              : "text-lg sm:text-3xl print:text-3xl"
+          )}
+        />
+        {settings.showExamName && (
+          <EditableField
+            value={settings.examName}
+            field="examName"
+            editable
+            placeholder="পরীক্ষার নাম"
+            className={cn(
+              "font-bold block leading-tight sm:leading-none print:leading-none mx-auto text-center",
+              isExporting
+                ? isNarrow ? "text-xl" : "text-[26px]"
+                : isNarrow
+                ? "text-sm sm:text-xl print:text-xl"
+                : "text-base sm:text-[26px] print:text-[26px]"
+            )}
+          />
+        )}
+        {settings.showClassName && (
+          <EditableField
+            value={settings.className}
+            field="className"
+            editable
+            placeholder={isEnglishPaper ? "Class" : "শ্রেণি"}
+            className={cn(
+              "block font-bold leading-tight sm:leading-none print:leading-none mx-auto text-center",
+              isExporting
+                ? isNarrow ? "text-base" : "text-xl"
+                : isNarrow
+                ? "text-xs sm:text-base print:text-base"
+                : "text-sm sm:text-xl print:text-xl"
+            )}
+          />
+        )}
+        {settings.showSubjectName && (
+          <EditableField
+            value={settings.subjectName}
+            field="subjectName"
+            className={cn(
+              "block font-bold leading-tight sm:leading-none print:leading-none mx-auto text-center",
+              isExporting
+                ? isNarrow ? "text-sm" : "text-lg"
+                : isNarrow
+                ? "text-xs sm:text-sm print:text-sm"
+                : "text-xs sm:text-lg print:text-lg"
+            )}
+          />
+        )}
+      </CenteredHeaderRow>
+      <HeaderTimeMarks settings={settings} isEnglishPaper={isEnglishPaper} />
+    </div>
+  );
+};
 
-// 2. Modern Layout (Centered text, Logo Left, Top-bordered Time/Marks bar)
-const ModernLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; isNarrow: boolean; isEnglishPaper: boolean }) => (
-  <div className="relative mb-0.5 break-inside-avoid font-bold">
-    <CenteredHeaderRow settings={settings} isNarrow={isNarrow}>
-      <EditableField value={settings.institutionName} field="institutionName" className={cn("font-bold block leading-[1.1] mb-0 mx-auto text-center", isNarrow ? "text-2xl" : "text-3xl")} />
-      {settings.showExamName && <EditableField value={settings.examName} field="examName" editable placeholder="পরীক্ষার নাম" className={cn("font-bold block leading-none mx-auto text-center", isNarrow ? "text-[22px]" : "text-[26px]")} />}
-      {settings.showClassName && <EditableField value={settings.className} field="className" editable placeholder={isEnglishPaper ? "Class" : "শ্রেণি"} className={cn("block font-bold leading-none mx-auto text-center", isNarrow ? "text-lg" : "text-xl")} />}
-      {settings.showSubjectName && <EditableField value={settings.subjectName} field="subjectName" className={cn("block font-bold leading-none mx-auto text-center", isNarrow ? "text-base" : "text-lg")} />}
-    </CenteredHeaderRow>
-    <HeaderTimeMarks settings={settings} className="border-t border-black" isEnglishPaper={isEnglishPaper} />
-  </div>
-);
+// 2. Modern Layout (Centered text, Logo Left on desktop/print, Stacked on mobile)
+const ModernLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; isNarrow: boolean; isEnglishPaper: boolean }) => {
+  const isExporting = useBuilderStore((state) => state.isExporting);
+  return (
+    <div className="relative mb-0.5 break-inside-avoid font-bold">
+      <CenteredHeaderRow settings={settings} isNarrow={isNarrow}>
+        <EditableField
+          value={settings.institutionName}
+          field="institutionName"
+          className={cn(
+            "font-bold block leading-[1.15] sm:leading-[1.1] print:leading-[1.1] mb-0 mx-auto text-center",
+            isExporting
+              ? isNarrow ? "text-2xl" : "text-3xl"
+              : isNarrow
+              ? "text-base sm:text-2xl print:text-2xl"
+              : "text-lg sm:text-3xl print:text-3xl"
+          )}
+        />
+        {settings.showExamName && (
+          <EditableField
+            value={settings.examName}
+            field="examName"
+            editable
+            placeholder="পরীক্ষার নাম"
+            className={cn(
+              "font-bold block leading-tight sm:leading-none print:leading-none mx-auto text-center",
+              isExporting
+                ? isNarrow ? "text-[22px]" : "text-[26px]"
+                : isNarrow
+                ? "text-sm sm:text-[22px] print:text-[22px]"
+                : "text-base sm:text-[26px] print:text-[26px]"
+            )}
+          />
+        )}
+        {settings.showClassName && (
+          <EditableField
+            value={settings.className}
+            field="className"
+            editable
+            placeholder={isEnglishPaper ? "Class" : "শ্রেণি"}
+            className={cn(
+              "block font-bold leading-tight sm:leading-none print:leading-none mx-auto text-center",
+              isExporting
+                ? isNarrow ? "text-lg" : "text-xl"
+                : isNarrow
+                ? "text-xs sm:text-lg print:text-lg"
+                : "text-sm sm:text-xl print:text-xl"
+            )}
+          />
+        )}
+        {settings.showSubjectName && (
+          <EditableField
+            value={settings.subjectName}
+            field="subjectName"
+            className={cn(
+              "block font-bold leading-tight sm:leading-none print:leading-none mx-auto text-center",
+              isExporting
+                ? isNarrow ? "text-base" : "text-lg"
+                : isNarrow
+                ? "text-xs sm:text-base print:text-base"
+                : "text-xs sm:text-lg print:text-lg"
+            )}
+          />
+        )}
+      </CenteredHeaderRow>
+      <HeaderTimeMarks settings={settings} className="border-t border-black" isEnglishPaper={isEnglishPaper} />
+    </div>
+  );
+};
 
 // 3. Left Aligned Layout
-const LeftAlignedLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; isNarrow: boolean; isEnglishPaper: boolean }) => (
-  <div className="relative mb-0.5 break-inside-avoid font-bold">
-    <div className="flex items-start justify-between mb-0">
-      <div className="flex gap-4 items-start">
-        <HeaderLogo settings={settings} className="pt-2" isNarrow={isNarrow} />
-        <div className="text-left -space-y-1">
-          <EditableField value={settings.institutionName} field="institutionName" className={cn("font-bold block leading-[1.1] mb-0 text-left", isNarrow ? "text-lg" : "text-2xl")} />
-          {settings.showExamName && <EditableField value={settings.examName} field="examName" editable placeholder="পরীক্ষার নাম" className={cn("font-bold block leading-none text-left", isNarrow ? "text-lg" : "text-[22px]")} />}
-          <div className={cn("flex gap-3 font-bold leading-none", isNarrow ? "text-base" : "text-lg")}>
-            {settings.showClassName && <EditableField value={settings.className} field="className" editable placeholder={isEnglishPaper ? "Class" : "শ্রেণি"} className="text-left font-bold" />}
-            {settings.showSubjectName && <span className="text-muted-foreground font-bold">•</span>}
-            {settings.showSubjectName && <EditableField value={settings.subjectName} field="subjectName" className="text-left font-bold" />}
+const LeftAlignedLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; isNarrow: boolean; isEnglishPaper: boolean }) => {
+  const isExporting = useBuilderStore((state) => state.isExporting);
+  return (
+    <div className="relative mb-0.5 break-inside-avoid font-bold">
+      <div className="flex items-start justify-between gap-2 mb-0">
+        <div className="flex gap-2.5 sm:gap-4 print:gap-4 items-start min-w-0 flex-1">
+          <HeaderLogo settings={settings} className="pt-1 sm:pt-2 print:pt-2" isNarrow={isNarrow} />
+          <div className="text-left space-y-0.5 sm:-space-y-1 print:-space-y-1 min-w-0 flex-1">
+            <EditableField
+              value={settings.institutionName}
+              field="institutionName"
+              className={cn(
+                "font-bold block leading-[1.15] sm:leading-[1.1] print:leading-[1.1] mb-0 text-left",
+                isExporting
+                  ? isNarrow ? "text-lg" : "text-2xl"
+                  : isNarrow
+                  ? "text-base sm:text-lg print:text-lg"
+                  : "text-base sm:text-2xl print:text-2xl"
+              )}
+            />
+            {settings.showExamName && (
+              <EditableField
+                value={settings.examName}
+                field="examName"
+                editable
+                placeholder="পরীক্ষার নাম"
+                className={cn(
+                  "font-bold block leading-tight sm:leading-none print:leading-none text-left",
+                  isExporting
+                    ? isNarrow ? "text-lg" : "text-[22px]"
+                    : isNarrow
+                    ? "text-sm sm:text-lg print:text-lg"
+                    : "text-sm sm:text-[22px] print:text-[22px]"
+                )}
+              />
+            )}
+            <div className={cn("flex flex-wrap gap-2 sm:gap-3 print:gap-3 font-bold leading-tight sm:leading-none print:leading-none", isNarrow ? "text-xs sm:text-base print:text-base" : "text-xs sm:text-lg print:text-lg")}>
+              {settings.showClassName && <EditableField value={settings.className} field="className" editable placeholder={isEnglishPaper ? "Class" : "শ্রেণি"} className="text-left font-bold" />}
+              {settings.showSubjectName && <span className="text-muted-foreground font-bold">•</span>}
+              {settings.showSubjectName && <EditableField value={settings.subjectName} field="subjectName" className="text-left font-bold" />}
+            </div>
           </div>
         </div>
+        <HeaderSetCode settings={settings} />
       </div>
-      <HeaderSetCode settings={settings} />
+      <HeaderTimeMarks settings={settings} className="border-t-2 border-black" isEnglishPaper={isEnglishPaper} />
     </div>
-    <HeaderTimeMarks settings={settings} className="border-t-2 border-black" isEnglishPaper={isEnglishPaper} />
-  </div>
-);
+  );
+};
 
 // 4. Minimal Layout (Compact, No Logo, Inline properties)
 const MinimalLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; isNarrow: boolean; isEnglishPaper: boolean }) => (

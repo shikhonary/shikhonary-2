@@ -27,7 +27,7 @@ const FONT_SIZE_OFFSET = 2;
 export const TypographyCard: React.FC = () => {
   const settings = useBuilderStore((state) => state.settings);
   const updateSettings = useBuilderStore((state) => state.updateSettings);
-  const displayFontSize = Math.max(6, Math.round(((settings.fontSize || 15) - FONT_SIZE_OFFSET) * 100) / 100);
+  const displayFontSize = Math.max(6, Math.round(((settings.fontSize || 14) - FONT_SIZE_OFFSET) * 100) / 100);
   const currentLineHeight = Math.round((Number(settings.lineHeight) || 1.3) * 100) / 100;
   const currentQuestionGap = settings.questionGap !== undefined ? Number(settings.questionGap) : 8;
 

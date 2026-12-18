@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { RenderMath } from "@workspace/ui/components/render-math";
+import { RenderMath, toggleUnderlineInText } from "@workspace/ui/components/render-math";
 import { useBuilderStore } from "../../../store/use-builder-store";
 import {
   AlignLeft,
@@ -144,6 +144,22 @@ export const InlineEditableText = ({
       e.preventDefault();
       e.stopPropagation();
       cancelEdit();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "u") {
+      e.preventDefault();
+      e.stopPropagation();
+      const el = e.currentTarget;
+      const start = el.selectionStart ?? draft.length;
+      const end = el.selectionEnd ?? draft.length;
+      const { nextValue, nextStart, nextEnd } = toggleUnderlineInText(draft, start, end);
+      setDraft(nextValue);
+      requestAnimationFrame(() => {
+        if (textareaRef.current) {
+          textareaRef.current.focus();
+          textareaRef.current.setSelectionRange(nextStart, nextEnd);
+        }
+      });
       return;
     }
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {

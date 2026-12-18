@@ -1,4 +1,5 @@
 export * from "./confirm-delete-dialog"
+export * from "./change-source-dialog"
 export * from "./data-table"
 export * from "./data-table-empty-state"
 export * from "./data-table-filter-bar"

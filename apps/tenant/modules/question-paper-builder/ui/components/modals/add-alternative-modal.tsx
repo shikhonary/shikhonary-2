@@ -221,18 +221,17 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="font-display sm:max-w-lg p-0 overflow-hidden bg-card border-border shadow-xl">
-        {/* Themed Header with Tinted Indigo Accent */}
-        <DialogHeader className="px-3.5 py-2.5 sm:px-5 sm:py-3 border-b border-border/60 bg-indigo-500/5 text-left">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20 shadow-2xs">
-              <Split className="w-4 h-4" />
+      <DialogContent className="w-[calc(100vw-1.25rem)] max-w-[calc(100vw-1.25rem)] sm:max-w-lg max-h-[88dvh] flex flex-col p-0 gap-0 rounded-2xl border border-border/70 bg-card text-foreground overflow-hidden shadow-xl">
+        <DialogHeader className="px-4 py-3 sm:px-5 sm:py-4 border-b border-border/60 bg-muted/20 text-left space-y-0 shrink-0">
+          <div className="flex items-center gap-3 pr-6">
+            <div className="size-9 rounded-xl bg-primary/15 text-primary border border-primary/25 flex items-center justify-center shrink-0">
+              <Split className="size-4.5" />
             </div>
             <div className="min-w-0">
-              <DialogTitle className="text-sm sm:text-base font-bold font-headline text-foreground leading-snug">
+              <DialogTitle className="text-base font-bold text-foreground tracking-normal leading-snug">
                 বিকল্প প্রশ্ন (অথবা) যোগ করুন
               </DialogTitle>
-              <DialogDescription className="text-[11px] text-muted-foreground font-body leading-tight">
+              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
                 {masterNumber ? `${toBengaliDigits(masterNumber)} নং প্রশ্নের জন্য ` : ""}
                 বিকল্প প্রশ্নের ধরন সিলেক্ট করুন
               </DialogDescription>
@@ -241,16 +240,14 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
         </DialogHeader>
 
         {/* Content Body */}
-        <div className="p-3.5 sm:p-5 space-y-2.5 font-body text-xs sm:text-sm max-h-[75vh] overflow-y-auto">
-          {/* Primary Question Info Banner */}
-          <div className="px-2.5 py-2 rounded-xl bg-muted/40 border border-border/60 flex items-center justify-between gap-2 shadow-2xs">
+        <div className="px-4 py-3 sm:px-5 sm:py-4 space-y-3 sm:space-y-4 flex-1 min-h-0 overflow-y-auto text-xs">
+          {/* Primary Question Info Row */}
+          <div className="pb-3 border-b border-border/60 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-200/50 dark:border-indigo-800/30">
-                <BookOpen className="w-3.5 h-3.5" />
-              </div>
+              <BookOpen className="size-4 text-primary shrink-0" />
               <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] text-muted-foreground font-medium">মূল প্রশ্ন:</span>
-                <span className="font-bold text-foreground font-headline truncate text-xs">
+                <span className="text-muted-foreground">মূল প্রশ্ন:</span>
+                <span className="font-semibold text-foreground truncate">
                   {masterNumber ? `${toBengaliDigits(masterNumber)}। ` : ""}
                   {primaryCategoryName}
                 </span>
@@ -259,7 +256,7 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
             {primaryMarks !== undefined && primaryMarks !== null && (
               <Badge
                 variant="outline"
-                className="font-bold text-[11px] px-2 py-0.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 shrink-0 font-headline"
+                className="font-semibold text-xs px-2.5 py-0.5 border-primary/30 text-primary bg-primary/10 shrink-0 tabular-nums"
               >
                 মান: {toBengaliDigits(primaryMarks)}
               </Badge>
@@ -267,35 +264,33 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
           </div>
 
           {/* Question Type Selection */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold font-headline text-foreground flex items-center gap-1.5">
-                <Layers className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
-                <span>বিকল্প প্রশ্নের ধরন:</span>
+              <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <Layers className="size-3.5 text-primary" />
+                <span>বিকল্প প্রশ্নের ধরন</span>
               </label>
               {isSubjectLoading && (
-                <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-body">
-                  <Loader2 className="w-3 h-3 animate-spin text-indigo-600 dark:text-indigo-400" />
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Loader2 className="size-3 animate-spin text-primary" />
                   <span>লোড হচ্ছে...</span>
                 </div>
               )}
             </div>
 
-            {/* Quick Search Input */}
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="প্রশ্নের ধরন খুঁজুন (যেমন: চিঠি, দরখাস্ত, অনুচ্ছেদ)..."
-                className="h-8 pl-8 text-xs rounded-lg bg-background border-border/80 font-body placeholder:text-muted-foreground/70"
+                className="h-9 pl-8.5 text-xs rounded-xl bg-background border-border/70"
               />
             </div>
 
-            {/* Types List Grid */}
-            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+            <div className="rounded-xl border border-border/70 divide-y divide-border/50 max-h-36 sm:max-h-48 overflow-y-auto">
               {filteredOptions.length === 0 ? (
-                <div className="text-center py-4 text-muted-foreground text-xs font-body">
+                <div className="text-center py-6 text-muted-foreground text-xs">
                   কোনো প্রশ্নের ধরন পাওয়া যায়নি।
                 </div>
               ) : (
@@ -306,32 +301,32 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
                       key={opt.code}
                       type="button"
                       onClick={() => setSelectedCategory(opt.code)}
-                      className={`w-full px-2.5 py-2 rounded-lg border text-left transition-all cursor-pointer flex items-center justify-between gap-2.5 shadow-2xs active:scale-99 ${
+                      className={`w-full px-3.5 py-2.5 text-left transition-colors cursor-pointer flex items-center justify-between gap-2.5 ${
                         isSelected
-                          ? "border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/40 text-foreground ring-1 ring-indigo-500/40 shadow-xs"
-                          : "border-border/80 bg-background hover:bg-muted/40 text-muted-foreground hover:text-foreground"
+                          ? "bg-primary/10 text-foreground"
+                          : "bg-background hover:bg-muted/30 text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold font-headline text-foreground truncate">
+                          <span className="text-xs font-semibold text-foreground truncate">
                             {opt.nameBn}
                           </span>
-                          <span className="text-[10px] text-muted-foreground font-mono shrink-0">
+                          <span className="text-xs text-muted-foreground font-mono shrink-0">
                             ({opt.nameEn})
                           </span>
                         </div>
-                        <p className="text-[11px] text-muted-foreground line-clamp-1 font-body leading-tight mt-0.5">
+                        <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
                           {opt.desc}
                         </p>
                       </div>
 
                       {isSelected ? (
-                        <div className="w-4.5 h-4.5 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        <div className="size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+                          <Check className="size-3 stroke-[3]" />
                         </div>
                       ) : (
-                        <div className="w-4.5 h-4.5 rounded-full border border-border/80 shrink-0" />
+                        <div className="size-5 rounded-full border border-border shrink-0" />
                       )}
                     </button>
                   );
@@ -341,16 +336,16 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
           </div>
 
           {/* Connector Label */}
-          <div className="p-2.5 rounded-xl border border-border/80 bg-muted/20 space-y-1.5 shadow-2xs">
-            <label className="text-[11px] font-bold font-headline text-foreground block">
-              বিকল্প নির্দেশক শব্দ (Connector Label):
+          <div className="pt-2 border-t border-border/60 space-y-2">
+            <label className="text-xs font-semibold text-foreground block">
+              বিকল্প নির্দেশক শব্দ
             </label>
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
               <Input
                 value={orLabel}
                 onChange={(e) => setOrLabel(e.target.value)}
                 placeholder="অথবা"
-                className="h-8 text-xs font-bold font-headline w-24 text-center bg-background rounded-lg border-border/80"
+                className="h-9 text-xs font-semibold w-24 text-center bg-background rounded-xl border-border/70"
               />
               <div className="flex gap-1.5 flex-wrap">
                 {["অথবা", "বা", "OR"].map((l) => (
@@ -358,10 +353,10 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
                     key={l}
                     type="button"
                     onClick={() => setOrLabel(l)}
-                    className={`h-8 px-2.5 rounded-lg text-xs font-bold font-headline transition-all cursor-pointer border ${
+                    className={`h-9 px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
                       orLabel === l
-                        ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
-                        : "bg-background border-border/80 hover:bg-muted/50 text-foreground"
+                        ? "bg-primary/15 text-primary border-primary/35"
+                        : "bg-background border-border/70 hover:bg-muted/40 text-foreground"
                     }`}
                   >
                     {l}
@@ -372,13 +367,12 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Footer */}
-        <DialogFooter className="px-3.5 py-2.5 sm:px-5 sm:py-3 border-t border-border bg-card flex flex-row items-center justify-end gap-2">
+        <DialogFooter className="px-4 py-3 sm:px-5 sm:py-3.5 border-t border-border/60 bg-muted/15 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 shrink-0">
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="flex-1 sm:flex-none h-8.5 px-3.5 text-xs font-bold font-headline rounded-lg cursor-pointer"
+            className="w-full sm:w-auto h-9 px-4 text-xs font-semibold rounded-xl cursor-pointer"
           >
             বাতিল
           </Button>
@@ -386,10 +380,10 @@ export const AddAlternativeModal: React.FC<AddAlternativeModalProps> = ({
           <Button
             type="button"
             onClick={handleProceedToPicker}
-            className="flex-[2] sm:flex-none h-8.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold font-headline text-xs cursor-pointer gap-1.5 shadow-xs transition-all active:scale-95 disabled:opacity-50"
+            className="w-full sm:w-auto h-9 px-4 rounded-xl font-semibold text-xs cursor-pointer"
           >
             <span>প্রশ্ন যোগ করতে যান</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="size-3.5 ml-1.5" />
           </Button>
         </DialogFooter>
       </DialogContent>

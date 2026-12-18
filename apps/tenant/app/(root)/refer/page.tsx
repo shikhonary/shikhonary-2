@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function ReferPage() {
   return (
-    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-200">
+    <div className="w-full min-w-0 max-w-7xl mx-auto">
       <ReferralView />
     </div>
   )

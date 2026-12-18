@@ -44,6 +44,11 @@ export function formatSecondsBn(totalSeconds: number): string {
   return `${pad(mins)}:${pad(secs)}`
 }
 
+export function getTimerProgressPct(remainingSeconds: number, durationMinutes: number): number {
+  const totalSeconds = Math.max(1, (durationMinutes || 1) * 60)
+  return Math.max(0, Math.min(100, (remainingSeconds / totalSeconds) * 100))
+}
+
 export type SanitizedQuestion = {
   id: string
   number: number

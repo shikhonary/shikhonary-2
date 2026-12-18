@@ -254,16 +254,14 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
         if (!isBlocked) onToggle(id);
       }}
       className={cn(
-        "rounded-2xl border transition-all duration-200 flex flex-col justify-between overflow-hidden group select-none relative font-display active:scale-[0.99]",
+        "rounded-2xl border transition-colors duration-200 flex flex-col justify-between overflow-hidden group select-none relative font-display",
         isBlocked
-          ? "bg-slate-50/70 dark:bg-white/[0.02] border-slate-200/90 dark:border-white/10 cursor-default shadow-none"
+          ? "bg-muted/30 border-border/60 cursor-default"
           : isCurrentQuestion
-            ? "border-amber-400 dark:border-amber-500/60 ring-2 ring-amber-400/20 bg-amber-500/[0.03] dark:bg-amber-950/[0.1] shadow-md cursor-pointer"
+            ? "border-amber-500/60 ring-1 ring-amber-500/25 bg-amber-500/[0.04] cursor-pointer"
             : isSelected
-              ? "border-emerald-600 dark:border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-500/[0.025] dark:bg-emerald-950/[0.06] shadow-md -translate-y-0.5 cursor-pointer"
-              : isCustom
-                ? "bg-purple-50/[0.03] dark:bg-purple-950/[0.06] border-purple-300/70 dark:border-purple-800/40 hover:border-purple-400 hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
-                : "bg-card border-border/70 hover:border-emerald-500/40 hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
+              ? "border-primary/70 ring-1 ring-primary/25 bg-primary/[0.03] cursor-pointer"
+              : "bg-card border-border/70 hover:border-primary/45 cursor-pointer"
       )}
     >
       {/* Top Container */}
@@ -273,54 +271,54 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
           {/* Left Metadata Badges: ONLY Numbering and Chapter Name */}
           <div className="flex flex-wrap items-center gap-1.5">
             {index !== undefined && index !== null && (
-              <span className="px-2 py-0.5 bg-muted/70 text-muted-foreground font-solaiman text-[11px] font-bold rounded-md border border-border/60">
+              <span className="px-2 py-0.5 bg-muted/70 text-muted-foreground text-xs font-semibold tabular-nums rounded-md border border-border/60">
                 #{toBengaliDigits(index)}
               </span>
             )}
             {chapterName && (
               <span
-                className="px-2.5 py-0.5 bg-primary/10 text-primary border border-primary/25 rounded-md text-[11px] font-semibold font-body truncate max-w-[130px] sm:max-w-[200px]"
+                className="px-2.5 py-0.5 bg-primary/10 text-primary border border-primary/25 rounded-md text-xs font-semibold truncate max-w-[140px] sm:max-w-[200px]"
                 title={chapterName}
               >
                 {chapterName}
               </span>
             )}
             {isCustom && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40 rounded-md text-[10px] font-bold font-headline shadow-2xs">
-                <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/10 text-primary border border-primary/25 rounded-md text-xs font-semibold">
+                <Sparkles className="size-3" />
                 <span>নিজস্ব প্রশ্ন</span>
               </span>
             )}
             {extraBadges}
           </div>
 
-          {/* Right Group: Checkbox */}
+          {/* Right Group: Report & Checkbox */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleOpenReport}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium font-headline transition-all cursor-pointer text-muted-foreground/70 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-transparent hover:border-rose-200 dark:hover:border-rose-900/40 active:scale-95"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer text-muted-foreground hover:text-destructive hover:bg-destructive/10"
               title="প্রশ্নে ত্রুটি রিপোর্ট করুন"
             >
-              <Flag className="w-3.5 h-3.5 text-rose-500/80" />
+              <Flag className="size-3.5" />
               <span className="hidden sm:inline">রিপোর্ট</span>
             </button>
 
             {isBlocked ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-muted-foreground text-[11px] font-bold font-headline">
-                <Check className="w-3 h-3 text-slate-500 dark:text-muted-foreground shrink-0" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-muted border border-border/70 text-muted-foreground text-xs font-semibold">
+                <Check className="size-3 shrink-0" />
                 <span>{isEn ? "Added to Paper" : "ইতিমধ্যে যুক্ত"}</span>
               </span>
             ) : (
               <div
                 className={cn(
-                  "w-6.5 h-6.5 rounded-lg border flex items-center justify-center shrink-0 transition-all duration-150",
+                  "size-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors",
                   isSelected
-                    ? "bg-emerald-600 border-emerald-600 text-white shadow-xs scale-105"
-                    : "border-border/80 bg-background/80 hover:border-emerald-500/60 group-hover:border-emerald-500/50"
+                    ? "bg-primary border-primary text-primary-foreground"
+                    : "border-border bg-background group-hover:border-primary/60"
                 )}
               >
-                {isSelected && <Check className="w-4 h-4 text-white stroke-[2.5]" />}
+                {isSelected && <Check className="size-3.5 stroke-[3]" />}
               </div>
             )}
           </div>
@@ -334,8 +332,8 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
 
           {/* Comma-separated References at the end of content section */}
           {refString && (
-            <div className="pt-2.5 mt-3 border-t border-border/40 flex items-center gap-1.5 text-[11px] text-muted-foreground font-body">
-              <Tag className="w-3 h-3 shrink-0 text-muted-foreground/60" />
+            <div className="pt-2.5 mt-3 border-t border-border/50 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Tag className="size-3.5 shrink-0 text-muted-foreground/70" />
               <span className="truncate" title={refString}>{refString}</span>
             </div>
           )}
@@ -343,21 +341,21 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
       </div>
 
       {/* Bottom Card Footer Action Bar */}
-      <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 bg-muted/25 dark:bg-white/[0.02] border-t border-border/50 flex items-center justify-between text-xs font-body mt-auto">
+      <div className="px-3.5 sm:px-5 py-2.5 bg-muted/20 border-t border-border/60 flex items-center justify-between text-xs mt-auto">
         {/* Left Side: Source Info or Selection Status */}
         <div className="flex items-center gap-2 min-w-0 pr-2">
           {footerLeft ? (
             footerLeft
           ) : sourceText ? (
             <span
-              className="text-[11px] text-muted-foreground flex items-center gap-1.5 truncate max-w-[130px] sm:max-w-none font-body"
+              className="text-xs text-muted-foreground flex items-center gap-1.5 truncate max-w-[150px] sm:max-w-none"
               title={sourceText}
             >
-              <BookOpen className="w-3.5 h-3.5 shrink-0 text-muted-foreground/70" />
+              <BookOpen className="size-3.5 shrink-0 text-muted-foreground/70" />
               <span className="truncate">{sourceText}</span>
             </span>
           ) : isSelected ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 font-headline">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/25">
               <Check className="h-3.5 w-3.5 shrink-0" />
               <span>{isEn ? "Selected" : "নির্বাচিত"}</span>
             </span>

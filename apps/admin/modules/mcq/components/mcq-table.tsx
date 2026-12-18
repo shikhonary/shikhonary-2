@@ -97,6 +97,8 @@ interface McqTableProps {
   onBulkDelete: (selectedIds: string[]) => void
   onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
   isBulkUpdatingActive?: boolean
+  onBulkChangeSource?: (selectedIds: string[]) => void
+  isBulkUpdatingSource?: boolean
   onUpdateAnswer?: (id: string, answer: string) => Promise<void> | void
   onResolveReport?: (item: McqItem) => void
   onAssignReport?: (item: McqItem) => void
@@ -116,6 +118,8 @@ export function McqTable({
   onBulkDelete,
   onBulkToggleActive,
   isBulkUpdatingActive = false,
+  onBulkChangeSource,
+  isBulkUpdatingSource = false,
   onUpdateAnswer,
   onResolveReport,
   onAssignReport,
@@ -193,6 +197,8 @@ export function McqTable({
           onBulkDelete={onBulkDelete}
           onBulkToggleActive={onBulkToggleActive ? handleBulkToggleActive : undefined}
           isBulkUpdatingActive={isBulkUpdatingActive}
+          onBulkChangeSource={onBulkChangeSource}
+          isBulkUpdatingSource={isBulkUpdatingSource}
         />
       )}
 

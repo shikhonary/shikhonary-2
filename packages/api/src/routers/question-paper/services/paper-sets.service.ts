@@ -148,6 +148,8 @@ export async function generatePaperSets(
             marksPerQuestion: dist.marksPerQuestion,
             markDistribution: (dist.markDistribution as any) ?? undefined,
             renderMethod: dist.renderMethod ?? 1,
+            selectionMode: (dist as any).selectionMode ?? null,
+            showSectionInstruction: (dist as any).showSectionInstruction ?? true,
             questionCount: dist.questionCount,
             totalMarks: dist.totalMarks,
             questionsToAttempt: dist.questionsToAttempt,

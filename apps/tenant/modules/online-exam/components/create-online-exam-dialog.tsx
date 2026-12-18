@@ -121,19 +121,24 @@ export function CreateOnlineExamDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
-            Create Online MCQ Exam
-          </DialogTitle>
-          <DialogDescription>
-            Select an MCQ-only Question Paper and configure timing, scoring, and
-            anti-cheating protections.
-          </DialogDescription>
+      <DialogContent className="w-[calc(100vw-1.25rem)] max-w-[calc(100vw-1.25rem)] sm:max-w-2xl max-h-[88dvh] p-0 gap-0 rounded-2xl border border-border/70 bg-card text-foreground overflow-hidden shadow-xl flex flex-col">
+        <DialogHeader className="px-4 py-3 sm:px-5 sm:py-4 border-b border-border/60 bg-muted/20 text-left space-y-0 shrink-0">
+          <div className="flex items-start gap-2.5 sm:gap-3 pr-6">
+            <div className="size-8 sm:size-9 rounded-xl bg-primary/15 text-primary border border-primary/25 flex items-center justify-center shrink-0 mt-0.5">
+              <Sparkles className="size-4" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <DialogTitle className="text-sm sm:text-base font-bold text-foreground tracking-normal leading-snug">
+                নতুন অনলাইন MCQ পরীক্ষা তৈরি
+              </DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">
+                একটি MCQ প্রশ্নপত্র নির্বাচন করে সময়, নম্বর ও নিরাপত্তা সেটিংস নির্ধারণ করুন।
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="px-4 py-3 sm:px-5 sm:py-4 space-y-3.5 sm:space-y-4 overflow-y-auto flex-1 min-h-0">
           {/* Paper Selection */}
           <div className="space-y-2">
             <Label>MCQ Question Paper *</Label>

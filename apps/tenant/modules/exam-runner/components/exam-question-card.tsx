@@ -126,17 +126,24 @@ export function ExamQuestionCard({
       <article
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] shadow-xs overflow-hidden flex font-solaiman"
+        className={cn(
+          "bg-white/90 dark:bg-card/95 backdrop-blur-xs rounded-2xl border shadow-xs overflow-hidden flex font-solaiman transition-all duration-200",
+          isFlagged
+            ? "border-amber-300/80 dark:border-amber-500/35"
+            : selectedOption
+            ? "border-emerald-300/80 dark:border-emerald-500/35"
+            : "border-slate-200/80 dark:border-white/[0.06]",
+        )}
       >
-        {/* Left accent strip on mobile */}
+        {/* Left status accent strip across all viewports */}
         <div
           className={cn(
-            "w-[3px] flex-shrink-0 md:hidden transition-colors",
+            "w-1 shrink-0 transition-colors",
             isFlagged
               ? "bg-amber-500"
               : selectedOption
               ? "bg-emerald-500"
-              : "bg-primary/80",
+              : "bg-slate-200 dark:bg-white/10",
           )}
         />
 
@@ -144,7 +151,17 @@ export function ExamQuestionCard({
           {/* Card Header */}
           <div className="px-3.5 sm:px-6 py-2.5 sm:py-3 border-b border-slate-100 dark:border-white/[0.06] bg-slate-50/60 dark:bg-white/[0.02] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 flex-wrap min-w-0">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-primary/10 text-primary font-bold text-xs font-headline border border-primary/20">
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-xs font-headline border",
+                  isFlagged
+                    ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-700/40"
+                    : selectedOption
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-700/40"
+                    : "bg-indigo-50 text-primary border-primary/20 dark:bg-primary/10",
+                )}
+              >
+                {selectedOption && !isFlagged && <CheckCircle2 className="w-3 h-3 shrink-0" />}
                 প্রশ্ন {toBengaliDigits(q.number)} / {toBengaliDigits(totalQuestions)}
               </span>
               <span className="text-[11px] sm:text-xs text-muted-foreground font-body font-medium">
@@ -314,12 +331,12 @@ export function ExamQuestionCard({
                   <div
                     key={idx}
                     className={cn(
-                      "w-full min-h-[48px] rounded-xl border transition-all flex items-stretch overflow-hidden",
+                      "w-full min-h-[48px] rounded-xl border-2 transition-all duration-150 flex items-stretch overflow-hidden",
                       isSelected
-                        ? "border-primary bg-primary/[0.07] ring-2 ring-primary/20 shadow-2xs"
+                        ? "border-primary bg-primary/[0.06] ring-1 ring-primary/30 shadow-[0_0_14px_rgba(79,70,229,0.12)]"
                         : isEliminated
-                        ? "border-border/40 bg-muted/20 opacity-55"
-                        : "border-slate-200/80 dark:border-white/[0.08] bg-card hover:bg-muted/35 hover:border-primary/40",
+                        ? "border-border/40 bg-muted/20 opacity-50"
+                        : "border-slate-200/90 dark:border-white/[0.08] bg-card hover:bg-muted/40 hover:border-primary/45",
                     )}
                   >
                     <button

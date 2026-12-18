@@ -34,18 +34,18 @@ export const AssistantDrawer: React.FC = () => {
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetContent
         side="right"
-        className="w-full sm:max-w-md md:max-w-lg p-0 flex flex-col h-full bg-background border-l z-50 font-sans"
+        className="w-full sm:max-w-md md:max-w-lg p-0 flex flex-col h-[100dvh] bg-card border-l border-border/70 z-50"
       >
         {/* Header */}
-        <SheetHeader className="px-4 py-3 border-b flex flex-row items-center justify-between space-y-0 bg-muted/20">
+        <SheetHeader className="px-4 py-3.5 border-b border-border/60 flex flex-row items-center justify-between space-y-0 bg-muted/20">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
-              <Sparkles className="w-4 h-4" />
+            <div className="size-8 rounded-xl bg-primary/15 flex items-center justify-center text-primary border border-primary/25">
+              <Sparkles className="size-4" />
             </div>
             <div>
-              <SheetTitle className="text-sm font-semibold flex items-center gap-2">
+              <SheetTitle className="text-sm font-bold flex items-center gap-2 tracking-normal">
                 শিখনারী AI সহকারী
-                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-normal">
+                <Badge variant="secondary" className="text-xs px-2 py-0 font-normal">
                   Llama 3.3
                 </Badge>
               </SheetTitle>
@@ -53,16 +53,16 @@ export const AssistantDrawer: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 pr-6">
             {messages.length > 0 && (
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={handleClearHistory}
-                className="w-8 h-8 text-muted-foreground hover:text-foreground cursor-pointer"
-                title="বার্তা মুছে ফেলুন"
+                className="size-8 text-muted-foreground hover:text-destructive cursor-pointer"
+                title="বার্তা ডিলিট করুন"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="size-4" />
               </Button>
             )}
           </div>

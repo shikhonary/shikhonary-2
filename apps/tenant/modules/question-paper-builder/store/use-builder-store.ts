@@ -15,6 +15,17 @@ import {
   toEnglishDigitsText,
 } from "../types";
 
+export interface PickerDraftEntry {
+  paperId: string;
+  distributionId: string;
+  category: string;
+  selectedIds: string[];
+  selectedSubQuestionIdsMap: Record<string, string[]>;
+  sectionId?: string;
+  subSectionId?: string;
+  label?: string;
+}
+
 export interface HistorySnapshot {
   settings: PaperSettings;
   dismissedSectionIds: string[];
@@ -51,6 +62,11 @@ interface BuilderState {
   activeSubSectionId: string | null;
   dismissedSectionIds: string[];
   dismissedSubSectionIds: string[];
+
+  // Multi-step Question Picker Drafts (persisted across Prev/Next navigation)
+  pickerDrafts: Record<string, PickerDraftEntry>;
+  setPickerDraft: (key: string, entry: PickerDraftEntry | null) => void;
+  clearPaperPickerDrafts: (paperId: string) => void;
 
   // Actions
   setPaperId: (id: string) => void;
@@ -126,7 +142,7 @@ const defaultSettings: PaperSettings = {
   optionStyle: "circle",
   isAnswerMode: false,
   fontFamily: "SolaimanLipi",
-  fontSize: 15,
+  fontSize: 14,
   fontWeight: "normal",
   lineHeight: 1.3,
   questionGap: 8,
@@ -319,6 +335,29 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
   activeSubSectionId: null,
   dismissedSectionIds: [],
   dismissedSubSectionIds: [],
+  pickerDrafts: {},
+
+  setPickerDraft: (key, entry) =>
+    set((state) => {
+      const next = { ...state.pickerDrafts };
+      if (!entry || entry.selectedIds.length === 0) {
+        delete next[key];
+      } else {
+        next[key] = entry;
+      }
+      return { pickerDrafts: next };
+    }),
+
+  clearPaperPickerDrafts: (targetPaperId) =>
+    set((state) => {
+      const next: Record<string, PickerDraftEntry> = {};
+      for (const [k, v] of Object.entries(state.pickerDrafts)) {
+        if (v.paperId !== targetPaperId) {
+          next[k] = v;
+        }
+      }
+      return { pickerDrafts: next };
+    }),
   hiddenSectionTitleIds: [],
   hiddenSectionInstructionIds: [],
 

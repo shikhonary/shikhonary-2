@@ -14,6 +14,7 @@ import {
   useDeleteMcq,
   useBulkDeleteMcqs,
   useBulkToggleMcqActive,
+  useBulkUpdateMcqSource,
   useUpdateMcq,
   useResolveMcqReport,
   useAssignMcqReport,
@@ -21,6 +22,7 @@ import {
 import { useApplySpellingFixAction } from "@/modules/content-tracker/services/use-content-tracker"
 import { PageHeader } from "@/components/shared/page-header"
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
+import { ChangeSourceDialog } from "@/components/shared/change-source-dialog"
 import { ResolveReportDialog } from "@/components/shared/resolve-report-dialog"
 import { AssignReportDialog } from "@/components/shared/assign-report-dialog"
 import { Button } from "@workspace/ui/components/button"
@@ -70,12 +72,14 @@ export function McqListView() {
   // Local state for delete dialogs (replaces Zustand delete modal store)
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; question: string } | null>(null)
   const [bulkDeleteTarget, setBulkDeleteTarget] = useState<string[] | null>(null)
+  const [bulkSourceTarget, setBulkSourceTarget] = useState<string[] | null>(null)
   const [resolveTarget, setResolveTarget] = useState<McqItem | null>(null)
   const [assignTarget, setAssignTarget] = useState<McqItem | null>(null)
 
   const deleteMutation = useDeleteMcq()
   const bulkDeleteMutation = useBulkDeleteMcqs()
   const bulkToggleActiveMutation = useBulkToggleMcqActive()
+  const bulkUpdateSourceMutation = useBulkUpdateMcqSource()
   const updateMcqMutation = useUpdateMcq()
   const resolveMcqMutation = useResolveMcqReport()
   const assignMcqMutation = useAssignMcqReport()
@@ -153,6 +157,22 @@ export function McqListView() {
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "MCQ স্ট্যাটাস পরিবর্তন করা সম্ভব হয়নি")
       throw err
+    }
+  }
+
+  const handleConfirmBulkChangeSource = async (source: string) => {
+    if (!bulkSourceTarget || bulkSourceTarget.length === 0) return
+    try {
+      const res = await bulkUpdateSourceMutation.mutateAsync({
+        ids: bulkSourceTarget,
+        source,
+      })
+      toast.success(
+        `সফলভাবে ${toBengaliDigits(res.updatedCount)}টি MCQ-এর উৎস "${res.source}" করা হয়েছে।`
+      )
+      setBulkSourceTarget(null)
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "MCQ-এর উৎস পরিবর্তন করা সম্ভব হয়নি")
     }
   }
 
@@ -281,6 +301,8 @@ export function McqListView() {
         onBulkDelete={(selectedIds) => setBulkDeleteTarget(selectedIds)}
         onBulkToggleActive={handleBulkToggleActive}
         isBulkUpdatingActive={bulkToggleActiveMutation.isPending}
+        onBulkChangeSource={(selectedIds) => setBulkSourceTarget(selectedIds)}
+        isBulkUpdatingSource={bulkUpdateSourceMutation.isPending}
         onUpdateAnswer={handleUpdateAnswer}
         onResolveReport={(item) => setResolveTarget(item)}
         onAssignReport={(item) => setAssignTarget(item)}
@@ -356,6 +378,16 @@ export function McqListView() {
         itemName={`${bulkDeleteTarget?.length ?? 0}টি নির্বাচিত প্রশ্ন`}
         warningText="নির্বাচিত সকল প্রশ্ন স্থায়ীভাবে মুছে যাবে। এটি আর ফেরানো সম্ভব নয়।"
         isLoading={bulkDeleteMutation.isPending}
+      />
+
+      {/* Shared Bulk Change Source Modal */}
+      <ChangeSourceDialog
+        isOpen={Boolean(bulkSourceTarget && bulkSourceTarget.length > 0)}
+        onClose={() => setBulkSourceTarget(null)}
+        onConfirm={handleConfirmBulkChangeSource}
+        selectedCount={bulkSourceTarget?.length ?? 0}
+        isLoading={bulkUpdateSourceMutation.isPending}
+        entityLabel="MCQ প্রশ্ন"
       />
     </div>
   )

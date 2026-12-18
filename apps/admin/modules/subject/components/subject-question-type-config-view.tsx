@@ -14,6 +14,7 @@ import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { Badge } from "@workspace/ui/components/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
+import { Switch } from "@workspace/ui/components/switch"
 import { PageHeader } from "@/components/shared/page-header"
 import { cn } from "@workspace/ui/lib/utils"
 import {
@@ -68,6 +69,7 @@ const questionTypeConfigSchema = z.object({
   totalQuestions: z.coerce.number().int().min(0, "মোট প্রশ্ন সংখ্যা ০ বা তার বেশি হতে হবে"),
   selectionMode: z.enum(["SINGLE_WITH_ALT", "SINGLE_NO_ALT", "MULTIPLE"]).optional().nullable(),
   renderMethod: z.coerce.number().int().default(1).optional(),
+  showSectionInstruction: z.boolean().default(true).optional(),
   position: z.number().int().optional(),
   markDistributionStr: z.string().optional(),
   comprehensionBreakdown: z
@@ -90,6 +92,7 @@ const subjectQuestionStructureSchema = z.object({
       nameBn: z.string().optional().nullable(),
       position: z.number().int().default(0),
       instructions: z.string().optional().nullable(),
+      showInstruction: z.boolean().default(true).optional(),
       subSections: z.array(
         z.object({
           id: z.string().optional(),
@@ -97,6 +100,7 @@ const subjectQuestionStructureSchema = z.object({
           nameBn: z.string().optional().nullable(),
           position: z.number().int().default(0),
           instructions: z.string().optional().nullable(),
+          showInstruction: z.boolean().default(true).optional(),
           questionTypes: z.array(questionTypeConfigSchema).default([]),
         })
       ).default([]),
@@ -113,6 +117,7 @@ interface QuestionTypeConfig {
   totalQuestions: number
   selectionMode?: "SINGLE_WITH_ALT" | "SINGLE_NO_ALT" | "MULTIPLE" | null
   renderMethod?: number
+  showSectionInstruction?: boolean
   markDistributionStr?: string
   comprehensionBreakdown?: Record<string, ComprehensionTypeMarkRule> | null
 }
@@ -256,16 +261,35 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
           (sqt: any) => sqt.sectionId === sec.id && !sqt.subSectionId
         ) || []).sort((a: any, b: any) => (a.position ?? 0) - (b.position ?? 0))
 
+        const secAllQuestionTypes = [
+          ...directQuestionTypes,
+          ...(sec.subSections || []).flatMap((sub: any) =>
+            subject.subjectQuestionTypes?.filter((sqt: any) => sqt.subSectionId === sub.id) || []
+          ),
+        ]
+        const secShowInstruction =
+          secAllQuestionTypes.length > 0 &&
+          secAllQuestionTypes.every((sqt: any) => sqt.showSectionInstruction === false)
+            ? false
+            : true
+
         return {
           id: sec.id,
           nameEn: sec.nameEn || "",
           nameBn: sec.nameBn || "",
           position: sec.position ?? 0,
           instructions: sec.instructions ?? "",
+          showInstruction: secShowInstruction,
           subSections: sec.subSections?.map((sub: any) => {
             const subQuestionTypes = (subject.subjectQuestionTypes?.filter(
               (sqt: any) => sqt.subSectionId === sub.id
             ) || []).sort((a: any, b: any) => (a.position ?? 0) - (b.position ?? 0))
+
+            const subShowInstruction =
+              subQuestionTypes.length > 0 &&
+              subQuestionTypes.every((sqt: any) => sqt.showSectionInstruction === false)
+                ? false
+                : true
 
             return {
               id: sub.id,
@@ -273,6 +297,7 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
               nameBn: sub.nameBn || "",
               position: sub.position ?? 0,
               instructions: sub.instructions ?? "",
+              showInstruction: subShowInstruction,
               questionTypes: subQuestionTypes.map((sqt: any, qtIdx: number) => {
                 let markDistributionStr = ""
                 const comprehensionBreakdown = parseSeenComprehensionMarkDistribution(sqt.markDistribution)
@@ -299,6 +324,7 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
                   totalQuestions: sqt.totalQuestions,
                   selectionMode: sqt.selectionMode ?? null,
                   renderMethod: sqt.renderMethod ?? 1,
+                  showSectionInstruction: sqt.showSectionInstruction ?? true,
                   position: typeof sqt.position === "number" ? sqt.position : qtIdx,
                   markDistributionStr,
                   comprehensionBreakdown: comprehensionBreakdown ?? null,
@@ -332,6 +358,7 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
               totalQuestions: sqt.totalQuestions,
               selectionMode: sqt.selectionMode ?? null,
               renderMethod: sqt.renderMethod ?? 1,
+              showSectionInstruction: sqt.showSectionInstruction ?? true,
               position: typeof sqt.position === "number" ? sqt.position : qtIdx,
               markDistributionStr,
               comprehensionBreakdown: comprehensionBreakdown ?? null,
@@ -355,7 +382,7 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
   const onSubmit = async (data: any) => {
     try {
       const processedSections = data.sections.map((sec: SectionConfig, secIdx: number) => {
-        const processQtConfigs = (qts: QuestionTypeConfig[], path: string) => {
+        const processQtConfigs = (qts: QuestionTypeConfig[], path: string, showSectionInstruction: boolean) => {
           return qts.map((c: QuestionTypeConfig, qtIdx: number) => {
             let markDistribution: Record<string, number | ComprehensionTypeMarkRule> | null = null
 
@@ -425,18 +452,24 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
               totalQuestions: isExplicitSingle ? 1 : c.totalQuestions,
               selectionMode: c.selectionMode ?? null,
               renderMethod: Number.isFinite(parsedRender) && parsedRender > 0 ? parsedRender : 1,
+              showSectionInstruction,
               position: qtIdx,
               markDistribution,
             }
           })
         }
 
+        const secShowInst = (sec as any).showInstruction !== false
         return {
           nameEn: sec.nameEn,
           nameBn: sec.nameBn,
           position: secIdx,
           instructions: sec.instructions || null,
-          questionTypes: processQtConfigs(sec.questionTypes || [], `বিভাগ "${sec.nameBn || sec.nameEn}"`),
+          questionTypes: processQtConfigs(
+            sec.questionTypes || [],
+            `বিভাগ "${sec.nameBn || sec.nameEn}"`,
+            secShowInst
+          ),
           subSections: (sec.subSections || []).map((sub: SubSectionConfig, subIdx: number) => ({
             nameEn: sub.nameEn,
             nameBn: sub.nameBn,
@@ -444,7 +477,8 @@ function SubjectQuestionStructureForm({ subject }: SubjectQuestionStructureFormP
             instructions: sub.instructions || null,
             questionTypes: processQtConfigs(
               sub.questionTypes || [],
-              `বিভাগ "${sec.nameBn || sec.nameEn}" > উপ-বিভাগ "${sub.nameBn || sub.nameEn}"`
+              `বিভাগ "${sec.nameBn || sec.nameEn}" > উপ-বিভাগ "${sub.nameBn || sub.nameEn}"`,
+              (sub as any).showInstruction !== false
             ),
           })),
         }
@@ -815,6 +849,7 @@ function SectionCard({
                   requiredCount: 0,
                   totalQuestions: 0,
                   renderMethod: 1,
+                  showSectionInstruction: true,
                   markDistributionStr: "",
                 })
               }
@@ -840,10 +875,28 @@ function SectionCard({
 
       <div className="p-4 sm:p-5 space-y-4">
         {/* Section Instructions */}
-        <div className="space-y-1">
-          <Label className="text-[10px] text-slate-500 font-semibold uppercase">
-            বিভাগের সাধারণ নির্দেশনা (ঐচ্ছিক)
-          </Label>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <Label className="text-[10px] text-slate-500 font-semibold uppercase">
+              বিভাগের সাধারণ নির্দেশনা (ঐচ্ছিক)
+            </Label>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                ক্যানভাসে নির্দেশিকা দেখান
+              </span>
+              <Controller
+                control={control}
+                name={`sections.${secIndex}.showInstruction`}
+                render={({ field }) => (
+                  <Switch
+                    checked={field.value !== false}
+                    onCheckedChange={(checked) => field.onChange(checked)}
+                    title={field.value !== false ? "সেকশন নির্দেশিকা দৃশ্যমান" : "সেকশন নির্দেশিকা লুকানো"}
+                  />
+                )}
+              />
+            </div>
+          </div>
           <Controller
             control={control}
             name={`sections.${secIndex}.instructions`}
@@ -897,6 +950,7 @@ function SectionCard({
                       requiredCount: 0,
                       totalQuestions: 0,
                       renderMethod: 1,
+                      showSectionInstruction: true,
                       markDistributionStr: "",
                     })
                   }
@@ -1036,6 +1090,7 @@ function SubSectionCard({
                 requiredCount: 0,
                 totalQuestions: 0,
                 renderMethod: 1,
+                showSectionInstruction: true,
                 markDistributionStr: "",
               })
             }
@@ -1058,8 +1113,26 @@ function SubSectionCard({
       </div>
 
       {/* Sub-section Instructions */}
-      <div className="space-y-1">
-        <Label className="text-[9px] text-slate-500 font-semibold uppercase">উপ-বিভাগের নির্দেশনা (ঐচ্ছিক)</Label>
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <Label className="text-[9px] text-slate-500 font-semibold uppercase">উপ-বিভাগের নির্দেশনা (ঐচ্ছিক)</Label>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+              ক্যানভাসে নির্দেশিকা দেখান
+            </span>
+            <Controller
+              control={control}
+              name={`sections.${secIndex}.subSections.${subIndex}.showInstruction`}
+              render={({ field }) => (
+                <Switch
+                  checked={field.value !== false}
+                  onCheckedChange={(checked) => field.onChange(checked)}
+                  title={field.value !== false ? "উপ-বিভাগ নির্দেশিকা দৃশ্যমান" : "উপ-বিভাগ নির্দেশিকা লুকানো"}
+                />
+              )}
+            />
+          </div>
+        </div>
         <Controller
           control={control}
           name={`sections.${secIndex}.subSections.${subIndex}.instructions`}

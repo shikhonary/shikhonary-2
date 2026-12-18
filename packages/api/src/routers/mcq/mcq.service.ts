@@ -10,6 +10,7 @@ import type {
   BulkDeleteMcqsInput,
   ToggleMcqActiveInput,
   BulkToggleMcqsActiveInput,
+  BulkUpdateMcqsSourceInput,
   ImportMcqsInput,
   McqStatsInput,
   ResolveMcqReportInput,
@@ -515,6 +516,21 @@ export async function bulkToggleMcqsActive(
     },
   })
   return { updatedCount: res.count, isActive: input.isActive }
+}
+
+export async function bulkUpdateMcqsSource(
+  db: PrismaClient,
+  input: BulkUpdateMcqsSourceInput
+) {
+  const res = await db.mcq.updateMany({
+    where: {
+      id: { in: input.ids },
+    },
+    data: {
+      source: input.source,
+    },
+  })
+  return { updatedCount: res.count, source: input.source }
 }
 
 export async function importMcqs(db: PrismaClient, input: ImportMcqsInput) {

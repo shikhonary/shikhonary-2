@@ -2874,6 +2874,14 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         const isFirstSection = globalSectionIndex === 0;
         globalSectionIndex++;
 
+        const secSlots = [
+          ...resolvedSec.directSlots,
+          ...resolvedSec.subSections.flatMap((rs) => rs.slots),
+        ];
+        const secDefaultHideInstruction =
+          secSlots.length > 0 &&
+          secSlots.every((sl: any) => sl.dist?.showSectionInstruction === false);
+
         newBlocks.push({
           id: `subj-${subject.id}-sec-${sec.id}`,
           type: "section-title",
@@ -2884,6 +2892,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             titleBn: sec.titleBn,
             preferEnglishTitle: isSingleEnglishSubject,
             instructions: resolvedSec.instructions,
+            defaultHideInstruction: secDefaultHideInstruction,
             hasQuestions: resolvedSec.hasQuestions,
             isSectionFilled: resolvedSec.isSectionFilled,
             isFirstSection,
@@ -2906,6 +2915,10 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             const activeSubIdx = activeSubs.findIndex((rs) => rs.subSection.id === sub.id);
 
             if (!resolvedSub.hideSubSection) {
+              const subDefaultHideInstruction =
+                resolvedSub.slots.length > 0 &&
+                resolvedSub.slots.every((sl: any) => sl.dist?.showSectionInstruction === false);
+
               newBlocks.push({
                 id: `subj-${subject.id}-sub-${sub.id}`,
                 type: "sub-section-title",
@@ -2917,6 +2930,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   titleBn: sub.titleBn,
                   distName: resolvedSub.distName,
                   instructions: resolvedSub.instructions,
+                  defaultHideInstruction: subDefaultHideInstruction,
                   prevSubSectionId: prevSub?.id,
                   prevSubSectionTitle: prevSub?.titleBn || prevSub?.title,
                   nextSubSectionId: nextSub?.id,
@@ -3014,7 +3028,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
     });
 
     return newBlocks;
-  }, [paperQuery, statuses, settings.paperOrientation, settings.columns, settings.showOMRSheet, paperId, settings.blocks, dismissedSectionIds, dismissedSubSectionIds, activeSectionId, activeSubSectionId, settings.hiddenSectionTitleIds, settings.hiddenSectionInstructionIds]);
+  }, [paperQuery, statuses, settings.paperOrientation, settings.columns, settings.showOMRSheet, paperId, settings.blocks, dismissedSectionIds, dismissedSubSectionIds, activeSectionId, activeSubSectionId, settings.hiddenSectionTitleIds, settings.hiddenSectionInstructionIds, settings.shownSectionInstructionIds]);
 
   // Expose the calculated blocks to the store for GenerateSetsModal
   useEffect(() => {
@@ -3069,7 +3083,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
     setMeasuredHeights(newHeights);
     setMeasuredSplitHeaders(newHeaderHeights);
     setMeasuredSeenParts(newSeenParts);
-  }, [blocks, settings.fontSize, settings.fontFamily, settings.lineHeight, settings.margins, canvasMinHeight, settings.mcqOptionLayouts, settings.mcqOptionColumns, settings.mcqStatementLayouts, settings.mcqStatementColumns, settings.itemStyles, settings.itemTexts, settings.columns, settings.hiddenSectionTitleIds, settings.hiddenSectionInstructionIds]);
+  }, [blocks, settings.fontSize, settings.fontFamily, settings.lineHeight, settings.margins, canvasMinHeight, settings.mcqOptionLayouts, settings.mcqOptionColumns, settings.mcqStatementLayouts, settings.mcqStatementColumns, settings.itemStyles, settings.itemTexts, settings.columns, settings.hiddenSectionTitleIds, settings.hiddenSectionInstructionIds, settings.shownSectionInstructionIds]);
 
   const getEffectiveBlockGap = React.useCallback(
     (b: PaperBlock): number => {
@@ -3717,6 +3731,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
     fetchedPaper,
     settings.hiddenSectionTitleIds,
     settings.hiddenSectionInstructionIds,
+    settings.shownSectionInstructionIds,
     settings.blockBreaks,
     getEffectiveBlockGap,
   ]);
@@ -3832,9 +3847,15 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                         const isLastInPage = isLastInColumn && isLastColumnOnPage;
                         const targetId = ((b.data as any)?.item?.id || b.id) as string;
 
+                        const blockItem = (b.data as any)?.item;
+                        const blockDistId = blockItem?.distributionId || (b.data as any)?.distributionId;
+                        const blockDistStatus = statuses?.find((s: any) => s.distributionId === blockDistId);
+                        const noAlternative = (blockDistStatus as any)?.selectionMode === "SINGLE_NO_ALT";
+
                         return (
                           <div 
                             key={`${b.id}-${bIdx}`} 
+                            data-no-alternative={noAlternative ? "true" : undefined}
                             className={cn("w-full relative group/paged-block", isHidden && "print:hidden")} 
                             style={{ marginBottom: isHidden ? "0px" : `${getEffectiveBlockGap(b)}px` }}
                           >
@@ -3921,6 +3942,12 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         isPublished && "paper-is-published"
       )}
     >
+      <style dangerouslySetInnerHTML={{ __html: `
+        [data-no-alternative="true"] button[title*="অথবা"],
+        [data-no-alternative="true"] button[title*="বিকল্প"] {
+          display: none !important;
+        }
+      `}} />
       {isPublished && (
         <style dangerouslySetInnerHTML={{ __html: `
           [data-paper-published="true"] button[title*="ডিলিট"],
@@ -4032,8 +4059,11 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   const isGroupedWordBlock =
                     (Array.isArray(item.words) && item.words.length > 0) ||
                     (Array.isArray(item.numbers) && item.numbers.length > 0);
+                  const distId = item.distributionId || data.distributionId || item.distribution?.id;
+                  const distStatus = statuses?.find((s: any) => s.distributionId === distId);
+                  const noAlternative = (distStatus as any)?.selectionMode === "SINGLE_NO_ALT";
                   const canAddAlternative =
-                    !isPublished && !isGroupedWordBlock && supportsAlternativeForBlockType(b.type);
+                    !isPublished && !isGroupedWordBlock && !noAlternative && supportsAlternativeForBlockType(b.type);
                   const seenAllQuestions = Array.isArray(data.allQuestions)
                     ? data.allQuestions
                     : Array.isArray(data.questions)
@@ -4042,8 +4072,6 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                   const seenSelectedCount = Array.isArray(data.questions) ? data.questions.length : 0;
                   const canConfigSeenSubQuestions =
                     !isPublished && (b.type === "question-seen-comprehension" || b.type === "question-unseen-comprehension") && seenAllQuestions.length > 1;
-                  const distId = item.distributionId || data.distributionId || item.distribution?.id;
-                  const distStatus = statuses?.find((s: any) => s.distributionId === distId);
                   const resolvedSubjectId =
                     item.subjectId || distStatus?.subjectId || paperQuery?.subjects?.[0]?.subjectId || "";
                   const resolvedMarks =
@@ -4263,7 +4291,13 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         )}
-                        {isPublished && (
+                        <style dangerouslySetInnerHTML={{ __html: `
+        [data-no-alternative="true"] button[title*="অথবা"],
+        [data-no-alternative="true"] button[title*="বিকল্প"] {
+          display: none !important;
+        }
+      `}} />
+      {isPublished && (
                           <span className="h-7 px-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-semibold flex items-center gap-1 select-none">
                             <Lock className="w-3 h-3" /> সুরক্ষিত
                           </span>

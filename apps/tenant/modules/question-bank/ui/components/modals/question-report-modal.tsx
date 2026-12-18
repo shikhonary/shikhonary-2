@@ -117,17 +117,17 @@ export const QuestionReportModal: React.FC = () => {
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6 bg-card border border-border shadow-2xl font-display text-foreground">
-        <DialogHeader className="pb-3 border-b border-border/50 text-left">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center shrink-0">
-              <Flag className="w-5 h-5 text-rose-500" />
+      <DialogContent className="w-[calc(100vw-1.25rem)] max-w-[calc(100vw-1.25rem)] sm:max-w-lg max-h-[88dvh] overflow-y-auto rounded-2xl p-4 sm:p-5 bg-card border border-border/70 shadow-xl text-foreground">
+        <DialogHeader className="pb-3 border-b border-border/60 text-left">
+          <div className="flex items-start gap-3 pr-6">
+            <div className="size-9 rounded-xl bg-destructive/15 border border-destructive/25 flex items-center justify-center shrink-0 mt-0.5 text-destructive">
+              <Flag className="size-4.5" />
             </div>
             <div>
-              <DialogTitle className="text-lg font-bold font-headline text-foreground">
+              <DialogTitle className="text-base font-bold text-foreground tracking-normal">
                 প্রশ্নের ত্রুটি রিপোর্ট করুন
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground font-body mt-0.5">
+              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
                 প্রশ্নটিতে কোনো ভুল বা অসঙ্গতি থাকলে আমাদের জানান
               </DialogDescription>
             </div>

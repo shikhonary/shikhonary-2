@@ -67,7 +67,7 @@ import { toast } from "sonner";
 import { cn } from "@workspace/ui/lib/utils";
 
 const SectionTitleBlock = ({ data }: { data: any }) => {
-  const { id, sectionId, title, titleBn, instructions, hasQuestions, isSectionFilled, isFirstSection } = data || {};
+  const { id, sectionId, title, titleBn, instructions, hasQuestions, isSectionFilled, isFirstSection, defaultHideInstruction } = data || {};
   const secId = id || sectionId;
   const isFlowMode = useBuilderRenderMode() === "flow";
   const isExporting = useBuilderStore((state) => state.isExporting);
@@ -94,7 +94,10 @@ const SectionTitleBlock = ({ data }: { data: any }) => {
     : null;
 
   const isTitleHidden = Boolean(secId && settings.hiddenSectionTitleIds?.includes(secId));
-  const isInstructionHidden = Boolean(secId && settings.hiddenSectionInstructionIds?.includes(secId));
+  const isInstructionHidden =
+    secId && settings.shownSectionInstructionIds?.includes(secId)
+      ? false
+      : Boolean((secId && settings.hiddenSectionInstructionIds?.includes(secId)) || defaultHideInstruction);
 
   const showTitle = hasTitle && !isTitleHidden;
   const showInstruction = hasInstruction && !isInstructionHidden;
@@ -116,15 +119,21 @@ const SectionTitleBlock = ({ data }: { data: any }) => {
   const toggleInstruction = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!secId) return;
-    const current = new Set(settings.hiddenSectionInstructionIds || []);
-    if (current.has(secId)) {
-      current.delete(secId);
+    const hiddenSet = new Set(settings.hiddenSectionInstructionIds || []);
+    const shownSet = new Set(settings.shownSectionInstructionIds || []);
+    if (isInstructionHidden) {
+      hiddenSet.delete(secId);
+      if (defaultHideInstruction) shownSet.add(secId);
       toast.success("সেকশন নির্দেশিকা দৃশ্যমান করা হয়েছে");
     } else {
-      current.add(secId);
+      shownSet.delete(secId);
+      if (!defaultHideInstruction) hiddenSet.add(secId);
       toast.info("সেকশন নির্দেশিকা লুকানো হয়েছে");
     }
-    updateSettings({ hiddenSectionInstructionIds: Array.from(current) });
+    updateSettings({
+      hiddenSectionInstructionIds: Array.from(hiddenSet),
+      shownSectionInstructionIds: Array.from(shownSet),
+    });
   };
 
   const renderActionControls = (mode: "floating" | "inline") => (
@@ -291,6 +300,7 @@ const SubSectionTitleBlock = ({ data }: { data: any }) => {
     showMarkDistribution,
     distName,
     isSharedQuestionType,
+    defaultHideInstruction,
   } = data || {};
   const subId = id || subSectionId;
   const isFlowMode = useBuilderRenderMode() === "flow";
@@ -318,7 +328,10 @@ const SubSectionTitleBlock = ({ data }: { data: any }) => {
     : null;
 
   const isSubTitleHidden = Boolean(subId && settings.hiddenSectionTitleIds?.includes(subId));
-  const isSubInstructionHidden = Boolean(subId && settings.hiddenSectionInstructionIds?.includes(subId));
+  const isSubInstructionHidden =
+    subId && settings.shownSectionInstructionIds?.includes(subId)
+      ? false
+      : Boolean((subId && settings.hiddenSectionInstructionIds?.includes(subId)) || defaultHideInstruction);
 
   const showSubTitle = hasSubTitle && !isSubTitleHidden;
   const showSubInstruction = Boolean(formattedInst) && !isSubInstructionHidden;
@@ -340,15 +353,21 @@ const SubSectionTitleBlock = ({ data }: { data: any }) => {
   const toggleSubInstruction = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!subId) return;
-    const current = new Set(settings.hiddenSectionInstructionIds || []);
-    if (current.has(subId)) {
-      current.delete(subId);
+    const hiddenSet = new Set(settings.hiddenSectionInstructionIds || []);
+    const shownSet = new Set(settings.shownSectionInstructionIds || []);
+    if (isSubInstructionHidden) {
+      hiddenSet.delete(subId);
+      if (defaultHideInstruction) shownSet.add(subId);
       toast.success("সাব-সেকশন নির্দেশিকা দেখানো হচ্ছে");
     } else {
-      current.add(subId);
+      shownSet.delete(subId);
+      if (!defaultHideInstruction) hiddenSet.add(subId);
       toast.info("সাব-সেকশন নির্দেশিকা হাইড করা হয়েছে");
     }
-    updateSettings({ hiddenSectionInstructionIds: Array.from(current) });
+    updateSettings({
+      hiddenSectionInstructionIds: Array.from(hiddenSet),
+      shownSectionInstructionIds: Array.from(shownSet),
+    });
   };
 
   const marks = marksPerQuestion ? Number(marksPerQuestion) : 0;

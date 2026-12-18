@@ -18,8 +18,8 @@ export const QuestionCardWrapper: React.FC<QuestionCardWrapperProps> = ({
     <article
       onClick={onClick}
       className={cn(
-        "rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-card p-0 shadow-xs select-none [&_img]:pointer-events-none",
-        "transition-all duration-200 hover:shadow-md hover:border-indigo-500/30 flex flex-col justify-between overflow-hidden relative font-display",
+        "rounded-2xl border border-border/70 bg-card p-0 select-none [&_img]:pointer-events-none",
+        "transition-colors duration-200 hover:border-primary/45 flex flex-col justify-between overflow-hidden relative font-display",
         className
       )}
     >

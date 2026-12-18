@@ -9,6 +9,7 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { SupportProvider, SupportChatWidget } from "@/modules/support";
 import { QuestionReportModal } from "@/modules/question-bank/ui/components/modals/question-report-modal";
 import { SaveAsTemplateModal } from "@/modules/question-paper/components/save-as-template-modal";
+import { CreditLockAlertBanner } from "@/modules/subscription-plan/ui/components/credit-lock-alert-banner";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -93,6 +94,9 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 : "flex-grow p-4 sm:p-6 pb-20 md:pb-6"
             }`}
           >
+            {!isStudioRoute && !isOnlineExamPickerRoute && !isQuestionPaperDetailRoute && (
+              <CreditLockAlertBanner />
+            )}
             {children}
           </main>
         </div>

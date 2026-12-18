@@ -31,14 +31,14 @@ export const QuestionCardHeader: React.FC<QuestionCardHeaderProps> = ({
       {/* Left Side: Index & Chapter & Type */}
       <div className="flex flex-wrap items-center gap-1.5 min-w-0">
         {index !== undefined && index !== null && (
-          <span className="px-2 py-0.5 bg-muted/70 text-muted-foreground font-solaiman text-[11px] font-bold rounded-md border border-border/60">
+          <span className="px-2 py-0.5 bg-muted/70 text-muted-foreground text-xs font-semibold tabular-nums rounded-md border border-border/60">
             #{toBengaliDigits(index)}
           </span>
         )}
 
         {chapterName && (
           <span
-            className="px-2.5 py-0.5 bg-primary/10 text-primary border border-primary/25 rounded-md text-[11px] font-semibold font-body truncate max-w-[150px] sm:max-w-[240px]"
+            className="px-2.5 py-0.5 bg-primary/10 text-primary border border-primary/25 rounded-md text-xs font-semibold truncate max-w-[160px] sm:max-w-[240px]"
             title={chapterName}
           >
             {chapterName}
@@ -46,7 +46,7 @@ export const QuestionCardHeader: React.FC<QuestionCardHeaderProps> = ({
         )}
 
         {typeLabel && (
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.08] font-headline">
+          <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-muted/60 text-muted-foreground border border-border/60">
             {typeLabel}
           </span>
         )}

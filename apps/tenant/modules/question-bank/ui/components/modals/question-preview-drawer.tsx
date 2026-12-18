@@ -71,26 +71,26 @@ export const QuestionPreviewDrawer: React.FC = () => {
     <Sheet open={isOpen} onOpenChange={(open) => !open && closePreview()}>
       <SheetContent
         side="right"
-        className="w-full sm:max-w-xl bg-card border-l border-white/[0.08] text-foreground p-0 flex flex-col z-[100]"
+        className="w-full sm:max-w-xl bg-card border-l border-border/70 text-foreground p-0 flex flex-col z-[100]"
       >
         {/* Drawer Header */}
-        <SheetHeader className="p-3.5 md:p-6 border-b border-white/[0.06] bg-card/80 backdrop-blur-md">
+        <SheetHeader className="px-4 py-3.5 md:px-6 md:py-4 border-b border-border/60 bg-muted/20">
           <div className="flex items-center justify-between gap-2 mb-1.5 md:mb-2">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-primary/10 text-primary border border-primary/20">
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-primary/15 text-primary border border-primary/25">
                 {question.categoryLabelBn || question.category}
               </span>
 
               {question.difficulty && (
                 <span
                   className={cn(
-                    "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border",
+                    "px-2 py-0.5 rounded-md text-xs font-semibold border",
                     question.difficulty === "EASY" &&
-                      "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+                      "bg-primary/15 text-primary border-primary/25",
                     question.difficulty === "MEDIUM" &&
-                      "bg-amber-500/10 text-amber-400 border-amber-500/20",
+                      "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25",
                     question.difficulty === "HARD" &&
-                      "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                      "bg-destructive/15 text-destructive border-destructive/25"
                   )}
                 >
                   {question.difficulty === "EASY"
@@ -118,10 +118,10 @@ export const QuestionPreviewDrawer: React.FC = () => {
                     categoryLabel: question.categoryLabelBn || question.category,
                   })
                 }}
-                className="h-7.5 md:h-8 px-2.5 md:px-3 text-[11px] md:text-xs border-white/[0.08] hover:text-rose-500 hover:border-rose-500/30 hover:bg-rose-500/10 text-muted-foreground cursor-pointer gap-1"
+                className="h-8 px-2.5 text-xs border-border/70 hover:text-destructive hover:border-destructive/30 hover:bg-destructive/10 text-muted-foreground cursor-pointer gap-1"
                 title="প্রশ্নে ত্রুটি রিপোর্ট করুন"
               >
-                <Flag className="w-3 h-3 md:w-3.5 md:h-3.5 text-rose-500" />
+                <Flag className="size-3.5 text-destructive" />
                 <span>রিপোর্ট</span>
               </Button>
 

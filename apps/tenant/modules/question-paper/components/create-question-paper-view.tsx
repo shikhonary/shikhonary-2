@@ -1,73 +1,232 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { ArrowLeft, Bookmark, Sparkles } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
-import { CreateQuestionPaperStepper } from "./create-question-paper-stepper"
-import { TemplatePickerModal } from "./template-picker-modal"
-import { useTemplatePickerModalStore } from "../store/use-template-picker-modal-store"
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "@workspace/ui/components/sonner";
+import { buildQuestionPaperTitle } from "@workspace/utils";
+import { trpc } from "@/trpc/client";
+import { useCreateQuestionPaperFull } from "../services/use-question-paper";
+import { useTemplatePickerModalStore } from "../store/use-template-picker-modal-store";
+import { TemplatePickerModal } from "./template-picker-modal";
+import { INITIAL_WIZARD_DATA, WIZARD_STEPS } from "../types/create-wizard";
+import type {
+  AcademicClassRef,
+  AcademicSubjectRef,
+  WizardData,
+} from "../types/create-wizard";
+import { DesktopCreateView } from "./create/desktop-create-view";
+import { MobileCreateView } from "./create/mobile-create-view";
 
 export function CreateQuestionPaperView() {
-  const openTemplateModal = useTemplatePickerModalStore((state) => state.openModal)
+  const router = useRouter();
+  const openTemplateModal = useTemplatePickerModalStore(
+    (state) => state.openModal
+  );
+
+  const [currentStep, setCurrentStep] = useState(0);
+  const [wizardData, setWizardData] = useState<WizardData>({
+    ...INITIAL_WIZARD_DATA,
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const createFullMutation = useCreateQuestionPaperFull();
+
+  const { data: classesData, isLoading: isClassesLoading } = useQuery({
+    ...trpc.academicClass.list.queryOptions({ limit: 100 }),
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const classes = (classesData?.academicClasses ?? []) as AcademicClassRef[];
+
+  const { data: subjectsData, isLoading: isSubjectsLoading } = useQuery({
+    ...trpc.academicSubject.list.queryOptions({
+      limit: 100,
+      classId: wizardData.classId || undefined,
+    }),
+    retry: false,
+    refetchOnWindowFocus: false,
+    enabled: !!wizardData.classId,
+  });
+  const subjects = (subjectsData?.academicSubjects ??
+    []) as AcademicSubjectRef[];
+
+  const grandTotalMarks = wizardData.subjects.reduce(
+    (sum, s) =>
+      sum +
+      s.distributions.reduce(
+        (dSum, d) =>
+          dSum + d.marksPerQuestion * (d.questionsToAttempt ?? d.questionCount),
+        0
+      ),
+    0
+  );
+
+  const handleChange = (updates: Partial<WizardData>) => {
+    setWizardData((prev) => ({ ...prev, ...updates }));
+    const keysToRemove = Object.keys(updates);
+    setErrors((prev) => {
+      const next = { ...prev };
+      keysToRemove.forEach((k) => delete next[k]);
+      return next;
+    });
+  };
+
+  const validateStep = (step: number): Record<string, string> => {
+    const e: Record<string, string> = {};
+
+    if (step === 0) {
+      if (!wizardData.examName.trim()) e.examName = "পরীক্ষার নাম আবশ্যক";
+      if (!wizardData.classId) e.classId = "শ্রেণি নির্বাচন আবশ্যক";
+      if (wizardData.timeInMinutes <= 0) {
+        e.timeInMinutes = "পরীক্ষার সময় অবশ্যই ০ থেকে বেশি হতে হবে";
+      }
+    }
+
+    if (step === 1) {
+      if (wizardData.subjects.length === 0) {
+        e.subjects = "অন্তত একটি বিষয় যোগ করুন";
+      }
+      wizardData.subjects.forEach((s, i) => {
+        if (s.distributions.length === 0) {
+          e[`subject_${i}_distributions`] =
+            `"${s.subjectName}" বিষয়ে অন্তত একটি নম্বর বণ্টন যোগ করুন`;
+        }
+      });
+    }
+
+    return e;
+  };
+
+  const goToStep = (step: number) => {
+    if (step < currentStep) {
+      setCurrentStep(step);
+      setErrors({});
+      return;
+    }
+
+    for (let s = currentStep; s < step; s++) {
+      const stepErrors = validateStep(s);
+      if (Object.keys(stepErrors).length > 0) {
+        setErrors(stepErrors);
+        setCurrentStep(s);
+        return;
+      }
+    }
+    setErrors({});
+    setCurrentStep(step);
+  };
+
+  const handleNext = () => {
+    const stepErrors = validateStep(currentStep);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(stepErrors);
+      return;
+    }
+    setErrors({});
+    setCurrentStep((prev) => Math.min(prev + 1, WIZARD_STEPS.length - 1));
+  };
+
+  const handlePrev = () => {
+    setErrors({});
+    setCurrentStep((prev) => Math.max(prev - 1, 0));
+  };
+
+  const handleSubmit = async () => {
+    for (let s = 0; s < WIZARD_STEPS.length - 1; s++) {
+      const stepErrors = validateStep(s);
+      if (Object.keys(stepErrors).length > 0) {
+        setErrors(stepErrors);
+        setCurrentStep(s);
+        toast.error("কিছু তথ্য সঠিক নয়। অনুগ্রহ করে পরীক্ষা করুন।");
+        return;
+      }
+    }
+
+    setIsSubmitting(true);
+    try {
+      const dynamicTitle = buildQuestionPaperTitle({
+        className: wizardData.className,
+        examName: wizardData.examName,
+        subjects: wizardData.subjects,
+      });
+
+      const paper = await createFullMutation.mutateAsync({
+        title: dynamicTitle,
+        examName: wizardData.examName,
+        description: "",
+        classId: wizardData.classId,
+        className: wizardData.className,
+        isTemplate: wizardData.isTemplate,
+        timeInMinutes: wizardData.timeInMinutes,
+        settings: {},
+        instructions: [],
+        subjects: wizardData.subjects.map((subject, i) => ({
+          subjectId: subject.subjectId,
+          subjectName: subject.subjectName,
+          orderIndex: i,
+          questionTypeIds: subject.distributions.map((d) => d.questionTypeId),
+          distributions: subject.distributions.map((dist) => ({
+            questionTypeId: dist.questionTypeId,
+            questionTypeName: dist.questionTypeName,
+            questionTypeNameBn: dist.questionTypeNameBn ?? null,
+            questionTypeLabel: dist.questionTypeLabel,
+            marksPerQuestion: dist.marksPerQuestion,
+            markDistribution: dist.markDistribution ?? {
+              a: dist.marksPerQuestion,
+            },
+            renderMethod: dist.renderMethod,
+            questionCount: dist.questionCount,
+            questionsToAttempt: dist.questionsToAttempt ?? null,
+            orderIndex: dist.orderIndex,
+          })),
+        })),
+      });
+
+      toast.success("প্রশ্নপত্র সফলভাবে তৈরি হয়েছে!");
+      setTimeout(() => {
+        router.push(`/question-papers/${paper.id}/builder`);
+      }, 800);
+    } catch (err: any) {
+      toast.error(err?.message || "প্রশ্নপত্র তৈরি করতে ব্যর্থ হয়েছে");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const sharedProps = {
+    currentStep,
+    wizardData,
+    errors,
+    grandTotalMarks,
+    isSubmitting,
+    classes,
+    isClassesLoading,
+    subjects,
+    isSubjectsLoading,
+    onChange: handleChange,
+    onGoToStep: goToStep,
+    onNext: handleNext,
+    onPrev: handlePrev,
+    onSubmit: handleSubmit,
+    onOpenTemplateModal: () => openTemplateModal(),
+  };
 
   return (
-    <div className="w-full space-y-3.5 md:space-y-8 font-body">
-      {/* Header Section */}
-      <div className="flex flex-col gap-2 md:gap-4 md:flex-row md:items-center justify-between pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
-        <div>
-          <nav className="mb-1 md:mb-2 flex items-center space-x-2 text-xs text-muted-foreground font-body">
-            <Link
-              href="/question-papers"
-              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer flex items-center gap-1"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>প্রশ্নপত্র</span>
-            </Link>
-            <span>/</span>
-            <span className="font-semibold text-indigo-600 dark:text-indigo-400">নতুন তৈরি</span>
-          </nav>
-          <h1 className="font-headline text-lg sm:text-xl md:text-3xl font-bold text-foreground tracking-tight">
-            নতুন প্রশ্নপত্র প্রণয়ন
-          </h1>
-          <p className="text-[11px] md:text-sm text-muted-foreground mt-0.5 md:mt-1 font-body leading-snug">
-            ধাপে ধাপে পরীক্ষার প্রাথমিক তথ্য, বিষয় ও নম্বর বণ্টন নির্বাচন করে পূর্ণাঙ্গ প্রশ্নপত্র তৈরি করুন।
-          </p>
-        </div>
+    <>
+      {/* Desktop — Asymmetric Blueprint Composer Studio */}
+      <div className="hidden md:block">
+        <DesktopCreateView {...sharedProps} />
       </div>
 
-      {/* Fast-Track Banner: Start from Template */}
-      <div className="p-3 md:p-5 rounded-xl md:rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-transparent border border-indigo-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 md:gap-4 shadow-xs">
-        <div className="flex items-start sm:items-center gap-2.5 md:gap-3.5">
-          <div className="size-9 md:size-11 rounded-lg md:rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Bookmark className="w-4 h-4 md:w-5 md:h-5" />
-          </div>
-          <div>
-            <h3 className="font-headline font-bold text-xs md:text-base text-foreground flex items-center gap-1.5 md:gap-2 flex-wrap">
-              <span>সংরক্ষিত টেমপ্লেট দিয়ে দ্রুত শুরু করুন</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white shadow-2xs font-headline">
-                সময় বাঁচান
-              </span>
-            </h3>
-            <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5 font-body leading-snug">
-              পূর্বের নির্ধারিত নম্বর বণ্টন ও কাঠামো ব্যবহার করে এক ক্লিকেই নতুন প্রশ্নপত্র তৈরি করুন
-            </p>
-          </div>
-        </div>
-        <Button
-          type="button"
-          onClick={() => openTemplateModal()}
-          className="h-8.5 md:h-10 px-3.5 md:px-4 rounded-lg md:rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shrink-0 cursor-pointer shadow-xs gap-1.5 transition-all active:scale-95 w-full sm:w-auto"
-        >
-          <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4 text-amber-300" />
-          <span>টেমপ্লেট ব্রাউজ করুন</span>
-        </Button>
+      {/* Mobile — Compact Zero-Bloat Step Flow */}
+      <div className="md:hidden">
+        <MobileCreateView {...sharedProps} />
       </div>
-
-      {/* Multi-Step Wizard */}
-      <CreateQuestionPaperStepper />
 
       {/* Template Picker Modal */}
       <TemplatePickerModal />
-    </div>
-  )
+    </>
+  );
 }

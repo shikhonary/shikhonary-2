@@ -44,6 +44,7 @@ import {
   type PaletteFilter,
   type SyncStatus,
   formatSecondsBn,
+  getTimerProgressPct,
   toBengaliDigits,
 } from "./exam-runner-shared"
 
@@ -116,6 +117,7 @@ export function ActiveExamWorkspace({
   const currentQ = session.questions[currentIdx]
   const isCriticalTime = remainingSeconds < 60
   const isWarningTime = remainingSeconds >= 60 && remainingSeconds < 300
+  const timerPct = getTimerProgressPct(remainingSeconds, session.exam.durationMinutes)
   const isOneByOne = session.exam.questionDisplayMode === "ONE_BY_ONE"
 
   // Auto-center active question pill in mobile quick-jump strip
@@ -366,9 +368,14 @@ export function ActiveExamWorkspace({
       )}
 
       {/* Uncrowded Two-Tier Sticky Top Header (z-40) */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/[0.06] bg-card/95 backdrop-blur-md shadow-2xs">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/[0.06] bg-white/85 dark:bg-card/90 backdrop-blur-xl shadow-xs">
         {/* Tier 1: Compact Single Row (Fits cleanly down to 360px phones) */}
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-[54px] sm:h-[60px] flex items-center justify-between gap-2 sm:gap-4">
+        <div
+          className={cn(
+            "mx-auto px-3 sm:px-6 h-[56px] sm:h-[62px] flex items-center justify-between gap-2 sm:gap-4",
+            isOneByOne ? "max-w-6xl" : "max-w-3xl",
+          )}
+        >
           <div className="min-w-0 flex-1">
             <h1 className="font-bold text-xs sm:text-base font-headline text-foreground truncate leading-tight">
               {session.exam.title}
@@ -376,8 +383,15 @@ export function ActiveExamWorkspace({
             <div className="flex items-center gap-2 mt-0.5 text-[10px] sm:text-xs text-muted-foreground font-body">
               <span>
                 উত্তর:{" "}
-                <strong className="text-foreground font-headline">
+                <strong className="text-foreground font-headline tabular-nums">
                   {toBengaliDigits(answeredCount)}/{toBengaliDigits(totalQ)}
+                </strong>
+              </span>
+              <span className="hidden sm:inline opacity-40">•</span>
+              <span className="hidden sm:inline">
+                বাকি:{" "}
+                <strong className="text-foreground font-headline tabular-nums">
+                  {toBengaliDigits(unansweredCount)}টি
                 </strong>
               </span>
               <span className="opacity-40">•</span>
@@ -504,11 +518,25 @@ export function ActiveExamWorkspace({
             style={{ width: `${progressPercent}%` }}
           />
         </div>
+        {/* Smooth Live Timer Progress Bar */}
+        <div className="h-1 w-full bg-slate-200/70 dark:bg-white/[0.06] overflow-hidden">
+          <div
+            className={cn(
+              "h-full transition-all duration-1000 ease-linear",
+              isCriticalTime
+                ? "bg-gradient-to-r from-rose-600 to-rose-400"
+                : isWarningTime
+                ? "bg-gradient-to-r from-amber-500 to-amber-300"
+                : "bg-gradient-to-r from-[#2e268c] via-indigo-500 to-[#12b886]",
+            )}
+            style={{ width: `${timerPct}%` }}
+          />
+        </div>
       </header>
 
       {/* Main Workspace */}
       {session.exam.questionDisplayMode === "ALL_AT_ONCE" ? (
-        <div className="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-6 pb-24 space-y-4">
+        <div className="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24 space-y-5">
           {session.questions.map((q) => (
             <div key={q.id} id={`exam-q-${q.id}`}>
               <ExamQuestionCard
@@ -532,20 +560,25 @@ export function ActiveExamWorkspace({
           ))}
 
           {/* Desktop Footer Action Card */}
-          <div className="hidden md:flex bg-card rounded-2xl border border-slate-200/80 dark:border-white/[0.06] shadow-xs p-4 items-center justify-between gap-3">
-            <div className="text-sm font-body text-muted-foreground">
-              মোট <strong className="text-foreground">{toBengaliDigits(totalQ)}টি</strong> প্রশ্নের মধ্যে{" "}
-              <strong className="text-primary">{toBengaliDigits(answeredCount)}টির</strong> উত্তর দিয়েছেন
-            </div>
+          <div className="hidden md:block pt-2 pb-6 space-y-3">
             <Button
               size="lg"
               onClick={() => setConfirmOpen(true)}
               disabled={isSubmitting}
-              className="h-10 px-6 rounded-xl bg-primary text-primary-foreground font-bold font-headline text-sm gap-2 cursor-pointer shadow-sm"
+              className="w-full h-12 rounded-2xl bg-gradient-to-r from-[#2e268c] via-[#3446c8] to-[#12b886] hover:brightness-110 text-white font-bold font-headline text-sm sm:text-base gap-2 cursor-pointer shadow-lg shadow-indigo-500/20 transition-all active:scale-[0.99]"
             >
-              <Send className="h-4 w-4" />
-              <span>চূড়ান্ত জমা দিন</span>
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+              <span>পরীক্ষা জমা দিন</span>
             </Button>
+            <p className="text-center text-xs text-muted-foreground font-body">
+              {unansweredCount === 0
+                ? "সব প্রশ্নের উত্তর দেওয়া হয়েছে। জমা দিতে প্রস্তুত!"
+                : `মোট ${toBengaliDigits(totalQ)}টি প্রশ্নের মধ্যে ${toBengaliDigits(unansweredCount)}টি প্রশ্নের উত্তর এখনো দেওয়া হয়নি।`}
+            </p>
           </div>
 
           {/* Mobile Floating Summary Dock in ALL_AT_ONCE mode */}

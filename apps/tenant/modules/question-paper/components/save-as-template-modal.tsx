@@ -4,22 +4,23 @@ import React, { useState, useEffect } from "react"
 import { toast } from "@workspace/ui/components/sonner"
 import { useSaveAsTemplate } from "../services/use-question-paper"
 import { useSaveAsTemplateModalStore } from "../store/use-save-as-template-modal-store"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@workspace/ui/components/dialog"
+import { ModalShell } from "@/components/ui/modal-shell"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
+import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { Bookmark, Loader2, Info, Sparkles } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 
 export function SaveAsTemplateModal() {
-  const { isOpen, paperId, paperTitle, subjectName, defaultGeneric, closeModal } =
-    useSaveAsTemplateModalStore()
+  const {
+    isOpen,
+    paperId,
+    paperTitle,
+    subjectName,
+    defaultGeneric,
+    closeModal,
+  } = useSaveAsTemplateModalStore()
 
   const [templateTitle, setTemplateTitle] = useState("")
   const [description, setDescription] = useState("")
@@ -29,7 +30,11 @@ export function SaveAsTemplateModal() {
 
   useEffect(() => {
     if (isOpen && paperTitle) {
-      setTemplateTitle(paperTitle.includes("টেমপ্লেট") ? paperTitle : `${paperTitle} (টেমপ্লেট)`)
+      setTemplateTitle(
+        paperTitle.includes("টেমপ্লেট")
+          ? paperTitle
+          : `${paperTitle} (টেমপ্লেট)`
+      )
       setDescription("")
       setStripSubject(defaultGeneric !== undefined ? defaultGeneric : true)
     }
@@ -60,186 +65,164 @@ export function SaveAsTemplateModal() {
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && closeModal()}>
-      <DialogContent
-        showCloseButton={false}
-        style={{ minWidth: "320px", maxWidth: "480px", width: "calc(100vw - 2rem)" }}
-        className="overflow-hidden rounded-2xl border border-outline-variant/40 bg-white p-5 sm:p-6 shadow-xl text-left gap-4 font-display"
+    <ModalShell
+      open={isOpen}
+      onOpenChange={(open) => !open && closeModal()}
+      size="md"
+      tone="primary"
+      icon={<Bookmark className="size-4.5" />}
+      title="টেমপ্লেট হিসেবে সংরক্ষণ"
+      description="প্রশ্নপত্রের লেআউট ও মানবণ্টন পরবর্তী ব্যবহারের জন্য সেভ করুন"
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={saveTemplateMutation.isPending}
+            onClick={closeModal}
+            className="w-full sm:w-auto h-9 px-4 rounded-xl text-xs font-semibold cursor-pointer"
+          >
+            বাতিল
+          </Button>
+          <Button
+            type="submit"
+            form="save-as-template-form"
+            disabled={saveTemplateMutation.isPending || !templateTitle.trim()}
+            className="w-full sm:w-auto h-9 px-4 rounded-xl text-xs font-semibold cursor-pointer"
+          >
+            {saveTemplateMutation.isPending ? (
+              <>
+                <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                <span>সংরক্ষণ হচ্ছে...</span>
+              </>
+            ) : (
+              <>
+                <Bookmark className="size-3.5 mr-1.5" />
+                <span>টেমপ্লেট সেভ করুন</span>
+              </>
+            )}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="save-as-template-form"
+        onSubmit={handleConfirmSave}
+        className="space-y-4"
       >
-        {/* Header Icon + Title */}
-        <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
-            <Bookmark className="h-5 w-5" />
-          </div>
-          <div>
-            <DialogTitle className="text-lg font-bold tracking-tight text-on-surface">
-              টেমপ্লেট হিসেবে সংরক্ষণ
-            </DialogTitle>
-            <p className="text-xs text-outline mt-0.5">
-              প্রশ্নপত্রের লেআউট ও মানবন্টন পরবর্তী ব্যবহারের জন্য সেভ করুন
-            </p>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+            <span>টেমপ্লেটের নাম</span>
+            <span className="text-xs text-muted-foreground font-normal">
+              আবশ্যক
+            </span>
+          </Label>
+          <Input
+            value={templateTitle}
+            onChange={(e) => setTemplateTitle(e.target.value)}
+            placeholder="যেমন: ৯ম শ্রেণি - বিজ্ঞান বিভাগ বার্ষিক ফরম্যাট"
+            className="h-10 rounded-xl bg-background border-border/70 text-xs sm:text-sm"
+            required
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground">
+            সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)
+          </Label>
+          <Textarea
+            rows={2}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="যেমন: CQ ৫০ + MCQ ২৫, সময় ২ ঘণ্টা ৩০ মিনিট..."
+            className="rounded-xl bg-background border-border/70 text-xs sm:text-sm resize-none"
+          />
+        </div>
+
+        {/* Flat Hairline Policy Selector */}
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground">
+            বিষয় নির্ধারণ নীতি
+          </Label>
+          <div className="rounded-xl border border-border/70 divide-y divide-border/60 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setStripSubject(true)}
+              className={cn(
+                "w-full p-3 text-left transition-colors cursor-pointer flex items-start gap-2.5",
+                stripSubject ? "bg-primary/8" : "bg-background hover:bg-muted/30"
+              )}
+            >
+              <span
+                className={cn(
+                  "size-4 rounded-full border flex items-center justify-center mt-0.5 shrink-0",
+                  stripSubject ? "border-primary bg-primary" : "border-border"
+                )}
+              >
+                {stripSubject && (
+                  <span className="size-1.5 rounded-full bg-primary-foreground" />
+                )}
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-xs font-semibold text-foreground">
+                    সাধারণ ব্লুপ্রিন্ট (সকল বিষয়ের জন্য উন্মুক্ত)
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 px-2 py-0.2 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                    <Sparkles className="size-3" />
+                    <span>প্রস্তাবিত</span>
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                  যেকোনো বিষয়ের নতুন প্রশ্নপত্র তৈরিতে এই কাঠামো ব্যবহার করা
+                  যাবে।
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStripSubject(false)}
+              className={cn(
+                "w-full p-3 text-left transition-colors cursor-pointer flex items-start gap-2.5",
+                !stripSubject
+                  ? "bg-primary/8"
+                  : "bg-background hover:bg-muted/30"
+              )}
+            >
+              <span
+                className={cn(
+                  "size-4 rounded-full border flex items-center justify-center mt-0.5 shrink-0",
+                  !stripSubject ? "border-primary bg-primary" : "border-border"
+                )}
+              >
+                {!stripSubject && (
+                  <span className="size-1.5 rounded-full bg-primary-foreground" />
+                )}
+              </span>
+              <div className="min-w-0">
+                <span className="text-xs font-semibold text-foreground">
+                  নির্দিষ্ট বিষয় হিসেবে সংরক্ষণ{" "}
+                  {subjectName ? `(${subjectName})` : ""}
+                </span>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                  ভবিষ্যতে এই টেমপ্লেট নির্বাচন করলে এই বিষয়টি স্বয়ংক্রিয়ভাবে
+                  নির্ধারিত থাকবে।
+                </p>
+              </div>
+            </button>
           </div>
         </div>
 
-        <DialogHeader className="pt-1 font-body">
-          <DialogDescription className="text-sm leading-relaxed text-on-surface-variant">
-            আপনি{" "}
-            <span className="font-bold text-on-surface">
-              &quot;{paperTitle || "নির্বাচিত প্রশ্নপত্র"}&quot;
-            </span>
-            -এর লেআউট দিয়ে একটি প্রশ্নহীন ব্লুপ্রিন্ট টেমপ্লেট তৈরি করছেন।
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={handleConfirmSave} className="space-y-3.5 font-body">
-          {/* Template Title Input */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-on-surface flex items-center justify-between">
-              <span>টেমপ্লেটের নাম</span>
-              <span className="text-[11px] text-outline font-normal">*বাধ্যতামূলক</span>
-            </label>
-            <Input
-              value={templateTitle}
-              onChange={(e) => setTemplateTitle(e.target.value)}
-              placeholder="যেমন: ৯ম শ্রেণি - বিজ্ঞান বিভাগ বার্ষিক ফরম্যাট"
-              className="h-10 rounded-xl border border-outline-variant/60 bg-white text-xs sm:text-sm text-on-surface placeholder:text-outline focus-visible:ring-primary/20"
-              required
-            />
-          </div>
-
-          {/* Description Textarea */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-on-surface">
-              সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)
-            </label>
-            <Textarea
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="যেমন: CQ ৫০ + MCQ ২৫, সময় ২ ঘণ্টা ৩০ মিনিট..."
-              className="rounded-xl border border-outline-variant/60 bg-white text-xs sm:text-sm text-on-surface placeholder:text-outline resize-none focus-visible:ring-primary/20"
-            />
-          </div>
-
-          {/* Subject Setting Policy Cards */}
-          <div className="space-y-2">
-            <label className="text-xs font-bold text-on-surface">
-              বিষয় নির্ধারণ নীতি
-            </label>
-            <div className="grid grid-cols-1 gap-2">
-              {/* Generic Option */}
-              <button
-                type="button"
-                onClick={() => setStripSubject(true)}
-                className={cn(
-                  "p-3 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-2.5",
-                  stripSubject
-                    ? "bg-primary/5 border-primary/30 ring-1 ring-primary/20"
-                    : "bg-white border-outline-variant/50 hover:bg-surface-container-high"
-                )}
-              >
-                <div className="mt-0.5">
-                  <div
-                    className={cn(
-                      "size-4 rounded-full border flex items-center justify-center transition-colors",
-                      stripSubject
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-outline"
-                    )}
-                  >
-                    {stripSubject && <div className="size-1.5 rounded-full bg-white" />}
-                  </div>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-on-surface">
-                      সাধারণ ব্লুপ্রিন্ট (সকল বিষয়ের জন্য উন্মুক্ত)
-                    </span>
-                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60">
-                      <Sparkles className="w-2.5 h-2.5" />
-                      <span>প্রস্তাবিত</span>
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-outline mt-0.5 leading-snug">
-                    এই টেমপ্লেট দিয়ে পদার্থবিজ্ঞান, রসায়ন, গণিত বা যেকোনো বিষয়ের প্রশ্ন তৈরি করা যাবে।
-                  </p>
-                </div>
-              </button>
-
-              {/* Subject-Specific Option */}
-              <button
-                type="button"
-                onClick={() => setStripSubject(false)}
-                className={cn(
-                  "p-3 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-2.5",
-                  !stripSubject
-                    ? "bg-primary/5 border-primary/30 ring-1 ring-primary/20"
-                    : "bg-white border-outline-variant/50 hover:bg-surface-container-high"
-                )}
-              >
-                <div className="mt-0.5">
-                  <div
-                    className={cn(
-                      "size-4 rounded-full border flex items-center justify-center transition-colors",
-                      !stripSubject
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-outline"
-                    )}
-                  >
-                    {!stripSubject && <div className="size-1.5 rounded-full bg-white" />}
-                  </div>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-xs font-bold text-on-surface">
-                    নির্দিষ্ট বিষয় হিসেবে সংরক্ষণ {subjectName ? `(${subjectName})` : ""}
-                  </span>
-                  <p className="text-[11px] text-outline mt-0.5 leading-snug">
-                    ভবিষ্যতে এই টেমপ্লেট নির্বাচন করলে স্বয়ংক্রিয়ভাবে এই বিষয়টি নির্ধারিত থাকবে।
-                  </p>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Info Callout */}
-          <div className="flex items-start gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-primary font-body">
-            <Info className="h-4 w-4 shrink-0 text-primary mt-0.5" />
-            <p className="leading-snug">
-              <strong>প্রশ্নহীন কাঠামো:</strong> কোনো প্রশ্ন সেভ হবে না। শুধুমাত্র শ্রেণি, মানবন্টন, সেকশন এবং কাগজের মার্জিন ও লেআউট সেটিংস সংরক্ষিত থাকবে।
-            </p>
-          </div>
-
-          {/* Action Buttons Matching Duplicate Modal */}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={saveTemplateMutation.isPending}
-              onClick={closeModal}
-              className="w-full sm:w-auto rounded-lg border border-outline-variant px-5 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-high cursor-pointer h-10"
-            >
-              বাতিল
-            </Button>
-            <Button
-              type="submit"
-              disabled={saveTemplateMutation.isPending || !templateTitle.trim()}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/95 cursor-pointer h-10 disabled:opacity-50 font-bold text-xs"
-            >
-              {saveTemplateMutation.isPending ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>সংরক্ষণ হচ্ছে...</span>
-                </>
-              ) : (
-                <>
-                  <Bookmark className="h-4 w-4" />
-                  <span>টেমপ্লেট সেভ করুন</span>
-                </>
-              )}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <div className="flex items-start gap-2.5 rounded-xl bg-muted/40 border border-border/60 px-3.5 py-2.5 text-xs text-muted-foreground">
+          <Info className="size-4 shrink-0 text-primary mt-0.5" />
+          <p className="leading-relaxed">
+            <strong className="text-foreground">প্রশ্নহীন কাঠামো:</strong> কোনো
+            প্রশ্ন সেভ হবে না — কেবল শ্রেণি, মানবণ্টন ও লেআউট সেটিংস সংরক্ষিত
+            থাকবে।
+          </p>
+        </div>
+      </form>
+    </ModalShell>
   )
 }

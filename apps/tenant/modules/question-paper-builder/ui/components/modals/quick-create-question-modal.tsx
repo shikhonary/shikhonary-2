@@ -768,41 +768,30 @@ export function QuickCreateQuestionModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        style={{ minWidth: "320px", maxWidth: "600px", width: "calc(100vw - 2rem)" }}
-        className="overflow-hidden rounded-2xl border border-outline-variant/40 bg-white p-5 sm:p-6 shadow-xl text-left gap-4 font-display max-h-[90vh] flex flex-col"
-      >
-        {/* Header Icon + Title */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
-            <PlusCircle className="h-5 w-5" />
+      <DialogContent className="w-[calc(100vw-1.25rem)] max-w-[calc(100vw-1.25rem)] sm:max-w-2xl p-0 gap-0 rounded-2xl border border-border/70 bg-card text-foreground overflow-hidden shadow-xl max-h-[88dvh] flex flex-col">
+        <DialogHeader className="px-4 py-3 sm:px-5 sm:py-4 border-b border-border/60 bg-muted/20 text-left space-y-0 shrink-0">
+          <div className="flex items-start gap-2.5 sm:gap-3 pr-6">
+            <div className="size-8 sm:size-9 rounded-xl bg-primary/15 text-primary border border-primary/25 flex items-center justify-center shrink-0 mt-0.5">
+              <PlusCircle className="size-4" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <DialogTitle className="text-sm sm:text-base font-bold text-foreground tracking-normal flex items-center gap-2 flex-wrap">
+                <span>নিজস্ব প্রশ্ন তৈরি করুন</span>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
+                  প্রতিষ্ঠান নিজস্ব
+                </span>
+              </DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground truncate">
+                {className && `${className} • `}
+                {subjectName && `${subjectName} • `}
+                ধরণ: {selectedCategory === "MCQ" ? "বহুনির্বাচনী" : selectedCategory === "CQ" ? "সৃজনশীল" : selectedCategory === "SA" ? "সংক্ষিপ্ত" : selectedCategory === "DESCRIPTIVE_QUESTION" ? "বর্ণনামূলক" : selectedCategory}
+              </DialogDescription>
+            </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <DialogTitle className="text-lg font-bold tracking-tight text-on-surface flex items-center gap-2 flex-wrap">
-              <span>নিজস্ব প্রশ্ন তৈরি করুন</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-headline">
-                প্রতিষ্ঠান নিজস্ব
-              </span>
-            </DialogTitle>
-            <p className="text-xs text-outline mt-0.5 font-body truncate">
-              {className && `${className} • `}
-              {subjectName && `${subjectName} • `}
-              ধরণ: {selectedCategory === "MCQ" ? "বহুনির্বাচনী" : selectedCategory === "CQ" ? "সৃজনশীল" : selectedCategory === "SA" ? "সংক্ষিপ্ত" : selectedCategory === "DESCRIPTIVE_QUESTION" ? "বর্ণনামূলক" : selectedCategory}
-            </p>
-          </div>
-        </div>
-
-        <DialogHeader className="pt-1 font-body shrink-0">
-          <DialogDescription className="text-xs leading-relaxed text-on-surface-variant">
-            {paperId
-              ? "প্রশ্নটি আপনার প্রতিষ্ঠানের প্রশ্নব্যাংকে যুক্ত হবে এবং সরাসরি বর্তমান প্রশ্নপত্রে সিলেক্ট হয়ে যাবে।"
-              : "প্রশ্নটি আপনার প্রতিষ্ঠানের প্রশ্নব্যাংকে সংরক্ষিত হবে এবং যেকোনো প্রশ্নপত্রে ব্যবহার করা যাবে।"}
-          </DialogDescription>
         </DialogHeader>
 
         {/* Scrollable Form Body */}
-        <form onSubmit={handleSubmit} className="space-y-4 font-body overflow-y-auto pr-1 flex-1">
+        <form onSubmit={handleSubmit} className="px-4 py-3 sm:px-5 sm:py-4 space-y-3.5 sm:space-y-4 overflow-y-auto flex-1 min-h-0">
           {/* Question Type Selector when opened from "ALL" or Question Bank */}
           {isAllCategory && (
             <div className="space-y-1.5">
@@ -1347,29 +1336,29 @@ export function QuickCreateQuestionModal({
           )}
 
           {/* Modal Footer Buttons */}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2 shrink-0">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-3 border-t border-border/60 shrink-0">
             <Button
               type="button"
               variant="outline"
               disabled={quickCreateMutation.isPending}
               onClick={() => onOpenChange(false)}
-              className="w-full sm:w-auto rounded-lg border border-outline-variant px-5 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-high cursor-pointer h-10"
+              className="w-full sm:w-auto h-9 px-4 rounded-xl text-xs font-semibold cursor-pointer"
             >
               বাতিল
             </Button>
             <Button
               type="submit"
               disabled={quickCreateMutation.isPending}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/95 cursor-pointer h-10 disabled:opacity-50 font-bold text-xs shadow-xs"
+              className="w-full sm:w-auto h-9 px-4 rounded-xl text-xs font-semibold cursor-pointer"
             >
               {quickCreateMutation.isPending ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="size-3.5 mr-1.5 animate-spin" />
                   <span>যুক্ত হচ্ছে...</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-4 w-4" />
+                  <Sparkles className="size-3.5 mr-1.5" />
                   <span>{paperId && shouldAutoAssign ? "সংরক্ষণ ও প্রশ্নপত্রে যুক্ত করুন" : "প্রশ্নব্যাংকে সংরক্ষণ করুন"}</span>
                 </>
               )}

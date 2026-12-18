@@ -29,6 +29,7 @@ import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { cn } from "@workspace/ui/lib/utils"
 import { toBengaliDigits } from "@workspace/utils"
 import { useNotifications } from "../hooks/use-notifications"
+import { PushPermissionBanner } from "./push-permission-banner"
 
 function formatRelativeTime(dateString: string): string {
   const date = new Date(dateString)
@@ -137,8 +138,11 @@ export function NotificationBell() {
         sideOffset={8}
         className="w-[84vw] max-w-[320px] md:max-w-none md:w-[380px] p-0 rounded-2xl border border-slate-200 dark:border-white/[0.08] shadow-2xl bg-card text-foreground overflow-hidden font-solaiman"
       >
+        {/* Top Neon Accent Hairline */}
+        <div className="h-[3px] w-full bg-gradient-to-r from-[#2e268c] via-cyan-400 to-[#2fe6b5]" />
+
         {/* Header */}
-        <div className="flex items-center justify-between p-3.5 border-b border-slate-100 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.02]">
+        <div className="flex items-center justify-between p-3.5 border-b border-slate-100 dark:border-white/[0.06] bg-slate-50/60 dark:bg-white/[0.02]">
           <div className="flex items-center gap-2">
             <h4 className="font-bold text-sm text-foreground font-solaiman">বিজ্ঞপ্তিসমূহ</h4>
             {unreadCount > 0 && (
@@ -166,35 +170,17 @@ export function NotificationBell() {
         </div>
 
         {/* Push Notification Opt-in Banner (if not granted and authenticated) */}
-        {isAuthenticated && isPushSupported && pushPermission !== "granted" && (
-          <div className="p-3 bg-indigo-50/60 dark:bg-primary/5 border-b border-indigo-100/60 dark:border-primary/10 flex items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="size-7 rounded-lg bg-indigo-100 dark:bg-primary/20 text-indigo-700 dark:text-primary flex items-center justify-center shrink-0">
-                <BellRing className="size-3.5" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[13px] font-bold text-foreground font-solaiman leading-tight truncate">
-                  পুশ নোটিফিকেশন চালু করুন
-                </p>
-                <p className="text-xs text-muted-foreground font-solaiman leading-tight truncate">
-                  ট্যাব বন্ধ থাকলেও তাৎক্ষণিক নোটিশ পেতে সক্রিয় করুন
-                </p>
-              </div>
-            </div>
-
-            <Button
-              size="sm"
-              onClick={requestPushPermission}
-              disabled={isRegisteringPush}
-              className="h-7 px-2.5 rounded-lg text-xs font-bold font-solaiman bg-indigo-600 hover:bg-indigo-700 text-white shrink-0 cursor-pointer shadow-xs"
-            >
-              {isRegisteringPush ? (
-                <Loader2 className="size-3 animate-spin" />
-              ) : (
-                <span>অনুমতি দিন</span>
-              )}
-            </Button>
-          </div>
+        {isAuthenticated && (
+          <PushPermissionBanner
+            variant="compact"
+            permission={pushPermission}
+            isSupported={isPushSupported}
+            isRegistering={isRegisteringPush}
+            onRequestPermission={requestPushPermission}
+            title="পুশ নোটিফিকেশন চালু করুন"
+            description="ট্যাব বন্ধ থাকলেও তাৎক্ষণিক অ্যালার্ট পান"
+            ctaLabel="অনুমতি দিন"
+          />
         )}
 
         {/* Notification List */}

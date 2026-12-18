@@ -1168,9 +1168,10 @@ model SubjectQuestionType {
   markDistribution Json?
   totalQuestions   Int     @default(0)
   requiredCount    Int     @default(0)
-  selectionMode    String?
-  renderMethod     Int     @default(1)
-  position         Int     @default(0)
+  selectionMode          String?
+  renderMethod           Int     @default(1)
+  showSectionInstruction Boolean @default(true)
+  position               Int     @default(0)
 
   subject      AcademicSubject            @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   questionType QuestionType               @relation(fields: [questionTypeId], references: [id], onDelete: Cascade)

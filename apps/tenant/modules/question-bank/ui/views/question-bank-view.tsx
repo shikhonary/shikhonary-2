@@ -6,13 +6,17 @@ import { ClassesStats } from "../components/classes/classes-stats"
 import { ClassesGrid } from "../components/classes/classes-grid"
 import { MobileClassesList } from "../components/classes/mobile-classes-list"
 import { ClassDetailModal } from "../components/classes/class-detail-modal"
-import { CurriculumGuideBanner } from "../components/classes/curriculum-guide-banner"
-import { useQuestionBankClasses, useQuestionBankStats } from "../../services/use-question-bank"
+import {
+  useQuestionBankClasses,
+  useQuestionBankStats,
+} from "../../services/use-question-bank"
 import type { AcademicClassItem } from "../../types"
 
 export const QuestionBankView: React.FC = () => {
   const [search, setSearch] = useState("")
-  const [selectedClass, setSelectedClass] = useState<AcademicClassItem | null>(null)
+  const [selectedClass, setSelectedClass] = useState<AcademicClassItem | null>(
+    null
+  )
 
   const { data: classesData, isLoading } = useQuestionBankClasses()
   const { data: statsData, isLoading: isStatsLoading } = useQuestionBankStats()
@@ -22,16 +26,17 @@ export const QuestionBankView: React.FC = () => {
   const totalSubjects = classesData?.totalSubjects ?? 0
   const totalQuestions = statsData?.totalQuestions ?? 0
 
-  // Filter classes by search query
   const filteredClasses = useMemo(() => {
     if (!search.trim()) return allClasses
     const q = search.trim().toLowerCase()
     return allClasses.filter((c) => {
       const matchClassName =
-        c.nameBn.toLowerCase().includes(q) || c.nameEn.toLowerCase().includes(q)
+        c.nameBn.toLowerCase().includes(q) ||
+        c.nameEn.toLowerCase().includes(q)
       const matchSubject = c.subjects.some(
         (s) =>
-          s.nameBn.toLowerCase().includes(q) || s.nameEn.toLowerCase().includes(q)
+          s.nameBn.toLowerCase().includes(q) ||
+          s.nameEn.toLowerCase().includes(q)
       )
       return matchClassName || matchSubject
     })
@@ -40,32 +45,28 @@ export const QuestionBankView: React.FC = () => {
   return (
     <>
       {/* ── Desktop View (hidden on mobile) ───────────────────────── */}
-      <div className="hidden md:block min-h-screen bg-slate-50/50 dark:bg-background relative isolate w-full min-w-0">
-        <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-7xl relative z-10 space-y-8 w-full min-w-0">
-          {/* Header */}
+      <div className="hidden md:block w-full min-w-0">
+        <div className="max-w-7xl mx-auto space-y-6 w-full min-w-0">
           <ClassesHeader search={search} onSearchChange={setSearch} />
 
-          {/* Stats Overview (4 KPI Cards) */}
           <ClassesStats
             totalClasses={totalClasses}
             totalSubjects={totalSubjects}
+            totalQuestions={totalQuestions}
             isLoading={isLoading}
+            isQuestionsLoading={isStatsLoading}
           />
 
-          {/* Classes Grid Section with Level Tabs */}
           <ClassesGrid
             classes={filteredClasses}
             isLoading={isLoading}
             onSelectClass={(cls) => setSelectedClass(cls)}
           />
-
-          {/* Curriculum Guide Banner */}
-          <CurriculumGuideBanner />
-        </main>
+        </div>
       </div>
 
       {/* ── Mobile View (hidden on desktop) ────────────────────────── */}
-      <div className="md:hidden -m-4 sm:-m-6">
+      <div className="md:hidden w-full min-w-0">
         <MobileClassesList
           classes={filteredClasses}
           isLoading={isLoading}
@@ -87,4 +88,3 @@ export const QuestionBankView: React.FC = () => {
     </>
   )
 }
-

@@ -1,7 +1,37 @@
 import { toBengaliDigits } from "./bengali"
 
-export type SpellingEntityType = "MCQ" | "CQ" | "CS" | "SHORT_ANSWER"
-export type SpellingFixTarget = "MAIN" | "CQ_ANSWER" | "ATTACHMENT"
+export type SpellingEntityType =
+  | "MCQ"
+  | "CQ"
+  | "CS"
+  | "SHORT_ANSWER"
+  | "PARAGRAPH"
+  | "LETTER"
+  | "APPLICATION"
+  | "SUMMARY"
+  | "ESSENCE"
+  | "THOUGHT_EXPANSION"
+  | "NEWS_REPORT"
+  | "ESSAY"
+  | "SEEN_COMPREHENSION"
+  | "UNSEEN_COMPREHENSION"
+  | "SUBSTITUTION_TABLE"
+  | "REARRANGE"
+  | "POEM_QUESTION"
+  | "STORY_QUESTION"
+  | "STORY"
+  | "DIALOGUE"
+  | "SHORT_COMPOSITION"
+  | "EMAIL"
+  | "RIGHT_FORM_OF_VERB"
+  | "CHANGING_SENTENCE"
+  | "FILL_IN_THE_BLANKS_WITH_CLUES"
+  | "PUNCTUATION"
+  | "TAG_QUESTION"
+  | "SUFFIX_PREFIX"
+  | "APPROPRIATE_PREPOSITION"
+  | "CONNECTOR"
+export type SpellingFixTarget = "MAIN" | "CQ_ANSWER" | "ATTACHMENT" | "SUB_QUESTION"
 
 export interface SpellingFixItem {
   target: SpellingFixTarget
@@ -94,8 +124,12 @@ export function detectUnmatchedMathDelimiters(text: string): boolean {
   const withoutDisplay = withoutEscaped.replace(/\$\$[\s\S]*?\$\$/g, "")
   if (withoutDisplay.includes("$$")) return true
 
+  // Ignore standalone currency/symbol '$' or identifier tokens like 'ab$c', '$var'
+  const withoutStandaloneDollar = withoutDisplay
+    .replace(/(^|\s)[A-Za-z0-9_]*\$[A-Za-z0-9_]*(?=$|\s|[,;।?])/g, "$1")
+
   // Count remaining inline $ delimiters
-  const singleDollarCount = (withoutDisplay.match(/\$/g) || []).length
+  const singleDollarCount = (withoutStandaloneDollar.match(/\$/g) || []).length
   if (singleDollarCount % 2 !== 0) return true
 
   // Check \( and \) balance
@@ -142,8 +176,8 @@ export function normalizeBengaliTextSafely(
     current = cleanedZw
   }
 
-  // 3. Collapse repeated horizontal spaces/tabs (preserving line breaks)
-  const collapsedSpaces = current.replace(/[ \t]{2,}/g, " ")
+  // 3. Collapse repeated horizontal spaces/tabs between words (preserving line breaks & leading code indentation)
+  const collapsedSpaces = current.replace(/(?<=\S)[ \t]{2,}/g, " ")
   if (collapsedSpaces !== current) {
     reasons.push("অতিরিক্ত স্পেস সংশোধন")
     current = collapsedSpaces
@@ -261,6 +295,7 @@ const VISUAL_ATTACHMENT_TYPES = new Set([
   "chart",
   "graph",
   "figure",
+  "icon",
 ])
 
 const EXPLICIT_IMAGE_LABEL_REGEX =

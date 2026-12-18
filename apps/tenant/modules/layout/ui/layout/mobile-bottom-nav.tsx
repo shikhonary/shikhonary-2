@@ -1,8 +1,8 @@
-"use client";
+"use client"
 
-import React, { useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import React, { useState } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   Home,
   FileText,
@@ -19,162 +19,123 @@ import {
   Calculator,
   Users,
   Plus,
-} from "lucide-react";
-import { cn } from "@workspace/ui/lib/utils";
-import { useTenant, useTenantRole } from "@/modules/layout/ui/components/tenant-provider";
-import { TenantLogo } from "@/modules/layout/ui/components/tenant-logo";
+} from "lucide-react"
+import { cn } from "@workspace/ui/lib/utils"
+import {
+  useTenant,
+  useTenantRole,
+} from "@/modules/layout/ui/components/tenant-provider"
+import { TenantLogo } from "@/modules/layout/ui/components/tenant-logo"
 
-interface NavItem {
-  title: string;
-  url: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
-const leftNavItems: NavItem[] = [
-  {
-    title: "হোম",
-    url: "/",
-    icon: Home,
-  },
-  {
-    title: "প্রশ্নপত্র",
-    url: "/question-papers",
-    icon: FileText,
-  },
-];
-
-const rightNavItems: NavItem[] = [
-  {
-    title: "প্রশ্ন ব্যাংক",
-    url: "/question-bank",
-    icon: BookOpen,
-  },
-];
-
-const MORE_SPEED_DIAL_ITEMS = [
+const MORE_ITEMS = [
   {
     href: "/omr-verifier",
     icon: ScanLine,
     title: "OMR ভেরিফায়ার",
-    subtitle: "ক্যামেরা বা স্ক্যানার দিয়ে খাতা মূল্যায়ন ও রেজাল্ট",
-    iconBg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
-  },
-  {
-    href: "/subscription",
-    icon: Sparkles,
-    title: "সাবস্ক্রিপশন ও প্ল্যান",
-    subtitle: "প্যাকেজের মেয়াদ, AI কোটা ও আপগ্রেড বিবরণ",
-    iconBg: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
-  },
-  {
-    href: "/credits",
-    icon: Coins,
-    title: "ক্রেডিট ও রিচার্জ",
-    subtitle: "AI প্রশ্ন তৈরির ক্রেডিট ওয়ালেট ও ব্যালেন্স টপ-আপ",
-    iconBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-  },
-  {
-    href: "/resource-pricing",
-    icon: Calculator,
-    title: "রিসোর্স মূল্যতালিকা",
-    subtitle: "প্রতিটি প্রশ্ন টাইপ অনুযায়ী ক্রেডিট খরচ ও লাইভ হিসাব",
-    iconBg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
-  },
-  {
-    href: "/refer",
-    icon: Share2,
-    title: "রেফার ও রিওয়ার্ডস",
-    subtitle: "অন্য প্রতিষ্ঠান রেফার করে বোনাস ক্রেডিট অর্জন করুন",
-    iconBg: "bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20",
-  },
-  {
-    href: "/team",
-    icon: Users,
-    title: "টিম ও শিক্ষক",
-    subtitle: "সহকর্মী শিক্ষক ও কর্মকর্তা দায়িত্ব বণ্টন ও এক্সেস",
-    iconBg: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
-  },
-  {
-    href: "/profile",
-    icon: Settings,
-    title: "প্রতিষ্ঠান প্রোফাইল",
-    subtitle: "প্রতিষ্ঠানের বিবরণ, লোগো ও ডিজিটাল ওয়াটারমার্ক",
-    iconBg: "bg-primary/10 text-primary border-primary/20",
+    subtitle: "খাতা মূল্যায়ন ও রেজাল্ট",
   },
   {
     href: "/online-exam",
     icon: Globe,
     title: "অনলাইন পরীক্ষা",
-    subtitle: "লাইভ বা শিডিউল করা অনলাইন পরীক্ষা পরিচালনা",
-    iconBg: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
+    subtitle: "লাইভ পরীক্ষা পরিচালনা",
   },
-];
+  {
+    href: "/subscription",
+    icon: Sparkles,
+    title: "সাবস্ক্রিপশন ও প্ল্যান",
+    subtitle: "প্যাকেজ, কোটা ও ইনভয়েস",
+  },
+  {
+    href: "/credits",
+    icon: Coins,
+    title: "ক্রেডিট ওয়ালেট",
+    subtitle: "ব্যালেন্স ও রিচার্জ ইতিহাস",
+  },
+  {
+    href: "/resource-pricing",
+    icon: Calculator,
+    title: "ক্রেডিট মূল্যতালিকা",
+    subtitle: "প্রশ্ন রেট ও লাইভ হিসাব",
+  },
+  {
+    href: "/refer",
+    icon: Share2,
+    title: "রেফার ও রিওয়ার্ডস",
+    subtitle: "বোনাস ক্রেডিট অর্জন",
+  },
+  {
+    href: "/team",
+    icon: Users,
+    title: "টিম ও শিক্ষক",
+    subtitle: "সদস্য ও অ্যাক্সেস নিয়ন্ত্রণ",
+  },
+  {
+    href: "/profile",
+    icon: Settings,
+    title: "প্রতিষ্ঠান প্রোফাইল",
+    subtitle: "তথ্য, লোগো ও ব্র্যান্ডিং",
+  },
+]
 
 export const MobileBottomNav: React.FC = () => {
-  const pathname = usePathname();
-  const { tenant } = useTenant();
-  const { canManageBilling, canManageBranding, canManageMembers } = useTenantRole();
-  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const pathname = usePathname()
+  const { tenant } = useTenant()
+  const { canManageBilling, canManageBranding, canManageMembers } =
+    useTenantRole()
+  const [isMoreOpen, setIsMoreOpen] = useState(false)
 
-  const filteredSpeedDialItems = MORE_SPEED_DIAL_ITEMS.filter((item) => {
-    if ((item.href === "/subscription" || item.href === "/credits" || item.href === "/refer") && !canManageBilling) {
-      return false;
+  const filteredMoreItems = MORE_ITEMS.filter((item) => {
+    if (
+      (item.href === "/subscription" ||
+        item.href === "/credits" ||
+        item.href === "/refer") &&
+      !canManageBilling
+    ) {
+      return false
     }
-    if (item.href === "/profile" && !canManageBranding) {
-      return false;
-    }
-    if (item.href === "/team" && !canManageMembers) {
-      return false;
-    }
-    return true;
-  });
+    if (item.href === "/profile" && !canManageBranding) return false
+    if (item.href === "/team" && !canManageMembers) return false
+    return true
+  })
 
-  // Hide on question paper builder routes (/question-papers/[id]...)
   const isQuestionPaperDetailRoute =
     pathname.startsWith("/question-papers/") &&
-    !pathname.startsWith("/question-papers/create");
+    !pathname.startsWith("/question-papers/create")
 
-  if (isQuestionPaperDetailRoute) {
-    return null;
-  }
+  if (isQuestionPaperDetailRoute) return null
 
   const isActive = (url: string) => {
-    if (url === "/") {
-      return pathname === "/" || pathname === "/admin";
-    }
-    return pathname === url || pathname.startsWith(url + "/");
-  };
+    if (url === "/") return pathname === "/" || pathname === "/admin"
+    return pathname === url || pathname.startsWith(url + "/")
+  }
 
-  const isMoreActive = filteredSpeedDialItems.some((item) => isActive(item.href));
+  const isMoreActive = filteredMoreItems.some((item) => isActive(item.href))
 
   return (
     <>
-      {/* ── Native-Style Bottom Sheet for 'More' Menu ──────────────────── */}
+      {/* Flat Hairline 'আরও' Bottom Sheet */}
       {isMoreOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs md:hidden animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs md:hidden"
           onClick={() => setIsMoreOpen(false)}
         >
           <div
-            className="fixed inset-x-0 bottom-0 z-50 bg-card border-t border-border rounded-t-[28px] shadow-2xl flex flex-col max-h-[82vh] overflow-hidden animate-in slide-in-from-bottom duration-250 pb-safe"
+            className="fixed inset-x-0 bottom-0 z-50 bg-card border-t border-border/70 rounded-t-2xl shadow-2xl flex flex-col max-h-[80dvh] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Drag Handle Indicator */}
-            <div className="w-12 h-1.5 rounded-full bg-muted-foreground/25 mx-auto mt-3 mb-1 shrink-0" />
-
             {/* Header */}
-            <div className="flex items-center justify-between py-3 px-5 border-b border-border/50 shrink-0">
+            <div className="px-4 py-3.5 border-b border-border/60 bg-muted/20 flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0 border border-indigo-500/20 flex items-center justify-center bg-indigo-500/10 shadow-2xs">
+                <div className="size-8 rounded-xl border border-border/70 bg-card flex items-center justify-center p-1 shrink-0 overflow-hidden">
                   <TenantLogo src={tenant.logo} alt={tenant.name} />
                 </div>
-                <div className="min-w-0 text-left">
-                  <h3 className="font-headline text-sm font-bold text-foreground truncate max-w-[210px]">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-foreground truncate">
+                    আরও মডিউল
+                  </p>
+                  <p className="text-xs text-muted-foreground truncate">
                     {tenant.nameBn || tenant.name}
-                  </h3>
-                  <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold font-headline flex items-center gap-1 mt-0.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 inline-block animate-pulse"></span>
-                    শিখনারী অতিরিক্ত অপশন
                   </p>
                 </div>
               </div>
@@ -182,242 +143,131 @@ export const MobileBottomNav: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsMoreOpen(false)}
-                className="w-8 h-8 rounded-full bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                title="বন্ধ করুন"
+                className="size-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+                aria-label="বন্ধ করুন"
               >
-                <X className="w-4 h-4" />
+                <X className="size-4" />
               </button>
             </div>
 
-            {/* Scrollable Speed Dial Menu Items */}
-            <div className="p-3.5 space-y-1.5 overflow-y-auto max-h-[60vh] no-scrollbar">
-              {filteredSpeedDialItems.map((item) => {
-                const active = isActive(item.href);
-                const Icon = item.icon;
-
+            {/* Flat Hairline Destination List (zero nested cards) */}
+            <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-border/50 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
+              {filteredMoreItems.map((item) => {
+                const Icon = item.icon
+                const active = isActive(item.href)
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsMoreOpen(false)}
                     className={cn(
-                      "flex items-center justify-between p-2.5 rounded-2xl transition-all duration-150 active:scale-98 group cursor-pointer",
-                      active
-                        ? "bg-primary/10 border border-primary/25 text-primary shadow-xs"
-                        : "hover:bg-muted/50 border border-transparent"
+                      "px-4 py-3 flex items-center justify-between gap-3 transition-colors",
+                      active ? "bg-primary/10" : "hover:bg-muted/30"
                     )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={cn(
-                          "w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105",
-                          item.iconBg
+                          "size-9 rounded-xl border flex items-center justify-center shrink-0",
+                          active
+                            ? "bg-primary/15 border-primary/30 text-primary"
+                            : "bg-muted/40 border-border/60 text-muted-foreground"
                         )}
                       >
-                        <Icon className="w-5 h-5" />
+                        <Icon className="size-4" />
                       </div>
-                      <div className="min-w-0 text-left">
+                      <div className="min-w-0">
                         <p
                           className={cn(
-                            "text-xs font-bold font-headline truncate leading-tight",
-                            active ? "text-primary font-black" : "text-foreground"
+                            "text-sm font-semibold truncate",
+                            active ? "text-primary" : "text-foreground"
                           )}
                         >
                           {item.title}
                         </p>
-                        <p className="text-[10px] text-muted-foreground font-body truncate mt-0.5">
+                        <p className="text-xs text-muted-foreground truncate">
                           {item.subtitle}
                         </p>
                       </div>
                     </div>
-
-                    <ChevronRight className="w-4 h-4 text-muted-foreground/60 shrink-0 group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="size-4 text-muted-foreground shrink-0" />
                   </Link>
-                );
+                )
               })}
             </div>
           </div>
         </div>
       )}
 
-      {/* ── Main Mobile Bottom Navigation Bar ─────────────────────────── */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-background/95 backdrop-blur-2xl border-t border-border/80 shadow-[0_-8px_30px_rgba(0,0,0,0.06)] px-2 pt-1.5 pb-safe">
-        <div className="flex items-center justify-between max-w-md mx-auto gap-0.5">
-          {/* Slot 1 & 2: Left Nav Items (Home, Question Papers) */}
-          {leftNavItems.map((item) => {
-            const active = isActive(item.url);
-            const Icon = item.icon;
-
-            return (
-              <Link
-                key={item.url}
-                href={item.url}
-                onClick={() => setIsMoreOpen(false)}
-                className={cn(
-                  "flex-1 flex flex-col items-center justify-center py-1 px-0.5 rounded-2xl transition-all duration-200 relative group active:scale-95 select-none",
-                  active ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {/* Modern Soft Active Pill with Indicator Dot */}
-                <div
-                  className={cn(
-                    "flex items-center justify-center w-10 h-7 rounded-full transition-all duration-200 relative",
-                    active
-                      ? "bg-primary/12 text-primary"
-                      : "group-hover:bg-muted/50 text-muted-foreground"
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      "w-4.5 h-4.5 transition-transform duration-200",
-                      active ? "text-primary scale-110" : "text-muted-foreground group-hover:text-foreground"
-                    )}
-                  />
-                  {active && (
-                    <span className="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-primary animate-in zoom-in duration-150" />
-                  )}
-                </div>
-
-                <span
-                  className={cn(
-                    "text-[10px] tracking-tight truncate max-w-[62px] font-solaiman mt-1 transition-all duration-200",
-                    active
-                      ? "text-primary font-bold"
-                      : "text-muted-foreground font-medium group-hover:text-foreground"
-                  )}
-                >
-                  {item.title}
-                </span>
-              </Link>
-            );
-          })}
-
-          {/* Slot 3: Center Raised Action Button (+ তৈরি করুন) */}
+      {/* 5-Slot Mobile Bottom Dock */}
+      <nav
+        aria-label="মোবাইল নেভিগেশন"
+        className="md:hidden fixed bottom-0 inset-x-0 h-16 bg-card/95 backdrop-blur-md border-t border-border/70 z-40 px-2 pb-[env(safe-area-inset-bottom,0px)]"
+      >
+        <div className="h-full grid grid-cols-5 items-center max-w-md mx-auto">
           <Link
-            href="/question-papers/create"
-            onClick={() => setIsMoreOpen(false)}
-            className="flex-1 flex flex-col items-center justify-center -mt-5 select-none group shrink-0"
-            title="নতুন প্রশ্নপত্র তৈরি করুন"
+            href="/"
+            className={cn(
+              "flex flex-col items-center justify-center gap-0.5 py-1 transition-colors",
+              isActive("/") ? "text-primary" : "text-muted-foreground"
+            )}
           >
-            <div
-              className={cn(
-                "w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg border-4 border-background active:scale-90",
-                isActive("/question-papers/create")
-                  ? "bg-primary text-white ring-2 ring-primary/40 shadow-primary/35 scale-105"
-                  : "bg-primary text-white shadow-primary/30 hover:scale-105"
-              )}
-            >
-              <Plus className="w-6 h-6 stroke-[2.5] transition-transform group-hover:rotate-90 duration-200" />
-            </div>
-
-            <span
-              className={cn(
-                "text-[10px] tracking-tight font-solaiman mt-0.5 transition-all duration-200",
-                isActive("/question-papers/create") ? "text-primary font-black" : "text-foreground font-bold"
-              )}
-            >
-              তৈরি করুন
-            </span>
+            <Home className="size-5" />
+            <span className="text-xs font-semibold leading-none">হোম</span>
           </Link>
 
-          {/* Slot 4: Right Nav Item (Question Bank) */}
-          {rightNavItems.map((item) => {
-            const active = isActive(item.url);
-            const Icon = item.icon;
+          <Link
+            href="/question-papers"
+            className={cn(
+              "flex flex-col items-center justify-center gap-0.5 py-1 transition-colors",
+              isActive("/question-papers")
+                ? "text-primary"
+                : "text-muted-foreground"
+            )}
+          >
+            <FileText className="size-5" />
+            <span className="text-xs font-semibold leading-none">প্রশ্নপত্র</span>
+          </Link>
 
-            return (
-              <Link
-                key={item.url}
-                href={item.url}
-                onClick={() => setIsMoreOpen(false)}
-                className={cn(
-                  "flex-1 flex flex-col items-center justify-center py-1 px-0.5 rounded-2xl transition-all duration-200 relative group active:scale-95 select-none",
-                  active ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <div
-                  className={cn(
-                    "flex items-center justify-center w-10 h-7 rounded-full transition-all duration-200 relative",
-                    active
-                      ? "bg-primary/12 text-primary"
-                      : "group-hover:bg-muted/50 text-muted-foreground"
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      "w-4.5 h-4.5 transition-transform duration-200",
-                      active ? "text-primary scale-110" : "text-muted-foreground group-hover:text-foreground"
-                    )}
-                  />
-                  {active && (
-                    <span className="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-primary animate-in zoom-in duration-150" />
-                  )}
-                </div>
+          {/* Center Create Action */}
+          <div className="flex items-center justify-center">
+            <Link
+              href="/question-papers/create"
+              className="size-11 rounded-2xl bg-primary text-primary-foreground shadow-md flex items-center justify-center active:scale-95 transition-transform"
+              aria-label="নতুন প্রশ্নপত্র তৈরি করুন"
+            >
+              <Plus className="size-5 stroke-[2.5]" />
+            </Link>
+          </div>
 
-                <span
-                  className={cn(
-                    "text-[10px] tracking-tight truncate max-w-[62px] font-solaiman mt-1 transition-all duration-200",
-                    active
-                      ? "text-primary font-bold"
-                      : "text-muted-foreground font-medium group-hover:text-foreground"
-                  )}
-                >
-                  {item.title}
-                </span>
-              </Link>
-            );
-          })}
+          <Link
+            href="/question-bank"
+            className={cn(
+              "flex flex-col items-center justify-center gap-0.5 py-1 transition-colors",
+              isActive("/question-bank")
+                ? "text-primary"
+                : "text-muted-foreground"
+            )}
+          >
+            <BookOpen className="size-5" />
+            <span className="text-xs font-semibold leading-none">ব্যাংক</span>
+          </Link>
 
-          {/* Slot 5: More Options Trigger (আরও) */}
           <button
             type="button"
-            onClick={() => setIsMoreOpen((prev) => !prev)}
+            onClick={() => setIsMoreOpen(true)}
             className={cn(
-              "flex-1 flex flex-col items-center justify-center py-1 px-0.5 rounded-2xl transition-all duration-200 relative group active:scale-95 cursor-pointer select-none",
-              isMoreOpen || isMoreActive
+              "flex flex-col items-center justify-center gap-0.5 py-1 transition-colors cursor-pointer",
+              isMoreActive || isMoreOpen
                 ? "text-primary"
-                : "text-muted-foreground hover:text-foreground"
+                : "text-muted-foreground"
             )}
-            title="আরও অপশন ও সেটিংস দেখুন"
           >
-            <div
-              className={cn(
-                "flex items-center justify-center w-10 h-7 rounded-full transition-all duration-200 relative",
-                isMoreOpen
-                  ? "bg-primary/20 text-primary"
-                  : isMoreActive
-                  ? "bg-primary/12 text-primary"
-                  : "group-hover:bg-muted/50 text-muted-foreground"
-              )}
-            >
-              <LayoutGrid
-                className={cn(
-                  "w-4.5 h-4.5 transition-all duration-200",
-                  isMoreOpen
-                    ? "rotate-45 text-primary scale-110"
-                    : isMoreActive
-                    ? "text-primary scale-110"
-                    : "text-muted-foreground group-hover:text-foreground"
-                )}
-              />
-              {isMoreActive && !isMoreOpen && (
-                <span className="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-primary animate-in zoom-in duration-150" />
-              )}
-            </div>
-
-            <span
-              className={cn(
-                "text-[10px] tracking-tight truncate max-w-[62px] font-solaiman mt-1 transition-all duration-200",
-                isMoreOpen || isMoreActive
-                  ? "text-primary font-bold"
-                  : "text-muted-foreground font-medium group-hover:text-foreground"
-              )}
-            >
-              আরও
-            </span>
+            <LayoutGrid className="size-5" />
+            <span className="text-xs font-semibold leading-none">আরও</span>
           </button>
         </div>
       </nav>
     </>
-  );
-};
+  )
+}

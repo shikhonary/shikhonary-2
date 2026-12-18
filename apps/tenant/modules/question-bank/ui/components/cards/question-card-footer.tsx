@@ -45,7 +45,7 @@ export const QuestionCardFooter: React.FC<QuestionCardFooterProps> = ({
   return (
     <div
       className={cn(
-        "px-4 py-2.5 bg-slate-50/80 dark:bg-white/[0.02] border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between text-xs font-body mt-auto relative z-10",
+        "px-4 py-2.5 bg-muted/20 border-t border-border/60 flex items-center justify-between text-xs mt-auto relative z-10",
         className
       )}
     >
@@ -55,10 +55,10 @@ export const QuestionCardFooter: React.FC<QuestionCardFooterProps> = ({
           leftContent
         ) : (
           <span
-            className="text-[11px] text-muted-foreground/80 flex items-center gap-1.5 truncate max-w-[150px] sm:max-w-[220px] font-body"
+            className="text-xs text-muted-foreground flex items-center gap-1.5 truncate max-w-[150px] sm:max-w-[220px]"
             title={displayLabel}
           >
-            <LeftIcon className="w-3.5 h-3.5 shrink-0 text-muted-foreground/65" />
+            <LeftIcon className="size-3.5 shrink-0 text-muted-foreground/70" />
             <span className="truncate">{displayLabel}</span>
           </span>
         )}
@@ -77,10 +77,10 @@ export const QuestionCardFooter: React.FC<QuestionCardFooterProps> = ({
                   e.stopPropagation()
                   onReport(e)
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium font-headline transition-all cursor-pointer bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/40 text-rose-600 dark:text-rose-400 md:bg-transparent md:border-transparent md:text-muted-foreground/75 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-200 dark:hover:border-rose-900/40 active:scale-95"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                 title="প্রশ্নে ত্রুটি রিপোর্ট করুন"
               >
-                <Flag className="w-3.5 h-3.5 text-rose-500/80" />
+                <Flag className="size-3.5" />
                 <span className="hidden sm:inline">রিপোর্ট</span>
               </button>
             )}
@@ -93,17 +93,17 @@ export const QuestionCardFooter: React.FC<QuestionCardFooterProps> = ({
                   onToggleBookmark(e)
                 }}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold font-headline transition-all cursor-pointer active:scale-95",
+                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border",
                   isBookmarked
-                    ? "bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400"
-                    : "bg-white dark:bg-card border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:text-rose-600 hover:border-rose-300 dark:hover:border-rose-800 shadow-2xs hover:bg-rose-50/50 dark:hover:bg-rose-950/20"
+                    ? "bg-amber-500/15 border-amber-500/30 text-amber-700 dark:text-amber-300"
+                    : "bg-card border-border/70 text-foreground hover:border-amber-500/40 hover:text-amber-600 dark:hover:text-amber-400"
                 )}
-                title={isBookmarked ? "বুকমার্ক থেকে মুছুন" : "বুকমার্কে সংরক্ষণ করুন"}
+                title={isBookmarked ? "বুকমার্ক ডিলিট করুন" : "বুকমার্কে সংরক্ষণ করুন"}
               >
                 <Bookmark
                   className={cn(
-                    "w-3.5 h-3.5",
-                    isBookmarked ? "fill-rose-500 text-rose-500" : "text-slate-500"
+                    "size-3.5",
+                    isBookmarked ? "fill-current" : "text-muted-foreground"
                   )}
                 />
                 <span>{isBookmarked ? bookmarkedText : bookmarkText}</span>

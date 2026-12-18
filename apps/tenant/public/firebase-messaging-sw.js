@@ -24,8 +24,8 @@ messaging.onBackgroundMessage((payload) => {
 
   const notificationOptions = {
     body,
-    icon: payload.notification?.icon || "/logo.png",
-    badge: payload.notification?.badge || "/logo.png",
+    icon: payload.notification?.icon || "/Logo.jpg",
+    badge: payload.notification?.badge || "/Logo.jpg",
     vibrate: [200, 100, 200],
     requireInteraction: true,
     data: {

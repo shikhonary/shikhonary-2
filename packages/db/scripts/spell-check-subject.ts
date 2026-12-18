@@ -36,6 +36,19 @@ interface CompactAttachmentMapItem {
   bottomContent: string | null
 }
 
+interface CompactSubQuestionMapItem {
+  id: string
+  type: string
+  groupTitle: string | null
+  question: string
+  options: any
+  /** Flattened indexed strings for options/table cells: e.g. "o.0", "h.1", "c.0.2" */
+  optMap: Record<string, string>
+  answer: string | null
+  answers: string[]
+  explanation: string | null
+}
+
 interface CompactMapRecord {
   r: number
   entityType: SpellingEntityType
@@ -45,6 +58,7 @@ interface CompactMapRecord {
   rawFields: Record<string, string | null>
   rawArrays: Record<string, string[]>
   attachments: CompactAttachmentMapItem[]
+  subQuestions?: CompactSubQuestionMapItem[]
   preFixes: SpellingFixItem[]
   preNotes: string[]
 }
@@ -71,6 +85,36 @@ interface CompactPatchEntry {
   patches?: CompactPatchOperation[]
 }
 
+function flattenSubQuestionOptions(optionsJson: any): Record<string, string> {
+  const map: Record<string, string> = {}
+  if (!optionsJson) return map
+  if (Array.isArray(optionsJson)) {
+    optionsJson.forEach((item, idx) => {
+      if (typeof item === "string") {
+        map[`o.${idx}`] = item
+      } else if (item && typeof item === "object" && typeof item.text === "string") {
+        map[`o.${idx}`] = item.text
+      }
+    })
+  } else if (typeof optionsJson === "object") {
+    if (Array.isArray(optionsJson.headers)) {
+      optionsJson.headers.forEach((h: any, idx: number) => {
+        if (typeof h === "string") map[`h.${idx}`] = h
+      })
+    }
+    if (Array.isArray(optionsJson.rows)) {
+      optionsJson.rows.forEach((row: any, rIdx: number) => {
+        if (Array.isArray(row)) {
+          row.forEach((cell: any, cIdx: number) => {
+            if (typeof cell === "string") map[`c.${rIdx}.${cIdx}`] = cell
+          })
+        }
+      })
+    }
+  }
+  return map
+}
+
 function makeFieldStateKey(
   target: SpellingFixTarget,
   field: string,
@@ -78,6 +122,11 @@ function makeFieldStateKey(
   attachmentId?: string,
 ): string {
   if (target === "ATTACHMENT") return `ATT:${attachmentId}:${field}`
+  if (target === "SUB_QUESTION") {
+    return typeof arrayIndex === "number"
+      ? `SQ:${attachmentId}:${field}:${arrayIndex}`
+      : `SQ:${attachmentId}:${field}`
+  }
   if (typeof arrayIndex === "number") return `${target}:${field}:${arrayIndex}`
   return `${target}:${field}`
 }
@@ -93,6 +142,18 @@ function getPostPreFixValue(
   if (target === "ATTACHMENT") {
     const att = rec.attachments.find((a) => a.id === attachmentId)
     raw = (att?.[field as "content" | "caption" | "bottomContent"] ?? "")
+  } else if (target === "SUB_QUESTION") {
+    const sq = rec.subQuestions?.find((q) => q.id === attachmentId)
+    if (sq) {
+      if (field === "answers" && typeof arrayIndex === "number") {
+        raw = sq.answers[arrayIndex] ?? ""
+      } else if (field.startsWith("opt:")) {
+        const key = field.slice(4)
+        raw = sq.optMap[key] ?? ""
+      } else {
+        raw = (sq[field as "groupTitle" | "question" | "answer" | "explanation"] ?? "")
+      }
+    }
   } else if (typeof arrayIndex === "number") {
     raw = rec.rawArrays[field]?.[arrayIndex] ?? ""
   } else {
@@ -141,10 +202,54 @@ function resolveShortFieldPath(
     return { target: "ATTACHMENT", attachmentId: att.id, field }
   }
 
-  // Array: o.0 / options.0 / options[0] / s.1 / statements.1 / statements[1]
-  const arrMatch = p.match(/^(o|options|s|statements)(?:\.|\[)(\d+)\]?$/)
+  // SubQuestion: sq.0.q / sq.0.gt / sq.0.a / sq.0.e / sq.0.ans.1 / sq.0.o.2 / sq.0.h.1 / sq.0.c.0.2
+  const sqMatch = p.match(/^sq\.(\d+)\.(.+)$/)
+  if (sqMatch) {
+    const sqIdx = Number(sqMatch[1])
+    const sq = rec.subQuestions?.[sqIdx]
+    if (!sq) {
+      throw new Error(`r=${rec.r} (${rec.entityId}): subQuestion index ${sqIdx} not found`)
+    }
+    const rest = sqMatch[2]!
+    if (rest === "gt" || rest === "groupTitle") return { target: "SUB_QUESTION", attachmentId: sq.id, field: "groupTitle" }
+    if (rest === "q" || rest === "question") return { target: "SUB_QUESTION", attachmentId: sq.id, field: "question" }
+    if (rest === "a" || rest === "answer") return { target: "SUB_QUESTION", attachmentId: sq.id, field: "answer" }
+    if (rest === "e" || rest === "explanation") return { target: "SUB_QUESTION", attachmentId: sq.id, field: "explanation" }
+    const ansMatch = rest.match(/^(?:ans|answers)(?:\.|\[)(\d+)\]?$/)
+    if (ansMatch) {
+      const idx = Number(ansMatch[1])
+      if (idx < 0 || idx >= sq.answers.length) {
+        throw new Error(`r=${rec.r} (${rec.entityId}): sq.${sqIdx}.answers[${idx}] out of bounds`)
+      }
+      return { target: "SUB_QUESTION", attachmentId: sq.id, field: "answers", arrayIndex: idx }
+    }
+    if (rest in sq.optMap) {
+      return { target: "SUB_QUESTION", attachmentId: sq.id, field: `opt:${rest}` }
+    }
+    throw new Error(`r=${rec.r} (${rec.entityId}): unknown subQuestion field '${rest}'`)
+  }
+
+  // Array: o.0 / s.1 / qs.0 / cA.0 / cB.0 / cC.0 / ans.0 / w.0 / cl.0
+  const arrMatch = p.match(/^(o|options|s|statements|qs|questions|cA|columnA|cB|columnB|cC|columnC|ans|answers|w|words|cl|clues)(?:\.|\[)(\d+)\]?$/)
   if (arrMatch) {
-    const field = arrMatch[1]!.startsWith("o") ? "options" : "statements"
+    const rawKey = arrMatch[1]!
+    const field = rawKey.startsWith("o")
+      ? "options"
+      : rawKey.startsWith("q")
+        ? "questions"
+        : rawKey === "cA" || rawKey === "columnA"
+          ? "columnA"
+          : rawKey === "cB" || rawKey === "columnB"
+            ? "columnB"
+            : rawKey === "cC" || rawKey === "columnC"
+              ? "columnC"
+              : rawKey.startsWith("ans")
+                ? "answers"
+                : rawKey === "w" || rawKey === "words"
+                  ? "words"
+                  : rawKey === "cl" || rawKey === "clues"
+                    ? "clues"
+                    : "statements"
     const arrayIndex = Number(arrMatch[2])
     const arr = rec.rawArrays[field]
     if (!arr || arrayIndex < 0 || arrayIndex >= arr.length) {
@@ -156,6 +261,20 @@ function resolveShortFieldPath(
   }
 
   const scalarAliases: Record<string, { target: SpellingFixTarget; field: string }> = {
+    n: { target: "MAIN", field: "name" },
+    name: { target: "MAIN", field: "name" },
+    ti: { target: "MAIN", field: "title" },
+    title: { target: "MAIN", field: "title" },
+    pv: { target: "MAIN", field: "preview" },
+    preview: { target: "MAIN", field: "preview" },
+    p: { target: "MAIN", field: "passage" },
+    passage: { target: "MAIN", field: "passage" },
+    inst: { target: "MAIN", field: "instruction" },
+    instruction: { target: "MAIN", field: "instruction" },
+    ak: { target: "MAIN", field: "answerKey" },
+    answerKey: { target: "MAIN", field: "answerKey" },
+    c: { target: "MAIN", field: "content" },
+    content: { target: "MAIN", field: "content" },
     q: { target: "MAIN", field: "question" },
     question: { target: "MAIN", field: "question" },
     a: { target: "MAIN", field: "answer" },
@@ -238,6 +357,72 @@ function buildCompactJsonlLine(rec: CompactMapRecord): string {
   } else if (rec.entityType === "CS") {
     setIfNonEmpty("qA", getVal("MAIN", "questionA"))
     setIfNonEmpty("qB", getVal("MAIN", "questionB"))
+  } else if (rec.entityType === "PARAGRAPH") {
+    setIfNonEmpty("n", getVal("MAIN", "name"))
+    if (rec.rawArrays.questions?.length) {
+      out.qs = rec.rawArrays.questions.map((_, i) => getVal("MAIN", "questions", i))
+    }
+  } else if (rec.entityType === "POEM_QUESTION" || rec.entityType === "STORY_QUESTION") {
+    setIfNonEmpty("q", getVal("MAIN", "question"))
+    setIfNonEmpty("a", getVal("MAIN", "answer"))
+  } else if (rec.entityType === "STORY") {
+    setIfNonEmpty("ti", getVal("MAIN", "title"))
+    setIfNonEmpty("pv", getVal("MAIN", "preview"))
+  } else if (rec.entityType === "REARRANGE") {
+    if (rec.rawArrays.options?.length) {
+      out.o = rec.rawArrays.options.map((_, i) => getVal("MAIN", "options", i))
+    }
+    setIfNonEmpty("ak", getVal("MAIN", "answerKey"))
+  } else if (rec.entityType === "SUBSTITUTION_TABLE") {
+    if (rec.rawArrays.columnA?.length) out.cA = rec.rawArrays.columnA.map((_, i) => getVal("MAIN", "columnA", i))
+    if (rec.rawArrays.columnB?.length) out.cB = rec.rawArrays.columnB.map((_, i) => getVal("MAIN", "columnB", i))
+    if (rec.rawArrays.columnC?.length) out.cC = rec.rawArrays.columnC.map((_, i) => getVal("MAIN", "columnC", i))
+    if (rec.rawArrays.answers?.length) out.ans = rec.rawArrays.answers.map((_, i) => getVal("MAIN", "answers", i))
+  } else if (rec.entityType === "SEEN_COMPREHENSION" || rec.entityType === "UNSEEN_COMPREHENSION") {
+    setIfNonEmpty("ti", getVal("MAIN", "title"))
+    setIfNonEmpty("inst", getVal("MAIN", "instruction"))
+    setIfNonEmpty("p", getVal("MAIN", "passage"))
+    if (rec.subQuestions?.length) {
+      out.sq = rec.subQuestions.map((sq, idx) => {
+        const item: Record<string, any> = { i: idx, ty: sq.type }
+        const gt = getVal("SUB_QUESTION", "groupTitle", undefined, sq.id)
+        const q = getVal("SUB_QUESTION", "question", undefined, sq.id)
+        const a = getVal("SUB_QUESTION", "answer", undefined, sq.id)
+        const e = getVal("SUB_QUESTION", "explanation", undefined, sq.id)
+        if (gt && gt.trim()) item.gt = gt
+        if (q && q.trim()) item.q = q
+        if (Object.keys(sq.optMap).length > 0) {
+          const optOut: Record<string, string> = {}
+          for (const k of Object.keys(sq.optMap)) {
+            optOut[k] = getVal("SUB_QUESTION", `opt:${k}`, undefined, sq.id)
+          }
+          item.opt = optOut
+        }
+        if (a && a.trim()) item.a = a
+        if (sq.answers.length > 0) {
+          item.ans = sq.answers.map((_, j) => getVal("SUB_QUESTION", "answers", j, sq.id))
+        }
+        if (e && e.trim()) item.e = e
+        return item
+      })
+    }
+  } else if (
+    rec.entityType === "RIGHT_FORM_OF_VERB" ||
+    rec.entityType === "CHANGING_SENTENCE" ||
+    rec.entityType === "FILL_IN_THE_BLANKS_WITH_CLUES" ||
+    rec.entityType === "PUNCTUATION" ||
+    rec.entityType === "TAG_QUESTION" ||
+    rec.entityType === "SUFFIX_PREFIX" ||
+    rec.entityType === "APPROPRIATE_PREPOSITION" ||
+    rec.entityType === "CONNECTOR"
+  ) {
+    setIfNonEmpty("c", getVal("MAIN", "content"))
+    if (rec.rawArrays.options?.length) out.o = rec.rawArrays.options.map((_, i) => getVal("MAIN", "options", i))
+    if (rec.rawArrays.words?.length) out.w = rec.rawArrays.words.map((_, i) => getVal("MAIN", "words", i))
+    if (rec.rawArrays.clues?.length) out.cl = rec.rawArrays.clues.map((_, i) => getVal("MAIN", "clues", i))
+    if (rec.rawArrays.answers?.length) out.ans = rec.rawArrays.answers.map((_, i) => getVal("MAIN", "answers", i))
+  } else {
+    setIfNonEmpty("ti", getVal("MAIN", "title"))
   }
 
   const compactAtts: Array<Record<string, any>> = []
@@ -475,7 +660,7 @@ function inspectField(
   if (!params.value || !params.value.trim()) return
 
   if (detectUnmatchedMathDelimiters(params.value)) {
-    notes.push(`${params.field}: অসমাপ্ত KaTeX/LaTeX ($ বা \\() ডেলিমিটার`)
+    params.notes.push(`${params.field}: অসমাপ্ত KaTeX/LaTeX ($ বা \\() ডেলিমিটার`)
   }
 
   const { normalized, reasons } = normalizeBengaliTextSafely(params.value, {
@@ -512,6 +697,32 @@ const ALLOWED_MAIN_FIELDS: Record<string, Set<string>> = {
   CQ: new Set(["context", "questionA", "questionB", "questionC", "questionD"]),
   CS: new Set(["questionA", "questionB"]),
   SHORT_ANSWER: new Set(["question", "answer", "options"]),
+  PARAGRAPH: new Set(["name", "questions"]),
+  LETTER: new Set(["title"]),
+  APPLICATION: new Set(["title"]),
+  SUMMARY: new Set(["title"]),
+  ESSENCE: new Set(["title"]),
+  THOUGHT_EXPANSION: new Set(["title"]),
+  NEWS_REPORT: new Set(["title"]),
+  ESSAY: new Set(["title"]),
+  DIALOGUE: new Set(["title"]),
+  STORY: new Set(["title", "preview"]),
+  POEM_QUESTION: new Set(["question", "answer"]),
+  STORY_QUESTION: new Set(["question", "answer"]),
+  REARRANGE: new Set(["options", "answerKey"]),
+  SUBSTITUTION_TABLE: new Set(["columnA", "columnB", "columnC", "answers"]),
+  SEEN_COMPREHENSION: new Set(["title", "instruction", "passage"]),
+  UNSEEN_COMPREHENSION: new Set(["title", "instruction", "passage"]),
+  SHORT_COMPOSITION: new Set(["title"]),
+  EMAIL: new Set(["title"]),
+  RIGHT_FORM_OF_VERB: new Set(["content", "words", "answers"]),
+  CHANGING_SENTENCE: new Set(["content", "options", "answers"]),
+  FILL_IN_THE_BLANKS_WITH_CLUES: new Set(["content", "options", "clues", "answers"]),
+  PUNCTUATION: new Set(["content", "options", "answers"]),
+  TAG_QUESTION: new Set(["options", "answers"]),
+  SUFFIX_PREFIX: new Set(["content", "options", "answers"]),
+  APPROPRIATE_PREPOSITION: new Set(["content", "options", "answers"]),
+  CONNECTOR: new Set(["content", "options", "answers"]),
 }
 
 async function applyFixesDirectly(
@@ -525,6 +736,14 @@ async function applyFixesDirectly(
     const arrayUpdates: Array<{ field: string; index: number; value: string }> = []
     const cqAnswerUpdates: Record<string, string> = {}
     const attachmentUpdates = new Map<string, Record<string, string>>()
+    const subQuestionUpdates = new Map<
+      string,
+      {
+        scalars: Record<string, string>
+        answers: Array<{ index: number; value: string }>
+        optPatches: Array<{ key: string; value: string }>
+      }
+    >()
 
     for (const fix of fixesToApply) {
       if (fix.target === "ATTACHMENT") {
@@ -533,6 +752,29 @@ async function applyFixesDirectly(
           existing[fix.field] = fix.suggested
           attachmentUpdates.set(fix.attachmentId, existing)
         }
+        continue
+      }
+
+      if (fix.target === "SUB_QUESTION") {
+        if (!fix.attachmentId) continue
+        const bucket = subQuestionUpdates.get(fix.attachmentId) ?? {
+          scalars: {},
+          answers: [],
+          optPatches: [],
+        }
+        if (fix.field === "answers" && typeof fix.arrayIndex === "number") {
+          bucket.answers.push({ index: fix.arrayIndex, value: fix.suggested })
+        } else if (fix.field.startsWith("opt:")) {
+          bucket.optPatches.push({ key: fix.field.slice(4), value: fix.suggested })
+        } else if (
+          fix.field === "groupTitle" ||
+          fix.field === "question" ||
+          fix.field === "answer" ||
+          fix.field === "explanation"
+        ) {
+          bucket.scalars[fix.field] = fix.suggested
+        }
+        subQuestionUpdates.set(fix.attachmentId, bucket)
         continue
       }
 
@@ -547,7 +789,15 @@ async function applyFixesDirectly(
       if (!allowedSet || !allowedSet.has(fix.field)) continue
 
       if (
-        (fix.field === "options" || fix.field === "statements") &&
+        (fix.field === "options" ||
+          fix.field === "statements" ||
+          fix.field === "questions" ||
+          fix.field === "columnA" ||
+          fix.field === "columnB" ||
+          fix.field === "columnC" ||
+          fix.field === "answers" ||
+          fix.field === "words" ||
+          fix.field === "clues") &&
         typeof fix.arrayIndex === "number"
       ) {
         arrayUpdates.push({
@@ -565,6 +815,63 @@ async function applyFixesDirectly(
         where: { id: attId },
         data,
       })
+    }
+
+    for (const [sqId, bucket] of subQuestionUpdates.entries()) {
+      const sqDelegate =
+        entityType === "SEEN_COMPREHENSION"
+          ? tx.seenComprehensionQuestion
+          : tx.unseenComprehensionQuestion
+      const currentSq = await (sqDelegate as any).findUnique({
+        where: { id: sqId },
+        select: { options: true, answers: true },
+      })
+      if (!currentSq) continue
+      const nextSqData: Record<string, any> = { ...bucket.scalars }
+      if (bucket.answers.length > 0) {
+        const nextAnswers = [...(currentSq.answers || [])]
+        for (const a of bucket.answers) {
+          if (a.index >= 0 && a.index < nextAnswers.length) {
+            nextAnswers[a.index] = a.value
+          }
+        }
+        nextSqData.answers = nextAnswers
+      }
+      if (bucket.optPatches.length > 0 && currentSq.options) {
+        const cloned = JSON.parse(JSON.stringify(currentSq.options))
+        for (const op of bucket.optPatches) {
+          if (op.key.startsWith("o.")) {
+            const idx = Number(op.key.slice(2))
+            if (Array.isArray(cloned) && idx >= 0 && idx < cloned.length) {
+              if (typeof cloned[idx] === "string") cloned[idx] = op.value
+              else if (cloned[idx] && typeof cloned[idx] === "object") cloned[idx].text = op.value
+            }
+          } else if (op.key.startsWith("h.")) {
+            const idx = Number(op.key.slice(2))
+            if (Array.isArray(cloned?.headers) && idx >= 0 && idx < cloned.headers.length) {
+              cloned.headers[idx] = op.value
+            }
+          } else if (op.key.startsWith("c.")) {
+            const [, rStr, cStr] = op.key.split(".")
+            const rIdx = Number(rStr)
+            const cIdx = Number(cStr)
+            if (
+              Array.isArray(cloned?.rows) &&
+              rIdx >= 0 &&
+              rIdx < cloned.rows.length &&
+              Array.isArray(cloned.rows[rIdx]) &&
+              cIdx >= 0 &&
+              cIdx < cloned.rows[rIdx].length
+            ) {
+              cloned.rows[rIdx][cIdx] = op.value
+            }
+          }
+        }
+        nextSqData.options = cloned
+      }
+      if (Object.keys(nextSqData).length > 0) {
+        await (sqDelegate as any).update({ where: { id: sqId }, data: nextSqData })
+      }
     }
 
     if (entityType === "CQ" && Object.keys(cqAnswerUpdates).length > 0) {
@@ -653,6 +960,144 @@ async function applyFixesDirectly(
           await tx.shortAnswer.update({
             where: { id: entityId },
             data: nextData,
+          })
+        }
+      } else if (entityType === "PARAGRAPH") {
+        const current = await tx.paragraph.findUnique({
+          where: { id: entityId },
+          select: { questions: true },
+        })
+        if (current) {
+          const nextData: Record<string, any> = { ...mainScalarUpdates }
+          const nextQuestions = [...current.questions]
+          let touchedQuestions = false
+
+          for (const upd of arrayUpdates) {
+            if (
+              upd.field === "questions" &&
+              upd.index >= 0 &&
+              upd.index < nextQuestions.length
+            ) {
+              nextQuestions[upd.index] = upd.value
+              touchedQuestions = true
+            }
+          }
+
+          if (touchedQuestions) nextData.questions = nextQuestions
+
+          await tx.paragraph.update({
+            where: { id: entityId },
+            data: nextData,
+          })
+        }
+      } else if (entityType === "REARRANGE") {
+        const current = await tx.rearrange.findUnique({
+          where: { id: entityId },
+          select: { options: true },
+        })
+        if (current) {
+          const nextData: Record<string, any> = { ...mainScalarUpdates }
+          const nextOptions = [...current.options]
+          let touchedOptions = false
+          for (const upd of arrayUpdates) {
+            if (upd.field === "options" && upd.index >= 0 && upd.index < nextOptions.length) {
+              nextOptions[upd.index] = upd.value
+              touchedOptions = true
+            }
+          }
+          if (touchedOptions) nextData.options = nextOptions
+          await tx.rearrange.update({ where: { id: entityId }, data: nextData })
+        }
+      } else if (entityType === "SUBSTITUTION_TABLE") {
+        const current = await tx.substitutionTable.findUnique({
+          where: { id: entityId },
+          select: { columnA: true, columnB: true, columnC: true, answers: true },
+        })
+        if (current) {
+          const nextData: Record<string, any> = { ...mainScalarUpdates }
+          const cols: Record<string, string[]> = {
+            columnA: [...current.columnA],
+            columnB: [...current.columnB],
+            columnC: [...current.columnC],
+            answers: [...current.answers],
+          }
+          const touched = new Set<string>()
+          for (const upd of arrayUpdates) {
+            const arr = cols[upd.field]
+            if (arr && upd.index >= 0 && upd.index < arr.length) {
+              arr[upd.index] = upd.value
+              touched.add(upd.field)
+            }
+          }
+          for (const f of touched) nextData[f] = cols[f]
+          await tx.substitutionTable.update({ where: { id: entityId }, data: nextData })
+        }
+      } else if (
+        entityType === "RIGHT_FORM_OF_VERB" ||
+        entityType === "CHANGING_SENTENCE" ||
+        entityType === "FILL_IN_THE_BLANKS_WITH_CLUES" ||
+        entityType === "PUNCTUATION" ||
+        entityType === "TAG_QUESTION" ||
+        entityType === "SUFFIX_PREFIX" ||
+        entityType === "APPROPRIATE_PREPOSITION" ||
+        entityType === "CONNECTOR"
+      ) {
+        const grammarModelMap: Record<string, any> = {
+          RIGHT_FORM_OF_VERB: tx.rightFormOfVerb,
+          CHANGING_SENTENCE: tx.changingSentence,
+          FILL_IN_THE_BLANKS_WITH_CLUES: tx.fillInTheBlanksWithClues,
+          PUNCTUATION: tx.punctuation,
+          TAG_QUESTION: tx.tagQuestion,
+          SUFFIX_PREFIX: tx.suffixPrefix,
+          APPROPRIATE_PREPOSITION: tx.appropriatePreposition,
+          CONNECTOR: tx.connector,
+        }
+        const delegate = grammarModelMap[entityType]
+        const current = await delegate.findUnique({ where: { id: entityId } })
+        if (current) {
+          const nextData: Record<string, any> = { ...mainScalarUpdates }
+          const buckets: Record<string, string[]> = {
+            options: Array.isArray(current.options) ? [...current.options] : [],
+            words: Array.isArray(current.words) ? [...current.words] : [],
+            clues: Array.isArray(current.clues) ? [...current.clues] : [],
+            answers: Array.isArray(current.answers) ? [...current.answers] : [],
+          }
+          const touched = new Set<string>()
+          for (const upd of arrayUpdates) {
+            const arr = buckets[upd.field]
+            if (arr && upd.index >= 0 && upd.index < arr.length) {
+              arr[upd.index] = upd.value
+              touched.add(upd.field)
+            }
+          }
+          for (const f of touched) nextData[f] = buckets[f]
+          if (Object.keys(nextData).length > 0) {
+            await delegate.update({ where: { id: entityId }, data: nextData })
+          }
+        }
+      } else {
+        const scalarModelMap: Record<string, any> = {
+          LETTER: tx.letter,
+          APPLICATION: tx.application,
+          SUMMARY: tx.summary,
+          ESSENCE: tx.essence,
+          THOUGHT_EXPANSION: tx.thoughtExpansion,
+          NEWS_REPORT: tx.newsReport,
+          ESSAY: tx.essay,
+          DIALOGUE: tx.dialogue,
+          STORY: tx.story,
+          POEM_QUESTION: tx.poemQuestion,
+          STORY_QUESTION: tx.storyQuestion,
+          SEEN_COMPREHENSION: tx.seenComprehension,
+          UNSEEN_COMPREHENSION: tx.unseenComprehension,
+          SHORT_COMPOSITION: tx.shortComposition,
+          EMAIL: tx.email,
+        }
+        const delegate = scalarModelMap[entityType]
+        if (delegate && Object.keys(mainScalarUpdates).length > 0) {
+          await delegate.update({
+            where: { id: entityId },
+            data: mainScalarUpdates,
           })
         }
       }
@@ -1730,6 +2175,711 @@ async function main() {
       }
     }
     console.log(`  Checked ShortAnswer  : ${shortAnswers.length} record(s)`)
+  }
+
+  // 5. Written / Composition models (subject-level, no chapterId)
+  const writtenWhere: Record<string, any> = {
+    subjectId,
+    deletedAt: null,
+  }
+  if (onlyInactive) writtenWhere.isActive = false
+  const includeAllWritten = selectedModels.has("written")
+
+  if (includeAllWritten || selectedModels.has("paragraph") || selectedModels.has("paragraphs")) {
+    const paragraphs = await prisma.paragraph.findMany({
+      where: writtenWhere,
+      orderBy: { createdAt: "asc" },
+    })
+
+    for (const para of paragraphs) {
+      if (skipReported && reportedKeySet.has(`PARAGRAPH:${para.id}`)) {
+        skippedReportedCount++
+        continue
+      }
+      const fixes: SpellingFixItem[] = []
+      const notes: string[] = []
+      inspectField(fixes, { target: "MAIN", field: "name", value: para.name, notes })
+      para.questions.forEach((qText, idx) =>
+        inspectField(fixes, {
+          target: "MAIN",
+          field: "questions",
+          arrayIndex: idx,
+          value: qText,
+          notes,
+        })
+      )
+
+      if (dumpCompactPath) {
+        compactMapRecords.push({
+          r: compactMapRecords.length + 1,
+          entityType: "PARAGRAPH",
+          entityId: para.id,
+          chapterId: "",
+          chapterName: "অনুচ্ছেদ",
+          rawFields: { name: para.name },
+          rawArrays: { questions: para.questions },
+          attachments: [],
+          preFixes: fixes,
+          preNotes: notes,
+        })
+      }
+
+      if (fixes.length > 0 || notes.length > 0) {
+        findings.push({
+          entityType: "PARAGRAPH",
+          entityId: para.id,
+          chapterId: "",
+          chapterName: "অনুচ্ছেদ",
+          description: [...fixes.map((f) => `${f.field}: ${f.reason}`), ...notes].slice(0, 5).join(" | "),
+          suggestedData: {
+            source: "DICTIONARY_RULE",
+            model: "PARAGRAPH",
+            ...(notes.length > 0 ? { notes } : {}),
+            fixes,
+          },
+        })
+      }
+    }
+    console.log(`  Checked Paragraph    : ${paragraphs.length} record(s)`)
+  }
+
+  const titleWrittenConfigs: Array<{
+    keys: string[]
+    entityType: SpellingEntityType
+    label: string
+    labelBn: string
+    fetch: () => Promise<Array<{ id: string; title: string }>>
+  }> = [
+    {
+      keys: ["letter", "letters"],
+      entityType: "LETTER",
+      label: "Letter",
+      labelBn: "চিঠি",
+      fetch: () => prisma.letter.findMany({ where: writtenWhere, select: { id: true, title: true }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["application", "applications"],
+      entityType: "APPLICATION",
+      label: "Application",
+      labelBn: "আবেদনপত্র",
+      fetch: () => prisma.application.findMany({ where: writtenWhere, select: { id: true, title: true }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["summary", "summaries"],
+      entityType: "SUMMARY",
+      label: "Summary",
+      labelBn: "সারাংশ",
+      fetch: () => prisma.summary.findMany({ where: writtenWhere, select: { id: true, title: true }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["essence", "essences"],
+      entityType: "ESSENCE",
+      label: "Essence",
+      labelBn: "সারমর্ম",
+      fetch: () => prisma.essence.findMany({ where: writtenWhere, select: { id: true, title: true }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["thought-expansion", "thoughtexpansion", "thoughtexpansions"],
+      entityType: "THOUGHT_EXPANSION",
+      label: "ThoughtExpansion",
+      labelBn: "ভাবসম্প্রসারণ",
+      fetch: () => prisma.thoughtExpansion.findMany({ where: writtenWhere, select: { id: true, title: true }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["news-report", "newsreport", "newsreports"],
+      entityType: "NEWS_REPORT",
+      label: "NewsReport",
+      labelBn: "প্রতিবেদন",
+      fetch: () => prisma.newsReport.findMany({ where: writtenWhere, select: { id: true, title: true }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["essay", "essays"],
+      entityType: "ESSAY",
+      label: "Essay",
+      labelBn: "প্রবন্ধ রচনা",
+      fetch: () => prisma.essay.findMany({ where: writtenWhere, select: { id: true, title: true }, orderBy: { createdAt: "asc" } }),
+    },
+  ]
+
+  for (const cfg of titleWrittenConfigs) {
+    if (!includeAllWritten && !cfg.keys.some((k) => selectedModels.has(k))) continue
+    const rows = await cfg.fetch()
+    for (const row of rows) {
+      if (skipReported && reportedKeySet.has(`${cfg.entityType}:${row.id}`)) {
+        skippedReportedCount++
+        continue
+      }
+      const fixes: SpellingFixItem[] = []
+      const notes: string[] = []
+      inspectField(fixes, { target: "MAIN", field: "title", value: row.title, notes })
+
+      if (dumpCompactPath) {
+        compactMapRecords.push({
+          r: compactMapRecords.length + 1,
+          entityType: cfg.entityType,
+          entityId: row.id,
+          chapterId: "",
+          chapterName: cfg.labelBn,
+          rawFields: { title: row.title },
+          rawArrays: {},
+          attachments: [],
+          preFixes: fixes,
+          preNotes: notes,
+        })
+      }
+
+      if (fixes.length > 0 || notes.length > 0) {
+        findings.push({
+          entityType: cfg.entityType,
+          entityId: row.id,
+          chapterId: "",
+          chapterName: cfg.labelBn,
+          description: [...fixes.map((f) => `${f.field}: ${f.reason}`), ...notes].slice(0, 5).join(" | "),
+          suggestedData: {
+            source: "DICTIONARY_RULE",
+            model: cfg.entityType,
+            ...(notes.length > 0 ? { notes } : {}),
+            fixes,
+          },
+        })
+      }
+    }
+    console.log(`  Checked ${cfg.label.padEnd(13)}: ${rows.length} record(s)`)
+  }
+
+  // 6. English 1st Paper models
+  const includeAllEnglish1 = selectedModels.has("english1")
+  const englishWhere: Record<string, any> = {
+    subjectId,
+    deletedAt: null,
+  }
+  if (onlyInactive) englishWhere.isActive = false
+  if (chapterId) {
+    // Models that support academicChapterId can be chapter-scoped
+    englishWhere.academicChapterId = chapterId
+  }
+
+  // Dialogue & Story
+  if (includeAllEnglish1 || selectedModels.has("dialogue") || selectedModels.has("dialogues")) {
+    const dialogues = await prisma.dialogue.findMany({
+      where: { subjectId, deletedAt: null, ...(onlyInactive ? { isActive: false } : {}) },
+      select: { id: true, title: true },
+      orderBy: { createdAt: "asc" },
+    })
+    for (const d of dialogues) {
+      if (skipReported && reportedKeySet.has(`DIALOGUE:${d.id}`)) { skippedReportedCount++; continue }
+      const fixes: SpellingFixItem[] = []
+      const notes: string[] = []
+      inspectField(fixes, { target: "MAIN", field: "title", value: d.title, notes })
+      if (dumpCompactPath) {
+        compactMapRecords.push({
+          r: compactMapRecords.length + 1,
+          entityType: "DIALOGUE",
+          entityId: d.id,
+          chapterId: "",
+          chapterName: "Dialogue",
+          rawFields: { title: d.title },
+          rawArrays: {},
+          attachments: [],
+          preFixes: fixes,
+          preNotes: notes,
+        })
+      }
+      if (fixes.length > 0 || notes.length > 0) {
+        findings.push({
+          entityType: "DIALOGUE",
+          entityId: d.id,
+          chapterId: "",
+          chapterName: "Dialogue",
+          description: [...fixes.map((f) => `${f.field}: ${f.reason}`), ...notes].slice(0, 5).join(" | "),
+          suggestedData: { source: "DICTIONARY_RULE", model: "DIALOGUE", ...(notes.length > 0 ? { notes } : {}), fixes },
+        })
+      }
+    }
+    console.log(`  Checked Dialogue     : ${dialogues.length} record(s)`)
+  }
+
+  if (includeAllEnglish1 || selectedModels.has("story") || selectedModels.has("stories")) {
+    const stories = await prisma.story.findMany({
+      where: englishWhere,
+      select: { id: true, title: true, preview: true, academicChapterId: true },
+      orderBy: { createdAt: "asc" },
+    })
+    for (const st of stories) {
+      if (skipReported && reportedKeySet.has(`STORY:${st.id}`)) { skippedReportedCount++; continue }
+      const fixes: SpellingFixItem[] = []
+      const notes: string[] = []
+      inspectField(fixes, { target: "MAIN", field: "title", value: st.title, notes })
+      inspectField(fixes, { target: "MAIN", field: "preview", value: st.preview, notes })
+      if (dumpCompactPath) {
+        compactMapRecords.push({
+          r: compactMapRecords.length + 1,
+          entityType: "STORY",
+          entityId: st.id,
+          chapterId: st.academicChapterId ?? "",
+          chapterName: "Story",
+          rawFields: { title: st.title, preview: st.preview },
+          rawArrays: {},
+          attachments: [],
+          preFixes: fixes,
+          preNotes: notes,
+        })
+      }
+      if (fixes.length > 0 || notes.length > 0) {
+        findings.push({
+          entityType: "STORY",
+          entityId: st.id,
+          chapterId: st.academicChapterId ?? "",
+          chapterName: "Story",
+          description: [...fixes.map((f) => `${f.field}: ${f.reason}`), ...notes].slice(0, 5).join(" | "),
+          suggestedData: { source: "DICTIONARY_RULE", model: "STORY", ...(notes.length > 0 ? { notes } : {}), fixes },
+        })
+      }
+    }
+    console.log(`  Checked Story        : ${stories.length} record(s)`)
+  }
+
+  // PoemQuestion & StoryQuestion
+  const qaConfigs: Array<{
+    keys: string[]
+    entityType: "POEM_QUESTION" | "STORY_QUESTION"
+    label: string
+    fetch: () => Promise<Array<{ id: string; question: string; answer: string | null; academicChapterId: string | null }>>
+  }> = [
+    {
+      keys: ["poem-question", "poemquestion", "poemquestions"],
+      entityType: "POEM_QUESTION",
+      label: "PoemQuestion",
+      fetch: () => prisma.poemQuestion.findMany({ where: englishWhere, select: { id: true, question: true, answer: true, academicChapterId: true }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["story-question", "storyquestion", "storyquestions"],
+      entityType: "STORY_QUESTION",
+      label: "StoryQuestion",
+      fetch: () => prisma.storyQuestion.findMany({ where: englishWhere, select: { id: true, question: true, answer: true, academicChapterId: true }, orderBy: { createdAt: "asc" } }),
+    },
+  ]
+
+  for (const cfg of qaConfigs) {
+    if (!includeAllEnglish1 && !cfg.keys.some((k) => selectedModels.has(k))) continue
+    const rows = await cfg.fetch()
+    for (const row of rows) {
+      if (skipReported && reportedKeySet.has(`${cfg.entityType}:${row.id}`)) { skippedReportedCount++; continue }
+      const fixes: SpellingFixItem[] = []
+      const notes: string[] = []
+      inspectField(fixes, { target: "MAIN", field: "question", value: row.question, notes })
+      inspectField(fixes, { target: "MAIN", field: "answer", value: row.answer, notes })
+      if (dumpCompactPath) {
+        compactMapRecords.push({
+          r: compactMapRecords.length + 1,
+          entityType: cfg.entityType,
+          entityId: row.id,
+          chapterId: row.academicChapterId ?? "",
+          chapterName: cfg.label,
+          rawFields: { question: row.question, answer: row.answer },
+          rawArrays: {},
+          attachments: [],
+          preFixes: fixes,
+          preNotes: notes,
+        })
+      }
+      if (fixes.length > 0 || notes.length > 0) {
+        findings.push({
+          entityType: cfg.entityType,
+          entityId: row.id,
+          chapterId: row.academicChapterId ?? "",
+          chapterName: cfg.label,
+          description: [...fixes.map((f) => `${f.field}: ${f.reason}`), ...notes].slice(0, 5).join(" | "),
+          suggestedData: { source: "DICTIONARY_RULE", model: cfg.entityType, ...(notes.length > 0 ? { notes } : {}), fixes },
+        })
+      }
+    }
+    console.log(`  Checked ${cfg.label.padEnd(13)}: ${rows.length} record(s)`)
+  }
+
+  // Rearrange
+  if (includeAllEnglish1 || selectedModels.has("rearrange") || selectedModels.has("rearranges")) {
+    const rearranges = await prisma.rearrange.findMany({
+      where: englishWhere,
+      select: { id: true, options: true, answerKey: true, academicChapterId: true },
+      orderBy: { createdAt: "asc" },
+    })
+    for (const rItem of rearranges) {
+      if (skipReported && reportedKeySet.has(`REARRANGE:${rItem.id}`)) { skippedReportedCount++; continue }
+      const fixes: SpellingFixItem[] = []
+      const notes: string[] = []
+      rItem.options.forEach((opt, idx) =>
+        inspectField(fixes, { target: "MAIN", field: "options", arrayIndex: idx, value: opt, notes })
+      )
+      inspectField(fixes, { target: "MAIN", field: "answerKey", value: rItem.answerKey, notes })
+      if (dumpCompactPath) {
+        compactMapRecords.push({
+          r: compactMapRecords.length + 1,
+          entityType: "REARRANGE",
+          entityId: rItem.id,
+          chapterId: rItem.academicChapterId ?? "",
+          chapterName: "Rearrange",
+          rawFields: { answerKey: rItem.answerKey },
+          rawArrays: { options: rItem.options },
+          attachments: [],
+          preFixes: fixes,
+          preNotes: notes,
+        })
+      }
+      if (fixes.length > 0 || notes.length > 0) {
+        findings.push({
+          entityType: "REARRANGE",
+          entityId: rItem.id,
+          chapterId: rItem.academicChapterId ?? "",
+          chapterName: "Rearrange",
+          description: [...fixes.map((f) => `${f.field}: ${f.reason}`), ...notes].slice(0, 5).join(" | "),
+          suggestedData: { source: "DICTIONARY_RULE", model: "REARRANGE", ...(notes.length > 0 ? { notes } : {}), fixes },
+        })
+      }
+    }
+    console.log(`  Checked Rearrange    : ${rearranges.length} record(s)`)
+  }
+
+  // SubstitutionTable
+  if (includeAllEnglish1 || selectedModels.has("substitution-table") || selectedModels.has("substitutiontable") || selectedModels.has("substitutiontables")) {
+    const tables = await prisma.substitutionTable.findMany({
+      where: { subjectId, deletedAt: null, ...(onlyInactive ? { isActive: false } : {}) },
+      select: { id: true, columnA: true, columnB: true, columnC: true, answers: true },
+      orderBy: { createdAt: "asc" },
+    })
+    for (const tb of tables) {
+      if (skipReported && reportedKeySet.has(`SUBSTITUTION_TABLE:${tb.id}`)) { skippedReportedCount++; continue }
+      const fixes: SpellingFixItem[] = []
+      const notes: string[] = []
+      tb.columnA.forEach((v, idx) => inspectField(fixes, { target: "MAIN", field: "columnA", arrayIndex: idx, value: v, notes }))
+      tb.columnB.forEach((v, idx) => inspectField(fixes, { target: "MAIN", field: "columnB", arrayIndex: idx, value: v, notes }))
+      tb.columnC.forEach((v, idx) => inspectField(fixes, { target: "MAIN", field: "columnC", arrayIndex: idx, value: v, notes }))
+      tb.answers.forEach((v, idx) => inspectField(fixes, { target: "MAIN", field: "answers", arrayIndex: idx, value: v, notes }))
+      if (dumpCompactPath) {
+        compactMapRecords.push({
+          r: compactMapRecords.length + 1,
+          entityType: "SUBSTITUTION_TABLE",
+          entityId: tb.id,
+          chapterId: "",
+          chapterName: "SubstitutionTable",
+          rawFields: {},
+          rawArrays: {
+            columnA: tb.columnA,
+            columnB: tb.columnB,
+            columnC: tb.columnC,
+            answers: tb.answers,
+          },
+          attachments: [],
+          preFixes: fixes,
+          preNotes: notes,
+        })
+      }
+      if (fixes.length > 0 || notes.length > 0) {
+        findings.push({
+          entityType: "SUBSTITUTION_TABLE",
+          entityId: tb.id,
+          chapterId: "",
+          chapterName: "SubstitutionTable",
+          description: [...fixes.map((f) => `${f.field}: ${f.reason}`), ...notes].slice(0, 5).join(" | "),
+          suggestedData: { source: "DICTIONARY_RULE", model: "SUBSTITUTION_TABLE", ...(notes.length > 0 ? { notes } : {}), fixes },
+        })
+      }
+    }
+    console.log(`  Checked SubstTable   : ${tables.length} record(s)`)
+  }
+
+  // SeenComprehension & UnseenComprehension
+  const compConfigs: Array<{
+    keys: string[]
+    entityType: "SEEN_COMPREHENSION" | "UNSEEN_COMPREHENSION"
+    label: string
+    fetch: () => Promise<Array<{
+      id: string
+      title: string | null
+      instruction: string | null
+      passage: string
+      academicChapterId: string | null
+      questions: Array<{
+        id: string
+        type: string
+        groupTitle: string | null
+        question: string
+        options: any
+        answer: string | null
+        answers: string[]
+        explanation: string | null
+      }>
+    }>>
+  }> = [
+    {
+      keys: ["seen", "seen-comprehension", "seencomprehension", "seencomprehensions"],
+      entityType: "SEEN_COMPREHENSION",
+      label: "SeenComp",
+      fetch: () =>
+        prisma.seenComprehension.findMany({
+          where: englishWhere,
+          include: { questions: { orderBy: [{ groupNumber: "asc" }, { orderIndex: "asc" }] } },
+          orderBy: { createdAt: "asc" },
+        }),
+    },
+    {
+      keys: ["unseen", "unseen-comprehension", "unseencomprehension", "unseencomprehensions"],
+      entityType: "UNSEEN_COMPREHENSION",
+      label: "UnseenComp",
+      fetch: () =>
+        prisma.unseenComprehension.findMany({
+          where: englishWhere,
+          include: { questions: { orderBy: [{ groupNumber: "asc" }, { orderIndex: "asc" }] } },
+          orderBy: { createdAt: "asc" },
+        }),
+    },
+  ]
+
+  for (const cfg of compConfigs) {
+    if (!includeAllEnglish1 && !cfg.keys.some((k) => selectedModels.has(k))) continue
+    const comps = await cfg.fetch()
+    for (const cp of comps) {
+      if (skipReported && reportedKeySet.has(`${cfg.entityType}:${cp.id}`)) { skippedReportedCount++; continue }
+      const fixes: SpellingFixItem[] = []
+      const notes: string[] = []
+      inspectField(fixes, { target: "MAIN", field: "title", value: cp.title, notes })
+      inspectField(fixes, { target: "MAIN", field: "instruction", value: cp.instruction, notes })
+      inspectField(fixes, { target: "MAIN", field: "passage", value: cp.passage, notes })
+
+      const subQMaps: CompactSubQuestionMapItem[] = cp.questions.map((sq) => {
+        const optMap = flattenSubQuestionOptions(sq.options)
+        inspectField(fixes, { target: "SUB_QUESTION", attachmentId: sq.id, field: "groupTitle", value: sq.groupTitle, notes })
+        inspectField(fixes, { target: "SUB_QUESTION", attachmentId: sq.id, field: "question", value: sq.question, notes })
+        inspectField(fixes, { target: "SUB_QUESTION", attachmentId: sq.id, field: "answer", value: sq.answer, notes })
+        inspectField(fixes, { target: "SUB_QUESTION", attachmentId: sq.id, field: "explanation", value: sq.explanation, notes })
+        sq.answers.forEach((ans, aIdx) =>
+          inspectField(fixes, { target: "SUB_QUESTION", attachmentId: sq.id, field: "answers", arrayIndex: aIdx, value: ans, notes })
+        )
+        for (const [oKey, oVal] of Object.entries(optMap)) {
+          inspectField(fixes, { target: "SUB_QUESTION", attachmentId: sq.id, field: `opt:${oKey}`, value: oVal, notes })
+        }
+        return {
+          id: sq.id,
+          type: sq.type,
+          groupTitle: sq.groupTitle,
+          question: sq.question,
+          options: sq.options,
+          optMap,
+          answer: sq.answer,
+          answers: sq.answers,
+          explanation: sq.explanation,
+        }
+      })
+
+      if (dumpCompactPath) {
+        compactMapRecords.push({
+          r: compactMapRecords.length + 1,
+          entityType: cfg.entityType,
+          entityId: cp.id,
+          chapterId: cp.academicChapterId ?? "",
+          chapterName: cfg.label,
+          rawFields: {
+            title: cp.title,
+            instruction: cp.instruction,
+            passage: cp.passage,
+          },
+          rawArrays: {},
+          attachments: [],
+          subQuestions: subQMaps,
+          preFixes: fixes,
+          preNotes: notes,
+        })
+      }
+
+      if (fixes.length > 0 || notes.length > 0) {
+        findings.push({
+          entityType: cfg.entityType,
+          entityId: cp.id,
+          chapterId: cp.academicChapterId ?? "",
+          chapterName: cfg.label,
+          description: [...fixes.map((f) => `${f.field}: ${f.reason}`), ...notes].slice(0, 5).join(" | "),
+          suggestedData: { source: "DICTIONARY_RULE", model: cfg.entityType, ...(notes.length > 0 ? { notes } : {}), fixes },
+        })
+      }
+    }
+    console.log(`  Checked ${cfg.label.padEnd(13)}: ${comps.length} record(s)`)
+  }
+
+  // 7. English 2nd Paper models
+  const includeAllEnglish2 = selectedModels.has("english2")
+
+  const simpleTitleEn2Configs: Array<{
+    keys: string[]
+    entityType: "SHORT_COMPOSITION" | "EMAIL"
+    label: string
+    fetch: () => Promise<Array<{ id: string; title: string }>>
+  }> = [
+    {
+      keys: ["short-composition", "shortcomposition", "shortcompositions", "composition"],
+      entityType: "SHORT_COMPOSITION",
+      label: "ShortComp",
+      fetch: () => prisma.shortComposition.findMany({ where: { subjectId, deletedAt: null, ...(onlyInactive ? { isActive: false } : {}) }, select: { id: true, title: true }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["email", "emails"],
+      entityType: "EMAIL",
+      label: "Email",
+      fetch: () => prisma.email.findMany({ where: { subjectId, deletedAt: null, ...(onlyInactive ? { isActive: false } : {}) }, select: { id: true, title: true }, orderBy: { createdAt: "asc" } }),
+    },
+  ]
+
+  for (const cfg of simpleTitleEn2Configs) {
+    if (!includeAllEnglish2 && !cfg.keys.some((k) => selectedModels.has(k))) continue
+    const rows = await cfg.fetch()
+    for (const row of rows) {
+      if (skipReported && reportedKeySet.has(`${cfg.entityType}:${row.id}`)) { skippedReportedCount++; continue }
+      const fixes: SpellingFixItem[] = []
+      const notes: string[] = []
+      inspectField(fixes, { target: "MAIN", field: "title", value: row.title, notes })
+      if (dumpCompactPath) {
+        compactMapRecords.push({
+          r: compactMapRecords.length + 1,
+          entityType: cfg.entityType,
+          entityId: row.id,
+          chapterId: "",
+          chapterName: cfg.label,
+          rawFields: { title: row.title },
+          rawArrays: {},
+          attachments: [],
+          preFixes: fixes,
+          preNotes: notes,
+        })
+      }
+      if (fixes.length > 0 || notes.length > 0) {
+        findings.push({
+          entityType: cfg.entityType,
+          entityId: row.id,
+          chapterId: "",
+          chapterName: cfg.label,
+          description: [...fixes.map((f) => `${f.field}: ${f.reason}`), ...notes].slice(0, 5).join(" | "),
+          suggestedData: { source: "DICTIONARY_RULE", model: cfg.entityType, ...(notes.length > 0 ? { notes } : {}), fixes },
+        })
+      }
+    }
+    console.log(`  Checked ${cfg.label.padEnd(13)}: ${rows.length} record(s)`)
+  }
+
+  const grammarEn2Configs: Array<{
+    keys: string[]
+    entityType:
+      | "RIGHT_FORM_OF_VERB"
+      | "CHANGING_SENTENCE"
+      | "FILL_IN_THE_BLANKS_WITH_CLUES"
+      | "PUNCTUATION"
+      | "TAG_QUESTION"
+      | "SUFFIX_PREFIX"
+      | "APPROPRIATE_PREPOSITION"
+      | "CONNECTOR"
+    label: string
+    fetch: () => Promise<Array<{
+      id: string
+      content?: string | null
+      options?: string[]
+      words?: string[]
+      clues?: string[]
+      answers?: string[]
+      academicChapterId?: string | null
+    }>>
+  }> = [
+    {
+      keys: ["right-form-of-verb", "rightformofverb", "rightformofverbs", "rfv"],
+      entityType: "RIGHT_FORM_OF_VERB",
+      label: "RightVerb",
+      fetch: () => prisma.rightFormOfVerb.findMany({ where: englishWhere, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["changing-sentence", "changingsentence", "changingsentences", "csent"],
+      entityType: "CHANGING_SENTENCE",
+      label: "ChangingSent",
+      fetch: () => prisma.changingSentence.findMany({ where: { subjectId, deletedAt: null, ...(onlyInactive ? { isActive: false } : {}) }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["fill-clues", "fillinblanks", "fillintheblankswithclues", "fill-in-the-blanks-with-clues"],
+      entityType: "FILL_IN_THE_BLANKS_WITH_CLUES",
+      label: "FillClues",
+      fetch: () => prisma.fillInTheBlanksWithClues.findMany({ where: englishWhere, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["punctuation", "punctuations"],
+      entityType: "PUNCTUATION",
+      label: "Punctuation",
+      fetch: () => prisma.punctuation.findMany({ where: englishWhere, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["tag-question", "tagquestion", "tagquestions", "tag"],
+      entityType: "TAG_QUESTION",
+      label: "TagQuestion",
+      fetch: () => prisma.tagQuestion.findMany({ where: { subjectId, deletedAt: null, ...(onlyInactive ? { isActive: false } : {}) }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["suffix-prefix", "suffixprefix", "suffixprefixes"],
+      entityType: "SUFFIX_PREFIX",
+      label: "SuffixPrefix",
+      fetch: () => prisma.suffixPrefix.findMany({ where: { subjectId, deletedAt: null, ...(onlyInactive ? { isActive: false } : {}) }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["appropriate-preposition", "appropriatepreposition", "appropriateprepositions", "preposition"],
+      entityType: "APPROPRIATE_PREPOSITION",
+      label: "Prep",
+      fetch: () => prisma.appropriatePreposition.findMany({ where: { subjectId, deletedAt: null, ...(onlyInactive ? { isActive: false } : {}) }, orderBy: { createdAt: "asc" } }),
+    },
+    {
+      keys: ["connector", "connectors"],
+      entityType: "CONNECTOR",
+      label: "Connector",
+      fetch: () => prisma.connector.findMany({ where: { subjectId, deletedAt: null, ...(onlyInactive ? { isActive: false } : {}) }, orderBy: { createdAt: "asc" } }),
+    },
+  ]
+
+  for (const cfg of grammarEn2Configs) {
+    if (!includeAllEnglish2 && !cfg.keys.some((k) => selectedModels.has(k))) continue
+    const rows = await cfg.fetch()
+    for (const row of rows) {
+      if (skipReported && reportedKeySet.has(`${cfg.entityType}:${row.id}`)) { skippedReportedCount++; continue }
+      const fixes: SpellingFixItem[] = []
+      const notes: string[] = []
+      if (row.content) inspectField(fixes, { target: "MAIN", field: "content", value: row.content, notes })
+      row.options?.forEach((v, idx) => inspectField(fixes, { target: "MAIN", field: "options", arrayIndex: idx, value: v, notes }))
+      row.words?.forEach((v, idx) => inspectField(fixes, { target: "MAIN", field: "words", arrayIndex: idx, value: v, notes }))
+      row.clues?.forEach((v, idx) => inspectField(fixes, { target: "MAIN", field: "clues", arrayIndex: idx, value: v, notes }))
+      row.answers?.forEach((v, idx) => inspectField(fixes, { target: "MAIN", field: "answers", arrayIndex: idx, value: v, notes }))
+
+      if (dumpCompactPath) {
+        compactMapRecords.push({
+          r: compactMapRecords.length + 1,
+          entityType: cfg.entityType,
+          entityId: row.id,
+          chapterId: row.academicChapterId ?? "",
+          chapterName: cfg.label,
+          rawFields: row.content !== undefined ? { content: row.content ?? null } : {},
+          rawArrays: {
+            ...(row.options?.length ? { options: row.options } : {}),
+            ...(row.words?.length ? { words: row.words } : {}),
+            ...(row.clues?.length ? { clues: row.clues } : {}),
+            ...(row.answers?.length ? { answers: row.answers } : {}),
+          },
+          attachments: [],
+          preFixes: fixes,
+          preNotes: notes,
+        })
+      }
+      if (fixes.length > 0 || notes.length > 0) {
+        findings.push({
+          entityType: cfg.entityType,
+          entityId: row.id,
+          chapterId: row.academicChapterId ?? "",
+          chapterName: cfg.label,
+          description: [...fixes.map((f) => `${f.field}: ${f.reason}`), ...notes].slice(0, 5).join(" | "),
+          suggestedData: { source: "DICTIONARY_RULE", model: cfg.entityType, ...(notes.length > 0 ? { notes } : {}), fixes },
+        })
+      }
+    }
+    console.log(`  Checked ${cfg.label.padEnd(13)}: ${rows.length} record(s)`)
   }
 
   if (skipReported && skippedReportedCount > 0) {

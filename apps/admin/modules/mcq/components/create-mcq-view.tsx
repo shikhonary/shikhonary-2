@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useForm, Controller, useFieldArray } from "react-hook-form"
@@ -27,7 +27,8 @@ import {
 } from "@workspace/ui/components/select"
 import { QUESTION_DIFFICULTY, QUESTION_DIFFICULTY_OPTIONS } from "@workspace/utils"
 import { MCQ_SOURCE_OPTIONS, DEFAULT_SOURCE } from "../constants"
-import { RenderMath } from "@workspace/ui/components/render-math"
+import { RenderMath, toggleUnderlineInText } from "@workspace/ui/components/render-math"
+import { MathLivePreview } from "@/components/shared/math-input-controls"
 import { PageHeader } from "@/components/shared/page-header"
 import { QuestionAttachmentUploader, type AttachmentItem } from "@/components/shared"
 import {
@@ -41,6 +42,7 @@ import {
   AlertCircle,
   Sparkles,
   BookOpen,
+  Underline,
 } from "lucide-react"
 
 const createMcqFormSchema = z.object({
@@ -139,6 +141,44 @@ export function CreateMcqView() {
   const watchContextBottomContent = watch("contextBottomContent")
   const watchMediaAttachments = watch("mediaAttachments")
   const watchIsMath = watch("isMath")
+  const watchQuestion = watch("question")
+  const questionElRef = useRef<HTMLTextAreaElement | null>(null)
+  const optionElRefs = useRef<Record<number, HTMLInputElement | null>>({})
+
+  const handleUnderlineQuestion = () => {
+    const el = questionElRef.current
+    const currentVal = watch("question") || ""
+    const start = el?.selectionStart ?? currentVal.length
+    const end = el?.selectionEnd ?? currentVal.length
+    const { nextValue, nextStart, nextEnd } = toggleUnderlineInText(currentVal, start, end)
+    setValue("question", nextValue, { shouldDirty: true, shouldValidate: true })
+    requestAnimationFrame(() => {
+      if (questionElRef.current) {
+        questionElRef.current.focus()
+        questionElRef.current.setSelectionRange(nextStart, nextEnd)
+      }
+    })
+  }
+
+  const handleUnderlineOption = (idx: number) => {
+    const el = optionElRefs.current[idx]
+    const currentVal = watch(`options.${idx}.value`) || ""
+    const currentAnswer = watch("answer") || ""
+    const start = el?.selectionStart ?? currentVal.length
+    const end = el?.selectionEnd ?? currentVal.length
+    const { nextValue, nextStart, nextEnd } = toggleUnderlineInText(currentVal, start, end)
+    setValue(`options.${idx}.value`, nextValue, { shouldDirty: true, shouldValidate: true })
+    if (currentAnswer && currentAnswer === currentVal) {
+      setValue("answer", nextValue, { shouldDirty: true, shouldValidate: true })
+    }
+    requestAnimationFrame(() => {
+      const target = optionElRefs.current[idx]
+      if (target) {
+        target.focus()
+        target.setSelectionRange(nextStart, nextEnd)
+      }
+    })
+  }
   const { data: subjects = [] } = useSubjectsForSelection(
     selectedClassId ? { academicClassId: selectedClassId } : undefined
   )
@@ -458,19 +498,49 @@ export function CreateMcqView() {
 
             {/* Question Stem Text */}
             <div className="space-y-2">
-              <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                প্রশ্নের মূল বিবরণ (Question Stem) <span className="text-rose-500">*</span>
-              </Label>
-              <Textarea
-                disabled={isSubmitting}
-                rows={3}
-                placeholder="বহুনির্বাচনি প্রশ্নের মূল বিবরণ লিখুন..."
-                {...register("question")}
-                className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] text-foreground text-sm focus:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500/20 p-3.5"
-              />
+              <div className="flex items-center justify-between gap-2">
+                <Label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  প্রশ্নের মূল বিবরণ (Question Stem) <span className="text-rose-500">*</span>
+                </Label>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={handleUnderlineQuestion}
+                  title="সিলেক্ট করা শব্দ আন্ডারলাইন করুন (Ctrl+U)"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-white/[0.1] bg-card px-2 py-1 text-[11px] font-semibold text-foreground hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 dark:hover:bg-primary/10 dark:hover:text-primary transition-colors cursor-pointer"
+                >
+                  <Underline className="w-3.5 h-3.5" />
+                  <span>আন্ডারলাইন</span>
+                  <span className="text-[10px] text-muted-foreground font-mono hidden sm:inline">(Ctrl+U)</span>
+                </button>
+              </div>
+              {(() => {
+                const { ref: registerRef, ...questionFieldProps } = register("question")
+                return (
+                  <Textarea
+                    disabled={isSubmitting}
+                    rows={3}
+                    placeholder="বহুনির্বাচনি প্রশ্নের মূল বিবরণ লিখুন... (কোনো শব্দ সিলেক্ট করে Ctrl+U বা আন্ডারলাইন বাটনে ক্লিক করুন)"
+                    {...questionFieldProps}
+                    ref={(el) => {
+                      registerRef(el)
+                      questionElRef.current = el
+                    }}
+                    onKeyDown={(e) => {
+                      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "u") {
+                        e.preventDefault()
+                        handleUnderlineQuestion()
+                      }
+                    }}
+                    className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.03] text-foreground text-sm focus:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500/20 p-3.5"
+                  />
+                )
+              })()}
               {errors.question && (
                 <p className="text-xs text-rose-500 font-medium">{errors.question.message}</p>
               )}
+              <MathLivePreview text={watchQuestion} forceShow={watchIsMath} label="প্রশ্ন LaTeX প্রিভিউ:" />
             </div>
 
             {/* Statements (Optional for Roman Numeral MCQ) */}
@@ -564,28 +634,60 @@ export function CreateMcqView() {
                           </span>
                           <span>অপশন {optionLabel}</span>
                         </Label>
-                        {optionFields.length > 2 && (
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => removeOption(idx)}
-                            className="text-xs font-semibold text-rose-500 hover:text-rose-600 hover:underline cursor-pointer"
+                            disabled={isSubmitting}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => handleUnderlineOption(idx)}
+                            title="সিলেক্ট করা শব্দ আন্ডারলাইন করুন (Ctrl+U)"
+                            className="inline-flex items-center justify-center rounded-md border border-slate-200 dark:border-white/[0.1] bg-card p-1 text-foreground hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 dark:hover:bg-primary/10 dark:hover:text-primary transition-colors cursor-pointer"
                           >
-                            মুছুন
+                            <Underline className="w-3 h-3" />
                           </button>
-                        )}
+                          {optionFields.length > 2 && (
+                            <button
+                              type="button"
+                              onClick={() => removeOption(idx)}
+                              className="text-xs font-semibold text-rose-500 hover:text-rose-600 hover:underline cursor-pointer"
+                            >
+                              মুছুন
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <Input
-                        type="text"
-                        disabled={isSubmitting}
-                        placeholder={`অপশন ${optionLabel}-এর বিবরণ লিখুন...`}
-                        {...register(`options.${idx}.value`)}
-                        className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground text-sm focus:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-10 px-3.5"
-                      />
+                      {(() => {
+                        const { ref: registerRef, ...optionFieldProps } = register(`options.${idx}.value`)
+                        return (
+                          <Input
+                            type="text"
+                            disabled={isSubmitting}
+                            placeholder={`অপশন ${optionLabel}-এর বিবরণ লিখুন...`}
+                            {...optionFieldProps}
+                            ref={(el) => {
+                              registerRef(el)
+                              optionElRefs.current[idx] = el
+                            }}
+                            onKeyDown={(e) => {
+                              if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "u") {
+                                e.preventDefault()
+                                handleUnderlineOption(idx)
+                              }
+                            }}
+                            className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground text-sm focus:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500/20 h-10 px-3.5"
+                          />
+                        )
+                      })()}
                       {errors.options?.[idx]?.value && (
                         <p className="text-xs text-rose-500 font-medium">
                           {errors.options[idx]?.value?.message}
                         </p>
                       )}
+                      <MathLivePreview
+                        text={watch(`options.${idx}.value`) || ""}
+                        forceShow={watchIsMath}
+                        label={`অপশন ${optionLabel} LaTeX প্রিভিউ:`}
+                      />
                     </div>
                   )
                 })}

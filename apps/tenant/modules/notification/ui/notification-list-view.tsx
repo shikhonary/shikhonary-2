@@ -38,6 +38,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { toBengaliDigits } from "@workspace/utils"
 import { CardGridSkeleton } from "@/components/skeletons/benchmark-skeletons"
 import { useNotifications } from "../hooks/use-notifications"
+import { PushPermissionBanner } from "./push-permission-banner"
 
 function formatRelativeTime(dateString: string): string {
   const date = new Date(dateString)
@@ -181,32 +182,17 @@ export function NotificationListView() {
       </div>
 
       {/* Push Notification Banner */}
-      {isAuthenticated && isPushSupported && pushPermission !== "granted" && (
-        <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-primary/5 border border-indigo-200/80 dark:border-primary/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs font-solaiman">
-          <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <BellRing className="size-5" />
-            </div>
-            <div>
-              <h4 className="font-bold text-sm text-foreground font-solaiman">
-                ব্রাউজার পুশ নোটিফিকেশন চালু করুন
-              </h4>
-              <p className="text-xs text-muted-foreground font-solaiman leading-relaxed">
-                ট্যাব বন্ধ থাকলেও ক্লাস শিডিউল, ফি আপডেট বা জরুরি নোটিশের তাৎক্ষণিক অ্যালার্ট পান।
-              </p>
-            </div>
-          </div>
-
-          <Button
-            size="sm"
-            onClick={requestPushPermission}
-            disabled={isRegisteringPush}
-            className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold font-solaiman text-xs gap-1.5 shadow-xs cursor-pointer shrink-0"
-          >
-            {isRegisteringPush && <Loader2 className="size-3.5 animate-spin" />}
-            <span>অনুমতি দিন</span>
-          </Button>
-        </div>
+      {isAuthenticated && (
+        <PushPermissionBanner
+          variant="card"
+          permission={pushPermission}
+          isSupported={isPushSupported}
+          isRegistering={isRegisteringPush}
+          onRequestPermission={requestPushPermission}
+          title="ব্রাউজার পুশ নোটিফিকেশন চালু করুন"
+          description="ট্যাব বন্ধ থাকলেও জরুরি নোটিশ, প্রশ্নপত্র আপডেট ও সাপোর্ট বার্তার তাৎক্ষণিক অ্যালার্ট পান।"
+          ctaLabel="নোটিফিকেশন চালু করুন"
+        />
       )}
 
       {/* Filter Toolbar */}

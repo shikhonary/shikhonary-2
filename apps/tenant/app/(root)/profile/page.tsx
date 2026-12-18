@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function ProfilePage() {
   return (
-    <div className="w-full min-w-0 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-300">
+    <div className="w-full min-w-0 max-w-7xl mx-auto">
       <ProfileView />
     </div>
   )

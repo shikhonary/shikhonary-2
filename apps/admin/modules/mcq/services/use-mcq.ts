@@ -114,6 +114,20 @@ export function useBulkToggleMcqActive() {
 }
 
 /**
+ * Hook to bulk update MCQ source.
+ */
+export function useBulkUpdateMcqSource() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...trpc.mcq.bulkUpdateSource.mutationOptions(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(trpc.mcq.pathFilter())
+    },
+  })
+}
+
+/**
  * Hook to bulk import MCQ records.
  */
 export function useImportMcqs() {

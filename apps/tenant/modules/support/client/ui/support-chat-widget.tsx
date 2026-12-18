@@ -7,7 +7,6 @@ import {
   Minimize2,
   Send,
   ArrowLeft,
-  BellRing,
   Bot,
   CheckCheck,
   Clock,
@@ -18,6 +17,7 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 import { toBengaliDigits } from "@workspace/utils"
 import { useNotifications } from "@/modules/notification/hooks/use-notifications"
+import { PushPermissionBanner } from "@/modules/notification/ui/push-permission-banner"
 import { useSupport } from "../support-provider"
 import type { SupportTopic } from "../use-support-store"
 
@@ -33,23 +33,24 @@ const TOPIC_OPTIONS: { value: SupportTopic; label: string }[] = [
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   OPEN: {
     label: "সক্রিয়",
-    className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    className: "bg-primary/15 text-primary border-primary/25",
   },
   WAITING_ADMIN: {
     label: "অপেক্ষমাণ",
-    className: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+    className:
+      "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25",
   },
   WAITING_USER: {
     label: "উত্তর এসেছে",
-    className: "bg-primary/10 text-primary border-primary/20",
+    className: "bg-primary/15 text-primary border-primary/25",
   },
   RESOLVED: {
     label: "সমাধান হয়েছে",
-    className: "bg-muted text-muted-foreground border-border",
+    className: "bg-muted text-muted-foreground border-border/70",
   },
   CLOSED: {
     label: "বন্ধ",
-    className: "bg-muted text-muted-foreground border-border",
+    className: "bg-muted text-muted-foreground border-border/70",
   },
 }
 
@@ -79,7 +80,6 @@ export const SupportChatWidget: React.FC = () => {
     viewMode,
     setViewMode,
     activeConversationId,
-    setActiveConversationId,
     selectedTopic,
     setSelectedTopic,
     openNewChat,
@@ -133,49 +133,50 @@ export const SupportChatWidget: React.FC = () => {
 
   return (
     <>
-      {/* ── FLOATING SUPPORT CHAT CARD ───────────────────────────────────── */}
+      {/* ── FLOATING SUPPORT CHAT PANEL ──────────────────────────────────── */}
       <aside
         className={cn(
-          "fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 w-[84vw] max-w-[330px] md:max-w-none md:w-[410px] h-[580px] max-h-[82vh]",
-          "backdrop-blur-xl bg-card/98 border border-border/80",
-          "shadow-2xl rounded-3xl flex flex-col overflow-hidden font-sans origin-bottom-right",
-          "transition-all duration-300 ease-out",
+          "fixed bottom-[76px] inset-x-3 md:inset-x-auto md:bottom-6 md:right-6 z-50",
+          "md:w-[400px] h-[min(540px,calc(100dvh-108px))] md:h-[min(560px,80dvh)]",
+          "bg-card border border-border/70 shadow-2xl rounded-2xl flex flex-col overflow-hidden origin-bottom-right",
+          "transition-all duration-200 ease-out",
           isOpen
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
-            : "opacity-0 scale-90 translate-y-4 pointer-events-none select-none"
+            : "opacity-0 scale-95 translate-y-3 pointer-events-none select-none"
         )}
         aria-hidden={!isOpen}
       >
         {/* Header */}
-        <div className="px-4 py-3.5 bg-gradient-to-r from-emerald-600/12 via-primary/8 to-transparent border-b border-border flex items-center justify-between shrink-0">
+        <div className="px-4 py-3 bg-muted/20 border-b border-border/60 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             {viewMode === "chat" && conversations.length > 0 && (
               <button
                 type="button"
                 onClick={() => setViewMode("list")}
-                className="w-8 h-8 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="size-8 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 title="সকল কথোপকথন"
+                aria-label="সকল কথোপকথন"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="size-4" />
               </button>
             )}
 
-            <div className="relative w-9 h-9 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 shrink-0">
-              <Headphones className="w-4 h-4" />
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-background" />
+            <div className="relative size-9 rounded-xl bg-primary/15 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+              <Headphones className="size-4.5" />
+              <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-card" />
             </div>
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h2 className="font-bold text-sm text-foreground leading-tight truncate">
+                <h2 className="font-bold text-sm text-foreground leading-tight truncate tracking-normal">
                   শিখনারী সহায়তা ডেস্ক
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary shrink-0">
                   লাইভ
                 </span>
               </div>
-              <p className="text-[11px] text-muted-foreground font-medium truncate">
-                {activeConversation?.subject || "সাপোর্ট টিম সরাসরি সহায়তার জন্য প্রস্তুত"}
+              <p className="text-xs text-muted-foreground truncate mt-0.5">
+                {activeConversation?.subject || "সরাসরি সহায়তার জন্য প্রস্তুত"}
               </p>
             </div>
           </div>
@@ -185,64 +186,60 @@ export const SupportChatWidget: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openNewChat("GENERAL")}
-                className="w-8 h-8 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+                className="size-8 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
                 title="নতুন কথোপকথন"
+                aria-label="নতুন কথোপকথন"
               >
-                <MessageSquarePlus className="w-4 h-4" />
+                <MessageSquarePlus className="size-4" />
               </button>
             )}
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="w-8 h-8 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+              className="size-8 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
               title="মিনিমাইজ"
+              aria-label="মিনিমাইজ"
             >
-              <Minimize2 className="w-4 h-4" />
+              <Minimize2 className="size-4" />
             </button>
           </div>
         </div>
 
         {/* Web Push Opt-in Strip */}
         {showPushPrompt && (
-          <div className="px-3.5 py-2 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <BellRing className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-              <p className="text-[11px] text-foreground/90 truncate">
-                সাপোর্ট উত্তর এলে তাৎক্ষণিক পুশ নোটিফিকেশন পান
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void requestPushPermission()}
-              disabled={isRegisteringPush}
-              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold shrink-0 cursor-pointer disabled:opacity-50"
-            >
-              {isRegisteringPush ? "চালু হচ্ছে..." : "চালু করুন"}
-            </button>
-          </div>
+          <PushPermissionBanner
+            variant="strip"
+            permission={pushPermission}
+            isSupported={isPushSupported}
+            isRegistering={isRegisteringPush}
+            onRequestPermission={() => void requestPushPermission()}
+            title="সাপোর্ট উত্তর এলে তাৎক্ষণিক পুশ নোটিফিকেশন পান"
+            ctaLabel="চালু করুন"
+          />
         )}
 
-        {/* ── BODY: THREAD LIST VIEW ─────────────────────────────────────── */}
+        {/* ── BODY: THREAD LIST VIEW (Flat Hairline List) ────────────────── */}
         {viewMode === "list" ? (
           <div className="flex-1 flex flex-col min-h-0">
-            <div className="p-3 border-b border-border/60 flex items-center justify-between bg-muted/20">
-              <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-                <ListFilter className="w-3.5 h-3.5" />
-                আপনার সাপোর্ট কথোপকথন ({toBengaliDigits(conversations.length)})
+            <div className="px-4 py-2.5 border-b border-border/60 flex items-center justify-between bg-muted/10 shrink-0">
+              <span className="text-xs font-semibold text-muted-foreground inline-flex items-center gap-1.5 tabular-nums">
+                <ListFilter className="size-3.5" />
+                <span>কথোপকথন ({toBengaliDigits(conversations.length)})</span>
               </span>
               <button
                 type="button"
                 onClick={() => openNewChat("GENERAL")}
-                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
-                <MessageSquarePlus className="w-3.5 h-3.5" />
-                নতুন চ্যাট
+                <MessageSquarePlus className="size-3.5" />
+                <span>নতুন চ্যাট</span>
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3 space-y-2">
+            <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-border/50">
               {conversations.map((conv) => {
-                const badge = STATUS_BADGE[conv.status] ?? STATUS_BADGE["OPEN"]!
+                const badge =
+                  STATUS_BADGE[conv.status] ?? STATUS_BADGE["OPEN"]!
                 const isSelected = conv.id === activeConversationId
                 return (
                   <button
@@ -250,38 +247,34 @@ export const SupportChatWidget: React.FC = () => {
                     type="button"
                     onClick={() => openThread(conv.id)}
                     className={cn(
-                      "w-full text-left p-3 rounded-2xl border transition-all cursor-pointer",
-                      isSelected
-                        ? "bg-emerald-500/5 border-emerald-500/40"
-                        : "bg-background hover:bg-muted/50 border-border/70"
+                      "w-full text-left px-4 py-3 transition-colors cursor-pointer",
+                      isSelected ? "bg-primary/10" : "hover:bg-muted/30"
                     )}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-bold text-foreground truncate">
+                      <span className="text-xs font-semibold text-foreground truncate">
                         {conv.subject || "সহায়তা অনুরোধ"}
                       </span>
                       <span
                         className={cn(
-                          "px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0",
+                          "px-2 py-0.5 rounded-full text-xs font-semibold border shrink-0",
                           badge.className
                         )}
                       >
                         {badge.label}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] text-muted-foreground truncate">
+                    <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <p className="truncate">
                         {conv.lastMessagePreview || "কথোপকথন শুরু হয়েছে"}
                       </p>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
                         {conv.unreadByTenant > 0 && (
-                          <span className="min-w-4 h-4 px-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">
+                          <span className="min-w-4.5 h-4.5 px-1 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
                             {toBengaliDigits(conv.unreadByTenant)}
                           </span>
                         )}
-                        <span className="text-[10px] text-muted-foreground">
-                          {formatRelative(conv.lastMessageAt)}
-                        </span>
+                        <span>{formatRelative(conv.lastMessageAt)}</span>
                       </div>
                     </div>
                   </button>
@@ -290,37 +283,26 @@ export const SupportChatWidget: React.FC = () => {
             </div>
           </div>
         ) : (
-          /* ── BODY: ACTIVE CHAT / WELCOME STREAM ──────────────────────── */
+          /* ── BODY: ACTIVE CHAT STREAM ────────────────────────────────── */
           <>
-            <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3.5">
-              {/* Empty / New Chat Greeting (Chatbot-ready UX) */}
+            <div
+              ref={scrollRef}
+              className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3"
+            >
+              {/* Clean Welcome Greeting (single bubble, no nested welcome card) */}
               {!activeConversationId && (
-                <div className="space-y-4 my-1">
-                  <div className="rounded-2xl border bg-gradient-to-br from-emerald-500/8 via-primary/4 to-transparent p-4 text-center space-y-2">
-                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white mx-auto flex items-center justify-center shadow-md shadow-emerald-600/20">
-                      <Headphones className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-bold text-xs text-foreground">
-                      শিখনারী প্রাতিষ্ঠানিক সহায়তা কেন্দ্র
-                    </h3>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed max-w-xs mx-auto">
-                      আপনার প্রতিষ্ঠানের যেকোনো প্রশ্ন, বিলিং সহায়তা বা কারিগরি সমস্যার কথা জানান। আমাদের টিম রিয়েল-টাইমে উত্তর দেবে।
-                    </p>
+                <div className="flex gap-2.5 text-xs">
+                  <div className="size-7 rounded-xl bg-primary/15 border border-primary/25 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                    <Headphones className="size-3.5" />
                   </div>
-
-                  {/* Greeting Bubble */}
-                  <div className="flex gap-2.5 text-xs flex-row">
-                    <div className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-xs bg-gradient-to-tr from-emerald-600 to-teal-500 text-white">
-                      <Headphones className="w-3.5 h-3.5" />
+                  <div className="flex flex-col gap-1 max-w-[85%] items-start">
+                    <div className="px-3.5 py-2.5 rounded-2xl rounded-tl-sm text-xs leading-relaxed bg-muted/40 border border-border/60 text-foreground">
+                      আসসালামু আলাইকুম! কীভাবে সাহায্য করতে পারি? নিচ থেকে বিষয়
+                      নির্বাচন করুন অথবা সরাসরি আপনার বার্তা লিখুন।
                     </div>
-                    <div className="flex flex-col gap-1 max-w-[85%] items-start">
-                      <div className="p-3 rounded-2xl rounded-tl-sm text-xs leading-relaxed shadow-xs bg-background border text-foreground">
-                        আসসালামু আলাইকুম! কীভাবে সাহায্য করতে পারি? নিচ থেকে বিষয় নির্বাচন করুন অথবা সরাসরি আপনার বার্তা লিখুন।
-                      </div>
-                      <span className="text-[10px] text-muted-foreground px-1">
-                        সাপোর্ট ডেস্ক • সরাসরি সহায়তা
-                      </span>
-                    </div>
+                    <span className="text-xs text-muted-foreground px-1">
+                      সাপোর্ট ডেস্ক
+                    </span>
                   </div>
                 </div>
               )}
@@ -328,7 +310,7 @@ export const SupportChatWidget: React.FC = () => {
               {/* Loading State */}
               {activeConversationId && isLoadingMessages && (
                 <div className="flex items-center justify-center py-8 text-muted-foreground gap-2 text-xs">
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin text-primary" />
                   <span>বার্তা লোড হচ্ছে...</span>
                 </div>
               )}
@@ -338,7 +320,7 @@ export const SupportChatWidget: React.FC = () => {
                 if (msg.senderType === "SYSTEM") {
                   return (
                     <div key={msg.id} className="flex justify-center my-1">
-                      <span className="px-3 py-1 rounded-full bg-muted text-[10px] text-muted-foreground border border-border/60">
+                      <span className="px-3 py-1 rounded-full bg-muted text-xs text-muted-foreground border border-border/60">
                         {msg.body}
                       </span>
                     </div>
@@ -346,7 +328,8 @@ export const SupportChatWidget: React.FC = () => {
                 }
 
                 const isUser =
-                  msg.senderType === "TENANT_USER" || msg.senderType === "GUEST"
+                  msg.senderType === "TENANT_USER" ||
+                  msg.senderType === "GUEST"
                 const isAi = msg.senderType === "AI"
 
                 return (
@@ -358,15 +341,12 @@ export const SupportChatWidget: React.FC = () => {
                     )}
                   >
                     {!isUser && (
-                      <div
-                        className={cn(
-                          "w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-xs text-white",
-                          isAi
-                            ? "bg-gradient-to-tr from-indigo-600 to-violet-500"
-                            : "bg-gradient-to-tr from-emerald-600 to-teal-500"
+                      <div className="size-7 rounded-xl bg-primary/15 border border-primary/25 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                        {isAi ? (
+                          <Bot className="size-3.5" />
+                        ) : (
+                          <Headphones className="size-3.5" />
                         )}
-                      >
-                        {isAi ? <Bot className="w-3.5 h-3.5" /> : <Headphones className="w-3.5 h-3.5" />}
                       </div>
                     )}
 
@@ -378,27 +358,32 @@ export const SupportChatWidget: React.FC = () => {
                     >
                       <div
                         className={cn(
-                          "px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words shadow-2xs",
+                          "px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words",
                           isUser
-                            ? "bg-emerald-600 text-white rounded-tr-sm"
-                            : "bg-background border border-border text-foreground rounded-tl-sm"
+                            ? "bg-primary text-primary-foreground rounded-tr-sm"
+                            : "bg-muted/40 border border-border/60 text-foreground rounded-tl-sm"
                         )}
                       >
                         {msg.body}
                       </div>
 
-                      <div className="flex items-center gap-1 px-1 text-[10px] text-muted-foreground">
+                      <div className="flex items-center gap-1 px-1 text-xs text-muted-foreground">
                         {!isUser && (
                           <span className="font-medium">
-                            {isAi ? "AI সহকারী" : msg.senderName || "সাপোর্ট টিম"} •
+                            {isAi
+                              ? "AI সহকারী"
+                              : msg.senderName || "সাপোর্ট টিম"}{" "}
+                            •
                           </span>
                         )}
-                        <span>{formatTime(msg.createdAt)}</span>
+                        <span className="tabular-nums">
+                          {formatTime(msg.createdAt)}
+                        </span>
                         {isUser &&
                           (msg.isRead ? (
-                            <CheckCheck className="w-3 h-3 text-emerald-600" />
+                            <CheckCheck className="size-3.5 text-primary" />
                           ) : (
-                            <Clock className="w-2.5 h-2.5 opacity-70" />
+                            <Clock className="size-3 opacity-70" />
                           ))}
                       </div>
                     </div>
@@ -406,18 +391,21 @@ export const SupportChatWidget: React.FC = () => {
                 )
               })}
 
-              {/* Waiting Banner when user sent message and awaiting human agent */}
+              {/* Waiting Banner */}
               {activeConversation?.status === "WAITING_ADMIN" && (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/50 border border-border/60 text-[11px] text-muted-foreground">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>আপনার বার্তা সাপোর্ট টিমের কাছে পৌঁছেছে। উত্তর এলে এখানে ও পুশ নোটিফিকেশনে জানতে পারবেন।</span>
+                <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-muted/40 border border-border/60 text-xs text-muted-foreground">
+                  <Sparkles className="size-3.5 text-primary shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">
+                    আপনার বার্তা সাপোর্ট টিমের কাছে পৌঁছেছে। উত্তর এলে এখানে
+                    জানতে পারবেন।
+                  </span>
                 </div>
               )}
             </div>
 
             {/* Topic Selector Chips (shown before creating thread) */}
             {!activeConversationId && (
-              <div className="px-3.5 py-2 bg-muted/30 border-t border-border flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+              <div className="px-3.5 py-2 bg-muted/20 border-t border-border/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 touch-pan-x">
                 {TOPIC_OPTIONS.map((t) => {
                   const active = selectedTopic === t.value
                   return (
@@ -429,10 +417,10 @@ export const SupportChatWidget: React.FC = () => {
                         inputRef.current?.focus()
                       }}
                       className={cn(
-                        "flex-shrink-0 px-2.5 py-1 rounded-xl border text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer",
+                        "shrink-0 px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer",
                         active
-                          ? "bg-emerald-600 text-white border-emerald-600 shadow-2xs"
-                          : "bg-background hover:bg-muted text-foreground/80 border-border"
+                          ? "bg-primary/15 text-primary border-primary/35"
+                          : "bg-background hover:bg-muted text-muted-foreground border-border/70"
                       )}
                     >
                       {t.label}
@@ -443,10 +431,10 @@ export const SupportChatWidget: React.FC = () => {
             )}
 
             {/* Message Composer */}
-            <div className="p-3 bg-card border-t border-border shrink-0">
+            <div className="p-3 bg-card border-t border-border/60 shrink-0">
               <form
                 onSubmit={handleSubmit}
-                className="relative flex items-center gap-1.5 bg-muted/60 rounded-2xl px-2.5 py-1.5 border border-border focus-within:border-emerald-600 focus-within:bg-background transition-all shadow-inner"
+                className="flex items-center gap-1.5 bg-background rounded-xl px-2.5 py-1.5 border border-border/70 focus-within:border-primary transition-colors"
               >
                 <input
                   ref={inputRef}
@@ -461,24 +449,17 @@ export const SupportChatWidget: React.FC = () => {
                 <button
                   type="submit"
                   disabled={!input.trim() || isSending}
-                  className="w-7 h-7 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-95 text-white flex items-center justify-center transition-all shadow-xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                  className="size-8 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
                   title="পাঠান"
+                  aria-label="পাঠান"
                 >
                   {isSending ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   ) : (
-                    <Send className="w-3.5 h-3.5" />
+                    <Send className="size-3.5" />
                   )}
                 </button>
               </form>
-
-              <div className="flex items-center justify-between px-1.5 pt-1.5 text-[10px] text-muted-foreground">
-                <span>রিয়েল-টাইম + ওয়েব পুশ সক্রিয়</span>
-                <span className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  সাপোর্ট সংযুক্ত
-                </span>
-              </div>
             </div>
           </>
         )}
@@ -489,10 +470,9 @@ export const SupportChatWidget: React.FC = () => {
         type="button"
         onClick={() => setIsOpen(true)}
         className={cn(
-          "fixed bottom-20 md:bottom-6 right-5 md:right-6 z-50 w-14 h-14 rounded-full text-white shadow-xl shadow-emerald-600/25",
-          "bg-gradient-to-tr from-emerald-600 to-teal-500",
-          "flex items-center justify-center hover:scale-105 active:scale-95 cursor-pointer",
-          "ring-4 ring-emerald-500/15 origin-bottom-right transition-all duration-300 ease-out",
+          "fixed bottom-[76px] right-4 md:bottom-6 md:right-6 z-50 size-12 md:size-13 rounded-full bg-primary text-primary-foreground shadow-lg",
+          "flex items-center justify-center hover:bg-primary/90 active:scale-95 cursor-pointer",
+          "ring-4 ring-primary/15 origin-bottom-right transition-all duration-200 ease-out",
           !isOpen
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
             : "opacity-0 scale-75 translate-y-2 pointer-events-none select-none"
@@ -500,16 +480,13 @@ export const SupportChatWidget: React.FC = () => {
         title="শিখনারী সহায়তা ডেস্ক"
         aria-label="শিখনারী সহায়তা ডেস্ক"
       >
-        <Headphones className="w-6 h-6" />
+        <Headphones className="size-5 md:size-5.5" />
         {unreadCount > 0 ? (
-          <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-background">
+          <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-destructive text-destructive-foreground text-xs font-bold flex items-center justify-center ring-2 ring-background tabular-nums">
             {toBengaliDigits(unreadCount)}
           </span>
         ) : (
-          <span className="absolute top-0.5 right-0.5 flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-300 border border-white" />
-          </span>
+          <span className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-emerald-300 ring-2 ring-primary" />
         )}
       </button>
     </>

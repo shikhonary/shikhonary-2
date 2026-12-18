@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Button } from "@workspace/ui/components/button"
 import { toBengaliDigits } from "@workspace/utils"
-import { AlertCircle, CheckCircle2, Loader2, Trash2 } from "lucide-react"
+import { AlertCircle, BookOpen, CheckCircle2, Loader2, Trash2 } from "lucide-react"
 
 export interface QuestionBulkToolbarProps {
   totalCount: number
@@ -13,10 +13,13 @@ export interface QuestionBulkToolbarProps {
   onBulkDelete: (selectedIds: string[]) => void
   onBulkToggleActive?: (selectedIds: string[], isActive: boolean) => Promise<void> | void
   isBulkUpdatingActive?: boolean
+  onBulkChangeSource?: (selectedIds: string[]) => void
+  isBulkUpdatingSource?: boolean
   selectAllLabel?: string
   deleteLabel?: string
   activateLabel?: string
   deactivateLabel?: string
+  changeSourceLabel?: string
 }
 
 /**
@@ -30,14 +33,17 @@ export function QuestionBulkToolbar({
   onBulkDelete,
   onBulkToggleActive,
   isBulkUpdatingActive = false,
+  onBulkChangeSource,
+  isBulkUpdatingSource = false,
   selectAllLabel,
   deleteLabel = "নির্বাচিতগুলো মুছুন",
   activateLabel = "অ্যাক্টিভ করুন",
   deactivateLabel = "ইনঅ্যাক্টিভ করুন",
+  changeSourceLabel = "উৎস পরিবর্তন",
 }: QuestionBulkToolbarProps) {
   const [pendingState, setPendingState] = React.useState<boolean | null>(null)
 
-  const isUpdating = isBulkUpdatingActive || pendingState !== null
+  const isUpdating = isBulkUpdatingActive || isBulkUpdatingSource || pendingState !== null
 
   const handleToggleActive = async (isActive: boolean) => {
     if (!onBulkToggleActive || selectedIds.length === 0 || isUpdating) return
@@ -104,6 +110,24 @@ export function QuestionBulkToolbar({
                   <span>{deactivateLabel}</span>
                 </Button>
               </>
+            )}
+
+            {onBulkChangeSource && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isUpdating}
+                onClick={() => onBulkChangeSource(selectedIds)}
+                className="h-8 px-3 rounded-xl text-xs font-bold gap-1.5 cursor-pointer shadow-xs border-indigo-200 dark:border-indigo-800/50 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400"
+              >
+                {isBulkUpdatingSource ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <BookOpen className="w-3.5 h-3.5" />
+                )}
+                <span>{changeSourceLabel}</span>
+              </Button>
             )}
 
             <Button

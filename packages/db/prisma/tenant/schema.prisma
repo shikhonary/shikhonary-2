@@ -179,10 +179,12 @@ model QuestionPaperSubjectMarkDistribution {
   subSections QuestionPaperSubSectionDistribution[]
 
   // ── Marks ───────────────────────────────────────────────────
-  marksPerQuestion Float @default(0) // marks awarded per single question
-  markDistribution Json? // Inherited from main.SubjectQuestionType.markDistribution
-  renderMethod     Int   @default(1) // Inherited from main.SubjectQuestionType.renderMethod (1: Direct title, 2: Options list)
-  questionCount    Int   @default(0) // total questions of this type
+  marksPerQuestion       Float   @default(0) // marks awarded per single question
+  markDistribution       Json? // Inherited from main.SubjectQuestionType.markDistribution
+  renderMethod           Int     @default(1) // Inherited from main.SubjectQuestionType.renderMethod (1: Direct title, 2: Options list)
+  selectionMode          String? // Inherited from main.SubjectQuestionType.selectionMode (SINGLE_WITH_ALT | SINGLE_NO_ALT | MULTIPLE)
+  showSectionInstruction Boolean @default(true) // Inherited from main.SubjectQuestionType.showSectionInstruction
+  questionCount          Int     @default(0) // total questions of this type
 
   // Derived: totalMarks = marksPerQuestion × questionCount
   // Stored for fast aggregation; kept in sync by the service layer.

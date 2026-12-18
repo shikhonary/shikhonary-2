@@ -21,7 +21,7 @@ export const sendWelcomeEmail = async ({
     const response = await resend.emails.send({
       from,
       to,
-      subject: "Welcome to our platform!",
+      subject: "শিখনারী পোর্টালে স্বাগতম!",
       react: React.createElement(WelcomeEmail, { name }),
     });
     if (response.error) {
@@ -50,7 +50,7 @@ export const sendVerificationEmail = async ({
     const response = await resend.emails.send({
       from,
       to,
-      subject: "Verify your email address",
+      subject: "শিখনারী — আপনার ইমেইল ভেরিফাই করুন",
       react: React.createElement(VerificationEmail, { name, url }),
     });
     if (response.error) {
@@ -79,7 +79,7 @@ export const sendResetPasswordEmail = async ({
     const response = await resend.emails.send({
       from,
       to,
-      subject: "Reset your password",
+      subject: "শিখনারী — পাসওয়ার্ড রিসেট অনুরোধ",
       react: React.createElement(ResetPasswordEmail, { name, url }),
     });
     if (response.error) {

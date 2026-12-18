@@ -483,15 +483,15 @@ export function DesktopExamDetails({
           </div>
         </div>
 
-        {/* Tab 1: Questions */}
+        {/* Tab 1: Questions (Flat hairline-divided rows, no card-inside-card) */}
         {tab === "questions" && (
-          <div className="p-6">
+          <div>
             {loadingExam ? (
-              <div className="space-y-4">
+              <div className="divide-y divide-border/60">
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
-                    className="rounded-2xl border border-slate-200/80 dark:border-white/[0.06] p-5 space-y-3 animate-pulse"
+                    className="p-5 space-y-3 animate-pulse"
                   >
                     <div className="flex justify-between">
                       <div className="h-5 w-24 bg-muted rounded" />
@@ -506,8 +506,8 @@ export function DesktopExamDetails({
                 ))}
               </div>
             ) : questions.length === 0 ? (
-              <div className="py-16 flex flex-col items-center justify-center text-center space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 flex items-center justify-center text-primary">
+              <div className="py-16 px-6 flex flex-col items-center justify-center text-center space-y-4">
+                <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                   <HelpCircle className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
@@ -521,7 +521,7 @@ export function DesktopExamDetails({
                 {isEditable && (
                   <Button
                     asChild
-                    className="h-10 px-5 rounded-2xl bg-primary text-white font-bold text-xs shadow-md shadow-primary/20 cursor-pointer gap-1.5 font-headline"
+                    className="h-10 px-5 rounded-xl bg-primary text-primary-foreground font-bold text-xs cursor-pointer gap-1.5 font-headline"
                   >
                     <Link href={`/online-exam/picker/${examId}`}>
                       <Plus className="w-4 h-4" />
@@ -531,23 +531,23 @@ export function DesktopExamDetails({
                 )}
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-border/60">
                 {questions.map((q, idx) => {
                   const serial = idx + 1
 
                   return (
                     <div
                       key={q.id}
-                      className="rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-background/40 hover:border-primary/30 transition-all overflow-hidden"
+                      className="hover:bg-muted/15 transition-colors"
                     >
-                      <div className="px-5 py-3 border-b border-slate-100 dark:border-white/[0.05] bg-slate-50/70 dark:bg-white/[0.02] flex items-center justify-between gap-3">
+                      <div className="px-6 pt-4 pb-2 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5">
                           <span className="min-w-7 h-7 px-2 rounded-lg bg-primary/10 text-primary font-bold font-headline text-xs flex items-center justify-center">
                             #{toBengaliDigits(serial)}
                           </span>
                           <Badge
                             variant="outline"
-                            className="text-xs font-bold font-headline px-2.5 py-0.5 rounded-lg bg-card border-border/60 text-muted-foreground"
+                            className="text-xs font-bold font-headline px-2.5 py-0.5 rounded-lg bg-muted/40 border-border/60 text-muted-foreground"
                           >
                             {toBengaliDigits(q.marks)} নম্বর
                           </Badge>
@@ -562,11 +562,11 @@ export function DesktopExamDetails({
                               onRequestDeleteQuestion({ id: q.id, serial })
                             }
                             disabled={isMutating || questions.length <= 1}
-                            className="h-8 px-3 text-rose-600 dark:text-rose-400 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl text-xs font-bold gap-1.5 cursor-pointer font-headline"
+                            className="h-8 px-3 text-rose-600 dark:text-rose-400 hover:text-rose-700 hover:bg-rose-500/10 rounded-xl text-xs font-bold gap-1.5 cursor-pointer font-headline"
                             title={
                               questions.length <= 1
                                 ? "কমপক্ষে ১টি প্রশ্ন থাকা আবশ্যক"
-                                : "পরীক্ষা থেকে প্রশ্নটি বাদ দিন"
+                                : "পরীক্ষা থেকে প্রশ্নটি ডিলিট করুন"
                             }
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -575,7 +575,7 @@ export function DesktopExamDetails({
                         )}
                       </div>
 
-                      <div className="p-5">
+                      <div className="px-6 pb-5 pt-1">
                         <ExamQuestionBody question={q} />
                       </div>
                     </div>
@@ -695,40 +695,40 @@ export function DesktopExamDetails({
           </div>
         )}
 
-        {/* Tab 3: Results & Merit List */}
+        {/* Tab 3: Results & Merit List (Flat hairline summary + flush table, no card-inside-card) */}
         {tab === "results" && (
-          <div className="space-y-6 p-6">
+          <div>
             {resultsData && (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-muted/30 rounded-2xl p-4 border border-border/60">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border/60 border-b border-border/60">
+                <div className="bg-muted/15 px-6 py-4">
                   <p className="text-xs text-muted-foreground font-body">
                     মোট সম্পন্ন করেছে
                   </p>
-                  <p className="text-2xl font-bold font-headline text-foreground mt-1">
+                  <p className="text-2xl font-bold font-headline text-foreground mt-1 tabular-nums">
                     {toBengaliDigits(resultsData.summary.totalCompleted)} জন
                   </p>
                 </div>
-                <div className="bg-muted/30 rounded-2xl p-4 border border-border/60">
+                <div className="bg-muted/15 px-6 py-4">
                   <p className="text-xs text-muted-foreground font-body">
                     গড় নম্বর
                   </p>
-                  <p className="text-2xl font-bold font-headline text-foreground mt-1">
+                  <p className="text-2xl font-bold font-headline text-foreground mt-1 tabular-nums">
                     {toBengaliDigits(resultsData.summary.avgScore)}
                   </p>
                 </div>
-                <div className="bg-emerald-50/60 dark:bg-emerald-950/30 rounded-2xl p-4 border border-emerald-200/70 dark:border-emerald-800/40">
+                <div className="bg-muted/15 px-6 py-4">
                   <p className="text-xs text-emerald-700 dark:text-emerald-400 font-body">
                     সর্বোচ্চ নম্বর
                   </p>
-                  <p className="text-2xl font-bold font-headline text-emerald-700 dark:text-emerald-300 mt-1">
+                  <p className="text-2xl font-bold font-headline text-emerald-700 dark:text-emerald-300 mt-1 tabular-nums">
                     {toBengaliDigits(resultsData.summary.highestScore)}
                   </p>
                 </div>
-                <div className="bg-indigo-50/60 dark:bg-indigo-950/30 rounded-2xl p-4 border border-indigo-200/70 dark:border-indigo-800/40">
-                  <p className="text-xs text-indigo-700 dark:text-indigo-400 font-body">
+                <div className="bg-muted/15 px-6 py-4">
+                  <p className="text-xs text-primary font-body">
                     উত্তীর্ণের হার
                   </p>
-                  <p className="text-2xl font-bold font-headline text-indigo-700 dark:text-indigo-300 mt-1">
+                  <p className="text-2xl font-bold font-headline text-primary mt-1 tabular-nums">
                     {toBengaliDigits(resultsData.summary.passRate)}%
                   </p>
                 </div>
@@ -736,7 +736,7 @@ export function DesktopExamDetails({
             )}
 
             {loadingResults ? (
-              <div className="space-y-3">
+              <div className="p-6 space-y-3">
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
@@ -745,8 +745,8 @@ export function DesktopExamDetails({
                 ))}
               </div>
             ) : !resultsData?.attempts.length ? (
-              <div className="py-16 flex flex-col items-center justify-center text-center space-y-3">
-                <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100 dark:border-primary/20 flex items-center justify-center text-primary">
+              <div className="py-16 px-6 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                   <Trophy className="w-8 h-8" />
                 </div>
                 <h3 className="text-lg font-bold font-headline text-foreground">
@@ -757,38 +757,38 @@ export function DesktopExamDetails({
                 </p>
               </div>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.06]">
+              <div className="overflow-x-auto">
                 <Table className="w-full text-left">
-                  <TableHeader className="bg-slate-50/70 dark:bg-card/70 border-b border-slate-200/80 dark:border-white/[0.06]">
-                    <TableRow className="border-b border-slate-200/80 dark:border-white/[0.06] hover:bg-transparent">
-                      <TableHead className="px-6 py-3.5 font-bold text-xs text-slate-500 dark:text-muted-foreground font-headline">
+                  <TableHeader className="bg-muted/20 border-b border-border/60">
+                    <TableRow className="border-b border-border/60 hover:bg-transparent">
+                      <TableHead className="px-6 py-3.5 font-bold text-xs text-muted-foreground font-headline">
                         মেধাক্রম
                       </TableHead>
-                      <TableHead className="px-6 py-3.5 font-bold text-xs text-slate-500 dark:text-muted-foreground font-headline">
+                      <TableHead className="px-6 py-3.5 font-bold text-xs text-muted-foreground font-headline">
                         শিক্ষার্থীর নাম
                       </TableHead>
-                      <TableHead className="px-6 py-3.5 font-bold text-xs text-slate-500 dark:text-muted-foreground font-headline">
+                      <TableHead className="px-6 py-3.5 font-bold text-xs text-muted-foreground font-headline">
                         পরিচিতি / রোল
                       </TableHead>
-                      <TableHead className="px-6 py-3.5 font-bold text-xs text-slate-500 dark:text-muted-foreground font-headline">
+                      <TableHead className="px-6 py-3.5 font-bold text-xs text-muted-foreground font-headline">
                         প্রাপ্ত নম্বর
                       </TableHead>
-                      <TableHead className="px-6 py-3.5 font-bold text-xs text-slate-500 dark:text-muted-foreground font-headline">
+                      <TableHead className="px-6 py-3.5 font-bold text-xs text-muted-foreground font-headline">
                         সঠিক / ভুল
                       </TableHead>
-                      <TableHead className="px-6 py-3.5 font-bold text-xs text-slate-500 dark:text-muted-foreground font-headline">
+                      <TableHead className="px-6 py-3.5 font-bold text-xs text-muted-foreground font-headline">
                         নিয়ম ভঙ্গ
                       </TableHead>
-                      <TableHead className="px-6 py-3.5 font-bold text-xs text-slate-500 dark:text-muted-foreground font-headline">
+                      <TableHead className="px-6 py-3.5 font-bold text-xs text-muted-foreground font-headline">
                         ফলাফল
                       </TableHead>
                     </TableRow>
                   </TableHeader>
-                  <TableBody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
+                  <TableBody className="divide-y divide-border/50">
                     {resultsData.attempts.map((a) => (
                       <TableRow
                         key={a.id}
-                        className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors border-b border-slate-100 dark:border-white/[0.04]"
+                        className="hover:bg-muted/20 transition-colors border-b border-border/50"
                       >
                         <TableCell className="py-4 px-6 font-bold font-headline text-primary text-sm">
                           #{toBengaliDigits(a.rank)}
@@ -828,8 +828,8 @@ export function DesktopExamDetails({
                             className={cn(
                               "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold font-headline border",
                               a.passed
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/40"
-                                : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800/40",
+                                ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:text-emerald-400"
+                                : "bg-rose-500/10 text-rose-700 border-rose-500/25 dark:text-rose-400",
                             )}
                           >
                             {a.passed ? "উত্তীর্ণ" : "অনুত্তীর্ণ"}
@@ -844,12 +844,12 @@ export function DesktopExamDetails({
           </div>
         )}
 
-        {/* Tab 4: Settings & Anti-Cheating Rules Overview */}
+        {/* Tab 4: Settings & Anti-Cheating Rules Overview (Flat hairline-divided columns, no card-inside-card) */}
         {tab === "settings" && examData && (
-          <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-5 font-body">
-            <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-background/40 p-5 space-y-4">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.05]">
-                <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-primary/10 text-primary flex items-center justify-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/60 font-body">
+            <div className="p-6 space-y-4">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-border/50">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <h3 className="font-bold font-headline text-sm text-foreground">
@@ -891,9 +891,9 @@ export function DesktopExamDetails({
               </dl>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-background/40 p-5 space-y-4">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.05]">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="p-6 space-y-4">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-border/50">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                   <Settings2 className="w-4 h-4" />
                 </div>
                 <h3 className="font-bold font-headline text-sm text-foreground">

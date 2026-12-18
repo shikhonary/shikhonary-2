@@ -127,6 +127,8 @@ export async function upsertQuestionPaperDistribution(
         marksPerQuestion: input.marksPerQuestion,
         markDistribution: markDistribution as any,
         renderMethod: input.renderMethod ?? existing.renderMethod ?? sqType?.renderMethod ?? 1,
+        selectionMode: input.selectionMode !== undefined ? input.selectionMode : ((existing as any).selectionMode ?? sqType?.selectionMode ?? null),
+        showSectionInstruction: input.showSectionInstruction ?? existing.showSectionInstruction ?? sqType?.showSectionInstruction ?? true,
         questionCount: input.questionCount,
         totalMarks,
         questionsToAttempt: input.questionsToAttempt ?? input.questionCount,
@@ -165,6 +167,8 @@ export async function upsertQuestionPaperDistribution(
         marksPerQuestion: input.marksPerQuestion,
         markDistribution: markDistribution as any,
         renderMethod: sqType?.renderMethod ?? input.renderMethod ?? 1,
+        selectionMode: sqType?.selectionMode ?? input.selectionMode ?? null,
+        showSectionInstruction: sqType?.showSectionInstruction ?? input.showSectionInstruction ?? true,
         questionCount: input.questionCount,
         totalMarks,
         questionsToAttempt: input.questionsToAttempt ?? input.questionCount,
@@ -419,6 +423,8 @@ export async function getQuestionPaperDistributionStatuses(
     marksPerQuestion: number
     markDistribution: any
     renderMethod: number
+    selectionMode: string | null
+    showSectionInstruction: boolean
     totalMarks: number
     status: "COMPLETED" | "ACTIVE" | "LOCKED" | "INCOMPLETE"
     sectionId: string | null
@@ -453,6 +459,8 @@ export async function getQuestionPaperDistributionStatuses(
         marksPerQuestion: dist.marksPerQuestion,
         markDistribution: dist.markDistribution || null,
         renderMethod: dist.renderMethod ?? 1,
+        selectionMode: (dist as any).selectionMode ?? null,
+        showSectionInstruction: dist.showSectionInstruction ?? true,
         totalMarks: dist.totalMarks,
         status,
         sectionId: dist.sectionId || null,

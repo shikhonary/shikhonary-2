@@ -27,6 +27,7 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 import { toBengaliDigits } from "@workspace/utils"
 import { useNotifications } from "@/modules/notification/hooks/use-notifications"
+import { PushPermissionBanner } from "@/modules/notification/ui/push-permission-banner"
 
 export const TYPE_LABEL_MAP: Record<string, string> = {
   SCHOOL: "বিদ্যালয়",
@@ -147,51 +148,19 @@ export function ApplicationStatusCard({
         {/* Content Body */}
         <div className="p-4 sm:p-7 space-y-4 sm:space-y-6">
           {/* Push Notification Opt-in Prompt */}
-          {isPushSupported && (
-            <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-primary/5 border border-indigo-200/80 dark:border-primary/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs font-solaiman">
-              <div className="flex items-center gap-3">
-                <div
-                  className={cn(
-                    "size-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs",
-                    pushPermission === "granted"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-indigo-600 text-white"
-                  )}
-                >
-                  {pushPermission === "granted" ? (
-                    <CheckCircle2 className="size-5" />
-                  ) : (
-                    <BellRing className="size-5" />
-                  )}
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm text-foreground font-solaiman">
-                    {pushPermission === "granted"
-                      ? "ব্রাউজার পুশ নোটিফিকেশন সক্রিয় রয়েছে"
-                      : "অনুমোদনের তাৎক্ষণিক নোটিফিকেশন সক্রিয় করুন"}
-                  </h4>
-                  <p className="text-xs text-muted-foreground font-solaiman leading-relaxed">
-                    {pushPermission === "granted"
-                      ? "আবেদনটি অনুমোদিত বা পর্যালোচনা সম্পন্ন হওয়ার সাথে সাথে সরাসরি আপনার ডিভাইসে পুশ বিজ্ঞপ্তি পাঠানো হবে।"
-                      : "আপনার আবেদনটি অনুমোদিত হওয়ার সাথে সাথে ব্রাউজারে রিয়েল-টাইম পুশ অ্যালার্ট পেতে নোটিফিকেশন অন করুন।"}
-                  </p>
-                </div>
-              </div>
-
-              {pushPermission !== "granted" && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={requestPushPermission}
-                  disabled={isRegisteringPush}
-                  className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold font-solaiman text-xs gap-1.5 shadow-xs cursor-pointer shrink-0"
-                >
-                  {isRegisteringPush && <Loader2 className="size-3.5 animate-spin" />}
-                  <span>নোটিফিকেশন চালু করুন</span>
-                </Button>
-              )}
-            </div>
-          )}
+          <PushPermissionBanner
+            variant="card"
+            showWhenGranted
+            permission={pushPermission}
+            isSupported={isPushSupported}
+            isRegistering={isRegisteringPush}
+            onRequestPermission={requestPushPermission}
+            title="অনুমোদনের তাৎক্ষণিক নোটিফিকেশন সক্রিয় করুন"
+            description="আপনার আবেদনটি অনুমোদিত হওয়ার সাথে সাথে ব্রাউজারে রিয়েল-টাইম পুশ অ্যালার্ট পেতে নোটিফিকেশন চালু করুন।"
+            grantedTitle="ব্রাউজার পুশ নোটিফিকেশন সক্রিয় রয়েছে"
+            grantedDescription="আবেদনটি অনুমোদিত বা পর্যালোচনা সম্পন্ন হওয়ার সাথে সাথে সরাসরি আপনার ডিভাইসে পুশ বিজ্ঞপ্তি পাঠানো হবে।"
+            ctaLabel="নোটিফিকেশন চালু করুন"
+          />
 
           {/* Details block */}
           <div className="bg-muted/20 rounded-xl p-3.5 sm:p-5 border border-border/60 space-y-3 sm:space-y-4 font-solaiman">

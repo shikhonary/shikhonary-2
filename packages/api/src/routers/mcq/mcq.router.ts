@@ -10,6 +10,7 @@ import {
   bulkDeleteMcqsSchema,
   toggleMcqActiveSchema,
   bulkToggleMcqsActiveSchema,
+  bulkUpdateMcqsSourceSchema,
   importMcqsSchema,
   mcqStatsSchema,
   resolveMcqReportSchema,
@@ -24,6 +25,7 @@ import {
   bulkDeleteMcqs,
   toggleMcqActive,
   bulkToggleMcqsActive,
+  bulkUpdateMcqsSource,
   importMcqs,
   getMcqStats,
   getBoardYears,
@@ -80,6 +82,10 @@ export const mcqRouter = createTRPCRouter({
   bulkToggleActive: qRbac.update
     .input(bulkToggleMcqsActiveSchema)
     .mutation(({ ctx, input }) => bulkToggleMcqsActive(ctx.db, input)),
+
+  bulkUpdateSource: qRbac.update
+    .input(bulkUpdateMcqsSourceSchema)
+    .mutation(({ ctx, input }) => bulkUpdateMcqsSource(ctx.db, input)),
 
   import: qRbac.manage
     .input(importMcqsSchema)

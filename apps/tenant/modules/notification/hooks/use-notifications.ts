@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useCallback, useRef } from "react"
+import React, { useEffect, useState, useCallback, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { trpc } from "@/trpc/client"
@@ -9,6 +9,7 @@ import { authClient } from "@workspace/auth/client"
 import { getClientMessaging } from "../lib/firebase-client"
 import { getToken, onMessage } from "firebase/messaging"
 import { useSupportStore } from "@/modules/support/client/use-support-store"
+import { WebPushToast } from "../ui/web-push-toast"
 
 // Module-level singleton refs so multiple useNotifications() mounts share 1 SSE & 1 FCM listener
 let activeSseCount = 0
@@ -132,22 +133,27 @@ export function useNotifications() {
         supportState.activeConversationId === supportThreadId
 
       if (!isViewingThisThread) {
-        toast(payload.titleBn || payload.title, {
-          description: payload.messageBn || payload.message,
-          duration: 6000,
-          action:
-            isSupportMessage && supportThreadId
-              ? {
-                  label: "দেখুন",
-                  onClick: () => useSupportStore.getState().openThread(supportThreadId),
-                }
-              : payload.actionUrl
-              ? {
-                  label: "দেখুন",
-                  onClick: () => router.push(payload.actionUrl),
-                }
-              : undefined,
-        })
+        const toastTitle = payload.titleBn || payload.title || "শিখনারী বিজ্ঞপ্তি"
+        const toastBody = payload.messageBn || payload.message || ""
+        const onAction =
+          isSupportMessage && supportThreadId
+            ? () => useSupportStore.getState().openThread(supportThreadId)
+            : payload.actionUrl
+            ? () => router.push(payload.actionUrl)
+            : undefined
+
+        toast.custom(
+          (t) =>
+            React.createElement(WebPushToast, {
+              title: toastTitle,
+              body: toastBody,
+              isSupport: isSupportMessage,
+              actionLabel: isSupportMessage ? "চ্যাট খুলুন" : "বিস্তারিত দেখুন",
+              onAction,
+              onDismiss: () => toast.dismiss(t),
+            }),
+          { duration: 6000 }
+        )
       }
 
       queryClient.invalidateQueries(trpc.notification.pathFilter())
@@ -223,28 +229,32 @@ export function useNotifications() {
         supportState.activeConversationId === supportThreadId
 
       if (!isViewingThisThread) {
-        toast(title, {
-          description: body,
-          action:
-            isSupportMessage && supportThreadId
-              ? {
-                  label: "দেখুন",
-                  onClick: () => useSupportStore.getState().openThread(supportThreadId),
-                }
-              : actionUrl
-              ? {
-                  label: "দেখুন",
-                  onClick: () => router.push(actionUrl),
-                }
-              : undefined,
-        })
+        const onAction =
+          isSupportMessage && supportThreadId
+            ? () => useSupportStore.getState().openThread(supportThreadId)
+            : actionUrl
+            ? () => router.push(actionUrl)
+            : undefined
+
+        toast.custom(
+          (t) =>
+            React.createElement(WebPushToast, {
+              title,
+              body,
+              isSupport: isSupportMessage,
+              actionLabel: isSupportMessage ? "চ্যাট খুলুন" : "বিস্তারিত দেখুন",
+              onAction,
+              onDismiss: () => toast.dismiss(t),
+            }),
+          { duration: 6000 }
+        )
 
         // Only trigger an OS push notification if the browser window is NOT focused
         if (!isAppWindowFocused() && Notification.permission === "granted") {
           try {
             new Notification(title, {
               body,
-              icon: "/logo.png",
+              icon: "/Logo.jpg",
               tag: supportThreadId ? `support-${supportThreadId}` : messageId,
               data: { url: actionUrl || "/" },
             })
@@ -254,7 +264,7 @@ export function useNotifications() {
                 .then((reg) => {
                   reg.showNotification(title, {
                     body,
-                    icon: "/logo.png",
+                    icon: "/Logo.jpg",
                     tag: supportThreadId ? `support-${supportThreadId}` : messageId,
                     data: { url: actionUrl || "/" },
                   })

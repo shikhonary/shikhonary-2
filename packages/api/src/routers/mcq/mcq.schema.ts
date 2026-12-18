@@ -86,6 +86,12 @@ export type ToggleMcqActiveInput = z.infer<typeof toggleMcqActiveSchema>
 export const bulkToggleMcqsActiveSchema = bulkToggleActiveSchema
 export type BulkToggleMcqsActiveInput = BulkToggleActiveInput
 
+export const bulkUpdateMcqsSourceSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1, "At least one ID is required"),
+  source: z.string().trim().min(1, "Source is required"),
+})
+export type BulkUpdateMcqsSourceInput = z.infer<typeof bulkUpdateMcqsSourceSchema>
+
 export const importMcqsSchema = z.object({
   source: z.string().optional(),
   session: z.string().optional(),

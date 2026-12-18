@@ -1501,6 +1501,8 @@ export async function bulkAssignQuestions(
     }
   }
 
+  const createdQuestionIds: string[] = []
+
   for (const record of recordsToCreate) {
     if (paper.status === "Published") {
       if (record.mcqId) {
@@ -1747,7 +1749,7 @@ export async function bulkAssignQuestions(
       whereCondition = { questionPaperId_dialogueId: { questionPaperId: input.questionPaperId, dialogueId: record.dialogueId } }
     }
 
-    await tenantDb.questionPaperQuestion.upsert({
+    const saved = await tenantDb.questionPaperQuestion.upsert({
       where: whereCondition,
       create: record,
       update: {
@@ -1757,6 +1759,7 @@ export async function bulkAssignQuestions(
         ...(record.selectedSubQuestionIds ? { selectedSubQuestionIds: record.selectedSubQuestionIds } : {}),
       },
     })
+    createdQuestionIds.push(saved.id)
   }
 
   await logHistory(tenantDb, {
@@ -1766,7 +1769,7 @@ export async function bulkAssignQuestions(
     changes: { count: recordsToCreate.length, distributionId: input.distributionId, totalCredits },
   })
 
-  return { success: true, count: recordsToCreate.length }
+  return { success: true, count: recordsToCreate.length, createdQuestionIds }
 }
 
 export async function bulkRemoveQuestions(

@@ -131,7 +131,7 @@ export const StandaloneOmrPrintDialog: React.FC<StandaloneOmrPrintDialogProps> =
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-1rem)] max-w-4xl max-h-[92dvh] overflow-y-auto p-3.5 sm:p-6 rounded-2xl border-slate-200/80 dark:border-white/[0.08]">
+      <DialogContent className="w-[calc(100vw-1.25rem)] max-w-[calc(100vw-1.25rem)] sm:max-w-4xl max-h-[88dvh] overflow-y-auto p-3.5 sm:p-5 rounded-2xl border border-border/70 bg-card text-foreground shadow-xl">
         <DialogHeader>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-7">
             <div className="min-w-0">

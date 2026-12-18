@@ -62,6 +62,9 @@ import {
 import Link from "next/link";
 import { RenderMath } from "@workspace/ui/components/render-math";
 import { QuestionGrid } from "../components/distribution-picker/question-grid";
+import { PickerStudioHeader } from "../components/distribution-picker/picker-studio-header";
+import { PickerFilterControls } from "../components/distribution-picker/picker-filter-controls";
+import { PickerSelectionDock } from "../components/distribution-picker/picker-selection-dock";
 import { QuickCreateQuestionModal } from "../components/modals/quick-create-question-modal";
 import { useBookmarkedQuestionsStore } from "@/modules/question-bank/store/use-bookmarked-questions-store";
 
@@ -73,6 +76,91 @@ const toBengaliDigits = (num: number | string): string => {
     .map((digit) => (/\d/.test(digit) ? bengaliDigits[parseInt(digit)] : digit))
     .join("");
 };
+
+function dispatchBulkAssignForCategory(
+  bulkAssign: (payload: any) => Promise<any>,
+  payloadBase: {
+    questionPaperId: string;
+    distributionId: string;
+    sectionId?: string;
+    subSectionId?: string;
+  },
+  category: string,
+  selectedIds: string[],
+  selectedSubQuestionIdsMap: Record<string, string[]>
+) {
+  if (category === "SA") return bulkAssign({ ...payloadBase, shortAnswerIds: selectedIds });
+  if (category === "CQ") return bulkAssign({ ...payloadBase, cqIds: selectedIds });
+  if (category === "CS") return bulkAssign({ ...payloadBase, csIds: selectedIds });
+  if (category === "PBQ") return bulkAssign({ ...payloadBase, pbqIds: selectedIds });
+  if (category === "PARAGRAPH") return bulkAssign({ ...payloadBase, paragraphIds: selectedIds });
+  if (category === "ESSENCE") return bulkAssign({ ...payloadBase, essenceIds: selectedIds });
+  if (category === "POEM_ESSENCE") return bulkAssign({ ...payloadBase, poemEssenceIds: selectedIds });
+  if (category === "FORM_FILLUP" || category === "FORM_FILLING") return bulkAssign({ ...payloadBase, formFillupIds: selectedIds });
+  if (category === "PROSE_ESSENCE") return bulkAssign({ ...payloadBase, proseEssenceIds: selectedIds });
+  if (category === "POEM") return bulkAssign({ ...payloadBase, poemIds: selectedIds });
+  if (category === "SUMMARY") return bulkAssign({ ...payloadBase, summaryIds: selectedIds });
+  if (category === "AMPLIFICATION" || category === "THOUGHT_EXPANSION") return bulkAssign({ ...payloadBase, thoughtExpansionIds: selectedIds });
+  if (category === "LETTER") return bulkAssign({ ...payloadBase, letterIds: selectedIds });
+  if (category === "APPLICATION") return bulkAssign({ ...payloadBase, applicationIds: selectedIds });
+  if (category === "MATH_QUESTION") return bulkAssign({ ...payloadBase, mathQuestionIds: selectedIds });
+  if (category === "GRAMMAR_QUESTION") return bulkAssign({ ...payloadBase, grammarQuestionIds: selectedIds });
+  if (category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2") {
+    return bulkAssign({
+      ...payloadBase,
+      seenComprehensionItems: selectedIds.map((id) => ({
+        id,
+        selectedSubQuestionIds: selectedSubQuestionIdsMap[id] || [],
+      })),
+    });
+  }
+  if (category === "UNSEEN_COMPREHENSION") {
+    return bulkAssign({
+      ...payloadBase,
+      unseenComprehensionItems: selectedIds.map((id) => ({
+        id,
+        selectedSubQuestionIds: selectedSubQuestionIdsMap[id] || [],
+      })),
+    });
+  }
+  if (category === "ESSAY") return bulkAssign({ ...payloadBase, essayIds: selectedIds });
+  if (category === "NEWS_REPORT") return bulkAssign({ ...payloadBase, newsReportIds: selectedIds });
+  if (category === "PARTS_OF_SPEECH") return bulkAssign({ ...payloadBase, partsOfSpeechIds: selectedIds });
+  if (category === "RIGHT_FORM_OF_VERBS") return bulkAssign({ ...payloadBase, rightFormOfVerbIds: selectedIds });
+  if (category === "CHANGING_SENTENCES") return bulkAssign({ ...payloadBase, changingSentenceIds: selectedIds });
+  if (category === "PUNCTUATION") return bulkAssign({ ...payloadBase, punctuationIds: selectedIds });
+  if (category === "SHORT_COMPOSITION") return bulkAssign({ ...payloadBase, shortCompositionIds: selectedIds });
+  if (category === "DESCRIPTIVE_QUESTION") return bulkAssign({ ...payloadBase, descriptiveQuestionIds: selectedIds });
+  if (category === "SHORT_QUESTION") return bulkAssign({ ...payloadBase, shortQuestionIds: selectedIds });
+  if (category === "SHUDDHO_ASHUDDHO") return bulkAssign({ ...payloadBase, shuddhoAshuddhoIds: selectedIds });
+  if (category === "DAN_BAM_MILKORON") return bulkAssign({ ...payloadBase, danBamMilkoronIds: selectedIds });
+  if (category === "REARRANGE") return bulkAssign({ ...payloadBase, rearrangeIds: selectedIds });
+  if (category === "WORD_MEANING") return bulkAssign({ ...payloadBase, wordMeaningIds: selectedIds });
+  if (category === "MAKE_SENTENCE") return bulkAssign({ ...payloadBase, makeSentenceIds: selectedIds });
+  if (category === "MAKE_QUESTION") return bulkAssign({ ...payloadBase, makeQuestionIds: selectedIds });
+  if (category === "OPPOSITE_WORD") return bulkAssign({ ...payloadBase, oppositeWordIds: selectedIds });
+  if (category === "GENDER_CHANGE") return bulkAssign({ ...payloadBase, genderChangeIds: selectedIds });
+  if (category === "JUKTOBORNO") return bulkAssign({ ...payloadBase, juktobornoIds: selectedIds });
+  if (category === "EK_KOTHAY_PROKASH") return bulkAssign({ ...payloadBase, ekKothayProkashIds: selectedIds });
+  if (category === "SYNONYM") return bulkAssign({ ...payloadBase, synonymIds: selectedIds });
+  if (category === "SADHU_TO_CHOLITO") return bulkAssign({ ...payloadBase, sadhuToCholitoIds: selectedIds });
+  if (category === "POD_NIRNOY") return bulkAssign({ ...payloadBase, podNirnoyIds: selectedIds });
+  if (category === "VERB_TENSE") return bulkAssign({ ...payloadBase, verbTenseIds: selectedIds });
+  if (category === "NUMBER_IN_WORDS") return bulkAssign({ ...payloadBase, numberInWordsIds: selectedIds });
+  if (category === "TAG_QUESTION") return bulkAssign({ ...payloadBase, tagQuestionIds: selectedIds });
+  if (category === "SUFFIX_PREFIX") return bulkAssign({ ...payloadBase, suffixPrefixIds: selectedIds });
+  if (category === "APPROPRIATE_PREPOSITION") return bulkAssign({ ...payloadBase, appropriatePrepositionIds: selectedIds });
+  if (category === "CONNECTOR") return bulkAssign({ ...payloadBase, connectorIds: selectedIds });
+  if (category === "EMAIL") return bulkAssign({ ...payloadBase, emailIds: selectedIds });
+  if (category === "FILL_IN_THE_BLANKS_WITH_CLUES") return bulkAssign({ ...payloadBase, fillInTheBlanksWithCluesIds: selectedIds });
+  if (category === "FILL_IN_THE_BLANKS_WITHOUT_CLUES") return bulkAssign({ ...payloadBase, fillInTheBlanksWithoutCluesIds: selectedIds });
+  if (category === "SUBSTITUTION_TABLE") return bulkAssign({ ...payloadBase, substitutionTableIds: selectedIds });
+  if (category === "POEM_QUESTION") return bulkAssign({ ...payloadBase, poemQuestionIds: selectedIds });
+  if (category === "STORY_QUESTION") return bulkAssign({ ...payloadBase, storyQuestionIds: selectedIds });
+  if (category === "STORY") return bulkAssign({ ...payloadBase, storyIds: selectedIds });
+  if (category === "DIALOGUE") return bulkAssign({ ...payloadBase, dialogueIds: selectedIds });
+  return bulkAssign({ ...payloadBase, mcqIds: selectedIds });
+}
 
 interface Props {
   paperId: string;
@@ -105,6 +193,11 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectedSubQuestionIdsMap, setSelectedSubQuestionIdsMap] = useState<Record<string, string[]>>({});
   const [pinnedRandomItems, setPinnedRandomItems] = useState<any[]>([]);
+  const [isSavingDrafts, setIsSavingDrafts] = useState(false);
+
+  const pickerDrafts = useBuilderStore((state) => state.pickerDrafts);
+  const setPickerDraft = useBuilderStore((state) => state.setPickerDraft);
+  const clearPaperPickerDrafts = useBuilderStore((state) => state.clearPaperPickerDrafts);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const searchInputRef = React.useRef<HTMLInputElement>(null);
@@ -159,6 +252,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
   const distStatus =
     statuses?.find((s: any) => s.distributionId === distributionId) ||
     ((isAlternativeMode || isExchangeMode) && statuses && statuses.length > 0 ? statuses[0] : null);
+  const isPairedFlow = searchParams.get("pairedFlow") === "true";
 
   const bookmarkedIds = React.useMemo(() => {
     return Object.values(bookmarks)
@@ -412,8 +506,12 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
           : (distStatus?.addedCount || 0)));
 
   const policy = getQuestionTypePolicy(category || distStatus?.questionType?.code || distStatus?.questionTypeName);
+  const distSelectionMode = (distStatus as any)?.selectionMode as string | null | undefined;
   const resolvedLimit = resolvedSlot?.slotPickLimit ?? urlLimit ?? distStatus?.targetCount ?? 1;
-  const isSingleType = policy.selectionMode === "SINGLE" && resolvedLimit <= 1;
+  const isSingleType =
+    distSelectionMode === "SINGLE_WITH_ALT" ||
+    distSelectionMode === "SINGLE_NO_ALT" ||
+    (policy.selectionMode === "SINGLE" && resolvedLimit <= 1);
 
   const effectiveTargetCount = (isAlternativeMode || isExchangeMode)
     ? 1
@@ -454,6 +552,76 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
     ownershipFilter,
     onlyBookmarked,
   ]);
+
+  const draftSlotKey = `${paperId}:${distributionId}:${urlSubSectionId || (distStatus as any)?.subSectionId || urlSectionId || (distStatus as any)?.sectionId || "default"}`;
+  const hydratedDraftKeyRef = React.useRef<string | null>(null);
+
+  // Hydrate selections when switching distributions/slots in multi-step wizard
+  React.useEffect(() => {
+    if (isAlternativeMode || isExchangeMode) {
+      hydratedDraftKeyRef.current = null;
+      return;
+    }
+    if (!distStatus) return;
+    if (hydratedDraftKeyRef.current === draftSlotKey) return;
+    hydratedDraftKeyRef.current = draftSlotKey;
+
+    const existingDraft = useBuilderStore.getState().pickerDrafts[draftSlotKey];
+    if (existingDraft) {
+      setSelectedIds(existingDraft.selectedIds || []);
+      setSelectedSubQuestionIdsMap(existingDraft.selectedSubQuestionIdsMap || {});
+    } else {
+      setSelectedIds([]);
+      setSelectedSubQuestionIdsMap({});
+    }
+  }, [draftSlotKey, distStatus, isAlternativeMode, isExchangeMode]);
+
+  // Keep current distribution's selections synced into pickerDrafts
+  React.useEffect(() => {
+    if (isAlternativeMode || isExchangeMode) return;
+    if (hydratedDraftKeyRef.current !== draftSlotKey) return;
+
+    if (selectedIds.length === 0) {
+      setPickerDraft(draftSlotKey, null);
+    } else {
+      setPickerDraft(draftSlotKey, {
+        paperId,
+        distributionId,
+        category,
+        selectedIds,
+        selectedSubQuestionIdsMap,
+        sectionId: urlSectionId || (distStatus as any)?.sectionId || undefined,
+        subSectionId: urlSubSectionId || (distStatus as any)?.subSectionId || undefined,
+        label: distStatus?.questionTypeNameBn || distStatus?.questionTypeName || undefined,
+      });
+    }
+  }, [
+    draftSlotKey,
+    paperId,
+    distributionId,
+    category,
+    selectedIds,
+    selectedSubQuestionIdsMap,
+    urlSectionId,
+    urlSubSectionId,
+    distStatus,
+    isAlternativeMode,
+    isExchangeMode,
+    setPickerDraft,
+  ]);
+
+  const otherDrafts = React.useMemo(
+    () =>
+      Object.entries(pickerDrafts).filter(
+        ([k, d]) => d.paperId === paperId && k !== draftSlotKey && d.selectedIds.length > 0
+      ),
+    [pickerDrafts, paperId, draftSlotKey]
+  );
+  const otherDraftsQuestionCount = React.useMemo(
+    () => otherDrafts.reduce((sum, [, d]) => sum + d.selectedIds.length, 0),
+    [otherDrafts]
+  );
+  const totalDraftedQuestions = selectedIds.length + otherDraftsQuestionCount;
 
   if (paperLoading || statusesLoading) {
     return (
@@ -596,7 +764,29 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
   const isChapterApplicable = !["APPLICATION", "EMAIL", "LETTER", "SUMMARY", "ESSENCE", "POEM", "THOUGHT_EXPANSION", "NEWS_REPORT", "ESSAY", "SUBSTITUTION_TABLE", "CHANGING_SENTENCES", "PUNCTUATION"].includes(category);
 
   const currentDistIndex = statuses?.findIndex((s: any) => s.distributionId === distributionId) ?? -1;
+  const prevDistStatus = currentDistIndex > 0 ? statuses?.[currentDistIndex - 1] : null;
   const nextDistStatus = currentDistIndex !== -1 && currentDistIndex < (statuses?.length || 0) - 1 ? statuses?.[currentDistIndex + 1] : null;
+
+  const navigateToDistribution = (targetDistId: string) => {
+    if (!isAlternativeMode && !isExchangeMode) {
+      if (selectedIds.length > 0) {
+        setPickerDraft(draftSlotKey, {
+          paperId,
+          distributionId,
+          category,
+          selectedIds,
+          selectedSubQuestionIdsMap,
+          sectionId: urlSectionId || (distStatus as any)?.sectionId || undefined,
+          subSectionId: urlSubSectionId || (distStatus as any)?.subSectionId || undefined,
+          label: distStatus?.questionTypeNameBn || distStatus?.questionTypeName || undefined,
+        });
+      } else {
+        setPickerDraft(draftSlotKey, null);
+      }
+    }
+    setPinnedRandomItems([]);
+    router.push(`/question-papers/${paperId}/distributions/${targetDistId}/pick`);
+  };
 
   const handleSaveExchange = async () => {
     if (isPublished) {
@@ -648,135 +838,68 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
       toast.error("পাবলিশড প্রশ্নপত্রে নতুন প্রশ্ন যোগ করা যাবে না।");
       return;
     }
-    if (selectedIds.length === 0) return;
-    try {
-      const payloadBase = {
-        questionPaperId: paperId,
-        distributionId,
-        sectionId: urlSectionId || (distStatus as any)?.sectionId || undefined,
-        subSectionId: urlSubSectionId || (distStatus as any)?.subSectionId || undefined,
-      };
+    if (totalDraftedQuestions === 0) return;
 
-      if (category === "SA") {
-        await bulkAssign({ ...payloadBase, shortAnswerIds: selectedIds });
-      } else if (category === "CQ") {
-        await bulkAssign({ ...payloadBase, cqIds: selectedIds });
-      } else if (category === "CS") {
-        await bulkAssign({ ...payloadBase, csIds: selectedIds });
-      } else if (category === "PBQ") {
-        await bulkAssign({ ...payloadBase, pbqIds: selectedIds });
-      } else if (category === "PARAGRAPH") {
-        await bulkAssign({ ...payloadBase, paragraphIds: selectedIds });
-      } else if (category === "ESSENCE") {
-        await bulkAssign({ ...payloadBase, essenceIds: selectedIds });
-      } else if (category === "POEM_ESSENCE") {
-        await bulkAssign({ ...payloadBase, poemEssenceIds: selectedIds });
-      } else if (category === "FORM_FILLUP" || category === "FORM_FILLING") {
-        await bulkAssign({ ...payloadBase, formFillupIds: selectedIds });
-      } else if (category === "PROSE_ESSENCE") {
-        await bulkAssign({ ...payloadBase, proseEssenceIds: selectedIds });
-      } else if (category === "POEM") {
-        await bulkAssign({ ...payloadBase, poemIds: selectedIds });
-      } else if (category === "SUMMARY") {
-        await bulkAssign({ ...payloadBase, summaryIds: selectedIds });
-      } else if (category === "THOUGHT_EXPANSION") {
-        await bulkAssign({ ...payloadBase, thoughtExpansionIds: selectedIds });
-      } else if (category === "LETTER") {
-        await bulkAssign({ ...payloadBase, letterIds: selectedIds });
-      } else if (category === "APPLICATION") {
-        await bulkAssign({ ...payloadBase, applicationIds: selectedIds });
-      } else if (category === "NEWS_REPORT") {
-        await bulkAssign({ ...payloadBase, newsReportIds: selectedIds });
-      } else if (category === "ESSAY") {
-        await bulkAssign({ ...payloadBase, essayIds: selectedIds });
-      } else if (category === "NUMBER_IN_WORDS") {
-        await bulkAssign({ ...payloadBase, numberInWordsIds: selectedIds });
-      } else if (category === "WORD_MEANING") {
-        await bulkAssign({ ...payloadBase, wordMeaningIds: selectedIds });
-      } else if (category === "MAKE_SENTENCES") {
-        await bulkAssign({ ...payloadBase, makeSentencesIds: selectedIds });
-      } else if (category === "MAKE_QUESTION") {
-        await bulkAssign({ ...payloadBase, makeQuestionIds: selectedIds });
-      } else if (category === "OPPOSITE_WORD") {
-        await bulkAssign({ ...payloadBase, oppositeWordIds: selectedIds });
-      } else if (category === "GENDER_CHANGE") {
-        await bulkAssign({ ...payloadBase, genderChangeIds: selectedIds });
-      } else if (category === "JUKTOBORNO") {
-        await bulkAssign({ ...payloadBase, juktobornoIds: selectedIds });
-      } else if (category === "EK_KOTHAY_PROKASH") {
-        await bulkAssign({ ...payloadBase, ekKothayProkashIds: selectedIds });
-      } else if (category === "SYNONYM") {
-        await bulkAssign({ ...payloadBase, synonymIds: selectedIds });
-      } else if (category === "SADHU_TO_CHOLITO") {
-        await bulkAssign({ ...payloadBase, sadhuToCholitoIds: selectedIds });
-      } else if (category === "POD_NIRNOY") {
-        await bulkAssign({ ...payloadBase, podNirnoyIds: selectedIds });
-      } else if (category === "VERB_TENSE") {
-        await bulkAssign({ ...payloadBase, verbTenseIds: selectedIds });
-      } else if (category === "PARTS_OF_SPEECH") {
-        await bulkAssign({ ...payloadBase, partsOfSpeechIds: selectedIds });
-      } else if (category === "PUNCTUATION") {
-        await bulkAssign({ ...payloadBase, punctuationIds: selectedIds });
-      } else if (category === "SHORT_COMPOSITION") {
-        await bulkAssign({ ...payloadBase, shortCompositionIds: selectedIds });
-      } else if (category === "DESCRIPTIVE_QUESTION") {
-        await bulkAssign({ ...payloadBase, descriptiveQuestionIds: selectedIds });
-      } else if (category === "SHORT_QUESTION") {
-        await bulkAssign({ ...payloadBase, shortQuestionIds: selectedIds });
-      } else if (category === "SHUDDHO_ASHUDDHO") {
-        await bulkAssign({ ...payloadBase, shuddhoAshuddhoIds: selectedIds });
-      } else if (category === "DAN_BAM_MILKORON") {
-        await bulkAssign({ ...payloadBase, danBamMilkoronIds: selectedIds });
-      } else if (category === "REARRANGE") {
-        await bulkAssign({ ...payloadBase, rearrangeIds: selectedIds });
-      } else if (category === "MATH_QUESTION") {
-        await bulkAssign({ ...payloadBase, mathQuestionIds: selectedIds });
-      } else if (category === "GRAMMAR_QUESTION") {
-        await bulkAssign({ ...payloadBase, grammarQuestionIds: selectedIds });
-      } else if (category === "RIGHT_FORM_OF_VERBS") {
-        await bulkAssign({ ...payloadBase, rightFormOfVerbIds: selectedIds });
-      } else if (category === "CHANGING_SENTENCES") {
-        await bulkAssign({ ...payloadBase, changingSentenceIds: selectedIds });
-      } else if (category === "TAG_QUESTION") {
-        await bulkAssign({ ...payloadBase, tagQuestionIds: selectedIds });
-      } else if (category === "SUFFIX_PREFIX") {
-        await bulkAssign({ ...payloadBase, suffixPrefixIds: selectedIds });
-      } else if (category === "APPROPRIATE_PREPOSITION") {
-        await bulkAssign({ ...payloadBase, appropriatePrepositionIds: selectedIds });
-      } else if (category === "CONNECTOR") {
-        await bulkAssign({ ...payloadBase, connectorIds: selectedIds });
-      } else if (category === "EMAIL") {
-        await bulkAssign({ ...payloadBase, emailIds: selectedIds });
-      } else if (category === "FILL_IN_THE_BLANKS_WITH_CLUES") {
-        await bulkAssign({ ...payloadBase, fillInTheBlanksWithCluesIds: selectedIds });
-      } else if (category === "FILL_IN_THE_BLANKS_WITHOUT_CLUES") {
-        await bulkAssign({ ...payloadBase, fillInTheBlanksWithoutCluesIds: selectedIds });
-      } else if (category === "SUBSTITUTION_TABLE") {
-        await bulkAssign({ ...payloadBase, substitutionTableIds: selectedIds });
-      } else if (category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2") {
-        const seenComprehensionItems = selectedIds.map((id) => ({
-          id,
-          selectedSubQuestionIds: selectedSubQuestionIdsMap[id] || [],
-        }));
-        await bulkAssign({ ...payloadBase, seenComprehensionItems });
-      } else if (category === "UNSEEN_COMPREHENSION") {
-        const unseenComprehensionItems = selectedIds.map((id) => ({
-          id,
-          selectedSubQuestionIds: selectedSubQuestionIdsMap[id] || [],
-        }));
-        await bulkAssign({ ...payloadBase, unseenComprehensionItems });
-      } else if (category === "POEM_QUESTION") {
-        await bulkAssign({ ...payloadBase, poemQuestionIds: selectedIds });
-      } else if (category === "STORY_QUESTION") {
-        await bulkAssign({ ...payloadBase, storyQuestionIds: selectedIds });
-      } else if (category === "STORY") {
-        await bulkAssign({ ...payloadBase, storyIds: selectedIds });
-      } else if (category === "DIALOGUE") {
-        await bulkAssign({ ...payloadBase, dialogueIds: selectedIds });
-      } else {
-        await bulkAssign({ ...payloadBase, mcqIds: selectedIds });
+    try {
+      setIsSavingDrafts(true);
+
+      const slotsToSave = otherDrafts.map(([, d]) => d);
+      if (selectedIds.length > 0) {
+        slotsToSave.push({
+          paperId,
+          distributionId,
+          category,
+          selectedIds,
+          selectedSubQuestionIdsMap,
+          sectionId: urlSectionId || (distStatus as any)?.sectionId || undefined,
+          subSectionId: urlSubSectionId || (distStatus as any)?.subSectionId || undefined,
+          label: distStatus?.questionTypeNameBn || distStatus?.questionTypeName || undefined,
+        });
       }
-      toast.success(`${selectedIds.length}টি প্রশ্ন যুক্ত করা হয়েছে!`);
+
+      let totalSavedCount = 0;
+      let lastAssignRes: any = null;
+
+      for (const slotDraft of slotsToSave) {
+        const res = await dispatchBulkAssignForCategory(
+          bulkAssign,
+          {
+            questionPaperId: paperId,
+            distributionId: slotDraft.distributionId,
+            sectionId: slotDraft.sectionId,
+            subSectionId: slotDraft.subSectionId,
+          },
+          slotDraft.category,
+          slotDraft.selectedIds,
+          slotDraft.selectedSubQuestionIdsMap
+        );
+        lastAssignRes = res;
+        totalSavedCount += slotDraft.selectedIds.length;
+      }
+
+      clearPaperPickerDrafts(paperId);
+
+      // Paired OR flow: if single-slot SINGLE_WITH_ALT and no other drafts, go straight to Step 2 (OR picker)
+      const createdPrimaryId = lastAssignRes?.createdQuestionIds?.[0];
+      if (slotsToSave.length === 1 && selectedIds.length === 1 && distSelectionMode === "SINGLE_WITH_ALT" && createdPrimaryId) {
+        toast.success("মূল প্রশ্ন যুক্ত হয়েছে! এখন বিকল্প (অথবা) প্রশ্ন নির্বাচন করুন।");
+        setSelectedIds([]);
+        setPinnedRandomItems([]);
+        setSelectedSubQuestionIdsMap({});
+        const altParams = new URLSearchParams();
+        altParams.set("mode", "alternative");
+        altParams.set("parentQuestionId", createdPrimaryId);
+        altParams.set("category", category);
+        altParams.set("pairedFlow", "true");
+        router.replace(`/question-papers/${paperId}/distributions/${distributionId}/pick?${altParams.toString()}`);
+        return;
+      }
+
+      if (slotsToSave.length > 1) {
+        toast.success(`${toBengaliDigits(slotsToSave.length)}টি সেকশনে মোট ${toBengaliDigits(totalSavedCount)}টি প্রশ্ন যুক্ত করা হয়েছে!`);
+      } else {
+        toast.success(`${toBengaliDigits(totalSavedCount)}টি প্রশ্ন যুক্ত করা হয়েছে!`);
+      }
 
       const newTotal = subSectionQuestionsCount + selectedIds.length;
       const effectiveSecId = urlSectionId || (distStatus as any)?.sectionId;
@@ -805,212 +928,63 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
       }
     } catch (err: any) {
       toast.error(err?.message || "প্রশ্ন যুক্ত করতে ব্যর্থ হয়েছে");
+    } finally {
+      setIsSavingDrafts(false);
     }
   };
 
   return (
     <div className="flex flex-col w-full h-full min-h-0 max-h-full overflow-hidden bg-background font-display select-none">
-      {/* Top Header */}
-      <header className="h-14 sm:h-16 border-b border-border/80 bg-card/95 backdrop-blur-md shrink-0 z-40 shadow-2xs w-full">
-        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full h-full px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
-          {/* Left Side: Back button, Breadcrumb & Title */}
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <Button
-              variant="outline"
-              size="icon"
-              asChild
-              className="h-8.5 w-8.5 sm:h-9 sm:w-9 rounded-xl border-border/70 bg-card hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 shadow-2xs transition-all active:scale-95 cursor-pointer"
-            >
-              <Link href={`/question-papers/${paperId}/builder`} title="বিল্ডারে ফিরে যান">
-                <ArrowLeft className="w-4 h-4" />
-              </Link>
-            </Button>
-
-            <div className="h-6 w-px bg-border/60 shrink-0 hidden sm:block" />
-
-            <div className="flex flex-col justify-center min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <Link
-                  href={`/question-papers/${paperId}/builder`}
-                  className="hidden sm:inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors font-body shrink-0 truncate max-w-[130px]"
-                  title="বিল্ডারে ফিরে যান"
-                >
-                  <span className="font-semibold">বিল্ডার</span>
-                  <ChevronRight className="w-3 h-3 text-muted-foreground/50 shrink-0" />
-                </Link>
-
-                <h1
-                  className="font-headline font-bold text-xs xs:text-sm sm:text-base text-foreground truncate max-w-[190px] xs:max-w-[230px] sm:max-w-[300px] md:max-w-[340px] lg:max-w-md leading-tight"
-                  title={
-                    isExchangeMode
-                      ? `প্রশ্ন পরিবর্তন: ${distStatus.questionTypeNameBn || distStatus.questionTypeName || distStatus.subjectName}`
-                      : isAlternativeMode
-                      ? `বিকল্প প্রশ্ন যোগ (${orLabel})`
-                      : `${distStatus.questionTypeNameBn || distStatus.questionTypeName || distStatus.subjectName}`
-                  }
-                >
-                  {isExchangeMode
-                    ? `প্রশ্ন পরিবর্তন: ${distStatus.questionTypeNameBn || distStatus.questionTypeName || distStatus.subjectName}`
-                    : isAlternativeMode
-                    ? `বিকল্প প্রশ্ন যোগ (${orLabel})`
-                    : `${distStatus.questionTypeNameBn || distStatus.questionTypeName || distStatus.subjectName}`}
-                </h1>
-
-                {isExchangeMode ? (
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-300/50 text-[10px] font-bold font-headline shrink-0">
-                    <ArrowLeftRight className="w-2.5 h-2.5" />
-                    পরিবর্তন মোড
-                  </span>
-                ) : isAlternativeMode ? (
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-bold font-headline shrink-0">
-                    <Split className="w-2.5 h-2.5" />
-                    {orLabel}
-                  </span>
-                ) : null}
-              </div>
-
-              {/* Mobile Target Sub-line (hidden on md+) */}
-              <div className="flex md:hidden items-center gap-1.5 mt-0.5">
-                {isAssigning || isAddingAlternative || isReplacing ? (
-                  <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-body">
-                    <Loader2 className="w-2.5 h-2.5 animate-spin text-primary" />
-                    <span>{isReplacing ? "পরিবর্তন হচ্ছে..." : "যুক্ত করা হচ্ছে..."}</span>
-                  </span>
-                ) : isExchangeMode ? (
-                  <span className="text-[10px] font-medium text-amber-700 dark:text-amber-400 font-body">
-                    {masterNumberParam ? `প্রশ্ন নং ${toBengaliDigits(masterNumberParam)} ` : ""}পরিবর্তন মোড
-                  </span>
-                ) : isAlternativeMode ? (
-                  <span className="text-[10px] font-medium text-primary font-body">
-                    ১টি বিকল্প প্রশ্ন সিলেক্ট করুন
-                  </span>
-                ) : (
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-body">
-                    <span>যুক্ত: <strong className="text-foreground font-headline">{toBengaliDigits(subSectionQuestionsCount)}/{toBengaliDigits(effectiveTargetCount)}টি</strong></span>
-                    {selectedIds.length > 0 && (
-                      <span className="text-emerald-600 dark:text-emerald-400 font-headline font-semibold">
-                        (+{toBengaliDigits(selectedIds.length)})
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Center: Visual Target Progress Pill (Desktop / Tablet) */}
-          {!isAlternativeMode && !isExchangeMode ? (
-            <div className="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-muted/30 dark:bg-white/[0.03] border border-border/60 text-xs shadow-2xs">
-              <div className="flex items-center gap-1.5 font-body">
-                <span className="text-[11px] text-muted-foreground">টার্গেট পূরণ:</span>
-                <span className="font-bold text-foreground font-headline">
-                  {toBengaliDigits(subSectionQuestionsCount)}/{toBengaliDigits(effectiveTargetCount)}টি
-                </span>
-              </div>
-
-              {/* Progress mini meter bar */}
-              <div className="w-16 lg:w-20 h-2 rounded-full bg-muted/80 dark:bg-white/10 overflow-hidden relative">
-                <div
-                  className={cn(
-                    "h-full rounded-full transition-all duration-300",
-                    subSectionQuestionsCount >= effectiveTargetCount && effectiveTargetCount > 0
-                      ? "bg-emerald-500"
-                      : "bg-primary"
-                  )}
-                  style={{
-                    width: `${Math.min(100, Math.round((subSectionQuestionsCount / (effectiveTargetCount || 1)) * 100))}%`,
-                  }}
-                />
-              </div>
-
-              {selectedIds.length > 0 && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-[11px] font-bold font-headline animate-in fade-in duration-150">
-                  +{toBengaliDigits(selectedIds.length)}টি সিলেক্টেড
-                </span>
-              )}
-            </div>
-          ) : isExchangeMode ? (
-            <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-300/40 text-xs font-medium font-body shadow-2xs">
-              <ArrowLeftRight className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-              <span>
-                {masterNumberParam ? `প্রশ্ন নং ${toBengaliDigits(masterNumberParam)} ` : ""}একই পজিশনে পরিবর্তন হবে
-              </span>
-            </div>
-          ) : (
-            <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-primary/10 text-primary border border-primary/25 text-xs font-medium font-body shadow-2xs">
-              <Split className="w-3.5 h-3.5 text-primary" />
-              <span>১টি বিকল্প প্রশ্ন সিলেক্ট করুন</span>
-            </div>
-          )}
-
-          {/* Right Action Buttons */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Random Select Button */}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleRandomSelect}
-              disabled={
-                isRandomSelecting ||
-                (!isExchangeMode && !isAlternativeMode && ((isSingleType && subSectionQuestionsCount >= 1) || (!isSingleType && maxSelectable <= 0))) ||
-                (!onlyBookmarked && availableData?.totalItems === 0) ||
-                (onlyBookmarked && bookmarkedIds.length === 0)
-              }
-              className="group/rand h-8.5 sm:h-9 w-8.5 sm:w-auto px-0 sm:px-3 rounded-xl border-border/70 bg-card hover:bg-primary/5 hover:border-primary/40 hover:text-primary text-xs font-bold text-foreground cursor-pointer flex items-center justify-center sm:justify-start gap-1.5 font-headline shrink-0 shadow-2xs transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-card disabled:hover:border-border/70 disabled:hover:text-foreground"
-              title={
-                !isExchangeMode && !isAlternativeMode && ((isSingleType && subSectionQuestionsCount >= 1) || (!isSingleType && maxSelectable <= 0))
-                  ? "এই সেকশনের নির্ধারিত টার্গেট ইতিমধ্যে পূর্ণ হয়েছে"
-                  : selectedIds.length > 0
-                  ? "পছন্দ না হলে পুনরায় র‍্যান্ডম (Re-shuffle) করুন"
-                  : "সব পেজ থেকে র‍্যান্ডমভাবে প্রশ্ন সিলেক্ট করুন"
-              }
-            >
-              {isRandomSelecting ? (
-                <Loader2 className="w-3.5 h-3.5 text-primary shrink-0 animate-spin" />
-              ) : (
-                <Shuffle className="w-3.5 h-3.5 text-primary shrink-0 transition-transform duration-300 group-hover/rand:rotate-45 group-active/rand:rotate-180" />
-              )}
-              <span className="hidden sm:inline">
-                {selectedIds.length > 0 && !isExchangeMode && !isAlternativeMode ? "পুনরায় র‍্যান্ডম" : "র‍্যান্ডম সিলেক্ট"}
-              </span>
-            </Button>
-
-            {/* Next Sub-Section Button (if not alternative/exchange mode and next exists) */}
-            {!isAlternativeMode && !isExchangeMode && nextDistStatus && (
-              <Button
-                variant="outline"
-                size="sm"
-                asChild
-                className="h-8.5 sm:h-9 w-8.5 md:w-auto px-0 md:px-3 rounded-xl border-border/70 bg-card hover:bg-muted text-xs font-bold text-foreground cursor-pointer flex items-center justify-center md:justify-start gap-1.5 font-headline shrink-0 shadow-2xs transition-all active:scale-95"
-                title="পরবর্তী সেকশনে যান"
-              >
-                <Link href={`/question-papers/${paperId}/distributions/${nextDistStatus.distributionId}/pick`}>
-                  <span className="hidden md:inline">পরবর্তী সেকশন</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                </Link>
-              </Button>
-            )}
-          </div>
+      {/* Paired Primary + OR Banner */}
+      {isAlternativeMode && isPairedFlow && (
+        <div className="bg-indigo-50/80 dark:bg-indigo-950/30 border-b border-indigo-200/70 dark:border-indigo-800/40 px-3 sm:px-6 py-2 flex items-center justify-between gap-2 shrink-0">
+          <p className="text-xs font-semibold text-indigo-900 dark:text-indigo-200 font-body">
+            ধাপ ২/২: মূল প্রশ্ন যুক্ত হয়েছে — এখন একটি <strong className="font-bold">বিকল্প (অথবা)</strong> প্রশ্ন নির্বাচন করুন
+          </p>
+          <Link
+            href={`/question-papers/${paperId}/builder`}
+            className="text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:underline shrink-0"
+          >
+            এখনই নয়, ক্যানভাসে ফিরুন →
+          </Link>
         </div>
+      )}
 
-        {/* Mobile Slim Target Progress Bar along bottom edge of header */}
-        {!isAlternativeMode && !isExchangeMode && effectiveTargetCount > 0 && (
-          <div className="md:hidden w-full h-[2.5px] bg-muted/60 relative overflow-hidden">
-            <div
-              className={cn(
-                "h-full transition-all duration-300",
-                subSectionQuestionsCount >= effectiveTargetCount
-                  ? "bg-emerald-500"
-                  : "bg-primary"
-              )}
-              style={{
-                width: `${Math.min(100, Math.round((subSectionQuestionsCount / effectiveTargetCount) * 100))}%`,
-              }}
-            />
-          </div>
-        )}
-      </header>
+      {/* Top Studio Header (Desktop + Mobile) */}
+      <PickerStudioHeader
+        paperId={paperId}
+        title={
+          isExchangeMode
+            ? `প্রশ্ন পরিবর্তন: ${distStatus.questionTypeNameBn || distStatus.questionTypeName || distStatus.subjectName}`
+            : isAlternativeMode
+            ? `বিকল্প প্রশ্ন যোগ (${orLabel})`
+            : `${distStatus.questionTypeNameBn || distStatus.questionTypeName || distStatus.subjectName}`
+        }
+        isExchangeMode={isExchangeMode}
+        isAlternativeMode={isAlternativeMode}
+        orLabel={orLabel}
+        masterNumberParam={masterNumberParam}
+        subSectionQuestionsCount={subSectionQuestionsCount}
+        effectiveTargetCount={effectiveTargetCount}
+        selectedCount={selectedIds.length}
+        isAssigning={isAssigning}
+        isAddingAlternative={isAddingAlternative}
+        isReplacing={isReplacing}
+        isRandomSelecting={isRandomSelecting}
+        isRandomDisabled={
+          isRandomSelecting ||
+          (!isExchangeMode && !isAlternativeMode && ((isSingleType && subSectionQuestionsCount >= 1) || (!isSingleType && maxSelectable <= 0))) ||
+          (!onlyBookmarked && availableData?.totalItems === 0) ||
+          (onlyBookmarked && bookmarkedIds.length === 0)
+        }
+        onRandomSelect={handleRandomSelect}
+        onOpenCustomQuestionModal={() => setIsCustomQuestionModalOpen(true)}
+        canCreateCustom={!isPublished && !isExchangeMode}
+        hasPrev={Boolean(prevDistStatus)}
+        hasNext={Boolean(nextDistStatus)}
+        onPrev={() => prevDistStatus && navigateToDistribution(prevDistStatus.distributionId)}
+        onNext={() => nextDistStatus && navigateToDistribution(nextDistStatus.distributionId)}
+      />
 
       {/* Main Workspace Body: Left Sidebar + Right Content Canvas (Constrained to max-w-7xl / 1440px) */}
       <div className="flex-1 flex min-h-0 w-full max-w-7xl 2xl:max-w-[1440px] mx-auto overflow-hidden border-x border-border/40">
@@ -1040,304 +1014,51 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
               )}
             </div>
 
-            {/* Scrollable Filter List */}
-            <div className="flex-1 overflow-y-auto p-3.5 space-y-4 font-body text-xs">
-              {/* Quick Bookmark Toggle Tile */}
-              <div
-                onClick={() => {
+            {/* Scrollable Flat Filter Controls */}
+            <div className="flex-1 overflow-y-auto">
+              <PickerFilterControls
+                onlyBookmarked={onlyBookmarked}
+                bookmarkedCount={bookmarkedIds.length}
+                onToggleBookmarked={() => {
                   setOnlyBookmarked(!onlyBookmarked);
                   setPage(1);
                 }}
-                className={cn(
-                  "p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.98]",
-                  onlyBookmarked
-                    ? "bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-400 shadow-2xs"
-                    : "bg-muted/30 border-border/60 hover:bg-muted/60 text-foreground"
-                )}
-              >
-                <div className="flex items-center gap-2">
-                  <Bookmark className={cn("w-4 h-4", onlyBookmarked ? "fill-rose-500 text-rose-500" : "text-muted-foreground")} />
-                  <span className="font-headline font-semibold text-xs">বুকমার্ককৃত প্রশ্ন</span>
-                </div>
-                <span
-                  className={cn(
-                    "px-2 py-0.5 rounded-full text-[10px] font-bold font-headline",
-                    onlyBookmarked ? "bg-rose-500 text-white" : "bg-muted text-muted-foreground"
-                  )}
-                >
-                  {toBengaliDigits(bookmarkedIds.length)}
-                </span>
-              </div>
-
-              {/* Chapter Filter Group */}
-              {isChapterApplicable && chapters.length > 0 && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5 font-headline">
-                      <BookOpen className="w-3.5 h-3.5 text-primary" />
-                      <span>অধ্যায়</span>
-                    </label>
-                    {hasActiveChapter && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedChapterId("All");
-                          setPage(1);
-                        }}
-                        className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer flex items-center gap-0.5"
-                      >
-                        <span>ক্লিয়ার</span>
-                        <X className="w-2.5 h-2.5" />
-                      </button>
-                    )}
-                  </div>
-                  <Select
-                    value={selectedChapterId}
-                    onValueChange={(val) => {
-                      setSelectedChapterId(val ?? "All");
-                      setPage(1);
-                    }}
-                  >
-                    <SelectTrigger className="w-full h-9 px-3 rounded-xl bg-background border border-border/70 text-xs shadow-2xs hover:bg-muted/40 transition-colors">
-                      <div className="flex items-center gap-2 truncate">
-                        <SelectValue placeholder="সকল অধ্যায়" />
-                      </div>
-                    </SelectTrigger>
-                    <SelectContent className="max-h-60 font-body">
-                      <SelectItem value="All">সকল অধ্যায়</SelectItem>
-                      {chapters.map((ch: any, idx: number) => (
-                        <SelectItem key={ch.id} value={ch.id}>
-                          <span
-                            className="font-solaiman font-semibold text-primary"
-                            style={{ fontFamily: '"SolaimanLipi", "Kalpurush", sans-serif' }}
-                          >
-                            {toBengaliDigits(idx + 1)}.
-                          </span>{" "}
-                          {ch.nameBn || ch.nameEn}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {/* MCQ Type Filter Group (Desktop) */}
-              {isMcqCategory && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5 font-headline">
-                      <HelpCircle className="w-3.5 h-3.5 text-primary" />
-                      <span>MCQ ধরন</span>
-                    </label>
-                    {hasActiveMcqType && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedMcqType("All");
-                          setPage(1);
-                        }}
-                        className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer flex items-center gap-0.5"
-                      >
-                        <span>ক্লিয়ার</span>
-                        <X className="w-2.5 h-2.5" />
-                      </button>
-                    )}
-                  </div>
-                  <Select
-                    value={selectedMcqType}
-                    onValueChange={(val) => {
-                      setSelectedMcqType(val ?? "All");
-                      setPage(1);
-                    }}
-                  >
-                    <SelectTrigger className="w-full h-9 px-3 rounded-xl bg-background border border-border/70 text-xs shadow-2xs hover:bg-muted/40 transition-colors">
-                      <div className="flex items-center gap-2 truncate">
-                        <SelectValue placeholder="সকল প্রকার" />
-                      </div>
-                    </SelectTrigger>
-                    <SelectContent className="max-h-60 font-body">
-                      <SelectItem value="All">সকল প্রকার</SelectItem>
-                      {MCQ_TYPE_OPTIONS.map((item) => (
-                        <SelectItem key={item.value} value={item.value}>
-                          {item.labelBn}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {/* Reference / Board Group */}
-              {boardYears.length > 0 && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5 font-headline">
-                      <Tag className="w-3.5 h-3.5 text-primary" />
-                      <span>রেফারেন্স / বোর্ড</span>
-                    </label>
-                    {hasActiveBoard && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedBoard("All");
-                          setPage(1);
-                        }}
-                        className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer flex items-center gap-0.5"
-                      >
-                        <span>ক্লিয়ার</span>
-                        <X className="w-2.5 h-2.5" />
-                      </button>
-                    )}
-                  </div>
-                  <Select
-                    value={selectedBoard}
-                    onValueChange={(val) => {
-                      setSelectedBoard(val ?? "All");
-                      setPage(1);
-                    }}
-                  >
-                    <SelectTrigger className="w-full h-9 px-3 rounded-xl bg-background border border-border/70 text-xs shadow-2xs hover:bg-muted/40 transition-colors">
-                      <div className="flex items-center gap-2 truncate">
-                        <SelectValue placeholder="সকল রেফারেন্স" />
-                      </div>
-                    </SelectTrigger>
-                    <SelectContent className="max-h-60 font-body">
-                      <SelectItem value="All">সকল রেফারেন্স</SelectItem>
-                      {boardYears.map((item: any) => (
-                        <SelectItem key={item.rawRef} value={item.rawRef}>
-                          🏷️ {item.rawRef} ({toBengaliDigits(item.count)})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {/* Source Group */}
-              {sources.length > 0 && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5 font-headline">
-                      <FileText className="w-3.5 h-3.5 text-primary" />
-                      <span>উৎস</span>
-                    </label>
-                    {hasActiveSource && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedSource("All");
-                          setPage(1);
-                        }}
-                        className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer flex items-center gap-0.5"
-                      >
-                        <span>ক্লিয়ার</span>
-                        <X className="w-2.5 h-2.5" />
-                      </button>
-                    )}
-                  </div>
-                  <Select
-                    value={selectedSource}
-                    onValueChange={(val) => {
-                      setSelectedSource(val ?? "All");
-                      setPage(1);
-                    }}
-                  >
-                    <SelectTrigger className="w-full h-9 px-3 rounded-xl bg-background border border-border/70 text-xs shadow-2xs hover:bg-muted/40 transition-colors">
-                      <div className="flex items-center gap-2 truncate">
-                        <SelectValue placeholder="সকল উৎস" />
-                      </div>
-                    </SelectTrigger>
-                    <SelectContent className="max-h-60 font-body">
-                      <SelectItem value="All">সকল উৎস</SelectItem>
-                      {sources.map((item: any) => (
-                        <SelectItem key={item.rawSource} value={item.rawSource}>
-                          📚 {item.rawSource} ({toBengaliDigits(item.count)})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {/* Ownership Filter Group (Right above Sort Order) */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5 font-headline">
-                    <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                    <span>প্রশ্নের উৎস</span>
-                  </label>
-                  {hasActiveOwnership && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 font-semibold font-headline">
-                      সক্রিয়
-                    </span>
-                  )}
-                </div>
-                <div
-                  onClick={() => {
-                    setOwnershipFilter(ownershipFilter === "OWN" ? "ALL" : "OWN");
-                    setPage(1);
-                  }}
-                  className={cn(
-                    "p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.98]",
-                    ownershipFilter === "OWN"
-                      ? "bg-purple-500/10 border-purple-500/40 text-purple-700 dark:text-purple-300 shadow-2xs"
-                      : "bg-background border-border/70 hover:bg-muted/50 text-foreground"
-                  )}
-                >
-                  <div className="flex items-center gap-2">
-                    <Sparkles className={cn("w-4 h-4", ownershipFilter === "OWN" ? "text-purple-600 dark:text-purple-400" : "text-muted-foreground")} />
-                    <span className="font-headline font-semibold text-xs">প্রতিষ্ঠানের নিজস্ব প্রশ্ন</span>
-                  </div>
-                  <span
-                    className={cn(
-                      "px-2 py-0.5 rounded-full text-[10px] font-bold font-headline transition-colors",
-                      ownershipFilter === "OWN" ? "bg-purple-600 text-white" : "bg-muted text-muted-foreground"
-                    )}
-                  >
-                    {ownershipFilter === "OWN" ? "সক্রিয়" : "সব"}
-                  </span>
-                </div>
-              </div>
-
-              {/* Sort Order Group */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5 font-headline">
-                  <ArrowUpDown className="w-3.5 h-3.5 text-primary" />
-                  <span>সাজান</span>
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedSort("newest");
-                      setPage(1);
-                    }}
-                    className={cn(
-                      "py-2 px-2.5 rounded-xl text-xs font-bold text-center transition-all cursor-pointer active:scale-95 font-headline",
-                      selectedSort === "newest"
-                        ? "bg-primary text-primary-foreground shadow-2xs"
-                        : "bg-background text-muted-foreground border border-border/70 hover:bg-muted/50"
-                    )}
-                  >
-                    নতুনগুলো আগে
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedSort("oldest");
-                      setPage(1);
-                    }}
-                    className={cn(
-                      "py-2 px-2.5 rounded-xl text-xs font-bold text-center transition-all cursor-pointer active:scale-95 font-headline",
-                      selectedSort === "oldest"
-                        ? "bg-primary text-primary-foreground shadow-2xs"
-                        : "bg-background text-muted-foreground border border-border/70 hover:bg-muted/50"
-                    )}
-                  >
-                    পুরাতনগুলো আগে
-                  </button>
-                </div>
-              </div>
+                isChapterApplicable={isChapterApplicable}
+                chapters={chapters}
+                selectedChapterId={selectedChapterId}
+                onChapterChange={(val) => {
+                  setSelectedChapterId(val);
+                  setPage(1);
+                }}
+                isMcqCategory={isMcqCategory}
+                selectedMcqType={selectedMcqType}
+                onMcqTypeChange={(val) => {
+                  setSelectedMcqType(val);
+                  setPage(1);
+                }}
+                boardYears={boardYears}
+                selectedBoard={selectedBoard}
+                onBoardChange={(val) => {
+                  setSelectedBoard(val);
+                  setPage(1);
+                }}
+                sources={sources}
+                selectedSource={selectedSource}
+                onSourceChange={(val) => {
+                  setSelectedSource(val);
+                  setPage(1);
+                }}
+                ownershipFilter={ownershipFilter}
+                onToggleOwnOnly={() => {
+                  setOwnershipFilter(ownershipFilter === "OWN" ? "ALL" : "OWN");
+                  setPage(1);
+                }}
+                sortOrder={selectedSort}
+                onSortOrderChange={(val) => {
+                  setSelectedSort(val);
+                  setPage(1);
+                }}
+              />
             </div>
           </aside>
 
@@ -2283,75 +2004,25 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
       </div>
 
       {/* Floating Action Dock */}
-      {selectedIds.length > 0 && (
-        <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-3 right-3 md:left-1/2 md:right-auto md:-translate-x-1/2 bg-card/95 backdrop-blur-xl border border-border/80 shadow-2xl rounded-2xl md:rounded-full p-2.5 md:px-5 md:py-2.5 flex flex-col md:flex-row items-center gap-2.5 md:gap-4 z-50 animate-in slide-in-from-bottom-5 select-none font-display">
-          <div className="text-xs md:text-sm font-bold text-foreground flex items-center justify-between w-full md:w-auto px-1 md:px-0">
-            <span className="flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-headline font-black text-xs">
-                {toBengaliDigits(selectedIds.length)}টি
-              </span>
-              <span className="font-headline font-bold">
-                {isSingleType && !isAlternativeMode && !isExchangeMode ? "মূল প্রশ্ন নির্বাচিত" : "প্রশ্ন নির্বাচিত"}
-              </span>
-            </span>
-            <span className="text-muted-foreground md:ml-1 font-normal text-[11px] md:text-xs font-body">
-              (প্রয়োজন: {toBengaliDigits(maxSelectable)}টি)
-            </span>
-          </div>
-          {isExchangeMode ? (
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <Button
-                variant="outline"
-                className="flex-1 md:flex-none rounded-xl md:rounded-full h-9 border-border/70 text-muted-foreground hover:bg-muted font-headline font-bold cursor-pointer text-xs px-4"
-                asChild
-              >
-                <Link href={`/question-papers/${paperId}/builder`}>
-                  বাতিল
-                </Link>
-              </Button>
-              <Button
-                className="flex-1 md:flex-none rounded-xl md:rounded-full h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-headline font-bold cursor-pointer gap-1.5 text-xs px-5 shrink-0 shadow-xs transition-all active:scale-95"
-                disabled={isReplacing || isPublished || selectedIds.length === 0}
-                onClick={handleSaveExchange}
-              >
-                {isReplacing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ArrowLeftRight className="w-3.5 h-3.5" />}
-                <span>পরিবর্তন নিশ্চিত করুন</span>
-              </Button>
-            </div>
-          ) : isAlternativeMode ? (
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <Button
-                variant="outline"
-                className="flex-1 md:flex-none rounded-xl md:rounded-full h-9 border-border/70 text-muted-foreground hover:bg-muted font-headline font-bold cursor-pointer text-xs px-4"
-                asChild
-              >
-                <Link href={`/question-papers/${paperId}/builder`}>
-                  বাতিল
-                </Link>
-              </Button>
-              <Button
-                className="flex-1 md:flex-none rounded-xl md:rounded-full h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-headline font-bold cursor-pointer gap-1.5 text-xs px-5 shrink-0 shadow-xs transition-all active:scale-95"
-                disabled={isAddingAlternative || isPublished || selectedIds.length === 0}
-                onClick={handleSaveAlternative}
-              >
-                {isAddingAlternative ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Split className="w-3.5 h-3.5" />}
-                <span>বিকল্প প্রশ্ন হিসেবে যুক্ত করুন</span>
-              </Button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <Button
-                className="w-full md:w-auto rounded-xl md:rounded-full h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-headline font-bold cursor-pointer gap-1.5 text-xs px-5 shrink-0 shadow-xs transition-all active:scale-95"
-                disabled={isAssigning || isPublished || selectedIds.length === 0}
-                onClick={() => handleSaveAndContinue(false)}
-              >
-                {isAssigning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-                <span>সেভ করে বিল্ডারে ফিরুন</span>
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
+      <PickerSelectionDock
+        paperId={paperId}
+        isExchangeMode={isExchangeMode}
+        isAlternativeMode={isAlternativeMode}
+        isSingleType={isSingleType}
+        selectedCount={selectedIds.length}
+        totalDraftedQuestions={totalDraftedQuestions}
+        otherDraftsCount={otherDrafts.length}
+        otherDraftsQuestionCount={otherDraftsQuestionCount}
+        maxSelectable={maxSelectable}
+        isPublished={isPublished}
+        isReplacing={isReplacing}
+        isAddingAlternative={isAddingAlternative}
+        isAssigning={isAssigning}
+        isSavingDrafts={isSavingDrafts}
+        onSaveExchange={handleSaveExchange}
+        onSaveAlternative={handleSaveAlternative}
+        onSaveBulk={() => handleSaveAndContinue(false)}
+      />
 
       {/* Quick Create Custom Question Modal */}
       <QuickCreateQuestionModal

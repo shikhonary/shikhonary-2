@@ -227,28 +227,24 @@ ${referralCode ? `🎁 রেফারেল কোড: ${referralCode}` : ""}
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        style={{ width: "min(calc(100vw - 2rem), 540px)" }}
-        className="max-w-lg p-5 sm:p-6 rounded-2xl bg-card border border-border shadow-2xl font-solaiman max-h-[92vh] overflow-y-auto"
-      >
-        {/* Header */}
-        <DialogHeader className="space-y-1.5 pb-3 border-b border-border/60">
-          <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 shadow-2xs">
-              <Share2 className="size-5" />
+      <DialogContent className="w-[calc(100vw-1.25rem)] max-w-[calc(100vw-1.25rem)] sm:max-w-lg p-0 gap-0 rounded-2xl bg-card border border-border/70 text-foreground overflow-hidden shadow-xl max-h-[88dvh] flex flex-col">
+        <DialogHeader className="px-4 py-3 sm:px-5 sm:py-4 border-b border-border/60 bg-muted/20 text-left space-y-0 shrink-0">
+          <div className="flex items-start gap-2.5 sm:gap-3 pr-6">
+            <div className="size-8 sm:size-9 rounded-xl bg-primary/15 text-primary border border-primary/25 flex items-center justify-center shrink-0 mt-0.5">
+              <Share2 className="size-4" />
             </div>
-            <div>
-              <DialogTitle className="text-base sm:text-lg font-bold font-solaiman text-foreground leading-normal">
+            <div className="min-w-0 space-y-0.5">
+              <DialogTitle className="text-sm sm:text-base font-bold text-foreground tracking-normal leading-snug">
                 {title || "আমন্ত্রণ লিংক শেয়ার করুন"}
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground font-solaiman leading-relaxed">
-                আমন্ত্রিত প্রতিষ্ঠান প্রথম সাবস্ক্রিপশনে পাবে ১০০ বোনাস ক্রেডিট এবং আপনার প্রতিষ্ঠান পাবে ৩০০ ক্রেডিট।
+              <DialogDescription className="text-xs text-muted-foreground leading-snug">
+                আমন্ত্রিত প্রতিষ্ঠান প্রথম সাবস্ক্রিপশনে পাবে +১০০ এবং আপনি পাবেন +৩০০ ক্রেডিট।
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="space-y-4 pt-2 font-solaiman">
+        <div className="px-4 py-3 sm:px-5 sm:py-4 space-y-3 sm:space-y-4 overflow-y-auto flex-1 min-h-0">
           {/* Reward Benefit Callout */}
           <div className="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-primary/10 to-indigo-500/10 border border-amber-500/20 dark:border-primary/20 flex items-start gap-3">
             <div className="size-8 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
