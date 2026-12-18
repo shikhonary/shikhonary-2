@@ -718,33 +718,71 @@ export const tenantTeacherProcedure = requireTenantRoles([
  */
 export const publicTenantProcedure = publicProcedure.use(
   async ({ ctx, next }) => {
-    const { slug, customDomain } = parseTenantHost(
-      ctx.headers.get("host"),
-      process.env["NEXT_PUBLIC_APP_URL"],
-    )
+    const host = ctx.headers.get("x-forwarded-host") || ctx.headers.get("host")
+    const platformDomain =
+      process.env["NEXT_PUBLIC_TENANT_URL"] ||
+      process.env["NEXT_PUBLIC_APP_URL"] ||
+      process.env["BETTER_AUTH_URL"]
+    const { slug, customDomain } = parseTenantHost(host, platformDomain)
 
-    if (!slug && !customDomain) {
+    const tenantSelect = {
+      id: true,
+      name: true,
+      nameBn: true,
+      slug: true,
+      logo: true,
+      isActive: true,
+      isSuspended: true,
+      connectionString: true,
+    }
+
+    let tenant = null
+
+    if (slug || customDomain) {
+      tenant = await db.tenant.findFirst({
+        where: slug
+          ? { OR: [{ slug }, { subdomain: slug }], isActive: true, isSuspended: false }
+          : { customDomain: customDomain!, customDomainVerified: true, isActive: true, isSuspended: false },
+        select: tenantSelect,
+      })
+    } else {
+      // On bare platform root / localhost, resolve from the authenticated user's membership
+      // without ever falling back to a random tenant for unauthenticated requests.
+      const session = await auth.api
+        .getSession({ headers: ctx.headers })
+        .catch(() => null)
+
+      if (session?.user?.id) {
+        const member = await db.tenantMember.findFirst({
+          where: {
+            userId: session.user.id,
+            isActive: true,
+            tenant: { isActive: true, isSuspended: false },
+          },
+          orderBy: { joinedAt: "asc" },
+          select: { tenant: { select: tenantSelect } },
+        })
+
+        tenant =
+          member?.tenant ??
+          (await db.tenant.findFirst({
+            where: {
+              createdById: session.user.id,
+              isActive: true,
+              isSuspended: false,
+            },
+            orderBy: { createdAt: "desc" },
+            select: tenantSelect,
+          }))
+      }
+    }
+
+    if (!slug && !customDomain && !tenant) {
       throw new TRPCError({
         code: "NOT_FOUND",
         message: "Could not resolve tenant from request host.",
       })
     }
-
-    const tenant = await db.tenant.findFirst({
-      where: slug
-        ? { slug, isActive: true, isSuspended: false }
-        : { customDomain: customDomain!, customDomainVerified: true, isActive: true, isSuspended: false },
-      select: {
-        id: true,
-        name: true,
-        nameBn: true,
-        slug: true,
-        logo: true,
-        isActive: true,
-        isSuspended: true,
-        connectionString: true,
-      }
-    })
 
     if (!tenant) {
       throw new TRPCError({
