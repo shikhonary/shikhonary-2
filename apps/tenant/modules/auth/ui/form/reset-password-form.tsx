@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { authClient } from "@workspace/auth/client";
+import { PasswordStrengthBar } from "../components/password-strength-bar";
 
 interface ResetPasswordFormProps {
   isLoading: boolean;
@@ -52,14 +53,6 @@ export const ResetPasswordForm = ({ isLoading, setIsLoading }: ResetPasswordForm
   });
 
   const watchedPassword = watch("password") || "";
-  const passwordStrength =
-    watchedPassword.length === 0
-      ? 0
-      : watchedPassword.length < 8
-      ? 1
-      : /[A-Z]/.test(watchedPassword) && /[0-9]/.test(watchedPassword) && watchedPassword.length >= 10
-      ? 3
-      : 2;
 
   const isTokenMissingOrInvalid = !token || urlError === "INVALID_TOKEN";
 
@@ -93,20 +86,20 @@ export const ResetPasswordForm = ({ isLoading, setIsLoading }: ResetPasswordForm
   if (isTokenMissingOrInvalid) {
     return (
       <div className="space-y-4 animate-fade-in text-center py-2">
-        <div className="w-14 h-14 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200/80 dark:border-red-800/40 flex items-center justify-center text-red-600 dark:text-red-400 mx-auto">
-          <AlertCircle className="w-7 h-7" />
+        <div className="w-12 h-12 rounded-2xl bg-destructive/10 border border-destructive/25 flex items-center justify-center text-destructive mx-auto">
+          <AlertCircle className="w-6 h-6" />
         </div>
         <div className="space-y-1.5">
-          <h3 className="font-display font-bold text-lg text-foreground">
+          <h3 className="font-solaiman font-bold text-lg text-foreground tracking-normal">
             অবৈধ বা মেয়াদোত্তীর্ণ লিংক
           </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground font-body leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground font-body tracking-normal leading-relaxed">
             এই পাসওয়ার্ড রিসেট লিংকটি অবৈধ অথবা এর মেয়াদ শেষ হয়ে গেছে। অনুগ্রহ করে নতুন একটি রিসেট লিংক অনুরোধ করুন।
           </p>
         </div>
         <Button
           asChild
-          className="w-full h-11 rounded-xl border-0 bg-gradient-to-r from-[#2e268c] via-[#3446c8] to-[#12b886] hover:brightness-110 text-white font-display font-bold text-sm shadow-md"
+          className="w-full h-11 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-solaiman font-bold tracking-normal text-sm"
         >
           <Link href="/auth/forgot-password">নতুন রিসেট লিংক অনুরোধ করুন</Link>
         </Button>
@@ -121,17 +114,17 @@ export const ResetPasswordForm = ({ isLoading, setIsLoading }: ResetPasswordForm
         <div className="space-y-1.5">
           <label
             htmlFor="reset-password"
-            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+            className="text-xs font-semibold text-foreground font-solaiman tracking-normal block"
           >
             নতুন পাসওয়ার্ড
           </label>
           <div className="relative group">
-            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
+            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
             <Input
               id="reset-password"
               type={showPassword ? "text" : "password"}
               placeholder="কমপক্ষে ৮ অক্ষরের নতুন পাসওয়ার্ড"
-              className="pl-10 pr-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
+              className="pl-10 pr-10 h-11 rounded-xl border-border/80 bg-background text-sm placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-colors"
               disabled={isLoading}
               {...register("password")}
             />
@@ -144,29 +137,9 @@ export const ResetPasswordForm = ({ isLoading, setIsLoading }: ResetPasswordForm
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          {watchedPassword.length > 0 && (
-            <div className="flex items-center gap-1.5 pt-0.5">
-              {[1, 2, 3].map((level) => (
-                <div
-                  key={level}
-                  className={`h-1 flex-1 rounded-full transition-all duration-300 ${
-                    passwordStrength >= level
-                      ? passwordStrength === 1
-                        ? "bg-amber-500"
-                        : passwordStrength === 2
-                        ? "bg-cyan-500"
-                        : "bg-emerald-500"
-                      : "bg-slate-200 dark:bg-white/10"
-                  }`}
-                />
-              ))}
-              <span className="text-[10px] font-medium text-muted-foreground pl-1">
-                {passwordStrength === 1 ? "দুর্বল" : passwordStrength === 2 ? "মাঝারি" : "শক্তিশালী"}
-              </span>
-            </div>
-          )}
+          <PasswordStrengthBar password={watchedPassword} />
           {errors.password && (
-            <p className="text-xs text-destructive font-medium font-body">
+            <p className="text-xs text-destructive font-medium font-body tracking-normal">
               {errors.password.message}
             </p>
           )}
@@ -176,17 +149,17 @@ export const ResetPasswordForm = ({ isLoading, setIsLoading }: ResetPasswordForm
         <div className="space-y-1.5">
           <label
             htmlFor="reset-confirm-password"
-            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+            className="text-xs font-semibold text-foreground font-solaiman tracking-normal block"
           >
             পাসওয়ার্ড নিশ্চিত করুন
           </label>
           <div className="relative group">
-            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
+            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
             <Input
               id="reset-confirm-password"
               type={showConfirmPassword ? "text" : "password"}
               placeholder="নতুন পাসওয়ার্ড পুনরায় লিখুন"
-              className="pl-10 pr-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
+              className="pl-10 pr-10 h-11 rounded-xl border-border/80 bg-background text-sm placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-colors"
               disabled={isLoading}
               {...register("confirmPassword")}
             />
@@ -200,7 +173,7 @@ export const ResetPasswordForm = ({ isLoading, setIsLoading }: ResetPasswordForm
             </button>
           </div>
           {errors.confirmPassword && (
-            <p className="text-xs text-destructive font-medium font-body">
+            <p className="text-xs text-destructive font-medium font-body tracking-normal">
               {errors.confirmPassword.message}
             </p>
           )}
@@ -210,7 +183,7 @@ export const ResetPasswordForm = ({ isLoading, setIsLoading }: ResetPasswordForm
           id="reset-submit"
           type="submit"
           disabled={isLoading}
-          className="group w-full h-11 mt-1 rounded-xl border-0 bg-gradient-to-r from-[#2e268c] via-[#3446c8] to-[#12b886] hover:brightness-110 text-white font-display font-bold text-sm shadow-lg shadow-indigo-600/20 dark:shadow-emerald-500/15 transition-all duration-200 cursor-pointer active:scale-[0.99]"
+          className="group w-full h-11 mt-1 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-solaiman font-bold tracking-normal text-sm transition-colors cursor-pointer"
         >
           {isLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />

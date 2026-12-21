@@ -10,20 +10,12 @@ import { toast } from "sonner";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { authClient } from "@workspace/auth/client";
+import { toBengaliDigits } from "@workspace/utils";
 
 interface ForgotPasswordFormProps {
   isLoading: boolean;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
 }
-
-const toBengaliDigits = (num: number): string => {
-  const bengaliDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-  return num
-    .toString()
-    .split("")
-    .map((char) => (/\d/.test(char) ? bengaliDigits[parseInt(char, 10)] : char))
-    .join("");
-};
 
 const schema = z.object({
   email: z.string().email("সঠিক ইমেইল ঠিকানা প্রদান করুন"),
@@ -116,25 +108,25 @@ export const ForgotPasswordForm = ({ isLoading, setIsLoading }: ForgotPasswordFo
   if (isSent) {
     return (
       <div className="space-y-5 animate-fade-in text-center py-1">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-400/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mx-auto shadow-xs">
-          <MailCheck className="w-7 h-7 stroke-[1.8]" />
+        <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mx-auto">
+          <MailCheck className="w-6 h-6 stroke-[1.8]" />
         </div>
 
         <div className="space-y-1.5">
-          <h3 className="font-display font-bold text-lg text-foreground">
+          <h3 className="font-solaiman font-bold text-lg text-foreground tracking-normal">
             রিসেট লিংক পাঠানো হয়েছে
           </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground font-body leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground font-body tracking-normal leading-relaxed">
             আমরা <strong className="text-foreground font-semibold">{sentEmail}</strong> ঠিকানায় পাসওয়ার্ড রিসেট করার লিংক পাঠিয়েছি। অনুগ্রহ করে ইনবক্স চেক করুন।
           </p>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-800/40 text-left space-y-1">
-          <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-bold text-xs font-headline">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-left space-y-1">
+          <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-bold text-xs font-solaiman tracking-normal">
+            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>ইমেইল খুঁজে পাচ্ছেন না?</span>
           </div>
-          <p className="text-[11px] text-muted-foreground font-body">
+          <p className="text-xs text-muted-foreground font-body tracking-normal leading-relaxed">
             ইমেইল কখনো স্প্যাম (Spam) বা জাঙ্ক ফোল্ডারে যেতে পারে। না পেলে কিছুক্ষণ পর পুনরায় পাঠান।
           </p>
         </div>
@@ -144,7 +136,7 @@ export const ForgotPasswordForm = ({ isLoading, setIsLoading }: ForgotPasswordFo
             type="button"
             onClick={handleResend}
             disabled={isResending || resendCooldown > 0}
-            className="w-full h-11 rounded-xl border-0 bg-gradient-to-r from-[#2e268c] via-[#3446c8] to-[#12b886] hover:brightness-110 text-white font-display font-bold text-xs sm:text-sm gap-2 shadow-md cursor-pointer transition-all"
+            className="w-full h-11 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-solaiman font-bold tracking-normal text-sm gap-2 cursor-pointer transition-colors"
           >
             {isResending ? (
               <>
@@ -152,7 +144,7 @@ export const ForgotPasswordForm = ({ isLoading, setIsLoading }: ForgotPasswordFo
                 <span>পাঠানো হচ্ছে...</span>
               </>
             ) : resendCooldown > 0 ? (
-              <span>পুনরায় পাঠানোর অপেক্ষা ({toBengaliDigits(resendCooldown)} সে.)</span>
+              <span className="tabular-nums">পুনরায় পাঠানোর অপেক্ষা ({toBengaliDigits(resendCooldown)} সে.)</span>
             ) : (
               <>
                 <RefreshCw className="w-4 h-4" />
@@ -165,7 +157,7 @@ export const ForgotPasswordForm = ({ isLoading, setIsLoading }: ForgotPasswordFo
             type="button"
             variant="ghost"
             asChild
-            className="w-full h-10 rounded-xl text-foreground font-bold font-headline text-xs cursor-pointer gap-1.5"
+            className="w-full h-10 rounded-xl text-foreground hover:bg-muted font-bold font-solaiman tracking-normal text-xs cursor-pointer gap-1.5"
           >
             <Link href="/auth/sign-in">
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -183,23 +175,23 @@ export const ForgotPasswordForm = ({ isLoading, setIsLoading }: ForgotPasswordFo
         <div className="space-y-1.5">
           <label
             htmlFor="forgot-email"
-            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+            className="text-xs font-semibold text-foreground font-solaiman tracking-normal block"
           >
             নিবন্ধিত ইমেইল ঠিকানা
           </label>
           <div className="relative group">
-            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
+            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
             <Input
               id="forgot-email"
               type="email"
               placeholder="name@institution.edu"
-              className="pl-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
+              className="pl-10 h-11 rounded-xl border-border/80 bg-background text-sm placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-colors"
               disabled={isLoading}
               {...register("email")}
             />
           </div>
           {errors.email && (
-            <p className="text-xs text-destructive font-medium font-body">
+            <p className="text-xs text-destructive font-medium font-body tracking-normal">
               {errors.email.message}
             </p>
           )}
@@ -209,7 +201,7 @@ export const ForgotPasswordForm = ({ isLoading, setIsLoading }: ForgotPasswordFo
           id="forgot-submit"
           type="submit"
           disabled={isLoading}
-          className="group w-full h-11 mt-1 rounded-xl border-0 bg-gradient-to-r from-[#2e268c] via-[#3446c8] to-[#12b886] hover:brightness-110 text-white font-display font-bold text-sm shadow-lg shadow-indigo-600/20 dark:shadow-emerald-500/15 transition-all duration-200 cursor-pointer active:scale-[0.99]"
+          className="group w-full h-11 mt-1 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-solaiman font-bold tracking-normal text-sm transition-colors cursor-pointer"
         >
           {isLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />

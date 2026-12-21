@@ -14,11 +14,8 @@ export const ResetPasswordView = () => {
       mode="reset-password"
       panelHeadline={
         <>
-          নতুন{" "}
-          <span className="bg-gradient-to-r from-cyan-300 via-[#2fe6b5] to-emerald-300 bg-clip-text text-transparent">
-            শক্তিশালী পাসওয়ার্ড
-          </span>{" "}
-          সেট করুন
+          নতুন <span className="text-primary">শক্তিশালী পাসওয়ার্ড</span> সেট
+          করুন
         </>
       }
       panelSubtitle="আপনার অ্যাকাউন্টের সর্বোচ্চ নিরাপত্তার জন্য অক্ষর ও সংখ্যার সমন্বয়ে একটি শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।"

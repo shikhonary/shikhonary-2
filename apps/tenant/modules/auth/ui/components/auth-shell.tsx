@@ -37,109 +37,87 @@ export const AuthShell = ({
   footerLinkText,
   footerLinkHref,
 }: AuthShellProps) => {
+  const modePillLabel =
+    mode === "sign-in"
+      ? "আধুনিক শিক্ষাপ্রতিষ্ঠানের ডিজিটাল সমাধান"
+      : mode === "sign-up"
+      ? "মাত্র ৩ ধাপে আপনার প্রতিষ্ঠান শুরু করুন"
+      : mode === "forgot-password"
+      ? "নিরাপদ অ্যাকাউন্ট পুনরুদ্ধার ব্যবস্থা"
+      : "নতুন শক্তিশালী পাসওয়ার্ড সেট করুন";
+
   return (
-    <div className="relative flex min-h-screen lg:h-screen w-full bg-slate-50 dark:bg-[#080b12] font-body lg:overflow-hidden">
-      {/* ── Left Neon Showcase Panel (Desktop) ── */}
+    <div className="min-h-[100dvh] lg:h-screen w-full bg-background text-foreground font-body lg:grid lg:grid-cols-12 lg:overflow-hidden">
+      {/* ── Desktop Left Editorial Brand Rail (hidden < lg) ── */}
       <aside
         aria-hidden="true"
-        className="hidden lg:flex relative w-[48%] xl:w-1/2 shrink-0 h-full flex-col justify-between overflow-hidden bg-[#070a13] text-white px-10 xl:px-14 py-10 border-r border-white/[0.07]"
+        className="hidden lg:flex lg:col-span-5 h-full flex-col justify-between bg-card border-r border-border/70 px-10 xl:px-12 py-9 overflow-y-auto"
       >
-        {/* Subtle Architectural Grid Pattern */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.18]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-            maskImage:
-              "radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, transparent 100%)",
-          }}
-        />
-
-        {/* Neon Ambient Glow Orbs (matched to Logo.jpg indigo + emerald-mint palette) */}
-        <div className="pointer-events-none absolute -top-28 -left-24 h-96 w-96 rounded-full bg-[#3b38c4]/30 blur-[110px]" />
-        <div className="pointer-events-none absolute -bottom-32 -right-24 h-[420px] w-[420px] rounded-full bg-[#2fe6b5]/20 blur-[120px]" />
-        <div className="pointer-events-none absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/10 blur-[90px]" />
-
-        {/* Top Brand Row */}
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="relative p-0.5 rounded-2xl bg-gradient-to-br from-[#3b38c4] via-cyan-400 to-[#2fe6b5] shadow-lg shadow-emerald-500/20">
-              <div className="relative h-12 w-12 rounded-[14px] overflow-hidden bg-white flex items-center justify-center">
-                <Image
-                  src="/Logo.jpg"
-                  alt="শিখনারী লোগো"
-                  fill
-                  sizes="48px"
-                  className="object-contain p-1"
-                  priority
-                />
-              </div>
+        {/* Top Brand Lockup */}
+        <div className="flex items-center gap-3">
+          <div className="relative h-11 w-11 rounded-xl overflow-hidden border border-border/70 bg-white flex items-center justify-center shrink-0">
+            <Image
+              src="/Logo.jpg"
+              alt="শিখনারী লোগো"
+              fill
+              sizes="44px"
+              className="object-contain p-1"
+              priority
+            />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="font-solaiman text-lg font-bold tracking-normal text-foreground leading-none">
+                শিখনারী পোর্টাল
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-xs font-bold tracking-normal text-primary">
+                <Sparkles className="h-3 w-3" />
+                PRO
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-display text-lg font-black tracking-tight text-white">
-                  শিখনারী পোর্টাল
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase text-emerald-300">
-                  <Sparkles className="h-2.5 w-2.5" />
-                  PRO
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 font-body">
-                স্মার্ট শিক্ষা প্রতিষ্ঠান ম্যানেজমেন্ট প্ল্যাটফর্ম
-              </p>
-            </div>
+            <p className="text-xs text-muted-foreground font-body tracking-normal mt-1">
+              স্মার্ট শিক্ষা প্রতিষ্ঠান ম্যানেজমেন্ট প্ল্যাটফর্ম
+            </p>
           </div>
         </div>
 
-        {/* Center Hero + Highlights */}
-        <div className="relative z-10 my-auto py-8 max-w-lg space-y-7">
+        {/* Center Editorial Headline + Flat Hairline Feature List */}
+        <div className="my-auto py-8 max-w-md space-y-7">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-emerald-300 backdrop-blur-md">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-              <span>
-                {mode === "sign-in"
-                  ? "আধুনিক শিক্ষাপ্রতিষ্ঠানের ডিজিটাল সমাধান"
-                  : mode === "sign-up"
-                  ? "মাত্র ৩ ধাপে আপনার প্রতিষ্ঠান শুরু করুন"
-                  : mode === "forgot-password"
-                  ? "নিরাপদ অ্যাকাউন্ট পুনরুদ্ধার ব্যবস্থা"
-                  : "নতুন শক্তিশালী পাসওয়ার্ড সেট করুন"}
-              </span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold font-solaiman tracking-normal text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+              <span>{modePillLabel}</span>
             </div>
-            <h1 className="font-display text-3xl xl:text-[34px] font-black leading-[1.2] tracking-tight text-white">
+            <h1 className="font-solaiman text-3xl xl:text-[32px] font-bold leading-snug tracking-normal text-foreground">
               {panelHeadline}
             </h1>
-            <p className="text-sm text-slate-400 leading-relaxed font-body">
+            <p className="text-sm text-muted-foreground leading-relaxed font-body tracking-normal">
               {panelSubtitle}
             </p>
           </div>
 
-          {/* Neon Frosted Cards */}
-          <div className="space-y-3">
+          {/* Flat Hairline List (Zero Card-in-Card) */}
+          <div className="divide-y divide-border/60 border-t border-b border-border/60">
             {highlights.map((item) => (
               <div
                 key={item.title}
-                className="group flex items-start gap-3.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3.5 backdrop-blur-md transition-all duration-200 hover:border-emerald-400/30 hover:bg-white/[0.055]"
+                className="flex items-start gap-3.5 py-3.5 first:pt-3.5 last:pb-3.5"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-gradient-to-br from-[#3b38c4]/30 to-[#2fe6b5]/20 text-emerald-300 shadow-inner">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary mt-0.5">
                   {item.icon}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="font-display text-sm font-bold text-white leading-snug">
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="font-solaiman text-sm font-bold text-foreground tracking-normal leading-snug">
                       {item.title}
                     </p>
                     {item.badge && (
-                      <span className="rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 border border-white/[0.08]">
+                      <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground font-solaiman tracking-normal">
                         {item.badge}
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-400 leading-relaxed font-body">
+                  <p className="text-xs text-muted-foreground leading-relaxed font-body tracking-normal">
                     {item.desc}
                   </p>
                 </div>
@@ -149,88 +127,92 @@ export const AuthShell = ({
         </div>
 
         {/* Bottom Trust Bar */}
-        <div className="relative z-10 flex items-center justify-between pt-4 border-t border-white/[0.07] text-[11px] text-slate-400">
+        <div className="flex items-center justify-between pt-4 border-t border-border/60 text-xs text-muted-foreground font-solaiman tracking-normal">
           <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 text-slate-300">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+            <span className="inline-flex items-center gap-1.5 text-foreground/80">
+              <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
               ১০০% নিরাপদ
             </span>
-            <span className="inline-flex items-center gap-1.5 text-slate-300">
-              <Zap className="h-3.5 w-3.5 text-cyan-400" />
+            <span className="inline-flex items-center gap-1.5 text-foreground/80">
+              <Zap className="h-3.5 w-3.5 text-primary shrink-0" />
               দ্রুত প্রশ্নপত্র তৈরি
             </span>
           </div>
-          <span className="text-slate-500">© ২০২৬ শিখনারী</span>
+          <span>© ২০২৬ শিখনারী</span>
         </div>
       </aside>
 
-      {/* ── Right Form Panel ── */}
-      <main className="relative flex flex-1 flex-col items-center justify-center px-5 py-8 sm:px-8 lg:px-12 lg:h-full lg:overflow-y-auto">
-        {/* Subtle top radial accent */}
-        <div className="pointer-events-none absolute top-0 inset-x-0 h-64 bg-gradient-to-b from-indigo-500/[0.05] via-emerald-500/[0.03] to-transparent dark:from-indigo-500/[0.08] dark:via-emerald-500/[0.04]" />
-
-        <div className="relative z-10 w-full max-w-[430px] space-y-6">
-          {/* Mobile Brand Header */}
-          <div className="flex flex-col items-center text-center gap-3 lg:hidden">
-            <div className="relative p-0.5 rounded-2xl bg-gradient-to-br from-[#3b38c4] via-cyan-400 to-[#2fe6b5] shadow-md shadow-indigo-500/15">
-              <div className="relative h-14 w-14 rounded-[14px] overflow-hidden bg-white flex items-center justify-center">
-                <Image
-                  src="/Logo.jpg"
-                  alt="শিখনারী লোগো"
-                  fill
-                  sizes="56px"
-                  className="object-contain p-1"
-                  priority
-                />
-              </div>
+      {/* ── Right / Mobile Focused Auth Canvas ── */}
+      <main className="flex flex-col lg:col-span-7 min-h-[100dvh] lg:min-h-0 lg:h-full lg:overflow-y-auto bg-background">
+        {/* Compact Mobile Brand Bar (< lg) */}
+        <header className="flex lg:hidden items-center justify-between px-4 py-3.5 border-b border-border/60 bg-card shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="relative h-9 w-9 rounded-xl overflow-hidden border border-border/70 bg-white flex items-center justify-center shrink-0">
+              <Image
+                src="/Logo.jpg"
+                alt="শিখনারী লোগো"
+                fill
+                sizes="36px"
+                className="object-contain p-0.5"
+                priority
+              />
             </div>
-            <div>
-              <p className="font-display text-lg font-black text-foreground leading-tight">
+            <div className="min-w-0">
+              <p className="font-solaiman text-sm font-bold text-foreground tracking-normal leading-tight truncate">
                 শিখনারী পোর্টাল
               </p>
-              <p className="text-xs text-muted-foreground font-body mt-0.5">
-                স্মার্ট শিক্ষা প্রতিষ্ঠান ম্যানেজমেন্ট প্ল্যাটফর্ম
+              <p className="text-xs text-muted-foreground font-body tracking-normal truncate">
+                স্মার্ট শিক্ষা ম্যানেজমেন্ট
               </p>
             </div>
           </div>
+          <Link
+            href={footerLinkHref}
+            className="text-xs font-bold font-solaiman tracking-normal text-primary hover:underline underline-offset-4 shrink-0"
+          >
+            {footerLinkText}
+          </Link>
+        </header>
 
-          {/* Heading */}
-          <div className="space-y-1.5 text-center lg:text-left">
-            <h2 className="font-display text-2xl sm:text-[28px] font-black tracking-tight text-foreground leading-tight">
-              {heading}
-            </h2>
-            <p className="text-sm text-muted-foreground font-body">
-              {subheading}
-            </p>
-          </div>
+        {/* Centered Auth Form Container */}
+        <div className="flex flex-1 flex-col items-center justify-start lg:justify-center px-4 py-6 sm:px-8 lg:px-12">
+          <div className="w-full max-w-[420px] space-y-5">
+            {/* Heading */}
+            <div className="space-y-1 text-left">
+              <h2 className="font-solaiman text-xl sm:text-2xl font-bold tracking-normal text-foreground leading-snug">
+                {heading}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground font-body tracking-normal leading-relaxed">
+                {subheading}
+              </p>
+            </div>
 
-          {/* Neon-Accented Auth Card */}
-          <div className="relative rounded-2xl border border-slate-200/90 dark:border-white/[0.09] bg-white dark:bg-[#0e1320]/95 shadow-xl shadow-slate-900/[0.04] dark:shadow-black/40 overflow-hidden">
-            {/* Top Neon Accent Hairline */}
-            <div className="h-[3px] w-full bg-gradient-to-r from-[#2e268c] via-cyan-400 to-[#2fe6b5]" />
-            <div className="p-6 sm:p-7">{children}</div>
-          </div>
+            {/* Clean Void Lightning Auth Surface */}
+            <div className="rounded-2xl border border-border/70 bg-card p-5 sm:p-7">
+              {children}
+            </div>
 
-          {/* Footer Links */}
-          <div className="space-y-2.5 text-center pt-1">
-            <p className="text-sm text-muted-foreground font-body">
-              {footerPrompt}{" "}
-              <Link
-                href={footerLinkHref}
-                className="font-bold text-indigo-600 dark:text-emerald-400 hover:underline underline-offset-4 transition-colors"
-              >
-                {footerLinkText}
-              </Link>
-            </p>
-            <p className="text-xs text-muted-foreground/80 font-body">
-              সাহায্য প্রয়োজন?{" "}
-              <Link
-                href="/support"
-                className="hover:text-foreground underline-offset-4 hover:underline transition-colors"
-              >
-                সাপোর্ট টিমের সাথে যোগাযোগ করুন
-              </Link>
-            </p>
+            {/* Footer Links */}
+            <div className="space-y-2 text-center pt-1">
+              <p className="text-xs sm:text-sm text-muted-foreground font-body tracking-normal">
+                {footerPrompt}{" "}
+                <Link
+                  href={footerLinkHref}
+                  className="font-bold font-solaiman text-primary hover:underline underline-offset-4 transition-colors"
+                >
+                  {footerLinkText}
+                </Link>
+              </p>
+              <p className="text-xs text-muted-foreground font-body tracking-normal">
+                সাহায্য প্রয়োজন?{" "}
+                <Link
+                  href="/support"
+                  className="text-foreground/80 hover:text-primary underline-offset-4 hover:underline transition-colors"
+                >
+                  সাপোর্ট টিমের সাথে যোগাযোগ করুন
+                </Link>
+              </p>
+            </div>
           </div>
         </div>
       </main>

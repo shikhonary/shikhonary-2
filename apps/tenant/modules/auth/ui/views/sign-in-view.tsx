@@ -15,10 +15,8 @@ export const SignInView = () => {
       panelHeadline={
         <>
           আপনার প্রতিষ্ঠানের{" "}
-          <span className="bg-gradient-to-r from-cyan-300 via-[#2fe6b5] to-emerald-300 bg-clip-text text-transparent">
-            স্মার্ট প্রশ্নপত্র
-          </span>{" "}
-          ও একাডেমিক পোর্টাল
+          <span className="text-primary">স্মার্ট প্রশ্নপত্র</span> ও একাডেমিক
+          পোর্টাল
         </>
       }
       panelSubtitle="মিনিটেই বোর্ড মানের প্রশ্নপত্র তৈরি, ওএমআর শিট প্রিন্ট এবং সম্পূর্ণ একাডেমিক কার্যক্রম পরিচালনা করুন এক জায়গায়।"

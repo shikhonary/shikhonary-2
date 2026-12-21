@@ -34,6 +34,9 @@ interface CompactAttachmentMapItem {
   content: string | null
   caption: string | null
   bottomContent: string | null
+  table?: { headers?: string[]; rows?: string[][] } | null
+  /** Flattened indexed table strings: e.g. "h.0", "r.0.1" */
+  tableMap?: Record<string, string>
 }
 
 interface CompactSubQuestionMapItem {
@@ -141,7 +144,11 @@ function getPostPreFixValue(
   let raw = ""
   if (target === "ATTACHMENT") {
     const att = rec.attachments.find((a) => a.id === attachmentId)
-    raw = (att?.[field as "content" | "caption" | "bottomContent"] ?? "")
+    if (field.startsWith("table:")) {
+      raw = att?.tableMap?.[field.slice(6)] ?? ""
+    } else {
+      raw = (att?.[field as "content" | "caption" | "bottomContent"] ?? "")
+    }
   } else if (target === "SUB_QUESTION") {
     const sq = rec.subQuestions?.find((q) => q.id === attachmentId)
     if (sq) {
@@ -182,7 +189,28 @@ function resolveShortFieldPath(
 } {
   const p = shortPath.trim()
 
-  // Attachment: att.0.c / att.0.content / att.0.cap / att.0.bc
+  // Attachment: att.0.c / att.0.content / att.0.cap / att.0.bc / att.0.h.0 / att.0.r.0.1 / att.0.c.0.1
+  const attTableHeaderMatch = p.match(/^att\.(\d+)\.h(?:\.|\[)(\d+)\]?$/)
+  if (attTableHeaderMatch) {
+    const attIdx = Number(attTableHeaderMatch[1])
+    const att = rec.attachments[attIdx]
+    if (!att) {
+      throw new Error(`r=${rec.r} (${rec.entityId}): attachment index ${attIdx} not found`)
+    }
+    const colIdx = Number(attTableHeaderMatch[2])
+    return { target: "ATTACHMENT", attachmentId: att.id, field: `table:h.${colIdx}` }
+  }
+  const attTableCellMatch = p.match(/^att\.(\d+)\.(?:r|c)\.(\d+)\.(\d+)$/)
+  if (attTableCellMatch) {
+    const attIdx = Number(attTableCellMatch[1])
+    const att = rec.attachments[attIdx]
+    if (!att) {
+      throw new Error(`r=${rec.r} (${rec.entityId}): attachment index ${attIdx} not found`)
+    }
+    const rIdx = Number(attTableCellMatch[2])
+    const cIdx = Number(attTableCellMatch[3])
+    return { target: "ATTACHMENT", attachmentId: att.id, field: `table:r.${rIdx}.${cIdx}` }
+  }
   const attMatch = p.match(/^att\.(\d+)\.(c|content|cap|caption|bc|bottomContent)$/)
   if (attMatch) {
     const attIdx = Number(attMatch[1])
@@ -436,7 +464,26 @@ function buildCompactJsonlLine(rec: CompactMapRecord): string {
     if (c && c.trim()) item.c = c
     if (cap && cap.trim()) item.cap = cap
     if (bc && bc.trim()) item.bc = bc
-    if (item.c || item.cap || item.bc || hasUrl || att.type.toLowerCase() !== "passage") {
+    if (att.table && (Array.isArray(att.table.headers) || Array.isArray(att.table.rows))) {
+      const h = Array.isArray(att.table.headers)
+        ? att.table.headers.map((_: any, hIdx: number) =>
+            getVal("ATTACHMENT", `table:h.${hIdx}`, undefined, att.id),
+          )
+        : []
+      const r = Array.isArray(att.table.rows)
+        ? att.table.rows.map((row: any, rIdx: number) =>
+            Array.isArray(row)
+              ? row.map((_: any, cIdx: number) =>
+                  getVal("ATTACHMENT", `table:r.${rIdx}.${cIdx}`, undefined, att.id),
+                )
+              : [],
+          )
+        : []
+      if (h.some((x) => x.trim()) || r.some((row) => row.some((x) => x.trim()))) {
+        item.tbl = { h, r }
+      }
+    }
+    if (item.c || item.cap || item.bc || item.tbl || hasUrl || att.type.toLowerCase() !== "passage") {
       compactAtts.push(item)
     }
   })
@@ -680,6 +727,83 @@ function inspectField(
   }
 }
 
+function flattenAttachmentTable(tableJson: any): Record<string, string> {
+  const map: Record<string, string> = {}
+  if (!tableJson || typeof tableJson !== "object") return map
+  if (Array.isArray(tableJson.headers)) {
+    tableJson.headers.forEach((h: any, idx: number) => {
+      if (typeof h === "string") map[`h.${idx}`] = h
+    })
+  }
+  if (Array.isArray(tableJson.rows)) {
+    tableJson.rows.forEach((row: any, rIdx: number) => {
+      if (Array.isArray(row)) {
+        row.forEach((cell: any, cIdx: number) => {
+          if (typeof cell === "string") map[`r.${rIdx}.${cIdx}`] = cell
+        })
+      }
+    })
+  }
+  return map
+}
+
+function mapCompactAttachments(atts: any[]): CompactAttachmentMapItem[] {
+  return atts.map((a) => {
+    const tableMap = a.table ? flattenAttachmentTable(a.table) : undefined
+    return {
+      id: a.id,
+      type: a.type,
+      url: a.url,
+      content: a.content,
+      caption: a.caption,
+      bottomContent: a.bottomContent,
+      ...(a.table ? { table: a.table, tableMap } : {}),
+    }
+  })
+}
+
+function inspectAttachments(
+  fixes: SpellingFixItem[],
+  attachments: any[],
+  notes: string[],
+) {
+  for (const att of attachments) {
+    inspectField(fixes, {
+      target: "ATTACHMENT",
+      attachmentId: att.id,
+      field: "content",
+      value: att.content,
+      notes,
+    })
+    inspectField(fixes, {
+      target: "ATTACHMENT",
+      attachmentId: att.id,
+      field: "caption",
+      value: att.caption,
+      notes,
+    })
+    inspectField(fixes, {
+      target: "ATTACHMENT",
+      attachmentId: att.id,
+      field: "bottomContent",
+      value: att.bottomContent,
+      notes,
+    })
+    if (att.table && typeof att.table === "object") {
+      const tableMap = flattenAttachmentTable(att.table)
+      for (const [key, val] of Object.entries(tableMap)) {
+        inspectField(fixes, {
+          target: "ATTACHMENT",
+          attachmentId: att.id,
+          field: `table:${key}`,
+          value: val,
+          notes,
+        })
+      }
+    }
+  }
+}
+
 const ALLOWED_ATTACHMENT_FIELDS = new Set([
   "content",
   "caption",
@@ -735,7 +859,8 @@ async function applyFixesDirectly(
     const mainScalarUpdates: Record<string, string> = {}
     const arrayUpdates: Array<{ field: string; index: number; value: string }> = []
     const cqAnswerUpdates: Record<string, string> = {}
-    const attachmentUpdates = new Map<string, Record<string, string>>()
+    const attachmentUpdates = new Map<string, Record<string, any>>()
+    const attachmentTablePatches = new Map<string, Array<{ key: string; value: string }>>()
     const subQuestionUpdates = new Map<
       string,
       {
@@ -747,7 +872,11 @@ async function applyFixesDirectly(
 
     for (const fix of fixesToApply) {
       if (fix.target === "ATTACHMENT") {
-        if (fix.attachmentId && ALLOWED_ATTACHMENT_FIELDS.has(fix.field)) {
+        if (fix.attachmentId && fix.field.startsWith("table:")) {
+          const list = attachmentTablePatches.get(fix.attachmentId) ?? []
+          list.push({ key: fix.field.slice(6), value: fix.suggested })
+          attachmentTablePatches.set(fix.attachmentId, list)
+        } else if (fix.attachmentId && ALLOWED_ATTACHMENT_FIELDS.has(fix.field)) {
           const existing = attachmentUpdates.get(fix.attachmentId) ?? {}
           existing[fix.field] = fix.suggested
           attachmentUpdates.set(fix.attachmentId, existing)
@@ -808,6 +937,40 @@ async function applyFixesDirectly(
       } else {
         mainScalarUpdates[fix.field] = fix.suggested
       }
+    }
+
+    for (const [attId, tablePatches] of attachmentTablePatches.entries()) {
+      const currentAtt = await tx.questionAttachment.findUnique({
+        where: { id: attId },
+        select: { table: true },
+      })
+      if (!currentAtt?.table || typeof currentAtt.table !== "object") continue
+      const cloned = JSON.parse(JSON.stringify(currentAtt.table))
+      for (const tp of tablePatches) {
+        if (tp.key.startsWith("h.")) {
+          const idx = Number(tp.key.slice(2))
+          if (Array.isArray(cloned.headers) && idx >= 0 && idx < cloned.headers.length) {
+            cloned.headers[idx] = tp.value
+          }
+        } else if (tp.key.startsWith("r.")) {
+          const [, rStr, cStr] = tp.key.split(".")
+          const rIdx = Number(rStr)
+          const cIdx = Number(cStr)
+          if (
+            Array.isArray(cloned.rows) &&
+            rIdx >= 0 &&
+            rIdx < cloned.rows.length &&
+            Array.isArray(cloned.rows[rIdx]) &&
+            cIdx >= 0 &&
+            cIdx < cloned.rows[rIdx].length
+          ) {
+            cloned.rows[rIdx][cIdx] = tp.value
+          }
+        }
+      }
+      const existing = attachmentUpdates.get(attId) ?? {}
+      existing.table = cloned
+      attachmentUpdates.set(attId, existing)
     }
 
     for (const [attId, data] of attachmentUpdates.entries()) {
@@ -1645,29 +1808,7 @@ async function main() {
         notes,
       })
 
-      for (const att of mcq.attachments) {
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "content",
-          value: att.content,
-          notes,
-        })
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "caption",
-          value: att.caption,
-          notes,
-        })
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "bottomContent",
-          value: att.bottomContent,
-          notes,
-        })
-      }
+      inspectAttachments(fixes, mcq.attachments, notes)
 
       const optStruct = inspectMcqOptionsStructure(mcq.options)
       for (const fx of optStruct.fixes) {
@@ -1723,14 +1864,7 @@ async function main() {
             options: mcq.options,
             statements: mcq.statements,
           },
-          attachments: mcq.attachments.map((a) => ({
-            id: a.id,
-            type: a.type,
-            url: a.url,
-            content: a.content,
-            caption: a.caption,
-            bottomContent: a.bottomContent,
-          })),
+          attachments: mapCompactAttachments(mcq.attachments),
           preFixes: fixes,
           preNotes: notes,
         })
@@ -1846,29 +1980,7 @@ async function main() {
         })
       }
 
-      for (const att of cq.attachments) {
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "content",
-          value: att.content,
-          notes,
-        })
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "caption",
-          value: att.caption,
-          notes,
-        })
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "bottomContent",
-          value: att.bottomContent,
-          notes,
-        })
-      }
+      inspectAttachments(fixes, cq.attachments, notes)
 
       const implicitImgCq = detectImplicitImageAttachmentIssues({
         stems: [cq.context, cq.questionA, cq.questionB, cq.questionC, cq.questionD],
@@ -1896,14 +2008,7 @@ async function main() {
             "cqAnswer.explanation": cq.answer?.explanation ?? null,
           },
           rawArrays: {},
-          attachments: cq.attachments.map((a) => ({
-            id: a.id,
-            type: a.type,
-            url: a.url,
-            content: a.content,
-            caption: a.caption,
-            bottomContent: a.bottomContent,
-          })),
+          attachments: mapCompactAttachments(cq.attachments),
           preFixes: fixes,
           preNotes: notes,
         })
@@ -1970,29 +2075,7 @@ async function main() {
       inspectField(fixes, { target: "MAIN", field: "questionA", value: cs.questionA, notes })
       inspectField(fixes, { target: "MAIN", field: "questionB", value: cs.questionB, notes })
 
-      for (const att of cs.attachments) {
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "content",
-          value: att.content,
-          notes,
-        })
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "caption",
-          value: att.caption,
-          notes,
-        })
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "bottomContent",
-          value: att.bottomContent,
-          notes,
-        })
-      }
+      inspectAttachments(fixes, cs.attachments, notes)
 
       const implicitImgCs = detectImplicitImageAttachmentIssues({
         stems: [cs.questionA, cs.questionB],
@@ -2012,14 +2095,7 @@ async function main() {
             questionB: cs.questionB,
           },
           rawArrays: {},
-          attachments: cs.attachments.map((a) => ({
-            id: a.id,
-            type: a.type,
-            url: a.url,
-            content: a.content,
-            caption: a.caption,
-            bottomContent: a.bottomContent,
-          })),
+          attachments: mapCompactAttachments(cs.attachments),
           preFixes: fixes,
           preNotes: notes,
         })
@@ -2097,29 +2173,7 @@ async function main() {
       )
       inspectField(fixes, { target: "MAIN", field: "answer", value: sa.answer, notes })
 
-      for (const att of sa.attachments) {
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "content",
-          value: att.content,
-          notes,
-        })
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "caption",
-          value: att.caption,
-          notes,
-        })
-        inspectField(fixes, {
-          target: "ATTACHMENT",
-          attachmentId: att.id,
-          field: "bottomContent",
-          value: att.bottomContent,
-          notes,
-        })
-      }
+      inspectAttachments(fixes, sa.attachments, notes)
 
       const implicitImgSa = detectImplicitImageAttachmentIssues({
         stems: [sa.question],
@@ -2141,14 +2195,7 @@ async function main() {
           rawArrays: {
             options: sa.options,
           },
-          attachments: sa.attachments.map((a) => ({
-            id: a.id,
-            type: a.type,
-            url: a.url,
-            content: a.content,
-            caption: a.caption,
-            bottomContent: a.bottomContent,
-          })),
+          attachments: mapCompactAttachments(sa.attachments),
           preFixes: fixes,
           preNotes: notes,
         })

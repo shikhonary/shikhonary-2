@@ -49,6 +49,7 @@ interface BuilderState {
   // UI State
   zoom: number | "auto";
   effectiveZoom: number;
+  mobileViewMode: "flow" | "sheet";
   pageCount: number;
   selectedItemId: string | null;
   calculatedBlocks: PaperBlock[];
@@ -93,6 +94,8 @@ interface BuilderState {
   
   setZoom: (zoom: number | "auto") => void;
   setEffectiveZoom: (effectiveZoom: number) => void;
+  setMobileViewMode: (mode: "flow" | "sheet") => void;
+  toggleMobileViewMode: () => void;
   setPageCount: (count: number) => void;
   setSelectedItemId: (id: string | null) => void;
   setIsExporting: (isExporting: boolean) => void;
@@ -323,6 +326,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
   
   zoom: "auto",
   effectiveZoom: 1,
+  mobileViewMode: "flow",
   pageCount: 1,
   selectedItemId: null,
   calculatedBlocks: [],
@@ -492,6 +496,11 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
 
   setZoom: (zoom) => set({ zoom }),
   setEffectiveZoom: (effectiveZoom) => set({ effectiveZoom }),
+  setMobileViewMode: (mobileViewMode) => set({ mobileViewMode }),
+  toggleMobileViewMode: () =>
+    set((state) => ({
+      mobileViewMode: state.mobileViewMode === "flow" ? "sheet" : "flow",
+    })),
   setPageCount: (pageCount) => set({ pageCount }),
   setSelectedItemId: (id) => set({ selectedItemId: id }),
   setIsExporting: (isExporting) => set({ isExporting }),

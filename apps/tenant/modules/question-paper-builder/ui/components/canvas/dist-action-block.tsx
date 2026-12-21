@@ -11,6 +11,7 @@ import { isSingleEnglishSubjectPaper } from "../../../types";
 
 export const DistActionBlock: React.FC<{ blockData: any }> = ({ blockData }) => {
   const isExporting = useBuilderStore((state) => state.isExporting);
+  const mobileViewMode = useBuilderStore((state) => state.mobileViewMode);
   const activeSubSectionId = useBuilderStore((state) => state.activeSubSectionId);
   const setActiveTarget = useBuilderStore((state) => state.setActiveTarget);
   const { mutateAsync: upsertSubSection } = useUpsertSubSection();
@@ -73,11 +74,13 @@ export const DistActionBlock: React.FC<{ blockData: any }> = ({ blockData }) => 
       onClick={() => {
         if (subSectionId) setActiveTarget({ sectionId: sectionId ?? null, subSectionId });
       }}
-      className={`border-2 border-dashed ${
+      className={`${
+        mobileViewMode === "sheet" ? "hidden xl:flex" : "flex"
+      } border-2 border-dashed ${
         isCurrentActive
           ? "border-indigo-500/40 bg-indigo-50/50 dark:bg-indigo-950/20"
           : "border-slate-300 dark:border-white/10 hover:border-indigo-400/40 bg-slate-50/40 dark:bg-white/[0.02]"
-      } rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center gap-3 text-center transition-all hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 my-2 print:hidden cursor-pointer`}
+      } rounded-2xl p-4 sm:p-5 flex-col items-center justify-center gap-3 text-center transition-all hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 my-2 print:hidden cursor-pointer`}
     >
       {/* ── Badge ──────────────────────────────────────────────────────── */}
       <div className="flex items-center gap-2">

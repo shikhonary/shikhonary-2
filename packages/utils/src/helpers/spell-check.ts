@@ -124,9 +124,14 @@ export function detectUnmatchedMathDelimiters(text: string): boolean {
   const withoutDisplay = withoutEscaped.replace(/\$\$[\s\S]*?\$\$/g, "")
   if (withoutDisplay.includes("$$")) return true
 
-  // Ignore standalone currency/symbol '$' or identifier tokens like 'ab$c', '$var'
-  const withoutStandaloneDollar = withoutDisplay
-    .replace(/(^|\s)[A-Za-z0-9_]*\$[A-Za-z0-9_]*(?=$|\s|[,;।?])/g, "$1")
+  // Remove complete inline $...$ LaTeX blocks first so digits inside formulas (e.g. $25\text{ বছর}$, ভিটামিন-$B_১$) stay balanced
+  const withoutInlineMath = withoutDisplay.replace(/\$[^$\n]+?\$/g, "")
+
+  // Ignore remaining standalone currency/symbol '$', Bengali/English currency amounts ('৭৬০$', '$500', '১,২০০$'), or identifier tokens like 'ab$c', '$var'
+  const withoutStandaloneDollar = withoutInlineMath
+    .replace(/(^|\s)[A-Za-z0-9_\u09E6-\u09EF,.]*\$[A-Za-z0-9_\u09E6-\u09EF,.]*(?=$|\s|[,;।?])/g, "$1")
+    .replace(/([\u09E6-\u09EF0-9])\$/g, "$1")
+    .replace(/\$([\u09E6-\u09EF0-9])/g, "$1")
 
   // Count remaining inline $ delimiters
   const singleDollarCount = (withoutStandaloneDollar.match(/\$/g) || []).length

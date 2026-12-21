@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, Lock, Copy, Download, Loader2 } from "lucide-react";
+import { ArrowLeft, Lock, Copy } from "lucide-react";
 import { CanvasHistoryControls } from "../toolbar/canvas-history-controls";
 import {
   CompletionProgressPill,
@@ -38,7 +38,6 @@ export const MobileStudioHeader: React.FC<MobileStudioHeaderProps> = ({
   totalAddedQuestions,
   totalTargetQuestions,
   incompleteDistributions,
-  onDownloadPdf,
   onGenerateSets,
 }) => {
   const isPublished = paperStatus === "Published";
@@ -97,23 +96,6 @@ export const MobileStudioHeader: React.FC<MobileStudioHeaderProps> = ({
                 !isPaperComplete ? "text-amber-500" : "text-muted-foreground"
               }`}
             />
-          </button>
-
-          {/* Direct PDF Download Button */}
-          <button
-            type="button"
-            onClick={onDownloadPdf}
-            disabled={isDownloading}
-            aria-label="PDF ডাউনলোড"
-            title="PDF ডাউনলোড"
-            className="h-8.5 px-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
-          >
-            {isDownloading ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
-            ) : (
-              <Download className="h-3.5 w-3.5 shrink-0" />
-            )}
-            <span>PDF</span>
           </button>
         </div>
       </header>

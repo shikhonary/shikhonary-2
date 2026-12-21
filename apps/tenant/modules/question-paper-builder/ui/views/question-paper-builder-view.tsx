@@ -504,10 +504,10 @@ export const QuestionPaperBuilderView: React.FC<Props> = ({ paperId }) => {
 
         {/* Mobile Thumb-First Bottom Studio Dock */}
         <MobileStudioDock
-          isSaving={saveStatus === "saving" || isManualSaving}
+          isDownloading={isDownloading}
           onOpenSettings={() => setIsSettingsSheetOpen(true)}
           onOpenAi={() => setIsAiSheetOpen(true)}
-          onManualSave={handleManualSave}
+          onDownloadPdf={handleDownloadClick}
         />
 
         {/* Mobile & Tablet Drawers for Settings & AI Assistant */}

@@ -15,10 +15,7 @@ export const SignUpView = () => {
       panelHeadline={
         <>
           ডিজিটাল শিক্ষাপ্রতিষ্ঠান গড়ে তুলুন{" "}
-          <span className="bg-gradient-to-r from-cyan-300 via-[#2fe6b5] to-emerald-300 bg-clip-text text-transparent">
-            শিখনারী
-          </span>
-          -এর সাথে
+          <span className="text-primary">শিখনারী</span>-এর সাথে
         </>
       }
       panelSubtitle="মাত্র কয়েক মিনিটে আপনার স্কুল, কলেজ বা কোচিং সেন্টারের জন্য নিজস্ব স্মার্ট প্রশ্ন ব্যাংক ও ম্যানেজমেন্ট পোর্টাল চালু করুন।"

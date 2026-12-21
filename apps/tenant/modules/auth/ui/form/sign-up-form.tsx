@@ -11,22 +11,15 @@ import { useRouter } from "next/navigation";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { authClient } from "@workspace/auth/client";
+import { toBengaliDigits } from "@workspace/utils";
 import { trpc } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
+import { PasswordStrengthBar } from "../components/password-strength-bar";
 
 interface SignUpProps {
   isLoading: boolean;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
 }
-
-const toBengaliDigits = (num: number): string => {
-  const bengaliDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-  return num
-    .toString()
-    .split("")
-    .map((char) => (/\d/.test(char) ? bengaliDigits[parseInt(char, 10)] : char))
-    .join("");
-};
 
 const schema = z.object({
   name: z.string().min(3, "নাম কমপক্ষে ৩ অক্ষরের হতে হবে"),
@@ -99,14 +92,6 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
   });
 
   const watchedPassword = watch("password") || "";
-  const passwordStrength =
-    watchedPassword.length === 0
-      ? 0
-      : watchedPassword.length < 8
-      ? 1
-      : /[A-Z]/.test(watchedPassword) && /[0-9]/.test(watchedPassword) && watchedPassword.length >= 10
-      ? 3
-      : 2;
 
   const onSubmit = async (data: SignUpFormValues) => {
     try {
@@ -190,36 +175,36 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
   // If account is created and awaiting verification, show clear verification instructions
   if (isVerificationSent) {
     return (
-      <div className="space-y-5 animate-fade-in text-center py-2">
-        <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-primary/10 border border-indigo-100/80 dark:border-primary/20 flex items-center justify-center text-indigo-600 dark:text-primary mx-auto shadow-xs">
-          <MailCheck className="w-7 h-7 stroke-[1.8]" />
+      <div className="space-y-5 animate-fade-in text-center py-1">
+        <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mx-auto">
+          <MailCheck className="w-6 h-6 stroke-[1.8]" />
         </div>
 
         <div className="space-y-1.5">
-          <h3 className="font-display font-bold text-lg sm:text-xl text-foreground">
+          <h3 className="font-solaiman font-bold text-lg text-foreground tracking-normal">
             ইমেইল যাচাইকরণ আবশ্যক
           </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground font-body leading-relaxed max-w-sm mx-auto">
+          <p className="text-xs sm:text-sm text-muted-foreground font-body tracking-normal leading-relaxed max-w-sm mx-auto">
             আমরা আপনার <strong className="text-foreground font-semibold">{registeredEmail}</strong> ঠিকানায় একটি যাচাইকরণ লিংক পাঠিয়েছি। লগইন করার পূর্বে অনুগ্রহ করে আপনার ইনবক্স চেক করে লিংকটিতে ক্লিক করুন।
           </p>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/40 text-left space-y-1">
-          <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-bold text-xs font-headline">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-left space-y-1">
+          <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-bold text-xs font-solaiman tracking-normal">
+            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>ইমেইল খুঁজে পাচ্ছেন না?</span>
           </div>
-          <p className="text-[11px] text-muted-foreground font-body">
+          <p className="text-xs text-muted-foreground font-body tracking-normal leading-relaxed">
             ইমেইল কখনো স্প্যাম (Spam) বা জাঙ্ক ফোল্ডারে যেতে পারে। কিছুক্ষণ অপেক্ষা করার পরও না পেলে নিচের বোতাম চেপে পুনরায় পাঠান।
           </p>
         </div>
 
-        <div className="space-y-2.5 pt-2">
+        <div className="space-y-2.5 pt-1">
           <Button
             type="button"
             onClick={handleResendVerification}
             disabled={isResending || resendCooldown > 0}
-            className="w-full h-11 rounded-xl bg-primary hover:bg-primary/95 text-white font-bold font-headline text-xs sm:text-sm gap-2 shadow-xs cursor-pointer active:scale-95 transition-all"
+            className="w-full h-11 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold font-solaiman tracking-normal text-sm gap-2 cursor-pointer transition-colors"
           >
             {isResending ? (
               <>
@@ -227,7 +212,7 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
                 <span>পাঠানো হচ্ছে...</span>
               </>
             ) : resendCooldown > 0 ? (
-              <span>পুনরায় পাঠানোর অপেক্ষা ({toBengaliDigits(resendCooldown)} সে.)</span>
+              <span className="tabular-nums">পুনরায় পাঠানোর অপেক্ষা ({toBengaliDigits(resendCooldown)} সে.)</span>
             ) : (
               <>
                 <RefreshCw className="w-4 h-4" />
@@ -243,7 +228,7 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
               variant="outline"
               onClick={() => devVerifyMutation.mutate({ email: registeredEmail })}
               disabled={devVerifyMutation.isPending}
-              className="w-full h-10.5 rounded-xl border-indigo-200 dark:border-indigo-800/50 bg-indigo-50/50 dark:bg-indigo-950/30 hover:bg-indigo-100/60 text-indigo-700 dark:text-indigo-300 font-bold font-headline text-xs gap-1.5 cursor-pointer shadow-2xs"
+              className="w-full h-10 rounded-xl border-primary/25 bg-primary/10 hover:bg-primary/15 text-primary font-bold font-solaiman tracking-normal text-xs gap-1.5 cursor-pointer"
             >
               {devVerifyMutation.isPending ? (
                 <>
@@ -252,7 +237,7 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <Sparkles className="w-4 h-4" />
                   <span>ডেভেলপমেন্ট তাৎক্ষণিক ভেরিফাই (Test Mode)</span>
                 </>
               )}
@@ -263,7 +248,7 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
             type="button"
             variant="ghost"
             asChild
-            className="w-full h-10.5 rounded-xl text-foreground font-bold font-headline text-xs cursor-pointer"
+            className="w-full h-10 rounded-xl text-foreground hover:bg-muted font-bold font-solaiman tracking-normal text-xs cursor-pointer"
           >
             <Link href="/auth/sign-in">
               <span>লগইন পেজে যান</span>
@@ -292,23 +277,23 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
         <div className="space-y-1.5">
           <label
             htmlFor="signup-name"
-            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+            className="text-xs font-semibold text-foreground font-solaiman tracking-normal block"
           >
             পুরো নাম
           </label>
           <div className="relative group">
-            <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
+            <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
             <Input
               id="signup-name"
               type="text"
               placeholder="আপনার পুরো নাম লিখুন"
-              className="pl-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
+              className="pl-10 h-11 rounded-xl border-border/80 bg-background text-sm placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-colors"
               disabled={isLoading}
               {...register("name")}
             />
           </div>
           {errors.name && (
-            <p className="text-xs text-destructive font-medium font-body">
+            <p className="text-xs text-destructive font-medium font-body tracking-normal">
               {errors.name.message}
             </p>
           )}
@@ -318,23 +303,23 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
         <div className="space-y-1.5">
           <label
             htmlFor="signup-email"
-            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+            className="text-xs font-semibold text-foreground font-solaiman tracking-normal block"
           >
             ইমেইল ঠিকানা
           </label>
           <div className="relative group">
-            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
+            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
             <Input
               id="signup-email"
               type="email"
               placeholder="name@institution.edu"
-              className="pl-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
+              className="pl-10 h-11 rounded-xl border-border/80 bg-background text-sm placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-colors"
               disabled={isLoading}
               {...register("email")}
             />
           </div>
           {errors.email && (
-            <p className="text-xs text-destructive font-medium font-body">
+            <p className="text-xs text-destructive font-medium font-body tracking-normal">
               {errors.email.message}
             </p>
           )}
@@ -344,17 +329,17 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
         <div className="space-y-1.5">
           <label
             htmlFor="signup-password"
-            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+            className="text-xs font-semibold text-foreground font-solaiman tracking-normal block"
           >
             পাসওয়ার্ড
           </label>
           <div className="relative group">
-            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
+            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
             <Input
               id="signup-password"
               type={showPassword ? "text" : "password"}
               placeholder="কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড তৈরি করুন"
-              className="pl-10 pr-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
+              className="pl-10 pr-10 h-11 rounded-xl border-border/80 bg-background text-sm placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-colors"
               disabled={isLoading}
               {...register("password")}
             />
@@ -371,29 +356,9 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
               )}
             </button>
           </div>
-          {watchedPassword.length > 0 && (
-            <div className="flex items-center gap-1.5 pt-0.5">
-              {[1, 2, 3].map((level) => (
-                <div
-                  key={level}
-                  className={`h-1 flex-1 rounded-full transition-all duration-300 ${
-                    passwordStrength >= level
-                      ? passwordStrength === 1
-                        ? "bg-amber-500"
-                        : passwordStrength === 2
-                        ? "bg-cyan-500"
-                        : "bg-emerald-500"
-                      : "bg-slate-200 dark:bg-white/10"
-                  }`}
-                />
-              ))}
-              <span className="text-[10px] font-medium text-muted-foreground pl-1">
-                {passwordStrength === 1 ? "দুর্বল" : passwordStrength === 2 ? "মাঝারি" : "শক্তিশালী"}
-              </span>
-            </div>
-          )}
+          <PasswordStrengthBar password={watchedPassword} />
           {errors.password && (
-            <p className="text-xs text-destructive font-medium font-body">
+            <p className="text-xs text-destructive font-medium font-body tracking-normal">
               {errors.password.message}
             </p>
           )}
@@ -404,7 +369,7 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
           id="signup-submit"
           type="submit"
           disabled={isLoading}
-          className="group w-full h-11 mt-1 rounded-xl border-0 bg-gradient-to-r from-[#2e268c] via-[#3446c8] to-[#12b886] hover:brightness-110 text-white font-display font-bold text-sm shadow-lg shadow-indigo-600/20 dark:shadow-emerald-500/15 transition-all duration-200 cursor-pointer active:scale-[0.99]"
+          className="group w-full h-11 mt-1 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-solaiman font-bold tracking-normal text-sm transition-colors cursor-pointer"
         >
           {isLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -417,18 +382,18 @@ export const SignUpForm = ({ isLoading, setIsLoading }: SignUpProps) => {
         </Button>
 
         {/* Legal */}
-        <p className="text-xs text-center text-muted-foreground font-body leading-relaxed">
+        <p className="text-xs text-center text-muted-foreground font-body tracking-normal leading-relaxed">
           নিবন্ধন করে আপনি আমাদের{" "}
           <Link
             href="/terms"
-            className="underline underline-offset-2 hover:text-primary transition-colors"
+            className="text-foreground/80 underline underline-offset-2 hover:text-primary transition-colors"
           >
             সেবার শর্তাবলী
           </Link>{" "}
           এবং{" "}
           <Link
             href="/privacy"
-            className="underline underline-offset-2 hover:text-primary transition-colors"
+            className="text-foreground/80 underline underline-offset-2 hover:text-primary transition-colors"
           >
             গোপনীয়তা নীতি
           </Link>{" "}

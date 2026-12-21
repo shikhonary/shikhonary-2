@@ -339,7 +339,8 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
   const [measuredSeenParts, setMeasuredSeenParts] = useState<Record<string, Record<string, number>>>({});
   const [pageContentHeight, setPageContentHeight] = useState<number>(0);
   const [autoZoom, setAutoZoom] = useState(1);
-  const [mobileViewMode, setMobileViewMode] = useState<"flow" | "sheet">("flow");
+  const mobileViewMode = useBuilderStore((state) => state.mobileViewMode);
+  const setMobileViewMode = useBuilderStore((state) => state.setMobileViewMode);
   const [is100PercentZoom, setIs100PercentZoom] = useState(false);
   const [pinchZoom, setPinchZoom] = useState<number | null>(null);
   const [flowAltTarget, setFlowAltTarget] = useState<{
@@ -404,11 +405,19 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
 
   const effectiveZoom = pinchZoom !== null ? pinchZoom : is100PercentZoom ? 1 : (zoom === "auto" ? autoZoom : zoom);
   const zoomFactor = effectiveZoom;
+  const effectiveZoomRef = useRef(effectiveZoom);
+  effectiveZoomRef.current = effectiveZoom;
 
   const setEffectiveZoom = useBuilderStore((state) => state.setEffectiveZoom);
   useEffect(() => {
     setEffectiveZoom(effectiveZoom);
   }, [effectiveZoom, setEffectiveZoom]);
+
+  // Reset pinch zoom when switching between Smart Edit and Print View
+  useEffect(() => {
+    setPinchZoom(null);
+    setIs100PercentZoom(false);
+  }, [mobileViewMode]);
 
   // ── 2-Finger Touch Pinch-to-Zoom Gesture Listener on Print Sheet ──
   useEffect(() => {
@@ -422,7 +431,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         if (touch1 && touch2) {
           const dist = Math.hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
           initialPinchDistRef.current = dist;
-          initialPinchZoomRef.current = effectiveZoom;
+          initialPinchZoomRef.current = effectiveZoomRef.current;
         }
       }
     };
@@ -458,7 +467,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       container.removeEventListener("touchend", onTouchEnd);
       container.removeEventListener("touchcancel", onTouchEnd);
     };
-  }, [effectiveZoom]);
+  }, []);
 
   // ── Ctrl + Mouse Wheel Zoom Listener (Preserves multi-page vertical scroll & focal anchor) ──
   useEffect(() => {
@@ -3939,6 +3948,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
       data-paper-published={isPublished ? "true" : undefined}
       className={cn(
         "w-full h-full overflow-auto p-3 sm:p-6 md:p-8 pb-32 flex flex-col gap-6 sm:gap-12 print:p-0 print:gap-0 print:block print:overflow-visible bg-slate-100/80 dark:bg-zinc-950/60 print:bg-white relative",
+        mobileViewMode === "sheet" && "touch-pan-x touch-pan-y",
         isPublished && "paper-is-published"
       )}
     >
@@ -4018,7 +4028,12 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
 
         {/* Question, Subject & Section Blocks */}
         {blocks
-          .filter((b) => b.type !== "header-full" && b.type !== "header-column")
+          .filter(
+            (b) =>
+              b.type !== "header-full" &&
+              b.type !== "header-column" &&
+              b.type !== "dist-title"
+          )
           .map((b, idx) => {
             const isHeading = b.type === "section-title" || b.type === "sub-section-title" || b.type === "subject-title";
             const isQuestion = b.type.startsWith("question-");
@@ -4362,9 +4377,9 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         ))}
       </div>
 
-      {/* ── Mobile Floating Canvas Switcher Dock (< xl) ── */}
+      {/* ── Tablet Floating Canvas Switcher Dock (md to xl; mobile uses MobileStudioDock) ── */}
       {!isExporting && (
-        <div className="xl:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-20px)] sm:max-w-lg w-max flex items-center flex-nowrap whitespace-nowrap gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full bg-card/95 backdrop-blur-2xl border border-border shadow-xl select-none">
+        <div className="hidden md:flex xl:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-20px)] sm:max-w-lg w-max items-center flex-nowrap whitespace-nowrap gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full bg-card/95 backdrop-blur-2xl border border-border shadow-xl select-none">
         <button
           type="button"
           onClick={() => setMobileViewMode("flow")}

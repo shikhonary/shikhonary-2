@@ -158,28 +158,28 @@ export const SignInForm = ({ isLoading, setIsLoading }: SignInProps) => {
     <div className="animate-fade-in space-y-4">
       {/* Verified Notice Banner */}
       {isVerifiedCallback && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold font-headline flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold font-solaiman tracking-normal flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>আপনার ইমেইল সফলভাবে যাচাই করা হয়েছে! অনুগ্রহ করে লগইন করুন।</span>
         </div>
       )}
 
       {/* Password Reset Success Banner */}
       {isResetSuccess && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold font-headline flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold font-solaiman tracking-normal flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে! নতুন পাসওয়ার্ড দিয়ে লগইন করুন।</span>
         </div>
       )}
 
       {/* Unverified Warning & Action Box */}
       {unverifiedEmail && (
-        <div className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 space-y-2.5">
-          <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-bold text-xs font-headline">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-2.5">
+          <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-bold text-xs font-solaiman tracking-normal">
+            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>ইমেইল যাচাইকরণ বাকি রয়েছে</span>
           </div>
-          <p className="text-xs text-muted-foreground font-body leading-relaxed">
+          <p className="text-xs text-muted-foreground font-body tracking-normal leading-relaxed">
             <strong className="text-foreground">{unverifiedEmail}</strong> অ্যাকাউন্টের ইমেইল এখনো যাচাই করা হয়নি।
           </p>
 
@@ -190,7 +190,7 @@ export const SignInForm = ({ isLoading, setIsLoading }: SignInProps) => {
               variant="outline"
               onClick={handleResendVerification}
               disabled={isResending}
-              className="w-full h-9.5 rounded-lg border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-amber-900 dark:text-amber-200 font-bold font-headline text-xs gap-1.5 cursor-pointer shadow-2xs"
+              className="w-full h-10 rounded-xl border-amber-500/30 bg-background hover:bg-amber-500/10 text-amber-700 dark:text-amber-300 font-bold font-solaiman tracking-normal text-xs gap-1.5 cursor-pointer"
             >
               {isResending ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -208,12 +208,12 @@ export const SignInForm = ({ isLoading, setIsLoading }: SignInProps) => {
                 variant="outline"
                 onClick={() => devVerifyMutation.mutate({ email: unverifiedEmail })}
                 disabled={devVerifyMutation.isPending}
-                className="w-full h-9.5 rounded-lg border-indigo-200 dark:border-indigo-800/50 bg-indigo-50/50 dark:bg-indigo-950/30 hover:bg-indigo-100/60 text-indigo-700 dark:text-indigo-300 font-bold font-headline text-xs gap-1.5 cursor-pointer shadow-2xs"
+                className="w-full h-10 rounded-xl border-primary/25 bg-primary/10 hover:bg-primary/15 text-primary font-bold font-solaiman tracking-normal text-xs gap-1.5 cursor-pointer"
               >
                 {devVerifyMutation.isPending ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <Sparkles className="w-3.5 h-3.5" />
                 )}
                 <span>তাৎক্ষণিক ভেরিফাই করুন (Test Mode)</span>
               </Button>
@@ -227,23 +227,23 @@ export const SignInForm = ({ isLoading, setIsLoading }: SignInProps) => {
         <div className="space-y-1.5">
           <label
             htmlFor="signin-email"
-            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+            className="text-xs font-semibold text-foreground font-solaiman tracking-normal block"
           >
             ইমেইল ঠিকানা
           </label>
           <div className="relative group">
-            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
+            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
             <Input
               id="signin-email"
               type="email"
               placeholder="name@institution.edu"
-              className="pl-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
+              className="pl-10 h-11 rounded-xl border-border/80 bg-background text-sm placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-colors"
               disabled={isLoading}
               {...register("email")}
             />
           </div>
           {errors.email && (
-            <p className="text-xs text-destructive font-medium font-body">
+            <p className="text-xs text-destructive font-medium font-body tracking-normal">
               {errors.email.message}
             </p>
           )}
@@ -253,17 +253,17 @@ export const SignInForm = ({ isLoading, setIsLoading }: SignInProps) => {
         <div className="space-y-1.5">
           <label
             htmlFor="signin-password"
-            className="text-xs font-semibold text-foreground/80 tracking-wide block font-headline"
+            className="text-xs font-semibold text-foreground font-solaiman tracking-normal block"
           >
             পাসওয়ার্ড
           </label>
           <div className="relative group">
-            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-indigo-600 dark:group-focus-within:text-emerald-400 transition-colors pointer-events-none" />
+            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
             <Input
               id="signin-password"
               type={showPassword ? "text" : "password"}
               placeholder="আপনার পাসওয়ার্ড লিখুন"
-              className="pl-10 pr-10 h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] text-sm placeholder:text-muted-foreground/50 focus-visible:bg-white dark:focus-visible:bg-white/[0.05] focus-visible:border-indigo-500/70 dark:focus-visible:border-emerald-400/60 focus-visible:ring-3 focus-visible:ring-indigo-500/15 dark:focus-visible:ring-emerald-400/15 transition-all"
+              className="pl-10 pr-10 h-11 rounded-xl border-border/80 bg-background text-sm placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-colors"
               disabled={isLoading}
               {...register("password")}
             />
@@ -281,7 +281,7 @@ export const SignInForm = ({ isLoading, setIsLoading }: SignInProps) => {
             </button>
           </div>
           {errors.password && (
-            <p className="text-xs text-destructive font-medium font-body">
+            <p className="text-xs text-destructive font-medium font-body tracking-normal">
               {errors.password.message}
             </p>
           )}
@@ -297,16 +297,16 @@ export const SignInForm = ({ isLoading, setIsLoading }: SignInProps) => {
               id="signin-remember-me"
               type="checkbox"
               disabled={isLoading}
-              className="w-4 h-4 rounded border-slate-300 dark:border-white/20 text-indigo-600 accent-indigo-600 dark:accent-emerald-400 focus:ring-indigo-500/30 cursor-pointer disabled:opacity-50"
+              className="w-4 h-4 rounded border-border accent-primary focus:ring-primary/30 cursor-pointer disabled:opacity-50"
               {...register("rememberMe")}
             />
-            <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors font-body">
+            <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors font-body tracking-normal">
               মনে রাখুন
             </span>
           </label>
           <Link
             href="/auth/forgot-password"
-            className={`text-xs font-semibold text-indigo-600 dark:text-emerald-400 hover:underline underline-offset-4 transition-colors ${isLoading ? "pointer-events-none opacity-50" : ""}`}
+            className={`text-xs font-semibold font-solaiman tracking-normal text-primary hover:underline underline-offset-4 transition-colors ${isLoading ? "pointer-events-none opacity-50" : ""}`}
           >
             পাসওয়ার্ড ভুলে গেছেন?
           </Link>
@@ -317,7 +317,7 @@ export const SignInForm = ({ isLoading, setIsLoading }: SignInProps) => {
           id="signin-submit"
           type="submit"
           disabled={isLoading}
-          className="group w-full h-11 mt-1 rounded-xl border-0 bg-gradient-to-r from-[#2e268c] via-[#3446c8] to-[#12b886] hover:brightness-110 text-white font-display font-bold text-sm shadow-lg shadow-indigo-600/20 dark:shadow-emerald-500/15 transition-all duration-200 cursor-pointer active:scale-[0.99]"
+          className="group w-full h-11 mt-1 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-solaiman font-bold tracking-normal text-sm transition-colors cursor-pointer"
         >
           {isLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />

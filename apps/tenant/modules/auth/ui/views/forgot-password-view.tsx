@@ -15,10 +15,7 @@ export const ForgotPasswordView = () => {
       panelHeadline={
         <>
           পাসওয়ার্ড ভুলে গেছেন?{" "}
-          <span className="bg-gradient-to-r from-cyan-300 via-[#2fe6b5] to-emerald-300 bg-clip-text text-transparent">
-            সহজেই পুনরুদ্ধার
-          </span>{" "}
-          করুন
+          <span className="text-primary">সহজেই পুনরুদ্ধার</span> করুন
         </>
       }
       panelSubtitle="আপনার নিবন্ধিত ইমেইল ঠিকানা দিলে আমরা তাৎক্ষণিক একটি নিরাপদ রিসেট লিংক পাঠিয়ে দেব।"
