@@ -27,6 +27,7 @@ import {
 import { OmrScanUploader } from "../omr-scan-uploader";
 import { OmrReviewQueue, type OmrScanItem } from "../omr-review-queue";
 import { OmrResultsMeritView } from "../omr-results-merit-view";
+import { OmrWorkflowStepper } from "../omr-workflow-stepper";
 import type { OmrSessionSummaryItem } from "../desktop/desktop-session-rail";
 import type { OmrSessionStatsSummary } from "../desktop/desktop-omr-view";
 import { MobileOmrPulseGrid } from "./mobile-omr-pulse-grid";
@@ -248,57 +249,14 @@ export const MobileOmrView: React.FC<MobileOmrViewProps> = ({
                 onSelectTab={onTabChange}
               />
 
-              {/* Sticky 3-Tab Switcher */}
-              <div className="sticky top-[72px] z-20 grid grid-cols-3 gap-1 rounded-2xl bg-card/95 backdrop-blur-md p-1 border border-border/70 shadow-2xs print:hidden">
-                <button
-                  type="button"
-                  onClick={() => onTabChange("scan")}
-                  className={`min-h-[38px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                    activeTab === "scan"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <ScanLine className="h-3.5 w-3.5 shrink-0" />
-                  <span>স্ক্যান</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onTabChange("review")}
-                  className={`min-h-[38px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                    activeTab === "review"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                  <span>রিভিউ</span>
-                  {sessionStats.pending > 0 && (
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums ${
-                        activeTab === "review"
-                          ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                      }`}
-                    >
-                      {toBengaliDigits(sessionStats.pending)}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onTabChange("results")}
-                  className={`min-h-[38px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                    activeTab === "results"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <BarChart3 className="h-3.5 w-3.5 shrink-0" />
-                  <span>ফলাফল</span>
-                </button>
+              {/* Sticky Guided 3-Step Switcher */}
+              <div className="sticky top-[72px] z-20 print:hidden">
+                <OmrWorkflowStepper
+                  activeTab={activeTab}
+                  onTabChange={onTabChange}
+                  stats={sessionStats}
+                  compact
+                />
               </div>
 
               {/* Active Tool */}
@@ -306,13 +264,15 @@ export const MobileOmrView: React.FC<MobileOmrViewProps> = ({
                 {activeTab === "scan" && (
                   <OmrScanUploader
                     sessionId={activeSession.id}
-                    onScanComplete={(summary) => {
+                    sessionTitle={activeSession.title}
+                    sessionPassMarks={activeSession.passMarks}
+                    sessionTotalQuestions={activeSession.totalQuestions}
+                    onScanComplete={() => {
                       onRefreshActive();
-                      if (summary.failedPages > 0) {
-                        onTabChange("review");
-                      } else {
-                        onTabChange("results");
-                      }
+                    }}
+                    onNavigateToStep={(targetTab, scanId) => {
+                      if (scanId) onSelectScan(scanId);
+                      onTabChange(targetTab);
                     }}
                   />
                 )}
@@ -326,6 +286,7 @@ export const MobileOmrView: React.FC<MobileOmrViewProps> = ({
                     selectedScanId={selectedScanId}
                     onSelectScan={onSelectScan}
                     onUpdated={onRefreshActive}
+                    onGoToResults={() => onTabChange("results")}
                   />
                 )}
 

@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  ArrowRight,
+  BarChart3,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -60,6 +62,7 @@ interface OmrReviewQueueProps {
   selectedScanId: string | null;
   onSelectScan: (scanId: string | null) => void;
   onUpdated: () => void;
+  onGoToResults?: () => void;
 }
 
 const REASON_LABELS: Record<string, string> = {
@@ -119,6 +122,7 @@ export const OmrReviewQueue: React.FC<OmrReviewQueueProps> = ({
   selectedScanId,
   onSelectScan,
   onUpdated,
+  onGoToResults,
 }) => {
   const queryClient = useQueryClient();
 
@@ -335,7 +339,40 @@ export const OmrReviewQueue: React.FC<OmrReviewQueueProps> = ({
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div className="space-y-3.5">
+      {/* All Verified Celebration & Next-Step Banner */}
+      {scans.length > 0 && reviewScans.length === 0 && (
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="size-4.5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300 font-headline">
+                সব খাতা যাচাই সম্পন্ন!
+              </p>
+              <p className="text-[11px] text-emerald-700/80 dark:text-emerald-300/80 font-body">
+                মোট {toBengaliDigits(scans.length)}টি খাতার কোনো রিভিউ বাকি নেই। নিচ থেকে যেকোনো খাতা চাইলে পুনরায় দেখতে পারবেন।
+              </p>
+            </div>
+          </div>
+
+          {onGoToResults && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={onGoToResults}
+              className="h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-headline font-bold text-xs gap-1.5 shrink-0 cursor-pointer"
+            >
+              <BarChart3 className="size-3.5" />
+              <span>ফলাফল ও মেরিট লিস্ট দেখুন</span>
+              <ArrowRight className="size-3.5" />
+            </Button>
+          )}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Left Queue Selector (compact Prev/Dropdown/Next on mobile, vertical sidebar on lg+) */}
       <div className="lg:col-span-3 min-w-0 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-card shadow-xs p-3 sm:p-3.5 space-y-2.5 lg:max-h-[760px] lg:overflow-y-auto">
         <div className="flex items-center justify-between pb-2 border-b border-border/60 text-xs font-bold font-headline">
@@ -634,9 +671,29 @@ export const OmrReviewQueue: React.FC<OmrReviewQueueProps> = ({
 
                 {/* Compact Q1..QN Visual Detection Matrix */}
                 {questions.length > 0 && (
-                  <div className="space-y-1.5">
-                    <div className="text-xs font-semibold flex items-center justify-between">
-                      <span>সকল প্রশ্নের শনাক্তকৃত ফলাফল (ক্লিক করে সম্পাদনা করুন)</span>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="text-xs font-semibold">
+                        সকল প্রশ্নের ফলাফল (ক্লিক করে সংশোধন করুন)
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground">
+                        <span className="inline-flex items-center gap-1">
+                          <span className="size-2 rounded-xs bg-emerald-500" />
+                          সঠিক
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="size-2 rounded-xs bg-rose-500" />
+                          ভুল
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="size-2 rounded-xs bg-amber-500" />
+                          অস্পষ্ট
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="size-2 rounded-xs bg-muted-foreground/40" />
+                          ফাঁকা
+                        </span>
+                      </div>
                     </div>
                     <div className="grid grid-cols-4 sm:grid-cols-6 xl:grid-cols-5 gap-1.5">
                       {questions.map((q) => {
@@ -885,6 +942,7 @@ export const OmrReviewQueue: React.FC<OmrReviewQueueProps> = ({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

@@ -21,6 +21,7 @@ import {
 import { OmrScanUploader } from "../omr-scan-uploader";
 import { OmrReviewQueue, type OmrScanItem } from "../omr-review-queue";
 import { OmrResultsMeritView } from "../omr-results-merit-view";
+import { OmrWorkflowStepper } from "../omr-workflow-stepper";
 import {
   DesktopSessionRail,
   type OmrSessionSummaryItem,
@@ -329,66 +330,13 @@ export const DesktopOmrView: React.FC<DesktopOmrViewProps> = ({
                   </button>
                 </div>
 
-                {/* Band 2: Workspace Tabs */}
-                <div className="px-5 py-3 flex items-center gap-2 print:hidden">
-                  <button
-                    type="button"
-                    onClick={() => onTabChange("scan")}
-                    className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-xs font-bold tracking-normal transition-colors cursor-pointer ${
-                      activeTab === "scan"
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                    }`}
-                  >
-                    <ScanLine className="h-4 w-4 shrink-0" />
-                    <span>খাতা স্ক্যান / আপলোড</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onTabChange("review")}
-                    className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-xs font-bold tracking-normal transition-colors cursor-pointer ${
-                      activeTab === "review"
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                    }`}
-                  >
-                    <AlertTriangle className="h-4 w-4 shrink-0" />
-                    <span>রিভিউ কিউ</span>
-                    {sessionStats.pending > 0 && (
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
-                          activeTab === "review"
-                            ? "bg-primary-foreground/20 text-primary-foreground"
-                            : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                        }`}
-                      >
-                        {toBengaliDigits(sessionStats.pending)}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onTabChange("results")}
-                    className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-xs font-bold tracking-normal transition-colors cursor-pointer ${
-                      activeTab === "results"
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                    }`}
-                  >
-                    <BarChart3 className="h-4 w-4 shrink-0" />
-                    <span>ফলাফল ও মেরিট লিস্ট</span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
-                        activeTab === "results"
-                          ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {toBengaliDigits(activeScans.length)}
-                    </span>
-                  </button>
+                {/* Band 2: Guided 3-Step Workflow Stepper */}
+                <div className="px-5 py-3.5 border-b border-border/60 print:hidden">
+                  <OmrWorkflowStepper
+                    activeTab={activeTab}
+                    onTabChange={onTabChange}
+                    stats={sessionStats}
+                  />
                 </div>
 
                 {/* Band 3: Active Workspace Tool */}
@@ -396,13 +344,15 @@ export const DesktopOmrView: React.FC<DesktopOmrViewProps> = ({
                   {activeTab === "scan" && (
                     <OmrScanUploader
                       sessionId={activeSession.id}
-                      onScanComplete={(summary) => {
+                      sessionTitle={activeSession.title}
+                      sessionPassMarks={activeSession.passMarks}
+                      sessionTotalQuestions={activeSession.totalQuestions}
+                      onScanComplete={() => {
                         onRefreshActive();
-                        if (summary.failedPages > 0) {
-                          onTabChange("review");
-                        } else {
-                          onTabChange("results");
-                        }
+                      }}
+                      onNavigateToStep={(targetTab, scanId) => {
+                        if (scanId) onSelectScan(scanId);
+                        onTabChange(targetTab);
                       }}
                     />
                   )}
@@ -416,6 +366,7 @@ export const DesktopOmrView: React.FC<DesktopOmrViewProps> = ({
                       selectedScanId={selectedScanId}
                       onSelectScan={onSelectScan}
                       onUpdated={onRefreshActive}
+                      onGoToResults={() => onTabChange("results")}
                     />
                   )}
 

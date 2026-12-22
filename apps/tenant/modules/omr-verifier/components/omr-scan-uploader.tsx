@@ -44,6 +44,11 @@ import {
 } from "@workspace/ui/components/select";
 import { Switch } from "@workspace/ui/components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+import {
+  OmrScanResultDialog,
+  type ScanResultSheetCard,
+  type ScanResultSummaryData,
+} from "./omr-scan-result-dialog";
 
 export interface UnpublishedPaperPromptItem {
   id: string;
@@ -84,6 +89,9 @@ export interface QuickVerifyCard {
 
 interface OmrScanUploaderProps {
   sessionId?: string | null;
+  sessionTitle?: string;
+  sessionPassMarks?: number;
+  sessionTotalQuestions?: number;
   quickVerify?: boolean;
   onScanComplete: (summary: {
     totalPages: number;
@@ -98,6 +106,10 @@ interface OmrScanUploaderProps {
     sessionId: string,
     scanId: string,
     targetTab: "review" | "results",
+  ) => void;
+  onNavigateToStep?: (
+    targetTab: "review" | "results",
+    scanId?: string,
   ) => void;
 }
 
@@ -147,9 +159,13 @@ function checkCanvasQuality(canvas: HTMLCanvasElement): {
 
 export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
   sessionId,
+  sessionTitle,
+  sessionPassMarks,
+  sessionTotalQuestions,
   quickVerify = false,
   onScanComplete,
   onOpenQuickResult,
+  onNavigateToStep,
 }) => {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"upload" | "camera">("camera");
@@ -157,6 +173,9 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [latestQuickCards, setLatestQuickCards] = useState<QuickVerifyCard[]>([]);
+  const [resultDialogOpen, setResultDialogOpen] = useState(false);
+  const [lastScanSummary, setLastScanSummary] =
+    useState<ScanResultSummaryData | null>(null);
   const [latestQuickSession, setLatestQuickSession] = useState<{
     id: string;
     title: string;
@@ -334,6 +353,7 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
     primarySessionId?: string | null;
     primarySessionTitle?: string | null;
     quickCards?: QuickVerifyCard[];
+    records?: any[];
     creditsCharged?: number;
   }) => {
     if (payload.quickVerify && Array.isArray(payload.quickCards)) {
@@ -347,6 +367,67 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
           : null,
       );
     }
+
+    const normalizedCards: ScanResultSheetCard[] =
+      Array.isArray(payload.quickCards) && payload.quickCards.length > 0
+        ? payload.quickCards.map((c) => ({
+            scanId: c.scanId,
+            sessionId: c.sessionId,
+            sourceFilename: c.sourceFilename,
+            pageNumber: c.pageNumber,
+            status: c.status,
+            studentRoll: c.studentRoll,
+            setCode: c.setCode,
+            score: c.score,
+            correctCount: c.correctCount,
+            wrongCount: c.wrongCount,
+            unansweredCount: c.unansweredCount,
+            multiMarkedCount: c.multiMarkedCount,
+            ambiguousCount: c.ambiguousCount,
+            passMarks: c.passMarks,
+            totalQuestions: c.totalQuestions,
+            paperTitle: c.paperTitle,
+            reviewReasons: Array.isArray(c.reviewReasons) ? c.reviewReasons : [],
+            subjectBreakdown: c.subjectBreakdown ?? null,
+          }))
+        : Array.isArray(payload.records)
+          ? payload.records.map((r: any, idx: number) => ({
+              scanId: String(r.id || `scan-${idx}`),
+              sessionId: sessionId || undefined,
+              sourceFilename: String(r.sourceFilename || `খাতা ${idx + 1}`),
+              pageNumber: Number(r.pageNumber || 1),
+              status:
+                r.status === "FAILED" || r.status === "NEEDS_REVIEW"
+                  ? r.status
+                  : "VERIFIED",
+              studentRoll: r.studentRoll ?? null,
+              setCode: r.setCode ?? null,
+              score: Number(r.score ?? 0),
+              correctCount: Number(r.correctCount ?? 0),
+              wrongCount: Number(r.wrongCount ?? 0),
+              unansweredCount: Number(r.unansweredCount ?? 0),
+              multiMarkedCount: Number(r.multiMarkedCount ?? 0),
+              ambiguousCount: Number(r.ambiguousCount ?? 0),
+              passMarks: sessionPassMarks,
+              totalQuestions: sessionTotalQuestions,
+              reviewReasons: Array.isArray(r.reviewReasons)
+                ? r.reviewReasons
+                : [],
+            }))
+          : [];
+
+    setLastScanSummary({
+      totalPages: payload.totalPages,
+      succeededPages: payload.succeededPages,
+      failedPages: payload.failedPages,
+      quickVerify: Boolean(payload.quickVerify),
+      sessionId: payload.primarySessionId ?? sessionId ?? undefined,
+      sessionTitle: payload.primarySessionTitle ?? sessionTitle ?? undefined,
+      creditsCharged: payload.creditsCharged,
+      cards: normalizedCards,
+    });
+    setResultDialogOpen(true);
+
     const creditNote =
       typeof payload.creditsCharged === "number" && payload.creditsCharged > 0
         ? ` • ${toBengaliDigits(payload.creditsCharged)} ক্রেডিট চার্জ`
@@ -441,6 +522,7 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
         primarySessionId: body.primarySessionId,
         primarySessionTitle: body.primarySessionTitle,
         quickCards: body.quickCards,
+        records: body.records,
         creditsCharged: body.creditsCharged,
       });
     } catch (err: any) {
@@ -1291,6 +1373,30 @@ export const OmrScanUploader: React.FC<OmrScanUploaderProps> = ({
           </div>
         </div>
       )}
+
+      {/* Post-Scan Instant Result Summary Dialog */}
+      <OmrScanResultDialog
+        open={resultDialogOpen}
+        onOpenChange={setResultDialogOpen}
+        summary={lastScanSummary}
+        onScanNext={() => {
+          setResultDialogOpen(false);
+        }}
+        onGoToReview={(scanId, targetSessionId) => {
+          if (quickVerify && onOpenQuickResult && targetSessionId) {
+            onOpenQuickResult(targetSessionId, scanId || "", "review");
+          } else if (onNavigateToStep) {
+            onNavigateToStep("review", scanId);
+          }
+        }}
+        onGoToResults={(scanId, targetSessionId) => {
+          if (quickVerify && onOpenQuickResult && targetSessionId) {
+            onOpenQuickResult(targetSessionId, scanId || "", "results");
+          } else if (onNavigateToStep) {
+            onNavigateToStep("results", scanId);
+          }
+        }}
+      />
 
       {/* Modal: Select Question Paper Fallback when QR is unreadable / standalone */}
       <Dialog
