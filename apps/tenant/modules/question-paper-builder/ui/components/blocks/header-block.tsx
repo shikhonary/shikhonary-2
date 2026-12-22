@@ -134,17 +134,19 @@ const HeaderLogo = ({
   }, [resolvedLogoUrl]);
 
   const isExporting = useBuilderStore((state) => state.isExporting);
+  const mobileViewMode = useBuilderStore((state) => state.mobileViewMode);
+  const isDesktopPrintLayout = isExporting || mobileViewMode === "sheet";
 
   if (!settings.showLogo) return null;
 
-  const sizeClass = isExporting
+  const sizeClass = isDesktopPrintLayout
     ? isNarrow
       ? "max-w-[54px] max-h-[54px]"
       : "max-w-[70px] max-h-[70px]"
     : isNarrow
     ? "max-w-[42px] max-h-[42px] sm:max-w-[54px] sm:max-h-[54px] print:max-w-[54px] print:max-h-[54px]"
     : "max-w-[44px] max-h-[44px] sm:max-w-[70px] sm:max-h-[70px] print:max-w-[70px] print:max-h-[70px]";
-  const placeholderClass = isExporting
+  const placeholderClass = isDesktopPrintLayout
     ? isNarrow
       ? "w-13 h-13"
       : "w-16 h-16"
@@ -242,6 +244,8 @@ const CenteredHeaderRow = ({
   children: React.ReactNode;
 }) => {
   const isExporting = useBuilderStore((state) => state.isExporting);
+  const mobileViewMode = useBuilderStore((state) => state.mobileViewMode);
+  const isDesktopPrintLayout = isExporting || mobileViewMode === "sheet";
   const hasSides = Boolean(settings.showLogo || settings.showSetCode);
 
   if (!hasSides) {
@@ -256,7 +260,7 @@ const CenteredHeaderRow = ({
     <div
       className={cn(
         "mb-0 relative",
-        isExporting
+        isDesktopPrintLayout
           ? cn(
               "grid items-center gap-2",
               isNarrow
@@ -272,14 +276,28 @@ const CenteredHeaderRow = ({
       )}
     >
       {settings.showLogo ? (
-        <div className="flex items-center justify-center sm:justify-start print:justify-start">
+        <div
+          className={cn(
+            "flex items-center",
+            isDesktopPrintLayout
+              ? "justify-start"
+              : "justify-center sm:justify-start print:justify-start"
+          )}
+        >
           <HeaderLogo settings={settings} isNarrow={isNarrow} />
         </div>
       ) : (
-        <div className="hidden sm:block print:block" />
+        <div className={isDesktopPrintLayout ? "block" : "hidden sm:block print:block"} />
       )}
 
-      <div className="text-center space-y-0.5 sm:-space-y-1 print:-space-y-1 w-full min-w-0">
+      <div
+        className={cn(
+          "text-center w-full min-w-0",
+          isDesktopPrintLayout
+            ? "-space-y-1"
+            : "space-y-0.5 sm:-space-y-1 print:-space-y-1"
+        )}
+      >
         {children}
       </div>
 
@@ -287,22 +305,24 @@ const CenteredHeaderRow = ({
         <div
           className={cn(
             "flex items-center justify-end",
-            !isExporting &&
+            !isDesktopPrintLayout &&
               "absolute top-0 right-0 sm:static print:static"
           )}
         >
           <HeaderSetCode settings={settings} />
         </div>
       ) : (
-        <div className="hidden sm:block print:block" />
+        <div className={isDesktopPrintLayout ? "block" : "hidden sm:block print:block"} />
       )}
     </div>
   );
 };
 
-// 1. Classic Layout (Centered text, Logo Left on desktop/print, Stacked on mobile)
+// 1. Classic Layout (Centered text, Logo Left on desktop/print, Stacked on mobile flow)
 const ClassicLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; isNarrow: boolean; isEnglishPaper: boolean }) => {
   const isExporting = useBuilderStore((state) => state.isExporting);
+  const mobileViewMode = useBuilderStore((state) => state.mobileViewMode);
+  const isDesktopPrintLayout = isExporting || mobileViewMode === "sheet";
   return (
     <div className="relative mb-0.5 break-inside-avoid font-bold">
       <CenteredHeaderRow settings={settings} isNarrow={isNarrow}>
@@ -310,12 +330,15 @@ const ClassicLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; 
           value={settings.institutionName}
           field="institutionName"
           className={cn(
-            "font-bold block leading-[1.15] sm:leading-[1.1] print:leading-[1.1] mb-0 mx-auto text-center",
-            isExporting
-              ? isNarrow ? "text-xl" : "text-3xl"
-              : isNarrow
-              ? "text-base sm:text-xl print:text-xl"
-              : "text-lg sm:text-3xl print:text-3xl"
+            "font-bold block mb-0 mx-auto text-center",
+            isDesktopPrintLayout
+              ? cn("leading-[1.1]", isNarrow ? "text-xl" : "text-3xl")
+              : cn(
+                  "leading-[1.15] sm:leading-[1.1] print:leading-[1.1]",
+                  isNarrow
+                    ? "text-base sm:text-xl print:text-xl"
+                    : "text-lg sm:text-3xl print:text-3xl"
+                )
           )}
         />
         {settings.showExamName && (
@@ -325,12 +348,15 @@ const ClassicLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; 
             editable
             placeholder="পরীক্ষার নাম"
             className={cn(
-              "font-bold block leading-tight sm:leading-none print:leading-none mx-auto text-center",
-              isExporting
-                ? isNarrow ? "text-xl" : "text-[26px]"
-                : isNarrow
-                ? "text-sm sm:text-xl print:text-xl"
-                : "text-base sm:text-[26px] print:text-[26px]"
+              "font-bold block mx-auto text-center",
+              isDesktopPrintLayout
+                ? cn("leading-none", isNarrow ? "text-xl" : "text-[26px]")
+                : cn(
+                    "leading-tight sm:leading-none print:leading-none",
+                    isNarrow
+                      ? "text-sm sm:text-xl print:text-xl"
+                      : "text-base sm:text-[26px] print:text-[26px]"
+                  )
             )}
           />
         )}
@@ -341,12 +367,15 @@ const ClassicLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; 
             editable
             placeholder={isEnglishPaper ? "Class" : "শ্রেণি"}
             className={cn(
-              "block font-bold leading-tight sm:leading-none print:leading-none mx-auto text-center",
-              isExporting
-                ? isNarrow ? "text-base" : "text-xl"
-                : isNarrow
-                ? "text-xs sm:text-base print:text-base"
-                : "text-sm sm:text-xl print:text-xl"
+              "block font-bold mx-auto text-center",
+              isDesktopPrintLayout
+                ? cn("leading-none", isNarrow ? "text-base" : "text-xl")
+                : cn(
+                    "leading-tight sm:leading-none print:leading-none",
+                    isNarrow
+                      ? "text-xs sm:text-base print:text-base"
+                      : "text-sm sm:text-xl print:text-xl"
+                  )
             )}
           />
         )}
@@ -355,12 +384,15 @@ const ClassicLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; 
             value={settings.subjectName}
             field="subjectName"
             className={cn(
-              "block font-bold leading-tight sm:leading-none print:leading-none mx-auto text-center",
-              isExporting
-                ? isNarrow ? "text-sm" : "text-lg"
-                : isNarrow
-                ? "text-xs sm:text-sm print:text-sm"
-                : "text-xs sm:text-lg print:text-lg"
+              "block font-bold mx-auto text-center",
+              isDesktopPrintLayout
+                ? cn("leading-none", isNarrow ? "text-sm" : "text-lg")
+                : cn(
+                    "leading-tight sm:leading-none print:leading-none",
+                    isNarrow
+                      ? "text-xs sm:text-sm print:text-sm"
+                      : "text-xs sm:text-lg print:text-lg"
+                  )
             )}
           />
         )}
@@ -370,9 +402,11 @@ const ClassicLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; 
   );
 };
 
-// 2. Modern Layout (Centered text, Logo Left on desktop/print, Stacked on mobile)
+// 2. Modern Layout (Centered text, Logo Left on desktop/print, Stacked on mobile flow)
 const ModernLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; isNarrow: boolean; isEnglishPaper: boolean }) => {
   const isExporting = useBuilderStore((state) => state.isExporting);
+  const mobileViewMode = useBuilderStore((state) => state.mobileViewMode);
+  const isDesktopPrintLayout = isExporting || mobileViewMode === "sheet";
   return (
     <div className="relative mb-0.5 break-inside-avoid font-bold">
       <CenteredHeaderRow settings={settings} isNarrow={isNarrow}>
@@ -380,12 +414,15 @@ const ModernLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; i
           value={settings.institutionName}
           field="institutionName"
           className={cn(
-            "font-bold block leading-[1.15] sm:leading-[1.1] print:leading-[1.1] mb-0 mx-auto text-center",
-            isExporting
-              ? isNarrow ? "text-2xl" : "text-3xl"
-              : isNarrow
-              ? "text-base sm:text-2xl print:text-2xl"
-              : "text-lg sm:text-3xl print:text-3xl"
+            "font-bold block mb-0 mx-auto text-center",
+            isDesktopPrintLayout
+              ? cn("leading-[1.1]", isNarrow ? "text-2xl" : "text-3xl")
+              : cn(
+                  "leading-[1.15] sm:leading-[1.1] print:leading-[1.1]",
+                  isNarrow
+                    ? "text-base sm:text-2xl print:text-2xl"
+                    : "text-lg sm:text-3xl print:text-3xl"
+                )
           )}
         />
         {settings.showExamName && (
@@ -395,12 +432,15 @@ const ModernLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; i
             editable
             placeholder="পরীক্ষার নাম"
             className={cn(
-              "font-bold block leading-tight sm:leading-none print:leading-none mx-auto text-center",
-              isExporting
-                ? isNarrow ? "text-[22px]" : "text-[26px]"
-                : isNarrow
-                ? "text-sm sm:text-[22px] print:text-[22px]"
-                : "text-base sm:text-[26px] print:text-[26px]"
+              "font-bold block mx-auto text-center",
+              isDesktopPrintLayout
+                ? cn("leading-none", isNarrow ? "text-[22px]" : "text-[26px]")
+                : cn(
+                    "leading-tight sm:leading-none print:leading-none",
+                    isNarrow
+                      ? "text-sm sm:text-[22px] print:text-[22px]"
+                      : "text-base sm:text-[26px] print:text-[26px]"
+                  )
             )}
           />
         )}
@@ -411,12 +451,15 @@ const ModernLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; i
             editable
             placeholder={isEnglishPaper ? "Class" : "শ্রেণি"}
             className={cn(
-              "block font-bold leading-tight sm:leading-none print:leading-none mx-auto text-center",
-              isExporting
-                ? isNarrow ? "text-lg" : "text-xl"
-                : isNarrow
-                ? "text-xs sm:text-lg print:text-lg"
-                : "text-sm sm:text-xl print:text-xl"
+              "block font-bold mx-auto text-center",
+              isDesktopPrintLayout
+                ? cn("leading-none", isNarrow ? "text-lg" : "text-xl")
+                : cn(
+                    "leading-tight sm:leading-none print:leading-none",
+                    isNarrow
+                      ? "text-xs sm:text-lg print:text-lg"
+                      : "text-sm sm:text-xl print:text-xl"
+                  )
             )}
           />
         )}
@@ -425,12 +468,15 @@ const ModernLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; i
             value={settings.subjectName}
             field="subjectName"
             className={cn(
-              "block font-bold leading-tight sm:leading-none print:leading-none mx-auto text-center",
-              isExporting
-                ? isNarrow ? "text-base" : "text-lg"
-                : isNarrow
-                ? "text-xs sm:text-base print:text-base"
-                : "text-xs sm:text-lg print:text-lg"
+              "block font-bold mx-auto text-center",
+              isDesktopPrintLayout
+                ? cn("leading-none", isNarrow ? "text-base" : "text-lg")
+                : cn(
+                    "leading-tight sm:leading-none print:leading-none",
+                    isNarrow
+                      ? "text-xs sm:text-base print:text-base"
+                      : "text-xs sm:text-lg print:text-lg"
+                  )
             )}
           />
         )}
@@ -443,22 +489,43 @@ const ModernLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; i
 // 3. Left Aligned Layout
 const LeftAlignedLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: any; isNarrow: boolean; isEnglishPaper: boolean }) => {
   const isExporting = useBuilderStore((state) => state.isExporting);
+  const mobileViewMode = useBuilderStore((state) => state.mobileViewMode);
+  const isDesktopPrintLayout = isExporting || mobileViewMode === "sheet";
   return (
     <div className="relative mb-0.5 break-inside-avoid font-bold">
       <div className="flex items-start justify-between gap-2 mb-0">
-        <div className="flex gap-2.5 sm:gap-4 print:gap-4 items-start min-w-0 flex-1">
-          <HeaderLogo settings={settings} className="pt-1 sm:pt-2 print:pt-2" isNarrow={isNarrow} />
-          <div className="text-left space-y-0.5 sm:-space-y-1 print:-space-y-1 min-w-0 flex-1">
+        <div
+          className={cn(
+            "flex items-start min-w-0 flex-1",
+            isDesktopPrintLayout ? "gap-4" : "gap-2.5 sm:gap-4 print:gap-4"
+          )}
+        >
+          <HeaderLogo
+            settings={settings}
+            className={isDesktopPrintLayout ? "pt-2" : "pt-1 sm:pt-2 print:pt-2"}
+            isNarrow={isNarrow}
+          />
+          <div
+            className={cn(
+              "text-left min-w-0 flex-1",
+              isDesktopPrintLayout
+                ? "-space-y-1"
+                : "space-y-0.5 sm:-space-y-1 print:-space-y-1"
+            )}
+          >
             <EditableField
               value={settings.institutionName}
               field="institutionName"
               className={cn(
-                "font-bold block leading-[1.15] sm:leading-[1.1] print:leading-[1.1] mb-0 text-left",
-                isExporting
-                  ? isNarrow ? "text-lg" : "text-2xl"
-                  : isNarrow
-                  ? "text-base sm:text-lg print:text-lg"
-                  : "text-base sm:text-2xl print:text-2xl"
+                "font-bold block mb-0 text-left",
+                isDesktopPrintLayout
+                  ? cn("leading-[1.1]", isNarrow ? "text-lg" : "text-2xl")
+                  : cn(
+                      "leading-[1.15] sm:leading-[1.1] print:leading-[1.1]",
+                      isNarrow
+                        ? "text-base sm:text-lg print:text-lg"
+                        : "text-base sm:text-2xl print:text-2xl"
+                    )
               )}
             />
             {settings.showExamName && (
@@ -468,16 +535,31 @@ const LeftAlignedLayout = ({ settings, isNarrow, isEnglishPaper }: { settings: a
                 editable
                 placeholder="পরীক্ষার নাম"
                 className={cn(
-                  "font-bold block leading-tight sm:leading-none print:leading-none text-left",
-                  isExporting
-                    ? isNarrow ? "text-lg" : "text-[22px]"
-                    : isNarrow
-                    ? "text-sm sm:text-lg print:text-lg"
-                    : "text-sm sm:text-[22px] print:text-[22px]"
+                  "font-bold block text-left",
+                  isDesktopPrintLayout
+                    ? cn("leading-none", isNarrow ? "text-lg" : "text-[22px]")
+                    : cn(
+                        "leading-tight sm:leading-none print:leading-none",
+                        isNarrow
+                          ? "text-sm sm:text-lg print:text-lg"
+                          : "text-sm sm:text-[22px] print:text-[22px]"
+                      )
                 )}
               />
             )}
-            <div className={cn("flex flex-wrap gap-2 sm:gap-3 print:gap-3 font-bold leading-tight sm:leading-none print:leading-none", isNarrow ? "text-xs sm:text-base print:text-base" : "text-xs sm:text-lg print:text-lg")}>
+            <div
+              className={cn(
+                "flex flex-wrap font-bold",
+                isDesktopPrintLayout
+                  ? cn("gap-3 leading-none", isNarrow ? "text-base" : "text-lg")
+                  : cn(
+                      "gap-2 sm:gap-3 print:gap-3 leading-tight sm:leading-none print:leading-none",
+                      isNarrow
+                        ? "text-xs sm:text-base print:text-base"
+                        : "text-xs sm:text-lg print:text-lg"
+                    )
+              )}
+            >
               {settings.showClassName && <EditableField value={settings.className} field="className" editable placeholder={isEnglishPaper ? "Class" : "শ্রেণি"} className="text-left font-bold" />}
               {settings.showSubjectName && <span className="text-muted-foreground font-bold">•</span>}
               {settings.showSubjectName && <EditableField value={settings.subjectName} field="subjectName" className="text-left font-bold" />}

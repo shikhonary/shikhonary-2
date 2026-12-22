@@ -4,6 +4,12 @@ import React, { useState } from "react"
 import Link from "next/link"
 import {
   ArrowLeft,
+  ArrowUpDown,
+  BookOpen,
+  Building2,
+  Check,
+  Database,
+  Layers,
   Search,
   X,
   SlidersHorizontal,
@@ -13,7 +19,6 @@ import {
 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
 import {
   Sheet,
   SheetContent,
@@ -141,12 +146,12 @@ export const MobileSubjectExplorer: React.FC<MobileSubjectExplorerProps> = ({
       {/* 2. Search + Compact Filter Drawer Trigger */}
       <div className="flex items-center gap-2 min-w-0">
         <div className="relative flex-1 min-w-0">
-          <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="প্রশ্ন খুঁজুন..."
-            className="pl-8.5 pr-8 h-9 rounded-xl bg-card border-border/70 text-xs"
+            className="pl-9 pr-8 h-10 rounded-xl bg-card border-border/70 text-xs font-solaiman"
           />
           {search && (
             <button
@@ -155,65 +160,68 @@ export const MobileSubjectExplorer: React.FC<MobileSubjectExplorerProps> = ({
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground cursor-pointer"
               aria-label="খোঁজা মুছুন"
             >
-              <X className="size-3.5" />
+              <X className="size-4" />
             </button>
           )}
         </div>
 
         <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
           <SheetTrigger asChild>
-            <Button
+            <button
               type="button"
-              variant="outline"
-              size="sm"
-              className="h-9 px-3 rounded-xl text-xs font-semibold shrink-0 cursor-pointer relative"
+              className={`h-10 px-3 rounded-xl border inline-flex items-center gap-1.5 text-xs font-bold font-solaiman tracking-normal transition-colors shrink-0 cursor-pointer ${
+                activeFiltersCount > 0
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-card border-border/70 text-foreground"
+              }`}
             >
-              <SlidersHorizontal className="size-3.5 mr-1.5" />
+              <SlidersHorizontal className="h-4 w-4 shrink-0" />
               <span>ফিল্টার</span>
               {activeFiltersCount > 0 && (
-                <span className="ml-1.5 px-1.5 py-0.2 rounded-full bg-primary text-primary-foreground text-xs font-bold tabular-nums">
+                <span className="h-4.5 min-w-[18px] px-1 rounded-full bg-primary-foreground/20 text-xs font-bold inline-flex items-center justify-center">
                   {toBengaliDigits(activeFiltersCount)}
                 </span>
               )}
-            </Button>
+            </button>
           </SheetTrigger>
 
           <SheetContent
             side="bottom"
-            className="rounded-t-2xl p-4 pb-6 max-h-[82vh] overflow-y-auto space-y-4"
+            className="rounded-t-2xl max-h-[80vh] flex flex-col p-0 border-t border-border bg-card text-foreground overflow-hidden"
           >
-            <SheetHeader className="text-left pb-2 border-b border-border/60">
-              <div className="flex items-center justify-between">
-                <SheetTitle className="text-base font-bold">
-                  প্রশ্ন ফিল্টার
-                </SheetTitle>
+            <div className="w-9 h-1 rounded-full bg-muted-foreground/30 mx-auto mt-2 shrink-0" />
+
+            <SheetHeader className="px-3.5 py-2.5 border-b border-border/60 text-left shrink-0">
+              <SheetTitle className="text-sm font-bold font-solaiman tracking-normal flex items-center justify-between pr-6">
+                <span>ফিল্টার ও ক্রমবিন্যাস</span>
                 {activeFiltersCount > 0 && (
                   <button
                     type="button"
-                    onClick={() => {
-                      onResetFilters()
-                      setFilterOpen(false)
-                    }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-destructive cursor-pointer"
+                    onClick={onResetFilters}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 cursor-pointer"
                   >
-                    <RotateCcw className="size-3" />
-                    <span>রিসেট</span>
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    রিসেট
                   </button>
                 )}
-              </div>
+              </SheetTitle>
             </SheetHeader>
 
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">অধ্যায়</Label>
+            <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3.5 font-solaiman">
+              {/* Chapter Selection */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-muted-foreground inline-flex items-center gap-1.5 tracking-normal">
+                  <BookOpen className="h-3.5 w-3.5 text-primary" />
+                  অধ্যায়
+                </label>
                 <Select
                   value={selectedChapterId}
                   onValueChange={onChapterChange}
                 >
-                  <SelectTrigger className="h-9 rounded-xl text-xs">
+                  <SelectTrigger className="w-full h-9.5 rounded-xl bg-background border-border text-xs font-medium font-solaiman">
                     <SelectValue placeholder="সকল অধ্যায়" />
                   </SelectTrigger>
-                  <SelectContent className="max-h-56">
+                  <SelectContent className="max-h-56 rounded-xl border-border bg-popover font-solaiman">
                     <SelectItem value="All">সকল অধ্যায়</SelectItem>
                     {chapters.map((ch, idx) => (
                       <SelectItem key={ch.id} value={ch.id}>
@@ -224,14 +232,18 @@ export const MobileSubjectExplorer: React.FC<MobileSubjectExplorerProps> = ({
                 </Select>
               </div>
 
+              {/* Board / Year Selection */}
               {boardYears.length > 0 && (
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold">বোর্ড ও সাল</Label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-muted-foreground inline-flex items-center gap-1.5 tracking-normal">
+                    <Building2 className="h-3.5 w-3.5 text-primary" />
+                    বোর্ড ও সাল
+                  </label>
                   <Select value={selectedBoard} onValueChange={onBoardChange}>
-                    <SelectTrigger className="h-9 rounded-xl text-xs">
+                    <SelectTrigger className="w-full h-9.5 rounded-xl bg-background border-border text-xs font-medium font-solaiman">
                       <SelectValue placeholder="সকল বোর্ড ও সাল" />
                     </SelectTrigger>
-                    <SelectContent className="max-h-56">
+                    <SelectContent className="max-h-56 rounded-xl border-border bg-popover font-solaiman">
                       <SelectItem value="All">সকল বোর্ড ও সাল</SelectItem>
                       {boardYears.map((by) => (
                         <SelectItem key={by.rawRef} value={by.rawRef}>
@@ -243,14 +255,18 @@ export const MobileSubjectExplorer: React.FC<MobileSubjectExplorerProps> = ({
                 </div>
               )}
 
+              {/* Source Selection */}
               {sources.length > 0 && (
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold">উৎস</Label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-muted-foreground inline-flex items-center gap-1.5 tracking-normal">
+                    <Database className="h-3.5 w-3.5 text-primary" />
+                    উৎস
+                  </label>
                   <Select value={selectedSource} onValueChange={onSourceChange}>
-                    <SelectTrigger className="h-9 rounded-xl text-xs">
+                    <SelectTrigger className="w-full h-9.5 rounded-xl bg-background border-border text-xs font-medium font-solaiman">
                       <SelectValue placeholder="সকল উৎস" />
                     </SelectTrigger>
-                    <SelectContent className="max-h-56">
+                    <SelectContent className="max-h-56 rounded-xl border-border bg-popover font-solaiman">
                       <SelectItem value="All">সকল উৎস</SelectItem>
                       {sources.map((src) => (
                         <SelectItem key={src.rawSource} value={src.rawSource}>
@@ -262,55 +278,87 @@ export const MobileSubjectExplorer: React.FC<MobileSubjectExplorerProps> = ({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-2.5">
-                {onOwnershipChange && (
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold">মালিকানা</Label>
-                    <Select
-                      value={selectedOwnership}
-                      onValueChange={(v) =>
-                        onOwnershipChange(v as "ALL" | "OWN" | "GLOBAL")
-                      }
-                    >
-                      <SelectTrigger className="h-9 rounded-xl text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="ALL">সকল প্রশ্ন</SelectItem>
-                        <SelectItem value="OWN">নিজস্ব</SelectItem>
-                        <SelectItem value="GLOBAL">মূল ভাণ্ডার</SelectItem>
-                      </SelectContent>
-                    </Select>
+              {/* Ownership Selection (Compact Wrap Chips) */}
+              {onOwnershipChange && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-muted-foreground inline-flex items-center gap-1.5 tracking-normal">
+                    <Layers className="h-3.5 w-3.5 text-primary" />
+                    মালিকানা
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { key: "ALL", label: "সকল প্রশ্ন" },
+                        { key: "OWN", label: "নিজস্ব প্রশ্ন" },
+                        { key: "GLOBAL", label: "মূল প্রশ্নভাণ্ডার" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => onOwnershipChange(opt.key)}
+                        className={`h-9 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                          selectedOwnership === opt.key
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-background text-foreground border-border/70"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
                   </div>
-                )}
+                </div>
+              )}
 
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold">ক্রম</Label>
-                  <Select
-                    value={selectedSort}
-                    onValueChange={(v) =>
-                      onSortChange(v as "newest" | "oldest")
-                    }
-                  >
-                    <SelectTrigger className="h-9 rounded-xl text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="newest">সর্বশেষ আগে</SelectItem>
-                      <SelectItem value="oldest">পুরাতন আগে</SelectItem>
-                    </SelectContent>
-                  </Select>
+              {/* Sort Selection (Compact Wrap Chips) */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-muted-foreground inline-flex items-center gap-1.5 tracking-normal">
+                  <ArrowUpDown className="h-3.5 w-3.5 text-primary" />
+                  ক্রমবিন্যাস
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { key: "newest", label: "সর্বশেষ আগে" },
+                      { key: "oldest", label: "পুরাতন আগে" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => onSortChange(opt.key)}
+                      className={`h-9 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                        selectedSort === opt.key
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-background text-foreground border-border/70"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            <Button
-              type="button"
-              onClick={() => setFilterOpen(false)}
-              className="w-full h-10 rounded-xl text-xs font-semibold cursor-pointer"
-            >
-              ফিল্টার প্রয়োগ করুন
-            </Button>
+            <div className="px-3.5 py-2.5 border-t border-border/60 bg-background/95 flex items-center gap-2 shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onResetFilters}
+                disabled={activeFiltersCount === 0}
+                className="h-9.5 px-3.5 rounded-xl text-xs font-bold font-solaiman cursor-pointer"
+              >
+                রিসেট
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setFilterOpen(false)}
+                className="flex-1 h-9.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold font-solaiman inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Check className="h-3.5 w-3.5" />
+                ফলাফল দেখুন
+              </Button>
+            </div>
           </SheetContent>
         </Sheet>
       </div>
