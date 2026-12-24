@@ -102,7 +102,7 @@ export function RenderMath({
   // Normalize escaped newlines "\\n" and "\\r\\n" -> "\n"
   const normalizedText =
     typeof text === "string"
-      ? text.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n").replace(/\r\n/g, "\n")
+      ? text.replace(/\\r\\n/g, "\n").replace(/\\n(?![a-zA-Z])/g, "\n").replace(/\r\n/g, "\n")
       : ""
 
   // If isMath is not explicitly false, auto-detect LaTeX math delimiters ($, $$, \(, \[)

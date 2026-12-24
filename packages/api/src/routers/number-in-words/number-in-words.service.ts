@@ -1,3 +1,5 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -85,7 +87,7 @@ export async function listNumberInWords(db: PrismaClient, input: ListNumberInWor
   if (isActive !== undefined) where.isActive = isActive
 
   if (board && board !== "All") {
-    where.reference = { has: board }
+    where.reference = await resolveReferenceFilter(db.numberInWords, board, where)
   }
 
   if (query) {
@@ -222,8 +224,8 @@ export async function createNumberInWords(
     data: {
       number: data.number.trim(),
       inWords: data.inWords.trim(),
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : currentYear,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -259,7 +261,7 @@ export async function updateNumberInWords(
   const updateData: any = {
     ...(data.number !== undefined ? { number: data.number.trim() } : {}),
     ...(data.inWords !== undefined ? { inWords: data.inWords.trim() } : {}),
-    ...(data.reference !== undefined ? { reference: data.reference } : {}),
+    ...(data.reference !== undefined ? { reference: sanitizeQuestionReferences(data.reference) } : {}),
     ...(data.difficulty !== undefined ? { difficulty: data.difficulty } : {}),
     ...(data.popularityCount !== undefined ? { popularityCount: data.popularityCount } : {}),
     ...(data.wordMeaningId !== undefined ? { wordMeaningId: data.wordMeaningId || null } : {}),
@@ -343,8 +345,8 @@ export async function importNumberInWords(
           data: {
             number: data.number.trim(),
             inWords: data.inWords.trim(),
-            reference: data.reference || [],
-            source: data.source ? data.source.trim() : "গাইড বুক",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
             session: data.session ? data.session.trim() : currentYear,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

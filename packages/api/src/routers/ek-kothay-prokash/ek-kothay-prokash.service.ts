@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -183,8 +184,8 @@ export async function createEkKothayProkash(
       phrase: data.phrase,
       oneWord: data.oneWord || null,
       wordMeaningId: data.wordMeaningId || null,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : currentYear,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -218,7 +219,7 @@ export async function updateEkKothayProkash(
     phrase: data.phrase,
     oneWord: data.oneWord !== undefined ? data.oneWord : undefined,
     wordMeaningId: data.wordMeaningId !== undefined ? data.wordMeaningId : undefined,
-    reference: data.reference,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty,
     popularityCount: data.popularityCount,
     subjectId: data.subjectId,
@@ -287,8 +288,8 @@ export async function importEkKothayProkash(
             phrase: data.phrase,
             oneWord: data.oneWord || null,
             wordMeaningId: data.wordMeaningId || null,
-            reference: data.reference || [],
-            source: data.source ? data.source.trim() : "গাইড বুক",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
             session: currentYear,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { toBengaliDigits } from "@/modules/subscription-plan/utils"
+import { ReferenceFilterCombobox } from "@/components/ui/reference-filter-combobox"
 import type { AcademicChapterBrief } from "../../../types"
 
 interface SubjectExplorerFiltersProps {
@@ -103,21 +104,16 @@ export const SubjectExplorerFilters: React.FC<SubjectExplorerFiltersProps> = ({
         </SelectContent>
       </Select>
 
-      {/* Board / Year */}
-      {boardYears.length > 0 && (
-        <Select value={selectedBoard} onValueChange={onBoardChange}>
-          <SelectTrigger className="w-[155px] h-9 rounded-xl bg-background border-border/70 text-xs">
-            <SelectValue placeholder="বোর্ড ও সাল" />
-          </SelectTrigger>
-          <SelectContent className="max-h-64">
-            <SelectItem value="All">সকল বোর্ড ও সাল</SelectItem>
-            {boardYears.map((by) => (
-              <SelectItem key={by.rawRef} value={by.rawRef}>
-                {by.rawRef} ({toBengaliDigits(by.count)})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      {/* Board / Reference */}
+      {(boardYears.length > 0 || selectedBoard !== "All") && (
+        <div className="w-[180px]">
+          <ReferenceFilterCombobox
+            value={selectedBoard}
+            onChange={(val) => onBoardChange(val ?? "All")}
+            options={boardYears}
+            placeholder="বোর্ড / রেফারেন্স"
+          />
+        </div>
       )}
 
       {/* Source */}

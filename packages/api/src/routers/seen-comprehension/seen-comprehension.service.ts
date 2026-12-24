@@ -1,3 +1,5 @@
+import { sanitizeQuestionReferences } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -40,7 +42,7 @@ export async function listSeenComprehensions(
   if (input.isActive !== undefined) where.isActive = input.isActive
 
   if (input.board) {
-    where.reference = { has: input.board }
+    where.reference = await resolveReferenceFilter(db.seenComprehension, input.board, where)
   }
 
   if (input.query) {
@@ -313,7 +315,7 @@ export async function createSeenComprehension(
       passage: input.passage,
       instruction: input.instruction,
       source: input.source,
-      reference: input.reference || [],
+      reference: sanitizeQuestionReferences(input.reference),
       session: input.session,
       comprehensionType: input.comprehensionType || "SEEN_COMPREHENSION_1",
       difficulty: input.difficulty ?? "MEDIUM",
@@ -406,7 +408,7 @@ export async function updateSeenComprehension(
         passage: data.passage,
         instruction: data.instruction,
         source: data.source,
-        reference: data.reference,
+        reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
         session: data.session,
         comprehensionType: data.comprehensionType,
         difficulty: data.difficulty,

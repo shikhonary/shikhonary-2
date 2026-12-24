@@ -1,6 +1,8 @@
 import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
+import { db } from "@workspace/db/main"
 import {
   createTRPCRouter,
+  protectedProcedure,
   rbacProcedure,
   tenantMemberProcedure,
   tenantAdminProcedure,
@@ -39,6 +41,7 @@ import {
   revokeTenantInvitation,
   getTenantProfile,
   updateTenantProfile,
+  listUserTenants,
 } from "./tenant.service"
 
 export const tenantRouter = createTRPCRouter({
@@ -116,6 +119,10 @@ export const tenantRouter = createTRPCRouter({
   revokeInvitation: rbacProcedure(MODULE_KEYS.TENANT, ACTIONS.MANAGE)
     .input(revokeInvitationSchema)
     .mutation(({ ctx, input }) => revokeTenantInvitation(ctx.db, input)),
+
+  /** List all active tenants the current user belongs to (for Tenant Switcher) */
+  myTenants: protectedProcedure
+    .query(({ ctx }) => listUserTenants(db, ctx.session.user.id)),
 
   /** Get current tenant profile */
   current: tenantMemberProcedure

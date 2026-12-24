@@ -1,6 +1,12 @@
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
-import { categorizeReference, isIgnoredReference } from "@workspace/utils"
+import {
+  categorizeReference,
+  isIgnoredReference,
+  sanitizeQuestionReferences,
+  resolveSanitizedQuestionSource,
+} from "@workspace/utils"
 import type {
   CreateParagraphInput,
   DeleteParagraphInput,
@@ -128,7 +134,7 @@ export async function listParagraphs(db: PrismaClient, input: ListParagraphsInpu
         where.id = "__NO_MATCHING_SCHOOL_PARAGRAPH__"
       }
     } else {
-      where.reference = { has: boardFilter }
+      where.reference = await resolveReferenceFilter(db.paragraph, boardFilter, where)
     }
   }
 
@@ -289,8 +295,8 @@ export async function createParagraph(db: PrismaClient, input: CreateParagraphIn
       name: data.name,
       word: data.word ?? null,
       questions: (data.questions ?? []).map((q) => q.trim()).filter(Boolean),
-      reference: data.reference ?? [],
-      source: data.source ?? null,
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ?? null),
       session: data.session ?? null,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -329,8 +335,8 @@ export async function updateParagraph(db: PrismaClient, input: UpdateParagraphIn
         data.questions !== undefined
           ? data.questions.map((q) => q.trim()).filter(Boolean)
           : undefined,
-      reference: data.reference,
-      source: data.source !== undefined ? data.source : undefined,
+      reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
+      source: resolveSanitizedQuestionSource(data.reference, data.source !== undefined ? data.source : undefined),
       session: data.session !== undefined ? data.session : undefined,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount,
@@ -384,8 +390,8 @@ export async function importParagraphs(db: PrismaClient, input: ImportParagraphs
             name: data.name,
             word: data.word ?? null,
             questions: (data.questions ?? []).map((q) => q.trim()).filter(Boolean),
-            reference: data.reference || [],
-            source: data.source ?? null,
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ?? null),
             session: data.session ?? null,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

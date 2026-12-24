@@ -994,3 +994,47 @@ export async function updateTenantProfile(
   return flattenTenantGeographics(updated)
 }
 
+export async function listUserTenants(db: PrismaClient, userId: string) {
+  const memberships = await db.tenantMember.findMany({
+    where: {
+      userId,
+      isActive: true,
+      tenant: {
+        isActive: true,
+        isSuspended: false,
+      },
+    },
+    orderBy: { joinedAt: "asc" },
+    select: {
+      id: true,
+      role: true,
+      joinedAt: true,
+      tenant: {
+        select: {
+          id: true,
+          name: true,
+          nameBn: true,
+          slug: true,
+          subdomain: true,
+          customDomain: true,
+          customDomainVerified: true,
+          logo: true,
+        },
+      },
+    },
+  })
+
+  return memberships.map((m) => ({
+    membershipId: m.id,
+    role: m.role,
+    joinedAt: m.joinedAt,
+    id: m.tenant.id,
+    name: m.tenant.name,
+    nameBn: m.tenant.nameBn,
+    slug: m.tenant.slug,
+    subdomain: m.tenant.subdomain,
+    customDomain: m.tenant.customDomainVerified ? m.tenant.customDomain : null,
+    logo: m.tenant.logo,
+  }))
+}
+

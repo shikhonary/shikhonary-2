@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { QUESTION_TYPE_CODES, QUESTION_TYPE_MAP, normalizeQuestionTypeName, type QuestionTypeCode } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import { CATEGORY_QUERY_CONFIG, NORMALIZED_TO_CATEGORY } from "../question-paper/services/paper-available.service"
 import {
   enforcePaginationDepth,
@@ -149,10 +150,6 @@ export async function listQuestions(
     where.difficulty = difficulty
   }
 
-  if (board && board !== "all" && board !== "All") {
-    where.reference = { has: board }
-  }
-
   if (search && search.trim()) {
     const term = search.trim()
     where.OR = config.searchFields.map((field) => ({
@@ -171,6 +168,10 @@ export async function listQuestions(
       hasNextPage: false,
       hasPrevPage: false,
     }
+  }
+
+  if (board && board !== "all" && board !== "All") {
+    where.reference = await resolveReferenceFilter(model, board, where)
   }
 
   const skip = (page - 1) * safeLimit

@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -172,8 +173,8 @@ export async function createFormFillup(db: PrismaClient, input: CreateFormFillup
       signatures: data.signatures ?? [],
       formData: data.formData,
       solution: data.solution || null,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : currentYear,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -208,7 +209,7 @@ export async function updateFormFillup(db: PrismaClient, input: UpdateFormFillup
     ...(data.signatures !== undefined ? { signatures: data.signatures } : {}),
     ...(data.formData !== undefined ? { formData: data.formData } : {}),
     ...(data.solution !== undefined ? { solution: data.solution } : {}),
-    reference: data.reference,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty,
     popularityCount: data.popularityCount,
     subjectId: data.subjectId,
@@ -278,8 +279,8 @@ export async function importFormFillup(db: PrismaClient, input: ImportFormFillup
             signatures: data.signatures || [],
             formData: data.formData,
             solution: data.solution || null,
-            reference: data.reference || [],
-            source: data.source ? data.source.trim() : "গাইড বুক",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
             session: currentYear,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

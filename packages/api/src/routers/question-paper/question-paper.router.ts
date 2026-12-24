@@ -2,6 +2,7 @@ import { auth } from "@workspace/auth/server"
 import {
   createTRPCRouter,
   tenantMemberProcedure,
+  tenantTeacherProcedure,
   publicTenantProcedure,
   rateLimitMiddleware,
 } from "../../trpc"
@@ -236,14 +237,14 @@ export const questionPaperRouter = createTRPCRouter({
       getAvailableSources(ctx.db, input, ctx.session?.user?.id, ctx.tenant?.id)
     ),
 
-  // Mutations
-  create: tenantMemberProcedure
+  // Mutations (restricted to OWNER, ADMIN, TEACHER)
+  create: tenantTeacherProcedure
     .input(createQuestionPaperSchema)
     .mutation(({ ctx, input }) =>
       createQuestionPaper(ctx.tenantDb, input, ctx.session.user.id)
     ),
 
-  createFull: tenantMemberProcedure
+  createFull: tenantTeacherProcedure
     .use(
       rateLimitMiddleware({
         scope: "question-paper:heavy",
@@ -257,38 +258,38 @@ export const questionPaperRouter = createTRPCRouter({
       createQuestionPaperFull(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
     ),
 
-  update: tenantMemberProcedure
+  update: tenantTeacherProcedure
     .input(updateQuestionPaperSchema)
     .mutation(({ ctx, input }) =>
       updateQuestionPaper(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
     ),
 
-  updateSettings: tenantMemberProcedure
+  updateSettings: tenantTeacherProcedure
     .input(updateQuestionPaperSettingsSchema)
     .mutation(({ ctx, input }) =>
       updateQuestionPaperSettings(ctx.db, ctx.tenantDb, input, ctx.tenant.id, ctx.session.user.id)
     ),
 
-  patchSettings: tenantMemberProcedure
+  patchSettings: tenantTeacherProcedure
     .input(patchQuestionPaperSettingsSchema)
     .mutation(({ ctx, input }) =>
       patchQuestionPaperSettings(ctx.db, ctx.tenantDb, input, ctx.tenant.id, ctx.session.user.id)
     ),
 
-  delete: tenantMemberProcedure
+  delete: tenantTeacherProcedure
     .input(deleteQuestionPaperSchema)
     .mutation(({ ctx, input }) =>
       deleteQuestionPaper(ctx.tenantDb, input, ctx.session.user.id)
     ),
 
 
-  saveAsTemplate: tenantMemberProcedure
+  saveAsTemplate: tenantTeacherProcedure
     .input(saveAsTemplateSchema)
     .mutation(({ ctx, input }) =>
       saveAsTemplate(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
     ),
 
-  createFromTemplate: tenantMemberProcedure
+  createFromTemplate: tenantTeacherProcedure
     .input(createFromTemplateSchema)
     .mutation(({ ctx, input }) =>
       createFromTemplate(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
@@ -300,7 +301,7 @@ export const questionPaperRouter = createTRPCRouter({
       listTemplates(ctx.tenantDb, input ?? {})
     ),
 
-  duplicate: tenantMemberProcedure
+  duplicate: tenantTeacherProcedure
     .use(
       rateLimitMiddleware({
         scope: "question-paper:heavy",
@@ -314,7 +315,7 @@ export const questionPaperRouter = createTRPCRouter({
       duplicateQuestionPaper(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
     ),
 
-  generateAnswer: tenantMemberProcedure
+  generateAnswer: tenantTeacherProcedure
     .use(
       rateLimitMiddleware({
         scope: "question-paper:heavy",
@@ -328,7 +329,7 @@ export const questionPaperRouter = createTRPCRouter({
       generateAnswerQuestionPaper(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
     ),
 
-  generateSets: tenantMemberProcedure
+  generateSets: tenantTeacherProcedure
     .use(
       rateLimitMiddleware({
         scope: "question-paper:heavy",

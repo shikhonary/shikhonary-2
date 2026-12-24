@@ -52,8 +52,14 @@ export function useChangeSubscriptionPlan() {
 
   return useMutation(
     trpc.subscription.requestPlanChange.mutationOptions({
-      onSuccess: () => {
-        toast.success("সাবস্ক্রিপশন প্ল্যান সফলভাবে হালনাগাদ করা হয়েছে")
+      onSuccess: (data: any) => {
+        if (data?.pendingApproval) {
+          toast.success(
+            `প্ল্যান পরিবর্তনের অনুরোধ জমা হয়েছে (ইনভয়েস: ${data.invoiceNumber})। পেমেন্ট যাচাই শেষে প্ল্যান ও ক্রেডিট সক্রিয় হবে।`
+          )
+        } else {
+          toast.success("সাবস্ক্রিপশন প্ল্যান সফলভাবে হালনাগাদ করা হয়েছে")
+        }
         queryClient.invalidateQueries({
           queryKey: trpc.subscription.getMySubscription.queryKey(),
         })
@@ -104,14 +110,23 @@ export function usePurchaseCreditPack() {
   return useMutation(
     trpc.credit.purchasePack.mutationOptions({
       onSuccess: (data: any) => {
-        toast.success(
-          `অভিনন্দন! আপনার ওয়ালেটে ${data?.creditsAdded || ""} ক্রেডিট সফলভাবে যোগ হয়েছে`
-        )
+        if (data?.pendingVerification) {
+          toast.success(
+            `ক্রেডিট টপ-আপ অনুরোধ গৃহীত হয়েছে (ইনভয়েস: ${data.invoiceNumber})। পেমেন্ট যাচাই সম্পন্ন হলে ${data.requestedCredits || ""} ক্রেডিট স্বয়ংক্রিয়ভাবে যোগ হবে।`
+          )
+        } else {
+          toast.success(
+            `অভিনন্দন! আপনার ওয়ালেটে ${data?.creditsAdded || ""} ক্রেডিট সফলভাবে যোগ হয়েছে`
+          )
+        }
         queryClient.invalidateQueries({
           queryKey: trpc.credit.getBalance.queryKey(),
         })
         queryClient.invalidateQueries({
           queryKey: trpc.subscription.getMySubscription.queryKey(),
+        })
+        queryClient.invalidateQueries({
+          queryKey: trpc.subscription.getMyInvoices.queryKey(),
         })
         queryClient.invalidateQueries({
           queryKey: trpc.credit.getTransactions.queryKey(),

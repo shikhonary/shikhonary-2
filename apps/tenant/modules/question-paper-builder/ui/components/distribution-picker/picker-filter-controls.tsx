@@ -21,6 +21,7 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 import { MCQ_TYPE_OPTIONS } from "@workspace/utils"
 import { toBengaliDigits } from "@/modules/subscription-plan/utils"
+import { ReferenceFilterCombobox } from "@/components/ui/reference-filter-combobox"
 
 export interface PickerFilterControlsProps {
   onlyBookmarked: boolean
@@ -69,60 +70,7 @@ export const PickerFilterControls: React.FC<PickerFilterControlsProps> = ({
 }) => {
   return (
     <div className="divide-y divide-border/60 text-xs">
-      {/* 1. Quick Toggles: Bookmarked & Own Questions */}
-      <div className="p-3.5 space-y-2">
-        <button
-          type="button"
-          onClick={onToggleBookmarked}
-          className={cn(
-            "w-full px-3 py-2.5 rounded-xl border flex items-center justify-between transition-colors cursor-pointer",
-            onlyBookmarked
-              ? "bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300"
-              : "bg-background border-border/70 hover:bg-muted/30 text-foreground"
-          )}
-        >
-          <span className="inline-flex items-center gap-2 font-semibold">
-            <Bookmark
-              className={cn(
-                "size-4",
-                onlyBookmarked ? "fill-current" : "text-muted-foreground"
-              )}
-            />
-            <span>বুকমার্ককৃত প্রশ্ন</span>
-          </span>
-          <span className="px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-muted text-foreground">
-            {toBengaliDigits(bookmarkedCount)}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleOwnOnly}
-          className={cn(
-            "w-full px-3 py-2.5 rounded-xl border flex items-center justify-between transition-colors cursor-pointer",
-            ownershipFilter === "OWN"
-              ? "bg-primary/15 border-primary/35 text-primary"
-              : "bg-background border-border/70 hover:bg-muted/30 text-foreground"
-          )}
-        >
-          <span className="inline-flex items-center gap-2 font-semibold">
-            <Sparkles
-              className={cn(
-                "size-4",
-                ownershipFilter === "OWN"
-                  ? "text-primary"
-                  : "text-muted-foreground"
-              )}
-            />
-            <span>প্রতিষ্ঠানের নিজস্ব প্রশ্ন</span>
-          </span>
-          <span className="text-xs font-semibold">
-            {ownershipFilter === "OWN" ? "সক্রিয়" : "সব"}
-          </span>
-        </button>
-      </div>
-
-      {/* 2. Chapter, MCQ Type, Board, Source Selects */}
+      {/* 1. Primary Filters: Chapter, MCQ Type, Board/Reference, Source */}
       <div className="p-3.5 space-y-3.5">
         {isChapterApplicable && chapters.length > 0 && (
           <div className="space-y-1.5">
@@ -216,22 +164,13 @@ export const PickerFilterControls: React.FC<PickerFilterControlsProps> = ({
                 </button>
               )}
             </div>
-            <Select
+            <ReferenceFilterCombobox
               value={selectedBoard}
-              onValueChange={(val) => onBoardChange(val ?? "All")}
-            >
-              <SelectTrigger className="w-full h-9 px-3 rounded-xl bg-background border-border/70 text-xs">
-                <SelectValue placeholder="সকল রেফারেন্স" />
-              </SelectTrigger>
-              <SelectContent className="max-h-60">
-                <SelectItem value="All">সকল রেফারেন্স</SelectItem>
-                {boardYears.map((item) => (
-                  <SelectItem key={item.rawRef} value={item.rawRef}>
-                    {item.rawRef} ({toBengaliDigits(item.count)})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onChange={(val) => onBoardChange(val ?? "All")}
+              options={boardYears}
+              placeholder="সকল রেফারেন্স"
+              hideTriggerIcon
+            />
           </div>
         )}
 
@@ -273,7 +212,7 @@ export const PickerFilterControls: React.FC<PickerFilterControlsProps> = ({
         )}
       </div>
 
-      {/* 3. Sort Order */}
+      {/* 2. Sort Order */}
       <div className="p-3.5 space-y-2">
         <label className="text-xs font-semibold text-foreground inline-flex items-center gap-1.5">
           <ArrowUpDown className="size-3.5 text-primary" />
@@ -305,6 +244,59 @@ export const PickerFilterControls: React.FC<PickerFilterControlsProps> = ({
             পুরাতন আগে
           </button>
         </div>
+      </div>
+
+      {/* 3. Personal & Institution Scope Toggles (Bottom) */}
+      <div className="p-3.5 space-y-2">
+        <button
+          type="button"
+          onClick={onToggleBookmarked}
+          className={cn(
+            "w-full px-3 py-2.5 rounded-xl border flex items-center justify-between transition-colors cursor-pointer",
+            onlyBookmarked
+              ? "bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300"
+              : "bg-background border-border/70 hover:bg-muted/30 text-foreground"
+          )}
+        >
+          <span className="inline-flex items-center gap-2 font-semibold">
+            <Bookmark
+              className={cn(
+                "size-4",
+                onlyBookmarked ? "fill-current" : "text-muted-foreground"
+              )}
+            />
+            <span>বুকমার্ককৃত প্রশ্ন</span>
+          </span>
+          <span className="px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-muted text-foreground">
+            {toBengaliDigits(bookmarkedCount)}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleOwnOnly}
+          className={cn(
+            "w-full px-3 py-2.5 rounded-xl border flex items-center justify-between transition-colors cursor-pointer",
+            ownershipFilter === "OWN"
+              ? "bg-primary/15 border-primary/35 text-primary"
+              : "bg-background border-border/70 hover:bg-muted/30 text-foreground"
+          )}
+        >
+          <span className="inline-flex items-center gap-2 font-semibold">
+            <Sparkles
+              className={cn(
+                "size-4",
+                ownershipFilter === "OWN"
+                  ? "text-primary"
+                  : "text-muted-foreground"
+              )}
+            />
+            <span>প্রতিষ্ঠানের নিজস্ব প্রশ্ন</span>
+          </span>
+          <span className="text-xs font-semibold">
+            {ownershipFilter === "OWN" ? "সক্রিয়" : "সব"}
+          </span>
+        </button>
       </div>
     </div>
   )

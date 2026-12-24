@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -174,8 +175,8 @@ export async function createFillInTheBlanksWithClues(db: PrismaClient, input: Cr
       options: data.options ?? [],
       clues: data.clues ?? [],
       answers: data.answers ?? [],
-      reference: data.reference ?? [],
-      source: data.source ?? null,
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ?? null),
       session: data.session ?? null,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -218,8 +219,8 @@ export async function updateFillInTheBlanksWithClues(db: PrismaClient, input: Up
       options: data.options !== undefined ? data.options : undefined,
       clues: data.clues !== undefined ? data.clues : undefined,
       answers: data.answers !== undefined ? data.answers : undefined,
-      reference: data.reference !== undefined ? data.reference : undefined,
-      source: data.source !== undefined ? data.source : undefined,
+      reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
+      source: resolveSanitizedQuestionSource(data.reference, data.source !== undefined ? data.source : undefined),
       session: data.session !== undefined ? data.session : undefined,
       difficulty: data.difficulty !== undefined ? data.difficulty : undefined,
       popularityCount: data.popularityCount !== undefined ? data.popularityCount : undefined,
@@ -283,8 +284,8 @@ export async function importFillInTheBlanksWithClues(db: PrismaClient, input: Im
             options: data.options ?? [],
             clues: data.clues || [],
             answers: data.answers ?? [],
-            reference: data.reference || [],
-            source: data.source ?? null,
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ?? null),
             session: data.session ?? String(new Date().getFullYear()),
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

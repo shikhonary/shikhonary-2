@@ -34,6 +34,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { toBengaliDigits } from "@/modules/subscription-plan/utils"
+import { ReferenceFilterCombobox } from "@/components/ui/reference-filter-combobox"
 import { SubjectExplorerGrid } from "./subject-explorer-grid"
 import type { SubjectDetailsData } from "../../../types"
 import type { QuestionTypeCode } from "@workspace/utils"
@@ -232,26 +233,21 @@ export const MobileSubjectExplorer: React.FC<MobileSubjectExplorerProps> = ({
                 </Select>
               </div>
 
-              {/* Board / Year Selection */}
-              {boardYears.length > 0 && (
+              {/* Board / Reference Selection */}
+              {(boardYears.length > 0 || selectedBoard !== "All") && (
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-muted-foreground inline-flex items-center gap-1.5 tracking-normal">
                     <Building2 className="h-3.5 w-3.5 text-primary" />
-                    বোর্ড ও সাল
+                    বোর্ড / রেফারেন্স
                   </label>
-                  <Select value={selectedBoard} onValueChange={onBoardChange}>
-                    <SelectTrigger className="w-full h-9.5 rounded-xl bg-background border-border text-xs font-medium font-solaiman">
-                      <SelectValue placeholder="সকল বোর্ড ও সাল" />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-56 rounded-xl border-border bg-popover font-solaiman">
-                      <SelectItem value="All">সকল বোর্ড ও সাল</SelectItem>
-                      {boardYears.map((by) => (
-                        <SelectItem key={by.rawRef} value={by.rawRef}>
-                          {by.rawRef} ({toBengaliDigits(by.count)})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <ReferenceFilterCombobox
+                    value={selectedBoard}
+                    onChange={(val) => onBoardChange(val ?? "All")}
+                    options={boardYears}
+                    placeholder="সকল রেফারেন্স"
+                    hideTriggerIcon
+                    className="h-9.5 border-border font-solaiman"
+                  />
                 </div>
               )}
 

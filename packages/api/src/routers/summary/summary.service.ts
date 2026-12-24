@@ -1,6 +1,7 @@
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
-import { categorizeReference, isIgnoredReference } from "@workspace/utils"
+import { categorizeReference, isIgnoredReference, sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type {
   CreateSummaryInput,
   DeleteSummaryInput,
@@ -141,7 +142,7 @@ export async function listSummaries(db: PrismaClient, input: ListSummariesInput)
         where.id = "__NO_MATCHING_SCHOOL_SUMMARY__"
       }
     } else {
-      where.reference = { has: selectedBoard }
+      where.reference = await resolveReferenceFilter(db.summary, selectedBoard, where)
     }
   }
 
@@ -286,8 +287,8 @@ export async function createSummary(db: PrismaClient, input: CreateSummaryInput)
   return db.summary.create({
     data: {
       title: data.title,
-      reference: data.reference ?? [],
-      source: data.source,
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source),
       session: data.session,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -316,8 +317,8 @@ export async function updateSummary(db: PrismaClient, input: UpdateSummaryInput)
     where: { id },
     data: {
       title: data.title,
-      reference: data.reference,
-      source: data.source,
+      reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
+      source: resolveSanitizedQuestionSource(data.reference, data.source),
       session: data.session,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount,
@@ -361,8 +362,8 @@ export async function importSummaries(db: PrismaClient, input: ImportSummariesIn
         const createdSummary = await tx.summary.create({
           data: {
             title: data.title,
-            reference: data.reference || [],
-            source: data.source || input.source,
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source || input.source),
             session: data.session || input.session,
             difficulty: data.difficulty ?? input.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

@@ -3,6 +3,10 @@ import { resolve } from "node:path"
 import { readFileSync, existsSync } from "node:fs"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../generated/main/client.js"
+import {
+  sanitizeQuestionReferences,
+  resolveSanitizedQuestionSource,
+} from "../../utils/src/helpers/reference.ts"
 
 // Load env from workspace root .env or package .env
 config({ path: resolve(import.meta.dirname, "../../../.env") })
@@ -290,8 +294,8 @@ async function main() {
     await prisma.shortQuestion.create({
       data: {
         question: q.question,
-        reference: q.reference,
-        source: "গাইড বুক",
+        reference: sanitizeQuestionReferences(q.reference),
+        source: resolveSanitizedQuestionSource(q.reference, "গাইড বুক"),
         session: "2026",
         difficulty: "MEDIUM",
         popularityCount: 0,

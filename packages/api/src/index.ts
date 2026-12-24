@@ -13,13 +13,13 @@ export {
 } from "./trpc"
 export { getUserRbacContext, invalidateRbacCache } from "./utils/rbac"
 export type { RbacRoleSummary, UserRbacContext } from "./utils/rbac"
+export type { UserNotificationsResult } from "./routers/notification/notification.service"
 export { TenantRole } from "@workspace/db/main"
 export type {
   TRPCContext,
   AuthedTRPCContext,
   SuperAdminTRPCContext,
   AdminRbacTRPCContext,
-  TenantTRPCContext,
   TenantMemberTRPCContext,
 } from "./trpc"
 export {

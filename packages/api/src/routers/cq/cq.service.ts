@@ -1,6 +1,7 @@
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
-import { categorizeReference } from "@workspace/utils"
+import { categorizeReference, sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type {
   CreateCqInput,
   DeleteCqInput,
@@ -51,7 +52,7 @@ export async function listCqs(db: PrismaClient, input: ListCqsInput) {
   }
 
   if (input.board && input.board !== "All") {
-    where.reference = { has: input.board }
+    where.reference = await resolveReferenceFilter(db.cq, input.board, where)
   }
 
   if (input.query) {
@@ -307,7 +308,7 @@ export async function createCq(db: PrismaClient, input: CreateCqInput) {
   const refList = Array.isArray(data.reference) ? [...data.reference] : []
 
   const currentYear = new Date().getFullYear().toString()
-  const resolvedSource = data.source ? data.source.trim() : "সহায়ক সংকলন"
+  const resolvedSource = resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "সহায়ক সংকলন")
   const resolvedSession = data.session ? data.session.trim() : (data.year ? String(data.year) : currentYear)
 
   const createdCq = await db.cq.create({
@@ -471,9 +472,7 @@ export async function updateCq(db: PrismaClient, input: UpdateCqInput) {
     marksDistribution = { a: 1, b: 2, c: data.questionC ? 3 : 0, d: data.questionD ? 4 : 0 }
   }
 
-  const resolvedReference = data.reference !== undefined
-    ? (Array.isArray(data.reference) ? data.reference : [])
-    : undefined
+  const resolvedReference = data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined
 
   const updateData: any = {
     subjectId: data.subjectId,
@@ -654,7 +653,7 @@ export async function importCqs(db: PrismaClient, input: ImportCqsInput) {
         const refList = Array.isArray(data.reference) ? [...data.reference] : []
 
         const currentYear = new Date().getFullYear().toString()
-        const resolvedSource = data.source ? data.source.trim() : "সহায়ক সংকলন"
+        const resolvedSource = resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "সহায়ক সংকলন")
         const resolvedSession = data.session ? data.session.trim() : (data.year ? String(data.year) : currentYear)
 
         const createdCq = await tx.cq.create({

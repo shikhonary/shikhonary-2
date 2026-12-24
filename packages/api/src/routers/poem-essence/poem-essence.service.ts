@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -162,8 +163,8 @@ export async function createPoemEssence(db: PrismaClient, input: CreatePoemEssen
       title: data.title,
       poemStanza: data.poemStanza || null,
       mainTheme: data.mainTheme || null,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : currentYear,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -192,7 +193,7 @@ export async function updatePoemEssence(db: PrismaClient, input: UpdatePoemEssen
     title: data.title,
     poemStanza: data.poemStanza !== undefined ? data.poemStanza : undefined,
     mainTheme: data.mainTheme !== undefined ? data.mainTheme : undefined,
-    reference: data.reference,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty,
     popularityCount: data.popularityCount,
     subjectId: data.subjectId,
@@ -256,8 +257,8 @@ export async function importPoemEssence(db: PrismaClient, input: ImportPoemEssen
             title: data.title,
             poemStanza: data.poemStanza || null,
             mainTheme: data.mainTheme || null,
-            reference: data.reference || [],
-            source: data.source ? data.source.trim() : "গাইড বুক",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
             session: currentYear,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

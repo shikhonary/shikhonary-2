@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -171,8 +172,8 @@ export async function createSynonym(db: PrismaClient, input: CreateSynonymInput)
       word: input.word,
       synonymWord: input.synonymWord || null,
       synonyms: input.synonyms ?? [],
-      reference: input.reference ?? [],
-      source: input.source ? input.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(input.reference),
+      source: resolveSanitizedQuestionSource(input.reference, input.source ? input.source.trim() : "গাইড বুক"),
       session: input.session ? input.session.trim() : currentYear,
       difficulty: input.difficulty ?? "MEDIUM",
       popularityCount: input.popularityCount ?? 0,
@@ -300,8 +301,8 @@ export async function importSynonym(db: PrismaClient, input: ImportSynonymInput)
     word: q.word,
     synonymWord: q.synonymWord || null,
     synonyms: q.synonyms ?? [],
-    reference: q.reference ?? [],
-    source: q.source ? q.source.trim() : "গাইড বুক",
+    reference: sanitizeQuestionReferences(q.reference),
+    source: resolveSanitizedQuestionSource(q.reference, q.source ? q.source.trim() : "গাইড বুক"),
     session: q.session ? q.session.trim() : currentYear,
     difficulty: q.difficulty ?? "MEDIUM",
     popularityCount: q.popularityCount ?? 0,

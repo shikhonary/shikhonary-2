@@ -171,16 +171,30 @@ export async function chargeTenantCredits(
       })
     }
 
-    const newBalance = Math.max(0, roundCredits(currentBalance - chargeAmount))
-    const newTotalUsed = roundCredits(tenant.totalCreditsUsed + chargeAmount)
-
-    await tx.tenant.update({
-      where: { id: params.tenantId },
+    // Atomic conditional decrement to prevent concurrent double-spend race conditions
+    const atomicUpdate = await tx.tenant.updateMany({
+      where: {
+        id: params.tenantId,
+        creditBalance: { gte: chargeAmount },
+      },
       data: {
-        creditBalance: newBalance,
-        totalCreditsUsed: newTotalUsed,
+        creditBalance: { decrement: chargeAmount },
+        totalCreditsUsed: { increment: chargeAmount },
       },
     })
+
+    if (atomicUpdate.count === 0) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: `পর্যাপ্ত ক্রেডিট নেই। এই কাজের জন্য ${chargeAmount} ক্রেডিট প্রয়োজন। অনুগ্রহ করে ক্রেডিট রিচার্জ করুন।`,
+      })
+    }
+
+    const refreshed = await tx.tenant.findUnique({
+      where: { id: params.tenantId },
+      select: { creditBalance: true },
+    })
+    const newBalance = Math.max(0, roundCredits(refreshed?.creditBalance ?? currentBalance - chargeAmount))
 
     await tx.creditTransaction.create({
       data: {

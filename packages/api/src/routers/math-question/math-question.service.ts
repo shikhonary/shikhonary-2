@@ -1,3 +1,5 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -102,7 +104,7 @@ export async function listMathQuestion(db: PrismaClient, input: ListMathQuestion
 
   if (board && board !== "All") {
     where.OR = [
-      { reference: { has: board } },
+      { reference: await resolveReferenceFilter(db.mathQuestion, board, where) },
       { source: { contains: board, mode: "insensitive" } },
     ]
   }
@@ -247,8 +249,8 @@ export async function createMathQuestion(db: PrismaClient, input: CreateMathQues
       question: data.question,
       answer: data.answer || null,
       isMath: data.isMath ?? false,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "পাঠ্যবই",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "পাঠ্যবই"),
       session: data.session ? data.session.trim() : currentYear,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -280,7 +282,7 @@ export async function updateMathQuestion(db: PrismaClient, input: UpdateMathQues
     ...(data.question !== undefined ? { question: data.question } : {}),
     ...(data.answer !== undefined ? { answer: data.answer || null } : {}),
     ...(data.isMath !== undefined ? { isMath: data.isMath } : {}),
-    reference: data.reference,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty,
     popularityCount: data.popularityCount,
     subjectId: data.subjectId,
@@ -365,8 +367,8 @@ export async function importMathQuestion(
             question: data.question,
             answer: data.answer || null,
             isMath: data.isMath ?? false,
-            reference: data.reference ?? [],
-            source: data.source ? data.source.trim() : "পাঠ্যবই",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "পাঠ্যবই"),
             session: data.session ? data.session.trim() : new Date().getFullYear().toString(),
             difficulty: data.difficulty,
             popularityCount: data.popularityCount ?? 0,

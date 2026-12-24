@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -155,7 +156,7 @@ export async function createRightFormOfVerb(db: PrismaClient, input: CreateRight
       content: data.content,
       words: data.words ?? [],
       answers: data.answers ?? [],
-      reference: data.reference ?? [],
+      reference: sanitizeQuestionReferences(data.reference),
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
       subjectId: data.subjectId,
@@ -189,7 +190,7 @@ export async function updateRightFormOfVerb(db: PrismaClient, input: UpdateRight
       content: data.content,
       words: data.words !== undefined ? data.words : undefined,
       answers: data.answers !== undefined ? data.answers : undefined,
-      reference: data.reference,
+      reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount,
       subjectId: data.subjectId,
@@ -241,7 +242,7 @@ export async function importRightFormOfVerbs(db: PrismaClient, input: ImportRigh
             content: data.content,
             words: data.words ?? [],
             answers: data.answers ?? [],
-            reference: data.reference || [],
+            reference: sanitizeQuestionReferences(data.reference),
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,
             subjectId: data.subjectId,

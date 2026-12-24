@@ -1,8 +1,10 @@
+import { formatReferenceFilterLabel } from "@workspace/utils"
 "use client"
 
 import * as React from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { DataTableFilterBar, type ActiveFilterChip } from "@/components/shared/data-table-filter-bar"
+import { ReferenceFilterCombobox } from "@/components/shared/reference-filter-combobox"
 
 interface SubjectOption {
   id: string
@@ -136,7 +138,7 @@ export function ShortQuestionFilters({
   if (selectedBoard && selectedBoard !== "All") {
     activeFilterChips.push({
       id: "board",
-      label: `বোর্ড/উৎস: ${selectedBoard}`,
+      label: `বোর্ড/উৎস: ${formatReferenceFilterLabel(selectedBoard)}`,
       onRemove: () => onBoardChange?.("All"),
     })
   }
@@ -258,27 +260,12 @@ export function ShortQuestionFilters({
       {/* 4. Board Filter */}
       {onBoardChange && (
         <div className="min-w-[130px]">
-          <Select
-            value={selectedBoard}
-            onValueChange={(val) => onBoardChange(val ?? "All")}
-            disabled={isBoardDisabled}
-          >
-            <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
-              <SelectValue placeholder="সকল বোর্ড/উৎস" />
-            </SelectTrigger>
-            <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
-              <SelectItem value="All">সকল বোর্ড/উৎস</SelectItem>
-              {boardYears.map((b: any, bIdx: number) => {
-                const label = b.year ? `${b.source} (${b.year})` : b.source
-                const val = b.year ? `${b.source}-${b.year}` : b.source
-                return (
-                  <SelectItem key={`${val}-${bIdx}`} value={val}>
-                    {label}
-                  </SelectItem>
-                )
-              })}
-            </SelectContent>
-          </Select>
+          <ReferenceFilterCombobox
+          value={selectedBoard}
+          onChange={(val) => onBoardChange(val ?? "All")}
+          options={boardYears}
+          disabled={isBoardDisabled}
+        />
         </div>
       )}
 

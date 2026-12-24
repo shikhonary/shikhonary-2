@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -184,7 +185,7 @@ export async function createShortComposition(
     data: {
       title: input.title.trim(),
       wordLimit: input.wordLimit ?? null,
-      reference: input.reference || [],
+      reference: sanitizeQuestionReferences(input.reference),
       difficulty: input.difficulty,
       popularityCount: input.popularityCount ?? 0,
       subjectId: input.subjectId,
@@ -281,7 +282,7 @@ export async function bulkImportShortCompositions(
   const records = input.shortCompositions.map((item) => ({
     title: item.title.trim(),
     wordLimit: item.wordLimit ?? null,
-    reference: item.reference || [],
+    reference: sanitizeQuestionReferences(item.reference),
     difficulty: item.difficulty || "MEDIUM",
     popularityCount: item.popularityCount ?? 0,
     subjectId: item.subjectId,

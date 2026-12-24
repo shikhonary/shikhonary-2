@@ -1,3 +1,5 @@
+import { sanitizeQuestionReferences } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -72,7 +74,7 @@ export async function listUnseenComprehensions(
 
   if (input.difficulty) where.difficulty = input.difficulty
   if (input.isActive !== undefined) where.isActive = input.isActive
-  if (input.board) where.reference = { has: input.board }
+  if (input.board) where.reference = await resolveReferenceFilter(db.unseenComprehension, input.board, where)
 
   if (input.query) {
     where.OR = [
@@ -323,7 +325,7 @@ export async function createUnseenComprehension(
       passage: input.passage,
       instruction: input.instruction,
       source: input.source,
-      reference: input.reference || [],
+      reference: sanitizeQuestionReferences(input.reference),
       session: input.session,
       difficulty: input.difficulty ?? "MEDIUM",
       totalMarks: computedMarks,
@@ -422,7 +424,7 @@ export async function updateUnseenComprehension(
         passage: data.passage,
         instruction: data.instruction,
         source: data.source,
-        reference: data.reference,
+        reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
         session: data.session,
         difficulty: data.difficulty,
         totalMarks: computedMarks,

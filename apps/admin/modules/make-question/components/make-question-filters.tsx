@@ -1,8 +1,10 @@
+import { formatReferenceFilterLabel } from "@workspace/utils"
 "use client"
 
 import * as React from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { DataTableFilterBar, type ActiveFilterChip } from "@/components/shared/data-table-filter-bar"
+import { ReferenceFilterCombobox } from "@/components/shared/reference-filter-combobox"
 
 interface SubjectOption {
   id: string
@@ -133,7 +135,7 @@ export function MakeQuestionFilters({
   if (selectedBoard && selectedBoard !== "All") {
     activeFilterChips.push({
       id: "board",
-      label: `বোর্ড: ${selectedBoard}`,
+      label: `বোর্ড: ${formatReferenceFilterLabel(selectedBoard)}`,
       onRemove: () => onBoardChange("All"),
     })
   }
@@ -245,23 +247,12 @@ export function MakeQuestionFilters({
       </Select>
 
       {/* 4. Board Filter */}
-      <Select
-        value={selectedBoard}
-        onValueChange={onBoardChange}
-        disabled={isBoardDisabled}
-      >
-        <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
-          <SelectValue placeholder="বোর্ড প্রশ্ন" />
-        </SelectTrigger>
-        <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
-          <SelectItem value="All">সকল বোর্ড</SelectItem>
-          {boardYears.map((b: any) => (
-            <SelectItem key={b.rawRef || b.boardName} value={b.rawRef || b.boardName}>
-              {b.boardName} {b.year ? `(${b.year})` : ""}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ReferenceFilterCombobox
+          value={selectedBoard}
+          onChange={(val) => onBoardChange(val ?? "All")}
+          options={boardYears}
+          disabled={isBoardDisabled}
+        />
 
       {/* Status Filter */}
       <Select value={selectedIsActive} onValueChange={onIsActiveChange}>

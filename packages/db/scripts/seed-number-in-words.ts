@@ -2,6 +2,7 @@ import { config } from "dotenv"
 import { resolve } from "node:path"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../generated/main/client"
+import { sanitizeQuestionReferences } from "../../utils/src/helpers/reference.ts"
 
 config({ path: resolve(import.meta.dirname, "../../../.env") })
 config({ path: resolve(import.meta.dirname, "../.env") })
@@ -397,8 +398,8 @@ async function main() {
           difficulty: item.difficulty,
           academicChapterId: targetChapter.id,
           questionTypeId: qt.id,
-          reference: ["Textbook", "English For Today", "Board Exam"],
-          source: "পাঠ্যবই",
+          reference: sanitizeQuestionReferences(["English For Today"]),
+          source: "বোর্ড বই",
           session: "2026",
           isActive: true,
         },
@@ -413,8 +414,8 @@ async function main() {
           academicChapterId: targetChapter.id,
           subjectId: englishSubject.id,
           questionTypeId: qt.id,
-          reference: ["Textbook", "English For Today", "Board Exam"],
-          source: "পাঠ্যবই",
+          reference: sanitizeQuestionReferences(["English For Today"]),
+          source: "বোর্ড বই",
           session: "2026",
           isActive: true,
         },
@@ -447,8 +448,8 @@ async function main() {
           difficulty: item.difficulty,
           academicChapterId: targetChapter.id,
           questionTypeId: qt.id,
-          reference: ["Textbook", "English For Today"],
-          source: "পাঠ্যবই",
+          reference: sanitizeQuestionReferences(["English For Today"]),
+          source: "বোর্ড বই",
           session: "2026",
           isActive: true,
         },
@@ -463,8 +464,8 @@ async function main() {
           academicChapterId: targetChapter.id,
           subjectId: englishSubject.id,
           questionTypeId: qt.id,
-          reference: ["Textbook", "English For Today"],
-          source: "পাঠ্যবই",
+          reference: sanitizeQuestionReferences(["English For Today"]),
+          source: "বোর্ড বই",
           session: "2026",
           isActive: true,
         },

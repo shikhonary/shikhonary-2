@@ -1,6 +1,7 @@
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
 import { auth } from "@workspace/auth/server";
+import { createTenantCaller, createTRPCContext } from "@workspace/api";
 
 const f = createUploadthing();
 
@@ -23,13 +24,23 @@ export const ourFileRouter: FileRouter = {
         throw new UploadThingError("Unauthorized");
       }
 
-      return {
-        userId: session.user.id,
-      };
+      // Enforce active, non-suspended tenant membership before accepting uploads
+      try {
+        const trpcContext = await createTRPCContext({ headers: req.headers });
+        const caller = createTenantCaller(trpcContext);
+        const tenant = await caller.tenant.current();
+        return {
+          userId: session.user.id,
+          tenantId: tenant.id,
+        };
+      } catch {
+        throw new UploadThingError("Forbidden: Active tenant membership required.");
+      }
     })
     .onUploadComplete(async ({ metadata, file }) => {
       return {
         uploadedBy: metadata.userId,
+        tenantId: metadata.tenantId,
         url: file.ufsUrl || file.url,
         name: file.name,
       };

@@ -78,14 +78,6 @@ export type AdminRbacTRPCContext = AuthedTRPCContext & {
 }
 
 /**
- * Context available inside `tenantProcedure`.
- */
-export type TenantTRPCContext = AuthedTRPCContext & {
-  db: PrismaClient
-  tenantDb: TenantPrismaClient
-}
-
-/**
  * Context available inside `tenantMemberProcedure`.
  * Resolved from the user's TenantMember record — no header needed.
  */
@@ -401,24 +393,6 @@ export const createQuestionRbacProcedures = (moduleKey: ModuleKey) => ({
   ]),
 })
 
-export const tenantProcedure = protectedProcedure.use(({ ctx, next }) => {
-  const tenantId = ctx.headers.get("x-tenant-id")
-  if (!tenantId) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "x-tenant-id header is required for tenant procedures",
-    })
-  }
-
-  return next({
-    ctx: {
-      ...ctx,
-      db: db as PrismaClient,
-      tenantDb: getTenantDb(tenantId) as TenantPrismaClient,
-    },
-  })
-})
-
 export const adminProcedure = adminPanelProcedure
 
 /**
@@ -490,8 +464,18 @@ export const tenantMemberProcedure = protectedProcedure.use(
 
     let finalMembership: ResolvedMember | null = null
 
-    // 1. Try to resolve membership matching the requested tenant (if host indicated a target tenant)
-    if (targetTenant) {
+    // 1. If the request host specifies a tenant (subdomain or custom domain),
+    // strictly enforce access to THAT specific tenant — never fall back to another tenant.
+    if (slug || customDomain) {
+      if (!targetTenant) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: slug
+            ? `Tenant "${slug}" not found.`
+            : "Tenant not found for this domain.",
+        })
+      }
+
       const existing = await db.tenantMember.findFirst({
         where: {
           userId: ctx.session.user.id,
@@ -511,21 +495,10 @@ export const tenantMemberProcedure = protectedProcedure.use(
           tenant: targetTenant,
         }
       } else {
-        // Auto-heal if creator, superadmin, or approved applicant
+        // Only the actual creator of THIS tenant or a platform Super Admin may auto-heal membership.
         const isCreator = targetTenant.createdById === ctx.session.user.id
-        let hasApprovedApp = false
-        if (!isCreator && !isSuperAdmin) {
-          const app = await db.onboardingApplication.findFirst({
-            where: {
-              userId: ctx.session.user.id,
-              status: "APPROVED",
-            },
-            select: { id: true },
-          })
-          hasApprovedApp = Boolean(app)
-        }
 
-        if (isCreator || isSuperAdmin || hasApprovedApp) {
+        if (isCreator || isSuperAdmin) {
           const createdMember = await db.tenantMember.upsert({
             where: {
               userId_tenantId: {
@@ -553,13 +526,19 @@ export const tenantMemberProcedure = protectedProcedure.use(
             ...createdMember,
             tenant: targetTenant,
           }
+        } else {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: slug
+              ? `You do not have access to tenant "${slug}".`
+              : "You do not have access to this tenant.",
+          })
         }
       }
     }
 
-    // 2. Fallback: If no target tenant matched by host or user not in host tenant,
-    // resolve any tenant membership the user possesses
-    if (!finalMembership) {
+    // 2. Fallback ONLY when visiting bare platform domain/port (no slug or customDomain in Host)
+    if (!slug && !customDomain && !finalMembership) {
       const fallbackMember = await db.tenantMember.findFirst({
         where: {
           userId: ctx.session.user.id,

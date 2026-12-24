@@ -11,12 +11,14 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { DataTableFilterBar, type ActiveFilterChip } from "@/components/shared/data-table-filter-bar"
+import { ReferenceFilterCombobox } from "@/components/shared/reference-filter-combobox"
 import {
   toBengaliDigits,
   toEnglishDigits,
   extractReferenceYear,
   categorizeReference,
   isIgnoredReference,
+  formatReferenceFilterLabel,
 } from "@workspace/utils"
 
 interface SubjectOption {
@@ -170,9 +172,7 @@ export function EssenceFilters({
 
   if (selectedBoard && selectedBoard !== "All") {
     const label =
-      selectedBoard === "SCHOOL_ALL"
-        ? "শীর্ষস্থানীয় সকল বিদ্যালয় ও কলেজ"
-        : selectedBoard
+      formatReferenceFilterLabel(selectedBoard)
     activeFilterChips.push({
       id: "board",
       label: `বোর্ড / রেফারেন্স: ${label}`,
@@ -281,50 +281,13 @@ export function EssenceFilters({
 
       {/* 3. Board / Reference Select */}
       <div className="min-w-[155px]">
-        <Select
+        <ReferenceFilterCombobox
           value={selectedBoard}
-          onValueChange={(val) => onBoardChange(val ?? "All")}
+          onChange={(val) => onBoardChange(val ?? "All")}
+          options={boardYears}
           disabled={isBoardDisabled}
-        >
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
-            <SelectValue placeholder="বোর্ড / রেফারেন্স" />
-          </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
-            <SelectItem value="All">সকল সারমর্ম / রেফারেন্স</SelectItem>
-
-            {(totalSchoolCount > 0 || selectedBoard === "SCHOOL_ALL") && (
-              <SelectItem value="SCHOOL_ALL" className="font-medium text-primary">
-                🏫 শীর্ষস্থানীয় সকল বিদ্যালয় ও কলেজ ({toBengaliDigits(totalSchoolCount)})
-              </SelectItem>
-            )}
-
-            {groupedReferences.years.map((yearGroup) => (
-              <SelectGroup key={yearGroup.year}>
-                <SelectLabel className="px-2 py-1.5 text-[11px] font-semibold text-primary uppercase tracking-wider bg-slate-50/70 dark:bg-white/[0.04] rounded-md my-0.5">
-                  📅 {yearGroup.year} সাল
-                </SelectLabel>
-                {yearGroup.items.map((item) => (
-                  <SelectItem key={item.rawRef} value={item.rawRef}>
-                    {item.rawRef} ({toBengaliDigits(item.count)})
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ))}
-
-            {groupedReferences.noYear.length > 0 && (
-              <SelectGroup>
-                <SelectLabel className="px-2 py-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider bg-slate-50/70 dark:bg-white/[0.04] rounded-md my-0.5">
-                  📌 অন্যান্য রেফারেন্স
-                </SelectLabel>
-                {groupedReferences.noYear.map((item) => (
-                  <SelectItem key={item.rawRef} value={item.rawRef}>
-                    {item.rawRef} ({toBengaliDigits(item.count)})
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            )}
-          </SelectContent>
-        </Select>
+          supportsSchoolAll
+        />
       </div>
 
       {/* 4. Active/Inactive Status Select */}

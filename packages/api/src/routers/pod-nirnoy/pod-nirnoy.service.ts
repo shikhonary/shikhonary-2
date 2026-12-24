@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -179,8 +180,8 @@ export async function createPodNirnoy(db: PrismaClient, input: CreatePodNirnoyIn
       content: data.content ? data.content.trim() : null,
       word: resolvedWord,
       words: resolvedWords,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : currentYear,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -215,7 +216,7 @@ export async function updatePodNirnoy(db: PrismaClient, input: UpdatePodNirnoyIn
     content: data.content !== undefined ? (data.content ? data.content.trim() : null) : undefined,
     word: data.word !== undefined ? (data.word ? data.word.trim() : null) : undefined,
     words: data.words,
-    reference: data.reference,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty,
     popularityCount: data.popularityCount,
     subjectId: data.subjectId,
@@ -290,8 +291,8 @@ export async function importPodNirnoy(db: PrismaClient, input: ImportPodNirnoyIn
             content: data.content ? data.content.trim() : null,
             word: resolvedWord,
             words: resolvedWords,
-            reference: data.reference || [],
-            source: data.source ? data.source.trim() : "গাইড বুক",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
             session: currentYear,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

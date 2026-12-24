@@ -5,6 +5,7 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { CheckCircle2, Check, Plus, ArrowRight, X, BookOpen, Tag, Calculator, Bookmark, Flag, Sparkles } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
+import { normalizeReferences, formatReferenceTooltip } from "@workspace/utils";
 import { QuestionAnswerAccordion } from "@/modules/question-bank/ui/components/cards/question-answer-accordion";
 import { useQuestionReportStore } from "@/modules/question-bank/store/use-question-report-store";
 
@@ -100,8 +101,9 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
   const isBlocked = isExchangeMode ? false : Boolean(isAssigned);
   const bookmarked = checkBookmarked ? checkBookmarked(id) : false;
 
-  const refList = Array.isArray(referenceTags) ? referenceTags.filter(Boolean) : [];
+  const refList = normalizeReferences(referenceTags);
   const refString = refList.join(", ");
+  const refTooltip = refList.map(formatReferenceTooltip).join(", ");
   const sourceText = source ? `${source}${session ? ` (${toBengaliDigits(session)})` : ""}` : "";
 
   const handleOpenReport = (e: React.MouseEvent) => {
@@ -184,13 +186,27 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
             />
           </div>
 
-          {/* Comma-separated References above the footer */}
-          {refString && (
-            <div className="pt-2.5 mt-3 border-t border-border/40 flex items-center gap-1.5 text-[11px] text-muted-foreground font-body">
+          {/* Atomic Reference Pills above the footer */}
+          {refList.length > 0 && (
+            <div className="pt-2.5 mt-3 border-t border-border/40 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground font-body">
               <Tag className="w-3 h-3 shrink-0 text-muted-foreground/60" />
-              <span className="truncate" title={refString}>
-                {refString}
-              </span>
+              {refList.slice(0, 6).map((ref, idx) => (
+                <span
+                  key={idx}
+                  title={formatReferenceTooltip(ref)}
+                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-muted/60 border border-border/60 text-[10.5px] leading-tight text-muted-foreground max-w-[200px] truncate"
+                >
+                  {ref}
+                </span>
+              ))}
+              {refList.length > 6 && (
+                <span
+                  title={refTooltip}
+                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-muted/40 text-[10px] font-semibold text-muted-foreground/80"
+                >
+                  +{toBengaliDigits(refList.length - 6)}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -330,11 +346,27 @@ export const PickerCardWrapper: React.FC<PickerCardWrapperProps> = ({
             {children}
           </div>
 
-          {/* Comma-separated References at the end of content section */}
-          {refString && (
-            <div className="pt-2.5 mt-3 border-t border-border/50 flex items-center gap-1.5 text-xs text-muted-foreground">
+          {/* Atomic Reference Pills at the end of content section */}
+          {refList.length > 0 && (
+            <div className="pt-2.5 mt-3 border-t border-border/50 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
               <Tag className="size-3.5 shrink-0 text-muted-foreground/70" />
-              <span className="truncate" title={refString}>{refString}</span>
+              {refList.slice(0, 6).map((ref, idx) => (
+                <span
+                  key={idx}
+                  title={formatReferenceTooltip(ref)}
+                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-muted/60 border border-border/60 text-[11px] leading-tight text-muted-foreground max-w-[200px] truncate"
+                >
+                  {ref}
+                </span>
+              ))}
+              {refList.length > 6 && (
+                <span
+                  title={refTooltip}
+                  className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-muted/40 text-[10.5px] font-semibold text-muted-foreground/80"
+                >
+                  +{toBengaliDigits(refList.length - 6)}
+                </span>
+              )}
             </div>
           )}
         </div>

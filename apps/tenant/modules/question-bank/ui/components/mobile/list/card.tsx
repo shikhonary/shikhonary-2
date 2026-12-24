@@ -4,6 +4,7 @@ import React from "react"
 import { Eye, ChevronRight, Image as ImageIcon, Flag } from "lucide-react"
 import { RenderMath } from "@workspace/ui/components/render-math"
 import { cn } from "@workspace/ui/lib/utils"
+import { normalizeReferences, formatReferenceTooltip } from "@workspace/utils"
 import type { QuestionBankItem } from "@/modules/question-bank/types"
 import { useQuestionPreviewStore } from "@/modules/question-bank/store/use-question-preview-store"
 import { useQuestionReportStore } from "@/modules/question-bank/store/use-question-report-store"
@@ -83,10 +84,11 @@ export const MobileCard: React.FC<MobileCardProps> = ({ question: q }) => {
 
       {/* Footer */}
       <div className="pt-2 border-t border-white/[0.04] flex items-center justify-between text-[11px] text-muted-foreground font-body">
-        <span className="truncate max-w-[160px]">
-          {q.reference && q.reference.length > 0
-            ? q.reference[0]
-            : "শিখনারী ভাণ্ডার"}
+        <span
+          className="truncate max-w-[160px]"
+          title={normalizeReferences(q.reference).map(formatReferenceTooltip).join(", ") || undefined}
+        >
+          {normalizeReferences(q.reference)[0] || "শিখনারী ভাণ্ডার"}
         </span>
 
         <div className="flex items-center gap-2">

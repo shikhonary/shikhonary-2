@@ -24,7 +24,8 @@ import {
   FilterToolbarSkeleton,
   CardGridSkeleton,
 } from "@/components/skeletons/benchmark-skeletons";
-import { QUESTION_TYPES, QUESTION_TYPE_CODES, QUESTION_TYPE_MAP, normalizeQuestionTypeName, getQuestionTypePolicy, isSingleQuestionType, resolvePaperSlots, MCQ_TYPE_OPTIONS, type QuestionTypeCode } from "@workspace/utils";
+import { QUESTION_TYPES, QUESTION_TYPE_CODES, QUESTION_TYPE_MAP, normalizeQuestionTypeName, getQuestionTypePolicy, isSingleQuestionType, resolvePaperSlots, MCQ_TYPE_OPTIONS, formatReferenceFilterLabel, type QuestionTypeCode } from "@workspace/utils";
+import { ReferenceFilterCombobox } from "@/components/ui/reference-filter-combobox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import {
   Sheet,
@@ -1475,27 +1476,17 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                                 <Tag className="w-3 h-3 text-primary shrink-0" />
                                 <span className="truncate">রেফারেন্স / বোর্ড</span>
                               </label>
-                              <Select
+                              <ReferenceFilterCombobox
                                 value={selectedBoard}
-                                onValueChange={(val) => {
+                                onChange={(val) => {
                                   setSelectedBoard(val ?? "All");
                                   setPage(1);
                                 }}
-                              >
-                                <SelectTrigger className="w-full h-8 px-2.5 rounded-lg bg-background border border-border/60 text-xs shadow-2xs focus:ring-1 focus:ring-primary">
-                                  <div className="flex items-center gap-1.5 truncate">
-                                    <SelectValue placeholder="সকল রেফারেন্স" />
-                                  </div>
-                                </SelectTrigger>
-                                <SelectContent className="max-h-64 font-body">
-                                  <SelectItem value="All">সকল রেফারেন্স</SelectItem>
-                                  {boardYears.map((item: any) => (
-                                    <SelectItem key={item.rawRef} value={item.rawRef}>
-                                      🏷️ {item.rawRef} ({toBengaliDigits(item.count)})
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
+                                options={boardYears}
+                                placeholder="সকল রেফারেন্স"
+                                hideTriggerIcon
+                                className="h-8 px-2.5 rounded-lg border-border/60"
+                              />
                             </div>
                           )}
 
@@ -1754,7 +1745,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                     {hasActiveBoard && (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 text-primary border border-primary/25 text-xs font-medium font-body shadow-2xs animate-in fade-in duration-150 shrink-0">
                         <Tag className="w-3 h-3 text-primary shrink-0" />
-                        <span className="truncate max-w-[150px] sm:max-w-[180px]">বোর্ড: {selectedBoard}</span>
+                        <span className="truncate max-w-[150px] sm:max-w-[180px]">বোর্ড: {formatReferenceFilterLabel(selectedBoard)}</span>
                         <button
                           type="button"
                           onClick={() => {

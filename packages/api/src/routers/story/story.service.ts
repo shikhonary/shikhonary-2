@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -203,8 +204,8 @@ export async function createStory(db: PrismaClient, input: CreateStoryInput) {
     data: {
       title: input.title?.trim() || null,
       preview: input.preview.trim(),
-      reference: input.reference ?? [],
-      source: input.source ?? null,
+      reference: sanitizeQuestionReferences(input.reference),
+      source: resolveSanitizedQuestionSource(input.reference, input.source ?? null),
       session: input.session ?? null,
       difficulty: input.difficulty,
       popularityCount: input.popularityCount ?? 0,
@@ -246,7 +247,7 @@ export async function updateStory(db: PrismaClient, input: UpdateStoryInput) {
     data: {
       ...(data.title !== undefined && { title: data.title?.trim() || null }),
       ...(data.preview !== undefined && { preview: data.preview.trim() }),
-      ...(data.reference !== undefined && { reference: data.reference }),
+      ...(data.reference !== undefined ? { reference: sanitizeQuestionReferences(data.reference) } : {}),
       ...(data.source !== undefined && { source: data.source }),
       ...(data.session !== undefined && { session: data.session }),
       ...(data.difficulty !== undefined && { difficulty: data.difficulty }),
@@ -314,8 +315,8 @@ export async function importStories(db: PrismaClient, input: ImportStoriesInput)
           data: {
             title: item.title?.trim() || null,
             preview: cleanedPreview,
-            reference: item.reference || [],
-            source: item.source ?? null,
+            reference: sanitizeQuestionReferences(item.reference),
+            source: resolveSanitizedQuestionSource(item.reference, item.source ?? null),
             session: item.session ?? String(new Date().getFullYear()),
             difficulty: item.difficulty ?? "MEDIUM",
             popularityCount: item.popularityCount ?? 0,

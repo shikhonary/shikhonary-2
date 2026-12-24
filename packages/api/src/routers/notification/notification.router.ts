@@ -1,6 +1,12 @@
-import { MODULE_KEYS, ACTIONS } from "@workspace/utils"
+import { MODULE_KEYS, ACTIONS, parseTenantHost } from "@workspace/utils"
 import { z } from "zod"
-import { createTRPCRouter, publicProcedure, protectedProcedure, rbacProcedure } from "../../trpc"
+import {
+  createTRPCRouter,
+  publicProcedure,
+  protectedProcedure,
+  rbacProcedure,
+  rateLimitMiddleware,
+} from "../../trpc"
 import { db } from "@workspace/db/main"
 import {
   listNotificationsSchema,
@@ -19,45 +25,113 @@ import {
 } from "./notification.service"
 import { NotificationDispatcher } from "../../services/notification-dispatcher"
 
+/**
+ * Resolves the active tenantId from the request Host header when invoked from a
+ * tenant subdomain/custom domain, verifying the user's membership. Returns `null`
+ * when invoked from the platform/admin host so `apps/admin` continues working.
+ */
+async function resolveNotificationTenantId(
+  headers: Headers,
+  userId: string,
+): Promise<string | null> {
+  const host = headers.get("x-forwarded-host") || headers.get("host")
+  const platformDomain =
+    process.env["NEXT_PUBLIC_TENANT_URL"] ||
+    process.env["NEXT_PUBLIC_APP_URL"] ||
+    process.env["BETTER_AUTH_URL"]
+  const { slug, customDomain } = parseTenantHost(host, platformDomain)
+
+  if (!slug && !customDomain) {
+    return null
+  }
+
+  const tenant = await db.tenant.findFirst({
+    where: {
+      OR: [
+        ...(slug ? [{ slug }, { subdomain: slug }] : []),
+        ...(customDomain ? [{ customDomain }] : []),
+      ],
+      isActive: true,
+      isSuspended: false,
+    },
+    select: { id: true, createdById: true },
+  })
+
+  if (!tenant) {
+    return null
+  }
+
+  if (tenant.createdById === userId) {
+    return tenant.id
+  }
+
+  const membership = await db.tenantMember.findFirst({
+    where: {
+      userId,
+      tenantId: tenant.id,
+      isActive: true,
+    },
+    select: { id: true },
+  })
+
+  return membership ? tenant.id : null
+}
+
 export const notificationRouter = createTRPCRouter({
-  /** List paginated notifications for current user */
+  /** List paginated notifications for current user (tenant-scoped on tenant hosts) */
   list: protectedProcedure
     .input(listNotificationsSchema)
-    .query(({ ctx, input }) => getUserNotifications(db, ctx.session.user.id, input)),
+    .query(async ({ ctx, input }) => {
+      const tenantId = await resolveNotificationTenantId(ctx.headers, ctx.session.user.id)
+      return getUserNotifications(db, ctx.session.user.id, input, tenantId)
+    }),
 
-  /** Get count of unread notifications for bell badge */
-  unreadCount: protectedProcedure.query(({ ctx }) =>
-    getUnreadNotificationCount(db, ctx.session.user.id)
-  ),
+  /** Get count of unread notifications for bell badge (tenant-scoped on tenant hosts) */
+  unreadCount: protectedProcedure.query(async ({ ctx }) => {
+    const tenantId = await resolveNotificationTenantId(ctx.headers, ctx.session.user.id)
+    return getUnreadNotificationCount(db, ctx.session.user.id, tenantId)
+  }),
 
   /** Mark one or more notifications as read */
   markAsRead: protectedProcedure
     .input(markAsReadSchema)
-    .mutation(({ ctx, input }) =>
-      markNotificationsAsRead(db, ctx.session.user.id, input)
-    ),
+    .mutation(async ({ ctx, input }) => {
+      const tenantId = await resolveNotificationTenantId(ctx.headers, ctx.session.user.id)
+      return markNotificationsAsRead(db, ctx.session.user.id, input, tenantId)
+    }),
 
   /** Mark all unread notifications as read */
-  markAllAsRead: protectedProcedure.mutation(({ ctx }) =>
-    markAllNotificationsAsRead(db, ctx.session.user.id)
-  ),
+  markAllAsRead: protectedProcedure.mutation(async ({ ctx }) => {
+    const tenantId = await resolveNotificationTenantId(ctx.headers, ctx.session.user.id)
+    return markAllNotificationsAsRead(db, ctx.session.user.id, tenantId)
+  }),
 
   /** Delete a notification */
   delete: protectedProcedure
     .input(z.object({ id: z.string().min(1) }))
-    .mutation(({ ctx, input }) =>
-      deleteNotification(db, ctx.session.user.id, input.id)
-    ),
+    .mutation(async ({ ctx, input }) => {
+      const tenantId = await resolveNotificationTenantId(ctx.headers, ctx.session.user.id)
+      return deleteNotification(db, ctx.session.user.id, input.id, tenantId)
+    }),
 
-  /** Register browser / device token for FCM Web Push */
+  /** Register browser / device token for FCM Web Push (bound to active tenantId when present) */
   registerDeviceToken: protectedProcedure
     .input(registerDeviceTokenSchema)
-    .mutation(({ ctx, input }) =>
-      registerDeviceToken(db, ctx.session.user.id, input)
-    ),
+    .mutation(async ({ ctx, input }) => {
+      const tenantId = await resolveNotificationTenantId(ctx.headers, ctx.session.user.id)
+      return registerDeviceToken(db, ctx.session.user.id, input, tenantId)
+    }),
 
   /** Unregister device token on logout (public so expired/cleared sessions can cleanly unregister) */
   unregisterDeviceToken: publicProcedure
+    .use(
+      rateLimitMiddleware({
+        scope: "notification:unregister-token",
+        limit: 20,
+        windowMs: 60_000,
+        key: "ip",
+      }),
+    )
     .input(unregisterDeviceTokenSchema)
     .mutation(({ input }) =>
       unregisterDeviceToken(db, undefined, input)

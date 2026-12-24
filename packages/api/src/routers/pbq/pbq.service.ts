@@ -1,3 +1,5 @@
+import { sanitizeQuestionReferences } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -43,7 +45,7 @@ export async function listPbqs(
   }
 
   if (input.board && !input.source) {
-    where.reference = { has: input.board }
+    where.reference = await resolveReferenceFilter(db.pBQ, input.board, where)
   }
 
   if (input.query) {
@@ -244,7 +246,7 @@ export async function createPbq(
       questionE: input.questionE,
       source: input.source || null,
       session: sessionVal,
-      reference: input.reference || [],
+      reference: sanitizeQuestionReferences(input.reference),
       difficulty: input.difficulty ?? "MEDIUM",
       marks: marksDistribution,
       isActive: input.isActive ?? true,
@@ -287,7 +289,7 @@ export async function updatePbq(
       questionE: data.questionE,
       source: data.source !== undefined ? data.source : undefined,
       session: sessionVal,
-      reference: data.reference,
+      reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
       difficulty: data.difficulty,
       marks: data.marks !== undefined ? (data.marks as any) : undefined,
       isActive: data.isActive,
@@ -401,7 +403,7 @@ export async function importPbqs(
             questionE: pbq.questionE,
             source: pbq.source || null,
             session: sessionVal,
-            reference: pbq.reference || [],
+            reference: sanitizeQuestionReferences(pbq.reference),
             difficulty: pbq.difficulty ?? "MEDIUM",
             marks: marksDistribution,
             isActive: pbq.isActive ?? true,

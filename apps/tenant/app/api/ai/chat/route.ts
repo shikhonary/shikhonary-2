@@ -25,7 +25,44 @@ export async function POST(req: Request) {
       });
     }
 
-    // 1b. Per-user & per-tenant host AI rate limits (before parsing body or invoking model)
+    // 1b. Create tenant-scoped API caller & verify active tenant membership + subscription
+    const trpcContext = await createTRPCContext({ headers: req.headers });
+    const caller = createTenantCaller(trpcContext);
+
+    let tenantId = "unknown";
+    try {
+      const creditStatus = await caller.credit.getBalance();
+      tenantId = creditStatus.tenantId;
+      if (!creditStatus.hasValidSubscription) {
+        return new Response(
+          JSON.stringify({
+            error:
+              "AI অ্যাসিস্ট্যান্ট ব্যবহার করার জন্য আপনার প্রতিষ্ঠানের একটি সক্রিয় সাবস্ক্রিপশন প্রয়োজন।",
+          }),
+          {
+            status: 403,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
+      }
+    } catch (authErr: any) {
+      const code = authErr?.code;
+      const status =
+        code === "UNAUTHORIZED" ? 401 : code === "NOT_FOUND" ? 404 : 403;
+      return new Response(
+        JSON.stringify({
+          error:
+            authErr?.message ||
+            "এই প্রতিষ্ঠানে AI অ্যাসিস্ট্যান্ট ব্যবহারের অনুমতি আপনার নেই।",
+        }),
+        {
+          status,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    // 1c. Per-user & per-tenant AI rate limits (keyed by verified tenantId)
     const userBurst = await checkRateLimit({
       scope: "ai:chat:user-min",
       key: session.user.id,
@@ -52,13 +89,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const tenantHost =
-      req.headers.get("x-forwarded-host") ||
-      req.headers.get("host") ||
-      "default";
     const hostBurst = await checkRateLimit({
-      scope: "ai:chat:host-min",
-      key: tenantHost,
+      scope: "ai:chat:tenant-min",
+      key: tenantId,
       limit: 40,
       windowMs: 60_000,
     });
@@ -83,11 +116,7 @@ export async function POST(req: Request) {
       });
     }
 
-    // 3. Create tenant-scoped API caller
-    const trpcContext = await createTRPCContext({ headers: req.headers });
-    const caller = createTenantCaller(trpcContext);
-
-    // 4. Resolve Model & Tools
+    // 3. Resolve Model & Tools
     const model = getGroqModel();
     const systemPrompt = getSystemPrompt(context);
     const tools = getAssistantTools({

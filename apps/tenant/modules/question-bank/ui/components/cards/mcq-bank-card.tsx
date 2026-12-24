@@ -5,7 +5,12 @@ import { Sparkles, Tag } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { RenderMath } from "@workspace/ui/components/render-math"
 import { QuestionAttachments } from "@workspace/ui/components/question-attachments"
-import { toBengaliDigits, MCQ_TYPE_OPTIONS } from "@workspace/utils"
+import {
+  toBengaliDigits,
+  MCQ_TYPE_OPTIONS,
+  normalizeReferences,
+  formatReferenceTooltip,
+} from "@workspace/utils"
 import { usePickerContext } from "@/modules/question-paper-builder/ui/components/distribution-picker/picker-card-wrapper"
 import { QuestionCardWrapper } from "./question-card-wrapper"
 import { QuestionCardHeader } from "./question-card-header"
@@ -64,12 +69,11 @@ export const McqBankCard: React.FC<McqBankCardProps> = ({
       ? "অভিন্ন তথ্যভিত্তিক"
       : undefined)
 
-  const refList = Array.isArray(q.reference)
-    ? q.reference.filter(Boolean)
-    : q.reference
-    ? [q.reference]
-    : []
+  const refList = normalizeReferences(
+    Array.isArray(q.reference) ? q.reference : q.reference ? [q.reference] : []
+  )
   const refString = refList.join(", ")
+  const refTooltip = refList.map(formatReferenceTooltip).join(", ")
   const sourceText = q.source
     ? `${q.source}${q.session ? ` (${toBengaliDigits(q.session)})` : ""}`
     : null
@@ -183,13 +187,27 @@ export const McqBankCard: React.FC<McqBankCardProps> = ({
           </div>
         </div>
 
-        {/* Comma-separated References above the footer */}
-        {refString && (
-          <div className="pt-2.5 border-t border-border/40 flex items-center gap-1.5 text-[11px] text-muted-foreground font-body">
+        {/* Atomic Reference Pills above the footer */}
+        {refList.length > 0 && (
+          <div className="pt-2.5 border-t border-border/40 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground font-body">
             <Tag className="w-3 h-3 shrink-0 text-muted-foreground/60" />
-            <span className="truncate" title={refString}>
-              {refString}
-            </span>
+            {refList.slice(0, 6).map((ref, idx) => (
+              <span
+                key={idx}
+                title={formatReferenceTooltip(ref)}
+                className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-muted/60 border border-border/60 text-[10.5px] leading-tight text-muted-foreground max-w-[200px] truncate"
+              >
+                {ref}
+              </span>
+            ))}
+            {refList.length > 6 && (
+              <span
+                title={refTooltip}
+                className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-muted/40 text-[10px] font-semibold text-muted-foreground/80"
+              >
+                +{toBengaliDigits(refList.length - 6)}
+              </span>
+            )}
           </div>
         )}
       </div>

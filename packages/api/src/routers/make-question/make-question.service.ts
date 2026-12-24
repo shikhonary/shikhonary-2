@@ -1,3 +1,5 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -97,7 +99,7 @@ export async function listMakeQuestion(db: PrismaClient, input: ListMakeQuestion
 
   if (board && board !== "All") {
     where.OR = [
-      { reference: { has: board } },
+      { reference: await resolveReferenceFilter(db.makeQuestion, board, where) },
       { source: { contains: board, mode: "insensitive" } },
     ]
   }
@@ -255,8 +257,8 @@ export async function createMakeQuestion(db: PrismaClient, input: CreateMakeQues
       clue: data.clue || null,
       context: data.context || null,
       essenceId: data.essenceId || null,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : currentYear,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -289,7 +291,7 @@ export async function updateMakeQuestion(db: PrismaClient, input: UpdateMakeQues
     clue: data.clue !== undefined ? data.clue : undefined,
     context: data.context !== undefined ? data.context : undefined,
     essenceId: data.essenceId !== undefined ? data.essenceId : undefined,
-    reference: data.reference,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty,
     popularityCount: data.popularityCount,
     subjectId: data.subjectId,
@@ -382,8 +384,8 @@ export async function importMakeQuestion(db: PrismaClient, input: ImportMakeQues
             clue: data.clue || null,
             context: data.context || null,
             essenceId: data.essenceId || null,
-            reference: data.reference || [],
-            source: data.source ? data.source.trim() : "গাইড বুক",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
             session: currentYear,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

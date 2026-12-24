@@ -1,8 +1,10 @@
+import { formatReferenceFilterLabel } from "@workspace/utils"
 "use client"
 
 import * as React from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { DataTableFilterBar, type ActiveFilterChip } from "@/components/shared/data-table-filter-bar"
+import { ReferenceFilterCombobox } from "@/components/shared/reference-filter-combobox"
 
 interface SubjectOption {
   id: string
@@ -136,7 +138,7 @@ export function PbqFilters({
   if (selectedBoard && selectedBoard !== "All") {
     activeFilterChips.push({
       id: "board",
-      label: `বোর্ড: ${selectedBoard}`,
+      label: `বোর্ড: ${formatReferenceFilterLabel(selectedBoard)}`,
       onRemove: () => onBoardChange("All"),
     })
   }
@@ -256,27 +258,12 @@ export function PbqFilters({
 
       {/* 4. Board Filter */}
       <div className="min-w-[130px]">
-        <Select
+        <ReferenceFilterCombobox
           value={selectedBoard}
-          onValueChange={(val) => onBoardChange(val ?? "All")}
+          onChange={(val) => onBoardChange(val ?? "All")}
+          options={boardYears}
           disabled={isBoardDisabled}
-        >
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
-            <SelectValue placeholder="সকল বোর্ড" />
-          </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
-            <SelectItem value="All">সকল প্রশ্ন / বোর্ড</SelectItem>
-            {boardYears.map((b: any, idx: number) => {
-              const label = typeof b === "string" ? b : `${b.boardName ?? b.board ?? ""} ${b.year ?? ""}`.trim()
-              const value = typeof b === "string" ? b : b.rawRef ?? `${b.board ?? ""}_${b.year ?? ""}`
-              return (
-                <SelectItem key={idx} value={value}>
-                  {label}
-                </SelectItem>
-              )
-            })}
-          </SelectContent>
-        </Select>
+        />
       </div>
 
       {/* 5. Sort Select */}

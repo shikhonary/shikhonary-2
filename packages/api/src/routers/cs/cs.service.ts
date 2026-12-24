@@ -1,6 +1,7 @@
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
-import { categorizeReference, isIgnoredReference } from "@workspace/utils"
+import { categorizeReference, isIgnoredReference, sanitizeQuestionReferences } from "@workspace/utils"
 import type {
   CreateCsInput,
   DeleteCsInput,
@@ -75,7 +76,7 @@ export async function listCs(db: PrismaClient, input: ListCsInput) {
         where.id = "__NO_MATCHING_SCHOOL_CS__"
       }
     } else {
-      where.reference = { has: input.board }
+      where.reference = await resolveReferenceFilter(db.cS, input.board, where)
     }
   }
 
@@ -327,7 +328,7 @@ export async function createCs(db: PrismaClient, input: CreateCsInput) {
       chapterId: data.chapterId,
       questionA: data.questionA,
       questionB: data.questionB,
-      reference: data.reference ?? [],
+      reference: sanitizeQuestionReferences(data.reference),
       difficulty: data.difficulty,
       source: data.source ?? null,
       session: data.session ?? null,
@@ -442,7 +443,7 @@ export async function updateCs(db: PrismaClient, input: UpdateCsInput) {
     chapterId: data.chapterId,
     questionA: data.questionA,
     questionB: data.questionB,
-    reference: data.reference,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty,
     source: data.source !== undefined ? data.source : undefined,
     session: data.session !== undefined ? data.session : undefined,
@@ -587,7 +588,7 @@ export async function importCs(db: PrismaClient, input: ImportCsInput) {
             chapterId: data.chapterId,
             questionA: data.questionA,
             questionB: data.questionB,
-            reference: data.reference || [],
+            reference: sanitizeQuestionReferences(data.reference),
             difficulty: data.difficulty ?? "MEDIUM",
             source: data.source ?? null,
             session: data.session ?? null,

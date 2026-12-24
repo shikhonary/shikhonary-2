@@ -1,3 +1,5 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -63,7 +65,10 @@ export async function listRearrange(db: PrismaClient, input: ListRearrangeInput)
       { reference: { has: boardRef } },
     ]
   } else {
-    if (source) where.source = source
+    if (source) {
+      if ((source.startsWith("BOARD_") || source === "SCHOOL_ALL" || source === "CADET_ALL" || source === "OTHER_EXAM_ALL")) where.reference = await resolveReferenceFilter(db.rearrange, source, where)
+      else where.source = source
+    }
     if (session) where.session = session
     if (input.year !== undefined) {
       where.reference = { has: String(input.year) }
@@ -177,8 +182,8 @@ export async function createRearrange(db: PrismaClient, input: CreateRearrangeIn
     data: {
       options: data.options,
       answerKey: data.answerKey || null,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : currentYear,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -207,7 +212,7 @@ export async function updateRearrange(db: PrismaClient, input: UpdateRearrangeIn
   const updateData: any = {
     options: data.options,
     answerKey: data.answerKey !== undefined ? data.answerKey : undefined,
-    reference: data.reference,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty,
     popularityCount: data.popularityCount,
     subjectId: data.subjectId,
@@ -270,8 +275,8 @@ export async function importRearrange(db: PrismaClient, input: ImportRearrangeIn
           data: {
             options: data.options,
             answerKey: data.answerKey || null,
-            reference: data.reference || [],
-            source: data.source ? data.source.trim() : "গাইড বুক",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
             session: data.session ? data.session.trim() : currentYear,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

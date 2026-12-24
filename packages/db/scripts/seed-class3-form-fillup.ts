@@ -3,6 +3,10 @@ import { resolve } from "node:path"
 import { readFileSync, existsSync } from "node:fs"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../generated/main/client.js"
+import {
+  sanitizeQuestionReferences,
+  resolveSanitizedQuestionSource,
+} from "../../utils/src/helpers/reference.ts"
 
 // Load env from workspace root .env or package .env
 config({ path: resolve(import.meta.dirname, "../../../.env") })
@@ -159,8 +163,8 @@ async function main() {
         solution: item.solution ?? null,
         declaration: item.declaration ?? null,
         signatures: item.signatures ?? [],
-        reference: item.reference ?? [],
-        source: item.source ?? "গাইড বুক",
+        reference: sanitizeQuestionReferences(item.reference),
+        source: resolveSanitizedQuestionSource(item.reference, item.source ?? "গাইড বুক"),
         session: item.session ?? "2026",
         difficulty: item.difficulty ?? "EASY",
         popularityCount: item.popularityCount ?? 0,

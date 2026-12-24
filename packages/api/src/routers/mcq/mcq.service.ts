@@ -1,6 +1,7 @@
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
-import { categorizeReference, isIgnoredReference } from "@workspace/utils"
+import { categorizeReference, isIgnoredReference, sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type {
   CreateMcqInput,
   DeleteMcqInput,
@@ -77,7 +78,7 @@ export async function listMcqs(db: PrismaClient, input: ListMcqsInput) {
         where.id = "__NO_MATCHING_SCHOOL_MCQ__"
       }
     } else {
-      where.reference = { has: input.board }
+      where.reference = await resolveReferenceFilter(db.mcq, input.board, where)
     }
   }
 
@@ -298,10 +299,10 @@ export async function createMcq(db: PrismaClient, input: CreateMcqInput) {
     }
   }
 
-  const refList = Array.isArray(data.reference) ? data.reference : []
+  const refList = sanitizeQuestionReferences(data.reference)
 
   const currentYear = new Date().getFullYear().toString()
-  const itemSource = data.source ? data.source.trim() : "গাইড বুক"
+  const itemSource = resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক")
   const itemSession = data.session ? data.session.trim() : (data.year ? String(data.year) : currentYear)
 
   return db.mcq.create({
@@ -427,7 +428,7 @@ export async function updateMcq(db: PrismaClient, input: UpdateMcqInput) {
     }
   }
 
-  let resolvedReference = data.reference
+  const resolvedReference = data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined
 
   const updateData: any = {
     subjectId: data.subjectId,
@@ -595,9 +596,9 @@ export async function importMcqs(db: PrismaClient, input: ImportMcqsInput) {
           }
         }
 
-        const refList = Array.isArray(data.reference) ? data.reference : []
+        const refList = sanitizeQuestionReferences(data.reference)
 
-        const itemSource = data.source ? data.source.trim() : fallbackSource
+        const itemSource = resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : fallbackSource)
         const itemSession = data.session ? data.session.trim() : (data.year ? String(data.year) : fallbackSession)
 
         const createdMcq = await tx.mcq.create({

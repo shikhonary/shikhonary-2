@@ -1,3 +1,5 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -94,7 +96,7 @@ export async function listWordMeaning(db: PrismaClient, input: ListWordMeaningIn
 
   if (board && board !== "All") {
     where.OR = [
-      { reference: { has: board } },
+      { reference: await resolveReferenceFilter(db.wordMeaning, board, where) },
       { source: { contains: board, mode: "insensitive" } },
     ]
   }
@@ -244,8 +246,8 @@ export async function createWordMeaning(
     data: {
       word: data.word,
       meaning: data.meaning || null,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : currentYear,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -277,7 +279,7 @@ export async function updateWordMeaning(
   const updateData: any = {
     word: data.word,
     meaning: data.meaning !== undefined ? data.meaning : undefined,
-    reference: data.reference,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty,
     popularityCount: data.popularityCount,
     subjectId: data.subjectId,
@@ -369,8 +371,8 @@ export async function importWordMeaning(
           data: {
             word: data.word,
             meaning: data.meaning || null,
-            reference: data.reference || [],
-            source: data.source ? data.source.trim() : "গাইড বুক",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
             session: data.session ? data.session.trim() : currentYear,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

@@ -46,9 +46,48 @@ export class NotificationDispatcher {
     const channel = input.channel || "ALL"
     const metadata = input.metadata || {}
 
-    // 1. Create DB records in parallel
+    // 0. Load per-user NotificationPreference records for this category
+    const preferences = await database.notificationPreference.findMany({
+      where: {
+        userId: { in: uniqueUserIds },
+        category,
+        ...(input.tenantId
+          ? { OR: [{ tenantId: input.tenantId }, { tenantId: null }] }
+          : { tenantId: null }),
+      },
+      select: {
+        userId: true,
+        tenantId: true,
+        inAppEnabled: true,
+        pushEnabled: true,
+      },
+    })
+
+    // Prefer tenant-specific preference over global (tenantId: null) preference
+    const prefByUser = new Map<string, { inAppEnabled: boolean; pushEnabled: boolean }>()
+    for (const pref of preferences) {
+      const existing = prefByUser.get(pref.userId)
+      if (!existing || pref.tenantId !== null) {
+        prefByUser.set(pref.userId, {
+          inAppEnabled: pref.inAppEnabled,
+          pushEnabled: pref.pushEnabled,
+        })
+      }
+    }
+
+    const inAppUserIds = uniqueUserIds.filter(
+      (uid) => prefByUser.get(uid)?.inAppEnabled !== false
+    )
+    const pushUserIds = uniqueUserIds.filter(
+      (uid) => prefByUser.get(uid)?.pushEnabled !== false
+    )
+
+    // 1. Create DB records for users with in-app enabled (or push-only audit trail)
+    const targetRecordUserIds =
+      channel === "PUSH" ? pushUserIds : inAppUserIds
+
     const createdNotifications = await Promise.all(
-      uniqueUserIds.map((userId) =>
+      targetRecordUserIds.map((userId) =>
         database.notification.create({
           data: {
             userId,
@@ -88,14 +127,17 @@ export class NotificationDispatcher {
       }
     }
 
-    // 3. Send Web Push via Firebase Cloud Messaging
+    // 3. Send Web Push via Firebase Cloud Messaging (respecting pushEnabled & tenant scope)
     let pushSuccessCount = 0
-    if (channel === "PUSH" || channel === "ALL") {
+    if ((channel === "PUSH" || channel === "ALL") && pushUserIds.length > 0) {
       try {
         const deviceTokens = await database.deviceToken.findMany({
           where: {
-            userId: { in: uniqueUserIds },
+            userId: { in: pushUserIds },
             isActive: true,
+            ...(input.tenantId
+              ? { OR: [{ tenantId: input.tenantId }, { tenantId: null }] }
+              : {}),
           },
           select: { id: true, token: true, userId: true },
         })
@@ -192,7 +234,7 @@ export class NotificationDispatcher {
     const members = await database.tenantMember.findMany({
       where: {
         tenantId,
-        role: "ADMIN",
+        role: { in: ["OWNER", "ADMIN"] },
         isActive: true,
       },
       select: { userId: true },

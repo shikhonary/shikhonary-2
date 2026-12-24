@@ -1,3 +1,5 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -77,7 +79,8 @@ export async function listShortQuestions(db: PrismaClient, input: ListShortQuest
       { reference: { has: boardRef } },
     ]
   } else if (source) {
-    where.source = source
+    if ((source.startsWith("BOARD_") || source === "SCHOOL_ALL" || source === "CADET_ALL" || source === "OTHER_EXAM_ALL")) where.reference = await resolveReferenceFilter(db.shortQuestion, source, where)
+    else where.source = source
   }
 
   if (session && !year) where.session = session
@@ -204,8 +207,8 @@ export async function createShortQuestion(db: PrismaClient, input: CreateShortQu
   return db.shortQuestion.create({
     data: {
       question: data.question,
-      reference: data.reference ?? [],
-      source: data.source ?? "পাঠ্যবই",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ?? "পাঠ্যবই"),
       session: data.session ?? new Date().getFullYear().toString(),
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -233,8 +236,8 @@ export async function updateShortQuestion(db: PrismaClient, input: UpdateShortQu
     where: { id },
     data: {
       question: data.question,
-      reference: data.reference,
-      source: data.source,
+      reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
+      source: resolveSanitizedQuestionSource(data.reference, data.source),
       session: data.session,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount,
@@ -288,8 +291,8 @@ export async function importShortQuestions(db: PrismaClient, input: ImportShortQ
         const createdQuestion = await tx.shortQuestion.create({
           data: {
             question: data.question,
-            reference: data.reference || [],
-            source: data.source ?? "পাঠ্যবই",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ?? "পাঠ্যবই"),
             session: data.session ?? new Date().getFullYear().toString(),
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

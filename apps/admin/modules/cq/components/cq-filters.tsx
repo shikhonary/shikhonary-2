@@ -10,8 +10,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { extractReferenceYear, toBengaliDigits, toEnglishDigits } from "@workspace/utils"
+import { extractReferenceYear, toBengaliDigits, toEnglishDigits, formatReferenceFilterLabel } from "@workspace/utils"
 import { DataTableFilterBar, type ActiveFilterChip } from "@/components/shared/data-table-filter-bar"
+import { ReferenceFilterCombobox } from "@/components/shared/reference-filter-combobox"
 
 interface SubjectOption {
   id: string
@@ -181,7 +182,7 @@ export function CqFilters({
   if (selectedBoard && selectedBoard !== "All") {
     activeFilterChips.push({
       id: "board",
-      label: `বোর্ড / রেফারেন্স: ${selectedBoard}`,
+      label: `বোর্ড / রেফারেন্স: ${formatReferenceFilterLabel(selectedBoard)}`,
       onRemove: () => onBoardChange("All"),
     })
   }
@@ -313,44 +314,12 @@ export function CqFilters({
 
       {/* 4. Board / Reference Select */}
       <div className="min-w-[155px]">
-        <Select
+        <ReferenceFilterCombobox
           value={selectedBoard}
-          onValueChange={(val) => onBoardChange(val ?? "All")}
+          onChange={(val) => onBoardChange(val ?? "All")}
+          options={boardYears}
           disabled={isBoardDisabled}
-        >
-          <SelectTrigger className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground py-2 px-3 text-xs font-medium h-10 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
-            <SelectValue placeholder="বোর্ড / রেফারেন্স" />
-          </SelectTrigger>
-          <SelectContent className="bg-popover border border-slate-200 dark:border-white/[0.08] shadow-lg rounded-xl max-h-60 font-body">
-            <SelectItem value="All">সকল প্রশ্ন / রেফারেন্স</SelectItem>
-
-            {groupedReferencesByYear.years.map((yearGroup) => (
-              <SelectGroup key={yearGroup.year}>
-                <SelectLabel className="px-2 py-1.5 text-[11px] font-semibold text-primary uppercase tracking-wider bg-slate-50/70 dark:bg-white/[0.04] rounded-md my-0.5">
-                  📅 {yearGroup.year} সাল
-                </SelectLabel>
-                {yearGroup.items.map((item) => (
-                  <SelectItem key={item.rawRef} value={item.rawRef}>
-                    {item.rawRef} ({toBengaliDigits(item.count)})
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ))}
-
-            {groupedReferencesByYear.noYear.length > 0 && (
-              <SelectGroup>
-                <SelectLabel className="px-2 py-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider bg-slate-50/70 dark:bg-white/[0.04] rounded-md my-0.5">
-                  📌 সাধারণ / প্রতিষ্ঠান রেফারেন্স
-                </SelectLabel>
-                {groupedReferencesByYear.noYear.map((item) => (
-                  <SelectItem key={item.rawRef} value={item.rawRef}>
-                    {item.rawRef} ({toBengaliDigits(item.count)})
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            )}
-          </SelectContent>
-        </Select>
+        />
       </div>
 
       {/* 5. Active/Inactive Status Select */}

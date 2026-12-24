@@ -1,6 +1,7 @@
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
-import { categorizeReference, isIgnoredReference } from "@workspace/utils"
+import { categorizeReference, isIgnoredReference, sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type {
   ListShortAnswersInput,
   ShortAnswerStatsInput,
@@ -161,7 +162,7 @@ export async function listShortAnswers(db: PrismaClient, input: ListShortAnswers
         where.id = "__NO_MATCHING_SCHOOL_SHORT_ANSWER__"
       }
     } else {
-      where.reference = { has: board }
+      where.reference = await resolveReferenceFilter(db.shortAnswer, board, where)
     }
   }
 
@@ -361,7 +362,7 @@ export async function createShortAnswer(db: PrismaClient, input: CreateShortAnsw
 
   const refList = Array.isArray(data.reference) ? [...data.reference] : []
   const currentYear = new Date().getFullYear().toString()
-  const resolvedSource = data.source ? data.source.trim() : "সহায়ক সংকলন"
+  const resolvedSource = resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "সহায়ক সংকলন")
   const resolvedSession = data.session
     ? data.session.trim()
     : data.year
@@ -705,7 +706,7 @@ export async function importShortAnswers(db: PrismaClient, input: ImportShortAns
         }
 
         const refList = Array.isArray(data.reference) ? [...data.reference] : []
-        const resolvedSource = data.source ? data.source.trim() : fallbackSource
+        const resolvedSource = resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : fallbackSource)
         const resolvedSession = data.session
           ? data.session.trim()
           : data.year

@@ -107,6 +107,22 @@ export async function acceptInvitation(
     })
   }
 
+  // 1b. Verify the signed-in user's email matches the invitation email
+  const currentUser = await db.user.findUnique({
+    where: { id: userId },
+    select: { email: true },
+  })
+
+  if (
+    !currentUser?.email ||
+    currentUser.email.toLowerCase().trim() !== invitation.email.toLowerCase().trim()
+  ) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: `এই আমন্ত্রণটি শুধুমাত্র ${invitation.email} ইমেইল অ্যাকাউন্টের জন্য প্রযোজ্য। অনুগ্রহ করে সঠিক অ্যাকাউন্ট দিয়ে লগইন করুন।`,
+    })
+  }
+
   // 2. Check if user is already a member
   const existingMembership = await db.tenantMember.findFirst({
     where: {
@@ -132,6 +148,32 @@ export async function acceptInvitation(
       }),
     ])
     return { success: true, alreadyMember: true }
+  }
+
+  // 2b. Enforce subscription plan teacher/member seat limit before creating membership
+  const [subscription, activeMemberCount] = await Promise.all([
+    db.subscription.findUnique({
+      where: { tenantId: invitation.tenantId },
+      select: {
+        customTeacherLimit: true,
+        plan: { select: { defaultTeacherLimit: true } },
+      },
+    }),
+    db.tenantMember.count({
+      where: { tenantId: invitation.tenantId, isActive: true },
+    }),
+  ])
+
+  const teacherLimit =
+    subscription?.customTeacherLimit ??
+    subscription?.plan?.defaultTeacherLimit ??
+    10
+
+  if (teacherLimit > 0 && activeMemberCount >= teacherLimit) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: `এই প্রতিষ্ঠানের বর্তমান প্ল্যানের সর্বোচ্চ সদস্য সীমা (${teacherLimit} জন) পূর্ণ হয়ে গেছে। অনুগ্রহ করে প্রতিষ্ঠানের অ্যাডমিনের সাথে যোগাযোগ করুন।`,
+    })
   }
 
   // 3. Create TenantMember + mark invitation accepted + auto-verify user in a transaction

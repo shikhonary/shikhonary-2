@@ -19,6 +19,7 @@ import {
   useTenantRole,
 } from "@/modules/layout/ui/components/tenant-provider"
 import { TenantLogo } from "@/modules/layout/ui/components/tenant-logo"
+import { TenantSwitcher } from "@/modules/layout/ui/components/tenant-switcher"
 import { useNotifications } from "@/modules/notification/hooks/use-notifications"
 import {
   Tooltip,
@@ -133,22 +134,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
               </TooltipContent>
             </Tooltip>
           ) : (
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="size-9 rounded-xl overflow-hidden shrink-0 border border-border/70 flex items-center justify-center bg-muted/40 p-1">
-                <TenantLogo src={tenant.logo} alt={tenant.name} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h1
-                  className="text-sm font-bold text-foreground leading-tight truncate tracking-normal"
-                  title={tenant.nameBn || tenant.name}
-                >
-                  {tenant.nameBn || tenant.name}
-                </h1>
-                <p className="text-xs text-muted-foreground leading-tight truncate mt-0.5">
-                  শিখনারী পোর্টাল
-                </p>
-              </div>
-            </div>
+            <TenantSwitcher />
           )}
 
           {onToggle && (

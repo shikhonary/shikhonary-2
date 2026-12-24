@@ -1,4 +1,9 @@
-import { createTRPCRouter, rateLimitMiddleware, tenantMemberProcedure } from "../../trpc"
+import {
+  createTRPCRouter,
+  rateLimitMiddleware,
+  tenantMemberProcedure,
+  tenantTeacherProcedure,
+} from "../../trpc"
 import {
   browseMcqsSchema,
   createOnlineExamSchema,
@@ -51,7 +56,7 @@ export const onlineExamRouter = createTRPCRouter({
     listEligibleMcqPapers(ctx.tenantDb),
   ),
 
-  create: tenantMemberProcedure
+  create: tenantTeacherProcedure
     .input(createOnlineExamSchema)
     .mutation(({ ctx, input }) =>
       createOnlineExam(
@@ -63,21 +68,21 @@ export const onlineExamRouter = createTRPCRouter({
       ),
     ),
 
-  update: tenantMemberProcedure
+  update: tenantTeacherProcedure
     .input(updateOnlineExamSchema)
     .mutation(({ ctx, input }) =>
       updateOnlineExam(ctx.tenantDb, ctx.session.user.id, input),
     ),
 
-  publish: tenantMemberProcedure
+  publish: tenantTeacherProcedure
     .input(examIdInputSchema)
     .mutation(({ ctx, input }) => publishOnlineExam(ctx.tenantDb, input.id)),
 
-  endEarly: tenantMemberProcedure
+  endEarly: tenantTeacherProcedure
     .input(examIdInputSchema)
     .mutation(({ ctx, input }) => endOnlineExam(ctx.tenantDb, input.id)),
 
-  delete: tenantMemberProcedure
+  delete: tenantTeacherProcedure
     .input(examIdInputSchema)
     .mutation(({ ctx, input }) => deleteOnlineExam(ctx.tenantDb, input.id)),
 
@@ -117,7 +122,7 @@ export const onlineExamRouter = createTRPCRouter({
       getMcqFilterOptions(ctx.db, ctx.tenant.id, input.subjectId),
     ),
 
-  replaceExamMcqs: tenantMemberProcedure
+  replaceExamMcqs: tenantTeacherProcedure
     .input(replaceExamMcqsSchema)
     .mutation(({ ctx, input }) =>
       replaceExamMcqs(
@@ -129,7 +134,7 @@ export const onlineExamRouter = createTRPCRouter({
       ),
     ),
 
-  randomMcqIds: tenantMemberProcedure
+  randomMcqIds: tenantTeacherProcedure
     .use(
       rateLimitMiddleware({
         scope: "online-exam:random-mcq-ids",
@@ -143,7 +148,7 @@ export const onlineExamRouter = createTRPCRouter({
       pickRandomMcqIds(ctx.db, ctx.tenant.id, input),
     ),
 
-  removeQuestion: tenantMemberProcedure
+  removeQuestion: tenantTeacherProcedure
     .input(removeExamQuestionSchema)
     .mutation(({ ctx, input }) =>
       removeExamQuestion(

@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -158,8 +159,8 @@ export async function createGenderChange(db: PrismaClient, input: CreateGenderCh
     data: {
       word: input.word,
       genderWord: input.genderWord || null,
-      reference: input.reference ?? [],
-      source: input.source || null,
+      reference: sanitizeQuestionReferences(input.reference),
+      source: resolveSanitizedQuestionSource(input.reference, input.source || null),
       session: input.session || null,
       difficulty: input.difficulty ?? "MEDIUM",
       popularityCount: input.popularityCount ?? 0,
@@ -285,8 +286,8 @@ export async function importGenderChange(db: PrismaClient, input: ImportGenderCh
   const records = input.questions.map((q) => ({
     word: q.word,
     genderWord: q.genderWord || null,
-    reference: q.reference ?? [],
-    source: q.source || null,
+    reference: sanitizeQuestionReferences(q.reference),
+    source: resolveSanitizedQuestionSource(q.reference, q.source || null),
     session: q.session || null,
     difficulty: q.difficulty ?? "MEDIUM",
     popularityCount: q.popularityCount ?? 0,

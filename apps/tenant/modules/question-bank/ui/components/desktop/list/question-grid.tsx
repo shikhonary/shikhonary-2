@@ -6,6 +6,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { RenderMath } from "@workspace/ui/components/render-math"
 import { cn } from "@workspace/ui/lib/utils"
+import { normalizeReferences, formatReferenceTooltip } from "@workspace/utils"
 import type { QuestionBankItem } from "@/modules/question-bank/types"
 import { useQuestionPreviewStore } from "@/modules/question-bank/store/use-question-preview-store"
 import { useQuestionReportStore } from "@/modules/question-bank/store/use-question-report-store"
@@ -200,15 +201,24 @@ export const DesktopQuestionGrid: React.FC<DesktopQuestionGridProps> = ({
             {/* Card Footer: Metadata References + View Button */}
             <div className="pt-3 border-t border-white/[0.04] flex items-center justify-between gap-2 mt-2">
               <div className="flex items-center gap-1.5 overflow-hidden">
-                {q.reference && q.reference.length > 0 ? (
-                  <span className="text-[10px] text-muted-foreground/80 font-body truncate">
-                    {q.reference[0]}
-                  </span>
-                ) : (
-                  <span className="text-[10px] text-muted-foreground/50 font-body">
-                    শিখনারী ভাণ্ডার
-                  </span>
-                )}
+                {(() => {
+                  const refs = normalizeReferences(q.reference)
+                  if (refs.length === 0) {
+                    return (
+                      <span className="text-[10px] text-muted-foreground/50 font-body">
+                        শিখনারী ভাণ্ডার
+                      </span>
+                    )
+                  }
+                  return (
+                    <span
+                      className="text-[10px] text-muted-foreground/80 font-body truncate"
+                      title={refs.map(formatReferenceTooltip).join(", ")}
+                    >
+                      {refs[0]}
+                    </span>
+                  )
+                })()}
               </div>
 
               <div className="flex items-center gap-1 shrink-0">

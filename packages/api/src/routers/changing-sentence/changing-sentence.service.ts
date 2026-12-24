@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -147,7 +148,7 @@ export async function createChangingSentence(db: PrismaClient, input: CreateChan
       content: data.content ?? null,
       options: data.options ?? [],
       answers: data.answers ?? [],
-      reference: data.reference ?? [],
+      reference: sanitizeQuestionReferences(data.reference),
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
       subjectId: data.subjectId,
@@ -180,7 +181,7 @@ export async function updateChangingSentence(db: PrismaClient, input: UpdateChan
       ...(data.content !== undefined && { content: data.content }),
       ...(data.options !== undefined && { options: data.options }),
       ...(data.answers !== undefined && { answers: data.answers }),
-      ...(data.reference !== undefined && { reference: data.reference }),
+      ...(data.reference !== undefined ? { reference: sanitizeQuestionReferences(data.reference) } : {}),
       ...(data.difficulty !== undefined && { difficulty: data.difficulty }),
       ...(data.popularityCount !== undefined && { popularityCount: data.popularityCount }),
       ...(data.subjectId !== undefined && { subjectId: data.subjectId }),
@@ -243,7 +244,7 @@ export async function importChangingSentences(db: PrismaClient, input: ImportCha
           content: item.content ?? null,
           options: item.options ?? [],
           answers: item.answers ?? [],
-          reference: item.reference ?? [],
+          reference: sanitizeQuestionReferences(item.reference),
           difficulty: item.difficulty ?? "MEDIUM",
           popularityCount: item.popularityCount ?? 0,
           subjectId: item.subjectId,

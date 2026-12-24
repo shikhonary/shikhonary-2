@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -183,8 +184,8 @@ export async function createDialogue(db: PrismaClient, input: CreateDialogueInpu
   return db.dialogue.create({
     data: {
       title: input.title.trim(),
-      reference: input.reference ?? [],
-      source: input.source ?? null,
+      reference: sanitizeQuestionReferences(input.reference),
+      source: resolveSanitizedQuestionSource(input.reference, input.source ?? null),
       session: input.session ?? null,
       difficulty: input.difficulty,
       popularityCount: input.popularityCount ?? 0,
@@ -217,7 +218,7 @@ export async function updateDialogue(db: PrismaClient, input: UpdateDialogueInpu
     where: { id },
     data: {
       ...(data.title !== undefined && { title: data.title.trim() }),
-      ...(data.reference !== undefined && { reference: data.reference }),
+      ...(data.reference !== undefined ? { reference: sanitizeQuestionReferences(data.reference) } : {}),
       ...(data.source !== undefined && { source: data.source }),
       ...(data.session !== undefined && { session: data.session }),
       ...(data.difficulty !== undefined && { difficulty: data.difficulty }),
@@ -276,8 +277,8 @@ export async function importDialogues(db: PrismaClient, input: ImportDialoguesIn
         const createdItem = await tx.dialogue.create({
           data: {
             title: cleanedTitle,
-            reference: item.reference || [],
-            source: item.source ?? null,
+            reference: sanitizeQuestionReferences(item.reference),
+            source: resolveSanitizedQuestionSource(item.reference, item.source ?? null),
             session: item.session ?? String(new Date().getFullYear()),
             difficulty: item.difficulty ?? "MEDIUM",
             popularityCount: item.popularityCount ?? 0,

@@ -1,3 +1,4 @@
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import crypto from "node:crypto"
 import { TRPCError } from "@trpc/server"
 import type { PrismaClient } from "@workspace/db/main"
@@ -8,6 +9,7 @@ import {
   ONLINE_EXAM_MCQ_CREDIT_COST,
   refundOnlineExamMcqs,
 } from "./online-exam-credits.helper"
+import { evaluateSubscriptionValidity } from "../question-paper/services/helpers/credit-charge"
 import {
   enforcePaginationDepth,
   trackQuestionAccessAnomaly,
@@ -227,6 +229,53 @@ export async function createOnlineExam(
   userId: string,
   input: z.infer<typeof createOnlineExamSchema>,
 ) {
+  // Enforce active subscription & online exam period quota
+  const subscription = await mainDb.subscription.findUnique({
+    where: { tenantId },
+    select: {
+      status: true,
+      billingCycle: true,
+      currentPeriodStart: true,
+      currentPeriodEnd: true,
+      trialEndsAt: true,
+      plan: {
+        select: {
+          name: true,
+          features: true,
+        },
+      },
+    },
+  })
+
+  const validity = evaluateSubscriptionValidity(subscription)
+  if (!validity.isValid) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "অনলাইন পরীক্ষা তৈরি করার জন্য একটি সক্রিয় সাবস্ক্রিপশন প্রয়োজন।",
+    })
+  }
+
+  const isYearly = subscription?.billingCycle === "YEARLY"
+  const qbFeatures = (subscription?.plan?.features as any)?.questionPaperBuilder || {}
+  const onlineExamLimit = isYearly
+    ? (qbFeatures.onlineExamsYearly ?? 60)
+    : (qbFeatures.onlineExamsMonthly ?? 5)
+
+  if (onlineExamLimit > 0 && subscription?.currentPeriodStart) {
+    const usedThisPeriod = await tenantDb.onlineExam.count({
+      where: {
+        deletedAt: null,
+        createdAt: { gte: subscription.currentPeriodStart },
+      },
+    })
+    if (usedThisPeriod >= onlineExamLimit) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: `আপনার বর্তমান প্ল্যানের অনলাইন পরীক্ষার কোটা (${onlineExamLimit}টি) পূর্ণ হয়ে গেছে। আরও পরীক্ষা তৈরি করতে প্ল্যান আপগ্রেড করুন।`,
+      })
+    }
+  }
+
   let classId: string | null = input.classId ?? null
   let className: string | null = input.className ?? null
 
@@ -725,6 +774,10 @@ export async function browseMcqs(
         ? { isGlobal: true }
         : { OR: [{ isGlobal: true }, { tenantId }] }
 
+  const resolvedBoardRefFilter = board
+    ? await resolveReferenceFilter(mainDb.mcq, board, { subjectId, chapterId })
+    : undefined
+
   const where: any = {
     isActive: true,
     deletedAt: null,
@@ -732,7 +785,7 @@ export async function browseMcqs(
     ...(subjectId ? { subjectId } : {}),
     ...(chapterId ? { chapterId } : {}),
     ...(mcqType ? { type: mcqType } : {}),
-    ...(board ? { reference: { has: board } } : {}),
+    ...(resolvedBoardRefFilter ? { reference: resolvedBoardRefFilter } : {}),
     ...(source ? { source } : {}),
     ...(difficulty ? { difficulty } : {}),
     ...(search

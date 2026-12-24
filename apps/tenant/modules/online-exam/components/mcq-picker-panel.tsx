@@ -22,7 +22,8 @@ import {
 } from "@workspace/ui/components/sheet"
 import { cn } from "@workspace/ui/lib/utils"
 import { toast } from "@workspace/ui/components/sonner"
-import { MCQ_TYPE_OPTIONS } from "@workspace/utils"
+import { MCQ_TYPE_OPTIONS, formatReferenceFilterLabel } from "@workspace/utils"
+import { ReferenceFilterCombobox } from "@/components/ui/reference-filter-combobox"
 import { McqPickerCard } from "@/modules/question-paper-builder/ui/components/distribution-picker/mcq-picker-card"
 import { PickerContext } from "@/modules/question-paper-builder/ui/components/distribution-picker/picker-card-wrapper"
 import { useBookmarkedQuestionsStore } from "@/modules/question-bank/store/use-bookmarked-questions-store"
@@ -258,45 +259,7 @@ export function McqPickerPanel({
         </div>
       )}
 
-      {/* 1. Bookmarked Questions Toggle */}
-      <div
-        onClick={() => {
-          setOnlyBookmarked((v) => !v)
-          setPage(1)
-        }}
-        className={cn(
-          "p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.98]",
-          onlyBookmarked
-            ? "bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-400 shadow-2xs"
-            : "bg-muted/30 border-border/60 hover:bg-muted/60 text-foreground",
-        )}
-      >
-        <div className="flex items-center gap-2">
-          <Bookmark
-            className={cn(
-              "w-4 h-4",
-              onlyBookmarked
-                ? "fill-rose-500 text-rose-500"
-                : "text-muted-foreground",
-            )}
-          />
-          <span className="font-headline font-semibold text-xs">
-            বুকমার্ককৃত প্রশ্ন
-          </span>
-        </div>
-        <span
-          className={cn(
-            "px-2 py-0.5 rounded-full text-[10px] font-bold font-headline",
-            onlyBookmarked
-              ? "bg-rose-500 text-white"
-              : "bg-muted text-muted-foreground",
-          )}
-        >
-          {toBengaliDigits(bookmarkedIds.length)}
-        </span>
-      </div>
-
-      {/* 2. Chapter Filter Group */}
+      {/* 1. Chapter Filter Group */}
       {includeChapter && (
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
@@ -411,27 +374,16 @@ export function McqPickerPanel({
               </button>
             )}
           </div>
-          <Select
+          <ReferenceFilterCombobox
             value={board}
-            onValueChange={(val) => {
+            onChange={(val) => {
               setBoard(val ?? "All")
               setPage(1)
             }}
-          >
-            <SelectTrigger className="w-full h-9 px-3 rounded-xl bg-background border border-border/70 text-xs shadow-2xs hover:bg-muted/40 transition-colors">
-              <div className="flex items-center gap-2 truncate">
-                <SelectValue placeholder="সকল রেফারেন্স" />
-              </div>
-            </SelectTrigger>
-            <SelectContent className="max-h-60 font-body">
-              <SelectItem value="All">সকল রেফারেন্স</SelectItem>
-              {boardYears.map((item) => (
-                <SelectItem key={item.rawRef} value={item.rawRef}>
-                  🏷️ {item.rawRef} ({toBengaliDigits(item.count)})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={boardYears}
+            placeholder="সকল রেফারেন্স"
+            hideTriggerIcon
+          />
         </div>
       )}
 
@@ -481,58 +433,7 @@ export function McqPickerPanel({
         </div>
       )}
 
-      {/* 6. Ownership Filter Group */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5 font-headline">
-            <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-            <span>প্রশ্নের উৎস</span>
-          </label>
-          {hasActiveOwnership && (
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 font-semibold font-headline">
-              সক্রিয়
-            </span>
-          )}
-        </div>
-        <div
-          onClick={() => {
-            setOwnership(ownership === "OWN" ? "ALL" : "OWN")
-            setPage(1)
-          }}
-          className={cn(
-            "p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.98]",
-            ownership === "OWN"
-              ? "bg-purple-500/10 border-purple-500/40 text-purple-700 dark:text-purple-300 shadow-2xs"
-              : "bg-background border-border/70 hover:bg-muted/50 text-foreground",
-          )}
-        >
-          <div className="flex items-center gap-2">
-            <Sparkles
-              className={cn(
-                "w-4 h-4",
-                ownership === "OWN"
-                  ? "text-purple-600 dark:text-purple-400"
-                  : "text-muted-foreground",
-              )}
-            />
-            <span className="font-headline font-semibold text-xs">
-              প্রতিষ্ঠানের নিজস্ব প্রশ্ন
-            </span>
-          </div>
-          <span
-            className={cn(
-              "px-2 py-0.5 rounded-full text-[10px] font-bold font-headline transition-colors",
-              ownership === "OWN"
-                ? "bg-purple-600 text-white"
-                : "bg-muted text-muted-foreground",
-            )}
-          >
-            {ownership === "OWN" ? "সক্রিয়" : "সব"}
-          </span>
-        </div>
-      </div>
-
-      {/* 7. Sort Order Group */}
+      {/* 5. Sort Order Group */}
       <div className="space-y-1.5">
         <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5 font-headline">
           <ArrowUpDown className="w-3.5 h-3.5 text-primary" />
@@ -569,6 +470,83 @@ export function McqPickerPanel({
           >
             পুরাতনগুলো আগে
           </button>
+        </div>
+      </div>
+
+      {/* 6. Personal & Institution Scope Toggles (Bottom) */}
+      <div className="pt-2 border-t border-border/60 space-y-2">
+        <div
+          onClick={() => {
+            setOnlyBookmarked((v) => !v)
+            setPage(1)
+          }}
+          className={cn(
+            "p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.98]",
+            onlyBookmarked
+              ? "bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-400 shadow-2xs"
+              : "bg-background border-border/70 hover:bg-muted/50 text-foreground",
+          )}
+        >
+          <div className="flex items-center gap-2">
+            <Bookmark
+              className={cn(
+                "w-4 h-4",
+                onlyBookmarked
+                  ? "fill-rose-500 text-rose-500"
+                  : "text-muted-foreground",
+              )}
+            />
+            <span className="font-headline font-semibold text-xs">
+              বুকমার্ককৃত প্রশ্ন
+            </span>
+          </div>
+          <span
+            className={cn(
+              "px-2 py-0.5 rounded-full text-[10px] font-bold font-headline",
+              onlyBookmarked
+                ? "bg-rose-500 text-white"
+                : "bg-muted text-muted-foreground",
+            )}
+          >
+            {toBengaliDigits(bookmarkedIds.length)}
+          </span>
+        </div>
+
+        <div
+          onClick={() => {
+            setOwnership(ownership === "OWN" ? "ALL" : "OWN")
+            setPage(1)
+          }}
+          className={cn(
+            "p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.98]",
+            ownership === "OWN"
+              ? "bg-purple-500/10 border-purple-500/40 text-purple-700 dark:text-purple-300 shadow-2xs"
+              : "bg-background border-border/70 hover:bg-muted/50 text-foreground",
+          )}
+        >
+          <div className="flex items-center gap-2">
+            <Sparkles
+              className={cn(
+                "w-4 h-4",
+                ownership === "OWN"
+                  ? "text-purple-600 dark:text-purple-400"
+                  : "text-muted-foreground",
+              )}
+            />
+            <span className="font-headline font-semibold text-xs">
+              প্রতিষ্ঠানের নিজস্ব প্রশ্ন
+            </span>
+          </div>
+          <span
+            className={cn(
+              "px-2 py-0.5 rounded-full text-[10px] font-bold font-headline transition-colors",
+              ownership === "OWN"
+                ? "bg-purple-600 text-white"
+                : "bg-muted text-muted-foreground",
+            )}
+          >
+            {ownership === "OWN" ? "সক্রিয়" : "সব"}
+          </span>
         </div>
       </div>
     </div>
@@ -928,7 +906,7 @@ export function McqPickerPanel({
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 text-primary border border-primary/25 text-xs font-medium font-body shadow-2xs animate-in fade-in duration-150 shrink-0">
                     <Tag className="w-3 h-3 text-primary shrink-0" />
                     <span className="truncate max-w-[150px] sm:max-w-[180px]">
-                      বোর্ড: {board}
+                      বোর্ড: {formatReferenceFilterLabel(board)}
                     </span>
                     <button
                       type="button"

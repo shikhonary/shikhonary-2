@@ -21,17 +21,27 @@ export interface UserNotificationsResult {
   unreadCount: number
 }
 
+function buildTenantNotificationFilter(tenantId?: string | null) {
+  if (!tenantId) return {}
+  return {
+    OR: [{ tenantId }, { tenantId: null }],
+  }
+}
+
 export async function getUserNotifications(
   db: PrismaClient,
   userId: string,
-  input: ListNotificationsInput
+  input: ListNotificationsInput,
+  tenantId?: string | null
 ): Promise<UserNotificationsResult> {
   const page = input.page || 1
   const limit = input.limit || 10
   const skip = (page - 1) * limit
+  const tenantFilter = buildTenantNotificationFilter(tenantId)
 
   const where: any = {
     userId,
+    ...tenantFilter,
   }
 
   if (input.isRead !== undefined) {
@@ -54,6 +64,7 @@ export async function getUserNotifications(
       where: {
         userId,
         isRead: false,
+        ...tenantFilter,
       },
     }),
   ])
@@ -68,11 +79,16 @@ export async function getUserNotifications(
   }
 }
 
-export async function getUnreadNotificationCount(db: PrismaClient, userId: string) {
+export async function getUnreadNotificationCount(
+  db: PrismaClient,
+  userId: string,
+  tenantId?: string | null
+) {
   const count = await db.notification.count({
     where: {
       userId,
       isRead: false,
+      ...buildTenantNotificationFilter(tenantId),
     },
   })
 
@@ -82,7 +98,8 @@ export async function getUnreadNotificationCount(db: PrismaClient, userId: strin
 export async function markNotificationsAsRead(
   db: PrismaClient,
   userId: string,
-  input: MarkAsReadInput
+  input: MarkAsReadInput,
+  tenantId?: string | null
 ) {
   const ids: string[] = []
   if (input.id) ids.push(input.id)
@@ -94,6 +111,7 @@ export async function markNotificationsAsRead(
     where: {
       id: { in: ids },
       userId,
+      ...buildTenantNotificationFilter(tenantId),
     },
     data: {
       isRead: true,
@@ -104,11 +122,16 @@ export async function markNotificationsAsRead(
   return { updatedCount: result.count }
 }
 
-export async function markAllNotificationsAsRead(db: PrismaClient, userId: string) {
+export async function markAllNotificationsAsRead(
+  db: PrismaClient,
+  userId: string,
+  tenantId?: string | null
+) {
   const result = await db.notification.updateMany({
     where: {
       userId,
       isRead: false,
+      ...buildTenantNotificationFilter(tenantId),
     },
     data: {
       isRead: true,
@@ -122,12 +145,14 @@ export async function markAllNotificationsAsRead(db: PrismaClient, userId: strin
 export async function deleteNotification(
   db: PrismaClient,
   userId: string,
-  id: string
+  id: string,
+  tenantId?: string | null
 ) {
   const result = await db.notification.deleteMany({
     where: {
       id,
       userId,
+      ...buildTenantNotificationFilter(tenantId),
     },
   })
 

@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -199,8 +200,8 @@ export async function createConnector(db: PrismaClient, input: CreateConnectorIn
       content: cleanedContent,
       options: cleanedOptions,
       answers: (data.answers ?? []).map((a) => a.trim()).filter(Boolean),
-      reference: data.reference ?? [],
-      source: data.source ?? null,
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ?? null),
       session: data.session ?? null,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -246,7 +247,7 @@ export async function updateConnector(db: PrismaClient, input: UpdateConnectorIn
       ...(data.answers !== undefined && {
         answers: data.answers.map((a) => a.trim()).filter(Boolean),
       }),
-      ...(data.reference !== undefined && { reference: data.reference }),
+      ...(data.reference !== undefined ? { reference: sanitizeQuestionReferences(data.reference) } : {}),
       ...(data.source !== undefined && { source: data.source }),
       ...(data.session !== undefined && { session: data.session }),
       ...(data.difficulty !== undefined && { difficulty: data.difficulty }),
@@ -312,8 +313,8 @@ export async function importConnectors(db: PrismaClient, input: ImportConnectors
             content: cleanedContent,
             options: cleanedOptions,
             answers: (item.answers ?? []).map((a) => a.trim()).filter(Boolean),
-            reference: item.reference || [],
-            source: item.source ?? null,
+            reference: sanitizeQuestionReferences(item.reference),
+            source: resolveSanitizedQuestionSource(item.reference, item.source ?? null),
             session: item.session ?? String(new Date().getFullYear()),
             difficulty: item.difficulty ?? "MEDIUM",
             popularityCount: item.popularityCount ?? 0,

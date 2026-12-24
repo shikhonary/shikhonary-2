@@ -1,6 +1,11 @@
 import { NextRequest } from "next/server"
 import { auth } from "@workspace/auth/server"
-import { notificationEmitter, type NotificationLiveEvent } from "@workspace/api"
+import {
+  createTenantCaller,
+  createTRPCContext,
+  notificationEmitter,
+  type NotificationLiveEvent,
+} from "@workspace/api"
 import {
   acquireConcurrencySlot,
   buildRateLimitHeaders,
@@ -18,6 +23,17 @@ export async function GET(req: NextRequest) {
   }
 
   const userId = session.user.id
+
+  // Verify active, non-suspended tenant membership and resolve active tenantId for stream isolation
+  let activeTenantId: string
+  try {
+    const trpcContext = await createTRPCContext({ headers: req.headers })
+    const caller = createTenantCaller(trpcContext)
+    const tenant = await caller.tenant.current()
+    activeTenantId = tenant.id
+  } catch {
+    return new Response("Forbidden", { status: 403 })
+  }
 
   const connectLimit = await checkRateLimit({
     scope: "sse:connect",
@@ -73,6 +89,10 @@ export async function GET(req: NextRequest) {
       controller.enqueue(encoder.encode(`event: ping\ndata: ${Date.now()}\n\n`))
 
       const onNotification = (data: NotificationLiveEvent) => {
+        // Prevent cross-tenant notification leakage in live SSE streams
+        if (data.tenantId && data.tenantId !== activeTenantId) {
+          return
+        }
         try {
           controller.enqueue(
             encoder.encode(`event: notification\ndata: ${JSON.stringify(data)}\n\n`)

@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@workspace/db/main"
 import type { TenantPrismaClient } from "@workspace/db/tenant"
 import { QUESTION_TYPES, QUESTION_TYPE_CODES, normalizeQuestionTypeName } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../../utils/reference-filter"
 import type {
   GetAvailableQuestionsInput,
   GetRandomAvailableQuestionsInput,
@@ -772,9 +773,6 @@ async function resolveAvailableQuestionsContext(
   if (config.hasIsActive) where.isActive = true
   if (chapterId && chapterId !== "all" && chapterId !== "All") where.chapterId = chapterId
   if (difficulty && difficulty !== "all" && difficulty !== "All") where.difficulty = difficulty
-  if (board && board !== "all" && board !== "All") {
-    where.reference = { has: board }
-  }
   if (source && source !== "all" && source !== "All") {
     where.source = source
   }
@@ -799,6 +797,13 @@ async function resolveAvailableQuestionsContext(
       where.academicChapterId = chapterId
     }
     delete where.chapterId
+  }
+
+  if (board && board !== "all" && board !== "All") {
+    const refModelDelegate = (db as any)[config.model]
+    if (refModelDelegate) {
+      where.reference = await resolveReferenceFilter(refModelDelegate, board, where)
+    }
   }
 
   if (effectiveCategory === "SEEN_COMPREHENSION_1" || effectiveCategory === "SEEN_COMPREHENSION_2") {

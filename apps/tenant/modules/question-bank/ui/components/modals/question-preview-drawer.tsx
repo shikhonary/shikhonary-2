@@ -12,6 +12,7 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { RenderMath } from "@workspace/ui/components/render-math"
 import { QuestionAttachments } from "@workspace/ui/components/question-attachments"
+import { normalizeReferences, formatReferenceTooltip } from "@workspace/utils"
 import {
   Copy,
   Check,
@@ -288,23 +289,28 @@ export const QuestionPreviewDrawer: React.FC = () => {
           )}
 
           {/* Reference & Board details */}
-          {question.reference && question.reference.length > 0 && (
-            <div className="pt-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground font-body block mb-2">
-                বোর্ড ও উৎস তথ্য
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {question.reference.map((ref: string, idx: number) => (
-                  <span
-                    key={idx}
-                    className="px-2.5 py-1 rounded-lg text-xs bg-white/[0.03] border border-white/[0.06] text-muted-foreground font-body"
-                  >
-                    {ref}
-                  </span>
-                ))}
+          {(() => {
+            const normalizedRefs = normalizeReferences(question.reference)
+            if (normalizedRefs.length === 0) return null
+            return (
+              <div className="pt-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground font-body block mb-2">
+                  বোর্ড ও উৎস তথ্য
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {normalizedRefs.map((ref: string, idx: number) => (
+                    <span
+                      key={idx}
+                      title={formatReferenceTooltip(ref)}
+                      className="px-2.5 py-1 rounded-lg text-xs bg-white/[0.03] border border-white/[0.06] text-muted-foreground font-body"
+                    >
+                      {ref}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )
+          })()}
         </ProtectedQuestionSurface>
 
         {/* Drawer Footer Actions */}

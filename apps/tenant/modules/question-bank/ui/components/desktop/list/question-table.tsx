@@ -5,6 +5,7 @@ import { Eye, Image as ImageIcon, Sparkles, Flag } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { RenderMath } from "@workspace/ui/components/render-math"
 import { cn } from "@workspace/ui/lib/utils"
+import { normalizeReferences, formatReferenceTooltip } from "@workspace/utils"
 import type { QuestionBankItem } from "@/modules/question-bank/types"
 import { useQuestionPreviewStore } from "@/modules/question-bank/store/use-question-preview-store"
 import { useQuestionReportStore } from "@/modules/question-bank/store/use-question-report-store"
@@ -147,10 +148,11 @@ export const DesktopQuestionTable: React.FC<DesktopQuestionTableProps> = ({
                 </td>
 
                 {/* Reference */}
-                <td className="py-3.5 px-4 text-[11px] text-muted-foreground font-body truncate">
-                  {q.reference && q.reference.length > 0
-                    ? q.reference[0]
-                    : "শিখনারী"}
+                <td
+                  className="py-3.5 px-4 text-[11px] text-muted-foreground font-body truncate"
+                  title={normalizeReferences(q.reference).map(formatReferenceTooltip).join(", ") || undefined}
+                >
+                  {normalizeReferences(q.reference)[0] || "শিখনারী"}
                 </td>
 
                 {/* Action */}

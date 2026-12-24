@@ -1,3 +1,5 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
+import { resolveReferenceFilter } from "../../utils/reference-filter"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -93,7 +95,7 @@ export async function listJuktoborno(db: PrismaClient, input: ListJuktobornoInpu
 
   if (board && board !== "All") {
     where.OR = [
-      { reference: { has: board } },
+      { reference: await resolveReferenceFilter(db.juktoborno, board, where) },
       { source: { contains: board, mode: "insensitive" } },
     ]
   }
@@ -230,8 +232,8 @@ export async function createJuktoborno(
   return db.juktoborno.create({
     data: {
       juktoborno: data.juktoborno,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : new Date().getFullYear().toString(),
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -262,8 +264,8 @@ export async function updateJuktoborno(
 
   const updateData: any = {
     juktoborno: data.juktoborno,
-    reference: data.reference,
-    source: data.source,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
+    source: resolveSanitizedQuestionSource(data.reference, data.source),
     session: data.session,
     difficulty: data.difficulty,
     popularityCount: data.popularityCount,
@@ -347,8 +349,8 @@ export async function importJuktoborno(
         const createdItem = await tx.juktoborno.create({
           data: {
             juktoborno: data.juktoborno,
-            reference: data.reference || [],
-            source: data.source ? data.source.trim() : "গাইড বুক",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
             session: data.session ? data.session.trim() : currentYear,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

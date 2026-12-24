@@ -79,6 +79,15 @@ export function getTenantDb(tenantId: string, connectionString?: string | null) 
     return client.$extends(withTenant(tenantId))
   }
 
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_SHARED_TENANT_DB !== "true"
+  ) {
+    console.warn(
+      `[DB Tenant Security] Tenant "${tenantId}" has no dedicated connectionString in production — falling back to shared tenantDb with withTenant() scoping.`
+    )
+  }
+
   // Shared database fallback — withTenant extension enforces row-level isolation
   return tenantDb.$extends(withTenant(tenantId))
 }

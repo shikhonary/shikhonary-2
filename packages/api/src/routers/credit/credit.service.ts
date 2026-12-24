@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { notFound } from "../../utils/errors"
+import { NotificationDispatcher } from "../../services/notification-dispatcher"
 import { evaluateSubscriptionValidity, roundCredits } from "../question-paper/services/helpers/credit-charge"
 import type {
   CreditPackItem,
@@ -194,60 +195,73 @@ export async function purchaseCreditPack(
   if (!tenant) throw notFound("Tenant")
 
   const totalCreditsToAdd = pack.totalCredits
-  const newBalance = roundCredits(tenant.creditBalance + totalCreditsToAdd)
+  const currentBalance = roundCredits(tenant.creditBalance)
 
-  return db.$transaction(async (tx) => {
-    // 1. Update Tenant balance
-    await tx.tenant.update({
-      where: { id: tenantId },
-      data: { creditBalance: newBalance },
-    })
+  // Never mint credits or mark invoices PAID without verified payment gateway confirmation
+  // or explicit admin approval. Create a PENDING invoice awaiting payment verification.
+  const now = new Date()
+  const invoiceNumber = `INV-CR-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`
 
-    // 2. Create Credit Transaction
-    const txRecord = await tx.creditTransaction.create({
-      data: {
-        tenantId,
-        type: "PURCHASE",
-        amount: totalCreditsToAdd,
-        balance: newBalance,
-        description: `${pack.displayName} (${totalCreditsToAdd} ক্রেডিট) ক্রয় সফল হয়েছে`,
-        metadata: {
+  const invoice = await db.invoice.create({
+    data: {
+      tenantId,
+      invoiceNumber,
+      amount: pack.priceBDT,
+      currency: "BDT",
+      status: "PENDING",
+      periodStart: now,
+      periodEnd: now,
+      paidAt: null,
+      paymentMethod: input.paymentMethod || "BKASH",
+      paymentReference: input.paymentReference || null,
+      description: `ক্রেডিট টপ-আপ অনুরোধ: ${pack.displayName} (${totalCreditsToAdd} ক্রেডিট)`,
+      lineItems: [
+        {
+          type: "CREDIT_PACK",
           packId: pack.id,
           packName: pack.name,
+          displayName: pack.displayName,
           baseCredits: pack.credits,
           bonusCredits: pack.bonusCredits,
+          totalCredits: totalCreditsToAdd,
           priceBDT: pack.priceBDT,
-          paymentMethod: input.paymentMethod || "BKASH",
-          paymentReference: input.paymentReference || null,
         },
-      },
-    })
-
-    // 3. Create Invoice Record
-    const now = new Date()
-    const invoiceNumber = `INV-CR-${Date.now().toString().slice(-6)}`
-    await tx.invoice.create({
-      data: {
-        tenantId,
-        invoiceNumber,
-        amount: pack.priceBDT,
-        currency: "BDT",
-        status: "PAID",
-        periodStart: now,
-        periodEnd: now,
-        paidAt: now,
-        paymentMethod: input.paymentMethod || "BKASH",
-        paymentReference: input.paymentReference || null,
-        description: `ক্রেডিট টপ-আপ: ${pack.displayName} (${totalCreditsToAdd} ক্রেডিট)`,
-      },
-    })
-
-    return {
-      success: true,
-      pack,
-      creditsAdded: totalCreditsToAdd,
-      newBalance,
-      transactionId: txRecord.id,
-    }
+      ],
+    },
   })
+
+  void NotificationDispatcher.sendToSuperAdmins(
+    {
+      title: "নতুন ক্রেডিট টপ-আপ অনুরোধ",
+      titleBn: "নতুন ক্রেডিট টপ-আপ অনুরোধ",
+      message: `"${tenant.name}" ${pack.displayName} (${totalCreditsToAdd} ক্রেডিট, ৳${pack.priceBDT}) ক্রয়ের অনুরোধ পাঠিয়েছে (ইনভয়েস: ${invoiceNumber})।`,
+      messageBn: `"${tenant.name}" ${pack.displayName} (${totalCreditsToAdd} ক্রেডিট, ৳${pack.priceBDT}) ক্রয়ের অনুরোধ পাঠিয়েছে (ইনভয়েস: ${invoiceNumber})।`,
+      category: "FEE_PAYMENT",
+      priority: "HIGH",
+      actionUrl: "/subscriptions",
+      metadata: {
+        tenantId,
+        invoiceId: invoice.id,
+        invoiceNumber,
+        packId: pack.id,
+        totalCredits: totalCreditsToAdd,
+        amount: pack.priceBDT,
+      },
+    },
+    db
+  ).catch((err) =>
+    console.error("[CreditPack] Failed notifying super admins:", err)
+  )
+
+  return {
+    success: true,
+    pendingVerification: true,
+    invoiceId: invoice.id,
+    invoiceNumber,
+    pack,
+    requestedCredits: totalCreditsToAdd,
+    creditsAdded: 0,
+    newBalance: currentBalance,
+    transactionId: null,
+  }
 }

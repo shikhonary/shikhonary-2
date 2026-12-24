@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -172,8 +173,8 @@ export async function createFillInTheBlanksWithoutClues(
     data: {
       content: data.content.trim(),
       clue: data.clue && data.clue.trim() ? data.clue.trim() : null,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : currentYear,
       isMath: data.isMath ?? false,
       difficulty: data.difficulty,
@@ -219,7 +220,7 @@ export async function updateFillInTheBlanksWithoutClues(
   const targetChapterId = data.academicChapterId !== undefined ? data.academicChapterId : data.chapterId
 
   const updateData: any = {
-    reference: data.reference !== undefined ? data.reference : undefined,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty !== undefined ? data.difficulty : undefined,
     popularityCount: data.popularityCount !== undefined ? data.popularityCount : undefined,
     subjectId: data.subjectId !== undefined ? data.subjectId : undefined,
@@ -308,15 +309,15 @@ export async function importFillInTheBlanksWithoutClues(
       for (const item of input.items) {
         const data = item
         const targetChapterId = data.academicChapterId || data.chapterId || null
-        const itemSource = data.source ? data.source.trim() : fallbackSource
+        const itemSource = resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : fallbackSource)
         const itemSession = data.session ? data.session.trim() : fallbackSession
 
         const createdItem = await tx.fillInTheBlanksWithoutClues.create({
           data: {
             content: data.content.trim(),
             clue: data.clue && data.clue.trim() ? data.clue.trim() : null,
-            reference: data.reference || [],
-            source: itemSource,
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, itemSource),
             session: itemSession,
             isMath: data.isMath ?? false,
             difficulty: data.difficulty ?? "MEDIUM",

@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -211,8 +212,8 @@ export async function createPoemQuestion(
     data: {
       question: input.question.trim(),
       answer: input.answer?.trim() || null,
-      reference: input.reference ?? [],
-      source: input.source ?? null,
+      reference: sanitizeQuestionReferences(input.reference),
+      source: resolveSanitizedQuestionSource(input.reference, input.source ?? null),
       session: input.session ?? null,
       difficulty: input.difficulty,
       popularityCount: input.popularityCount ?? 0,
@@ -257,7 +258,7 @@ export async function updatePoemQuestion(
     data: {
       ...(data.question !== undefined && { question: data.question.trim() }),
       ...(data.answer !== undefined && { answer: data.answer?.trim() || null }),
-      ...(data.reference !== undefined && { reference: data.reference }),
+      ...(data.reference !== undefined ? { reference: sanitizeQuestionReferences(data.reference) } : {}),
       ...(data.source !== undefined && { source: data.source }),
       ...(data.session !== undefined && { session: data.session }),
       ...(data.difficulty !== undefined && { difficulty: data.difficulty }),
@@ -331,8 +332,8 @@ export async function importPoemQuestions(
           data: {
             question: cleanedQuestion,
             answer: item.answer?.trim() || null,
-            reference: item.reference || [],
-            source: item.source ?? null,
+            reference: sanitizeQuestionReferences(item.reference),
+            source: resolveSanitizedQuestionSource(item.reference, item.source ?? null),
             session: item.session ?? String(new Date().getFullYear()),
             difficulty: item.difficulty ?? "MEDIUM",
             popularityCount: item.popularityCount ?? 0,

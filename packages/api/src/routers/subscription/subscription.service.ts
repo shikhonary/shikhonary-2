@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { conflict, notFound } from "../../utils/errors"
+import { NotificationDispatcher } from "../../services/notification-dispatcher"
 import { evaluateSubscriptionValidity, roundCredits } from "../question-paper/services/helpers/credit-charge"
 import { processReferralRewardOnFirstSubscription } from "../referral/referral.service"
 import type {
@@ -243,7 +244,7 @@ export async function getTenantSubscriptionDetails(
   tenantId: string,
   tenantDb?: any
 ) {
-  let subscription = await db.subscription.findUnique({
+  const subscription = await db.subscription.findUnique({
     where: { tenantId },
     include: {
       plan: true,
@@ -253,39 +254,6 @@ export async function getTenantSubscriptionDetails(
       },
     },
   })
-
-  // If tenant has no subscription, auto-assign teacher plan (or active cheapest)
-  if (!subscription) {
-    const defaultPlan =
-      (await db.subscriptionPlan.findFirst({
-        where: { name: "teacher", isActive: true },
-      })) ||
-      (await db.subscriptionPlan.findFirst({
-        where: { isActive: true },
-        orderBy: { monthlyPriceBDT: "asc" },
-      }))
-
-    if (defaultPlan) {
-      const now = new Date()
-      const endOfYear = new Date(now.getFullYear(), 11, 31, 23, 59, 59)
-      subscription = await db.subscription.create({
-        data: {
-          tenantId,
-          planId: defaultPlan.id,
-          status: "ACTIVE",
-          billingCycle: "YEARLY",
-          currentPeriodStart: now,
-          currentPeriodEnd: endOfYear,
-          pricePerMonth: defaultPlan.monthlyPriceBDT,
-          pricePerYear: defaultPlan.yearlyPriceBDT,
-        },
-        include: {
-          plan: true,
-          history: true,
-        },
-      })
-    }
-  }
 
   // Calculate remaining days
   const now = new Date()
@@ -464,7 +432,7 @@ export async function getTenantSubscriptionDetails(
     capacity: {
       teachers: buildQuota(teachersCount, teacherLimit, "জন"),
       students: buildQuota(0, studentLimit, "জন"),
-      storageMB: buildQuota(25, storageLimitMB, "MB"),
+      storageMB: buildQuota(0, storageLimitMB, "MB"),
     },
     creditBreakdown: {
       questionPapers: roundCredits(questionPapersCredits),
@@ -494,7 +462,7 @@ export async function getTenantSubscriptionDetails(
       exams: papersUsed,
       omrScans: omrSheetsUsed,
       onlineExams: onlineExamsUsed,
-      storageMB: 25,
+      storageMB: 0,
       credits: creditBalance,
     },
     pendingReferralBonus: pendingReferral
@@ -522,87 +490,126 @@ export async function tenantChangeSubscriptionPlan(
   userId: string,
   input: RequestPlanChangeInput
 ) {
-  const subscription = await db.subscription.findUnique({
-    where: { tenantId },
-    include: { plan: true },
-  })
-  if (!subscription) throw notFound("Subscription for this tenant")
+  const [subscription, newPlan, tenant] = await Promise.all([
+    db.subscription.findUnique({
+      where: { tenantId },
+      include: { plan: true },
+    }),
+    db.subscriptionPlan.findUnique({
+      where: { id: input.planId },
+    }),
+    db.tenant.findUnique({
+      where: { id: tenantId },
+      select: { id: true, name: true },
+    }),
+  ])
 
-  const newPlan = await db.subscriptionPlan.findUnique({
-    where: { id: input.planId },
-  })
+  if (!tenant) throw notFound("Tenant")
   if (!newPlan) throw notFound("Subscription Plan")
 
-  return db.$transaction(async (tx) => {
-    const isYearly = input.billingCycle === "YEARLY"
-    const now = new Date()
-    const periodEnd = isYearly
-      ? new Date(now.getFullYear() + 1, now.getMonth(), now.getDate())
-      : new Date(now.getFullYear(), now.getMonth() + 1, now.getDate())
+  const isYearly = input.billingCycle === "YEARLY"
+  const planPriceBDT = isYearly
+    ? (newPlan.yearlyPriceBDT ?? newPlan.monthlyPriceBDT * 12)
+    : newPlan.monthlyPriceBDT
 
-    const updated = await tx.subscription.update({
-      where: { id: subscription.id },
-      data: {
-        planId: newPlan.id,
-        billingCycle: input.billingCycle,
-        pricePerMonth: newPlan.monthlyPriceBDT,
-        pricePerYear: newPlan.yearlyPriceBDT,
-        status: "ACTIVE",
-        currentPeriodStart: now,
-        currentPeriodEnd: periodEnd,
-      },
-      include: { plan: true },
-    })
+  const now = new Date()
+  const periodEnd = isYearly
+    ? new Date(now.getFullYear() + 1, now.getMonth(), now.getDate())
+    : new Date(now.getFullYear(), now.getMonth() + 1, now.getDate())
 
-    await tx.subscriptionHistory.create({
-      data: {
-        subscriptionId: updated.id,
-        event: "PLAN_CHANGED",
-        fromPlanId: subscription.planId,
-        toPlanId: newPlan.id,
-        createdBy: userId,
-        reason: input.reason || "Plan updated by tenant admin",
-      },
-    })
+  const qbFeatures = (newPlan.features as any)?.questionPaperBuilder || {}
+  const creditsToAllocate = isYearly
+    ? (qbFeatures.creditsYearly ?? newPlan.defaultCreditLimit * 12)
+    : (qbFeatures.creditsMonthly ?? newPlan.defaultCreditLimit)
 
-    // ── Auto-Trigger Credit Allocation ──────────────────────────────────
-    const qbFeatures = (newPlan.features as any)?.questionPaperBuilder || {}
-    const creditsToAdd = isYearly
-      ? (qbFeatures.creditsYearly ?? newPlan.defaultCreditLimit * 12)
-      : (qbFeatures.creditsMonthly ?? newPlan.defaultCreditLimit)
+  const invoiceNumber = `INV-SUB-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`
 
-    const tenant = await tx.tenant.findUnique({
-      where: { id: tenantId },
-      select: { creditBalance: true },
-    })
-
-    const newBalance = roundCredits((tenant?.creditBalance || 0) + creditsToAdd)
-
-    await tx.tenant.update({
-      where: { id: tenantId },
-      data: { creditBalance: newBalance },
-    })
-
-    await tx.creditTransaction.create({
+  // Never activate paid plans or mint subscription credits without verified payment / admin approval.
+  // Create a PENDING invoice and record the plan change request in subscription history.
+  const result = await db.$transaction(async (tx) => {
+    const invoice = await tx.invoice.create({
       data: {
         tenantId,
-        type: "SUBSCRIPTION_REFRESH",
-        amount: creditsToAdd,
-        balance: newBalance,
-        description: `${newPlan.displayName} (${isYearly ? "বার্ষিক" : "মাসিক"}) সাবস্ক্রিপশন বাবদ ${creditsToAdd} ক্রেডিট স্বয়ংক্রিয়ভাবে যোগ হয়েছে`,
-        metadata: {
-          planId: newPlan.id,
-          planName: newPlan.name,
-          billingCycle: input.billingCycle,
-          creditsAdded: creditsToAdd,
-        },
+        invoiceNumber,
+        amount: planPriceBDT,
+        currency: "BDT",
+        status: "PENDING",
+        periodStart: now,
+        periodEnd,
+        paidAt: null,
+        description: `সাবস্ক্রিপশন প্ল্যান পরিবর্তনের অনুরোধ: ${newPlan.displayName} (${isYearly ? "বার্ষিক" : "মাসিক"})`,
+        lineItems: [
+          {
+            type: "SUBSCRIPTION_PLAN_CHANGE",
+            fromPlanId: subscription?.planId ?? null,
+            toPlanId: newPlan.id,
+            toPlanName: newPlan.name,
+            toPlanDisplayName: newPlan.displayName,
+            billingCycle: input.billingCycle,
+            amountBDT: planPriceBDT,
+            creditsToAllocate,
+            requestedBy: userId,
+          },
+        ],
       },
     })
 
-    // ── Auto-Disburse Referral Reward on First Subscription (300 to Referrer, 100 to Referee) ──
-    await processReferralRewardOnFirstSubscription(tx, tenantId, updated.id)
+    if (subscription) {
+      await tx.subscriptionHistory.create({
+        data: {
+          subscriptionId: subscription.id,
+          event: "PLAN_CHANGE_REQUESTED",
+          fromPlanId: subscription.planId,
+          toPlanId: newPlan.id,
+          createdBy: userId,
+          reason:
+            input.reason ||
+            `প্ল্যান পরিবর্তনের অনুরোধ (${newPlan.displayName}, ইনভয়েস: ${invoiceNumber})`,
+        },
+      })
+    }
 
-    return updated
+    return {
+      subscription,
+      invoice,
+    }
   })
+
+  void NotificationDispatcher.sendToSuperAdmins(
+    {
+      title: "নতুন সাবস্ক্রিপশন প্ল্যান পরিবর্তনের অনুরোধ",
+      titleBn: "নতুন সাবস্ক্রিপশন প্ল্যান পরিবর্তনের অনুরোধ",
+      message: `"${tenant.name}" প্রতিষ্ঠানটি "${newPlan.displayName}" (${isYearly ? "বার্ষিক" : "মাসিক"}, ৳${planPriceBDT}) প্ল্যানের জন্য অনুরোধ পাঠিয়েছে (ইনভয়েস: ${invoiceNumber})।`,
+      messageBn: `"${tenant.name}" প্রতিষ্ঠানটি "${newPlan.displayName}" (${isYearly ? "বার্ষিক" : "মাসিক"}, ৳${planPriceBDT}) প্ল্যানের জন্য অনুরোধ পাঠিয়েছে (ইনভয়েস: ${invoiceNumber})।`,
+      category: "FEE_PAYMENT",
+      priority: "HIGH",
+      actionUrl: "/subscriptions",
+      metadata: {
+        tenantId,
+        invoiceId: result.invoice.id,
+        invoiceNumber,
+        toPlanId: newPlan.id,
+        billingCycle: input.billingCycle,
+        amount: planPriceBDT,
+      },
+    },
+    db
+  ).catch((err) =>
+    console.error("[Subscription] Failed notifying super admins:", err)
+  )
+
+  return {
+    ...(result.subscription ?? {}),
+    pendingApproval: true,
+    invoiceId: result.invoice.id,
+    invoiceNumber,
+    requestedPlan: {
+      id: newPlan.id,
+      name: newPlan.name,
+      displayName: newPlan.displayName,
+      billingCycle: input.billingCycle,
+      amountBDT: planPriceBDT,
+    },
+  }
 }
 

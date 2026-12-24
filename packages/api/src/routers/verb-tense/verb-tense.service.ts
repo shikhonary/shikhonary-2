@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences, resolveSanitizedQuestionSource } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -182,8 +183,8 @@ export async function createVerbTense(db: PrismaClient, input: CreateVerbTenseIn
       pastForm: data.pastForm || null,
       futureForm: data.futureForm || null,
       content: data.content || null,
-      reference: data.reference ?? [],
-      source: data.source ? data.source.trim() : "গাইড বুক",
+      reference: sanitizeQuestionReferences(data.reference),
+      source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
       session: data.session ? data.session.trim() : currentYear,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
@@ -220,7 +221,7 @@ export async function updateVerbTense(db: PrismaClient, input: UpdateVerbTenseIn
     pastForm: data.pastForm !== undefined ? data.pastForm : undefined,
     futureForm: data.futureForm !== undefined ? data.futureForm : undefined,
     content: data.content !== undefined ? data.content : undefined,
-    reference: data.reference,
+    reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
     difficulty: data.difficulty,
     popularityCount: data.popularityCount,
     subjectId: data.subjectId,
@@ -292,8 +293,8 @@ export async function importVerbTense(db: PrismaClient, input: ImportVerbTenseIn
             pastForm: data.pastForm || null,
             futureForm: data.futureForm || null,
             content: data.content || null,
-            reference: data.reference || [],
-            source: data.source ? data.source.trim() : "গাইড বুক",
+            reference: sanitizeQuestionReferences(data.reference),
+            source: resolveSanitizedQuestionSource(data.reference, data.source ? data.source.trim() : "গাইড বুক"),
             session: currentYear,
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,

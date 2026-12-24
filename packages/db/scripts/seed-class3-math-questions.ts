@@ -3,6 +3,10 @@ import { resolve } from "node:path"
 import { readFileSync, writeFileSync, existsSync } from "node:fs"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../generated/main/client.js"
+import {
+  sanitizeQuestionReferences,
+  resolveSanitizedQuestionSource,
+} from "../../utils/src/helpers/reference.ts"
 
 config({ path: resolve(import.meta.dirname, "../../../.env") })
 config({ path: resolve(import.meta.dirname, "../.env") })
@@ -254,8 +258,8 @@ async function main() {
           question: q.question,
           answer: q.answer,
           isMath: q.isMath,
-          reference: q.reference,
-          source: "গাইড বুক",
+          reference: sanitizeQuestionReferences(q.reference),
+          source: resolveSanitizedQuestionSource(q.reference, "গাইড বুক"),
           session: "2026",
           difficulty: q.difficulty,
           popularityCount: 0,
@@ -273,8 +277,8 @@ async function main() {
         data: {
           question: q.question,
           answer: q.answer,
-          reference: q.reference,
-          source: "গাইড বুক",
+          reference: sanitizeQuestionReferences(q.reference),
+          source: resolveSanitizedQuestionSource(q.reference, "গাইড বুক"),
           session: "2026",
           difficulty: q.difficulty,
           popularityCount: 0,

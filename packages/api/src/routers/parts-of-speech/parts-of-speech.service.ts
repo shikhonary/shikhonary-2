@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -150,7 +151,7 @@ export async function createPartsOfSpeech(db: PrismaClient, input: CreatePartsOf
   const created = await db.partsOfSpeech.create({
     data: {
       content: data.content,
-      reference: data.reference ?? [],
+      reference: sanitizeQuestionReferences(data.reference),
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
       subjectId: data.subjectId,
@@ -182,7 +183,7 @@ export async function updatePartsOfSpeech(db: PrismaClient, input: UpdatePartsOf
     where: { id },
     data: {
       content: data.content,
-      reference: data.reference,
+      reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
       difficulty: data.difficulty,
       popularityCount: data.popularityCount,
       subjectId: data.subjectId,
@@ -232,7 +233,7 @@ export async function importPartsOfSpeech(db: PrismaClient, input: ImportPartsOf
         const createdItem = await tx.partsOfSpeech.create({
           data: {
             content: data.content,
-            reference: data.reference || [],
+            reference: sanitizeQuestionReferences(data.reference),
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,
             subjectId: data.subjectId,

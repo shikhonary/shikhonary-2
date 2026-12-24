@@ -98,8 +98,13 @@ const Layout = async ({ children }: RootLayoutProps) => {
 
   let resolved: ResolvedMembership | null = null;
 
-  // 1. If target tenant was identified by host, verify user membership or owner status
-  if (targetTenant) {
+  // 1. If the request host specifies a tenant (subdomain or custom domain),
+  // strictly enforce access to THAT specific tenant — never fall back to another tenant.
+  if (slug || customDomain) {
+    if (!targetTenant) {
+      redirect("/no-access");
+    }
+
     const existingMember = await db.tenantMember.findFirst({
       where: {
         userId: session.user.id,
@@ -119,23 +124,10 @@ const Layout = async ({ children }: RootLayoutProps) => {
         tenant: targetTenant,
       };
     } else {
-      // User is visiting a valid tenant domain but doesn't have a TenantMember row yet.
-      // Check if user is the tenant owner/creator, an approved applicant, or platform superadmin
+      // Only the actual creator of THIS tenant or a platform Super Admin may auto-heal membership.
       const isCreator = targetTenant.createdById === session.user.id;
-      let hasApprovedApp = false;
-      if (!isCreator && !isSuperAdmin) {
-        const app = await db.onboardingApplication.findFirst({
-          where: {
-            userId: session.user.id,
-            status: "APPROVED",
-          },
-          select: { id: true },
-        });
-        hasApprovedApp = Boolean(app);
-      }
 
-      if (isCreator || isSuperAdmin || hasApprovedApp) {
-        // Auto-heal / bridge: upsert active OWNER membership
+      if (isCreator || isSuperAdmin) {
         const createdMember = await db.tenantMember.upsert({
           where: {
             userId_tenantId: {
@@ -164,13 +156,14 @@ const Layout = async ({ children }: RootLayoutProps) => {
           ...createdMember,
           tenant: targetTenant,
         };
+      } else {
+        redirect("/no-access");
       }
     }
   }
 
-  // 2. Fallback: If no target tenant matched by host (e.g. visiting bare platform domain/port),
-  // check if user has an existing membership in ANY tenant
-  if (!resolved) {
+  // 2. Fallback ONLY when visiting bare platform domain/port (no slug or customDomain in Host)
+  if (!slug && !customDomain && !resolved) {
     const fallbackMember = await db.tenantMember.findFirst({
       where: {
         userId: session.user.id,

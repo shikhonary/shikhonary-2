@@ -1,3 +1,4 @@
+import { sanitizeQuestionReferences } from "@workspace/utils"
 import type { PrismaClient } from "@workspace/db/main"
 import { TRPCError } from "@trpc/server"
 import type {
@@ -144,7 +145,7 @@ export async function createSubstitutionTable(db: PrismaClient, input: CreateSub
       columnB: data.columnB ?? [],
       columnC: data.columnC ?? [],
       answers: data.answers ?? [],
-      reference: data.reference ?? [],
+      reference: sanitizeQuestionReferences(data.reference),
       difficulty: data.difficulty,
       popularityCount: data.popularityCount ?? 0,
       subjectId: data.subjectId,
@@ -180,7 +181,7 @@ export async function updateSubstitutionTable(db: PrismaClient, input: UpdateSub
       columnB: data.columnB !== undefined ? data.columnB : undefined,
       columnC: data.columnC !== undefined ? data.columnC : undefined,
       answers: data.answers !== undefined ? data.answers : undefined,
-      reference: data.reference !== undefined ? data.reference : undefined,
+      reference: data.reference !== undefined ? sanitizeQuestionReferences(data.reference) : undefined,
       difficulty: data.difficulty !== undefined ? data.difficulty : undefined,
       popularityCount: data.popularityCount !== undefined ? data.popularityCount : undefined,
       subjectId: data.subjectId !== undefined ? data.subjectId : undefined,
@@ -237,7 +238,7 @@ export async function importSubstitutionTables(db: PrismaClient, input: ImportSu
             columnB: data.columnB || [],
             columnC: data.columnC || [],
             answers: data.answers ?? [],
-            reference: data.reference || [],
+            reference: sanitizeQuestionReferences(data.reference),
             difficulty: data.difficulty ?? "MEDIUM",
             popularityCount: data.popularityCount ?? 0,
             subjectId: data.subjectId,

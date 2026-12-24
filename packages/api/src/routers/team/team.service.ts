@@ -86,6 +86,52 @@ export async function inviteTeamMember(
     }
   }
 
+  // 1b. Enforce subscription plan teacher/member seat limit
+  const [subscription, activeMemberCount, pendingInviteCount, existingPendingForEmail] =
+    await Promise.all([
+      db.subscription.findUnique({
+        where: { tenantId: tenant.id },
+        select: {
+          customTeacherLimit: true,
+          plan: { select: { defaultTeacherLimit: true } },
+        },
+      }),
+      db.tenantMember.count({
+        where: { tenantId: tenant.id, isActive: true },
+      }),
+      db.tenantInvitation.count({
+        where: {
+          tenantId: tenant.id,
+          status: "PENDING",
+          expiresAt: { gt: new Date() },
+        },
+      }),
+      db.tenantInvitation.findFirst({
+        where: {
+          tenantId: tenant.id,
+          email,
+          status: "PENDING",
+          expiresAt: { gt: new Date() },
+        },
+        select: { id: true },
+      }),
+    ])
+
+  const teacherLimit =
+    subscription?.customTeacherLimit ??
+    subscription?.plan?.defaultTeacherLimit ??
+    10
+
+  const effectiveSeatUsage =
+    activeMemberCount + pendingInviteCount - (existingPendingForEmail ? 1 : 0)
+
+  if (teacherLimit > 0 && effectiveSeatUsage >= teacherLimit) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: `আপনার বর্তমান প্ল্যানের সর্বোচ্চ টিম সদস্য সীমা (${teacherLimit} জন) পূর্ণ হয়ে গেছে। নতুন সদস্য আমন্ত্রণ জানাতে প্ল্যান আপগ্রেড করুন।`,
+    })
+  }
+
   // 2. Generate token & expiration (7 days)
   const crypto = await import("crypto")
   const token = crypto.randomBytes(32).toString("hex")
