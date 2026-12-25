@@ -279,23 +279,11 @@ export async function addAlternativeQuestion(
     targetDistributionId = primaryQuestion.distributionId
   }
 
-  const altQuestionTypeId = altContent?.questionTypeId ?? null
-  const creditCost = await getQuestionTypeCreditCost(db, altQuestionTypeId)
-
-  if (tenantId && creditCost > 0) {
-    await chargeTenantCredits(db, {
-      tenantId,
-      amount: creditCost,
-      description: `Alternative question added to paper (${paper.title}): ${input.questionType}`,
-      metadata: {
-        questionPaperId: input.questionPaperId,
-        questionId: input.questionId,
-        parentQuestionId: input.parentQuestionId,
-        questionType: input.questionType,
-        creditCost,
-      },
-    })
-  }
+  // Limit-First Hybrid mode: adding alternative questions costs 0 credits.
+  const creditCost = 0
+  void db
+  void altContent
+  void tenantId
 
   // 7. Create the alternative row
   const alternativeQuestion = await tenantDb.questionPaperQuestion.create({
@@ -353,35 +341,14 @@ export async function removeAlternativeQuestion(
   })
   if (!altQuestion) throw notFound("Alternative Question")
 
-  let refundAmount = 0
-  if (tenantId) {
-    const dist = await tenantDb.questionPaperSubjectMarkDistribution.findUnique({
-      where: { id: altQuestion.distributionId },
-      select: { questionTypeId: true },
-    })
-    refundAmount = await getQuestionTypeCreditCost(db, dist?.questionTypeId)
-  }
+  // Limit-First Hybrid mode: removing alternative questions does not refund per-question credits.
+  const refundAmount = 0
+  void db
+  void tenantId
 
   await tenantDb.questionPaperQuestion.delete({
     where: { id: altQuestion.id },
   })
-
-  if (tenantId && refundAmount > 0) {
-    const paper = await tenantDb.questionPaper.findUnique({
-      where: { id: input.questionPaperId },
-      select: { title: true },
-    })
-    await refundTenantCredits(db, {
-      tenantId,
-      amount: refundAmount,
-      description: `Refund for removed alternative question from paper (${paper?.title || input.questionPaperId})`,
-      metadata: {
-        questionPaperId: input.questionPaperId,
-        alternativeQuestionId: altQuestion.id,
-        refundAmount,
-      },
-    })
-  }
 
   await logHistory(tenantDb, {
     questionPaperId: input.questionPaperId,

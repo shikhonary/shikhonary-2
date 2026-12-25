@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@workspace/db/main"
 import { notFound } from "../../utils/errors"
 import { NotificationDispatcher } from "../../services/notification-dispatcher"
+import { OVERAGE_CREDIT_RATES } from "../subscription/quota-enforcer.helper"
 import { evaluateSubscriptionValidity, roundCredits } from "../question-paper/services/helpers/credit-charge"
 import type {
   CreditPackItem,
@@ -49,6 +50,8 @@ export async function getTenantCreditBalance(db: PrismaClient, tenantId: string)
         requiresActiveSubscription: true,
         isEffective: validity.isValid,
         lockReason: validity.reason,
+        billingMode: "LIMIT_FIRST_HYBRID" as const,
+        overageRates: OVERAGE_CREDIT_RATES,
       },
       planName: tenant.subscription?.plan?.displayName ?? "Free Plan",
       defaultCreditLimit: tenant.subscription?.plan?.defaultCreditLimit ?? 0,

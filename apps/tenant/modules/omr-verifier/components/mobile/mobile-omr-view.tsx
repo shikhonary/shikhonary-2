@@ -91,8 +91,8 @@ export const MobileOmrView: React.FC<MobileOmrViewProps> = ({
           </h1>
           <p className="text-xs text-muted-foreground font-body tracking-normal truncate">
             {creditBalance !== undefined
-              ? `ব্যালেন্স: ${toBengaliDigits(creditBalance)} · ০.২৫/খাতা`
-              : "প্রতি খাতা ০.২৫ ক্রেডিট"}
+              ? `ব্যালেন্স: ${toBengaliDigits(creditBalance)} · লিমিট শেষে ০.৫/খাতা`
+              : "লিমিটে ফ্রি · ওভারেজ ০.৫/খাতা"}
           </p>
         </div>
 

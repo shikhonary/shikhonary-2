@@ -95,6 +95,26 @@ export const MobileResourcePricingView: React.FC<
         </Button>
       </header>
 
+      {/* Limit-First Hybrid Overage Quick Card */}
+      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-primary/20 bg-primary/[0.03] p-3 text-xs">
+        <div className="rounded-xl bg-card border border-border/60 p-2.5">
+          <p className="text-muted-foreground">অতিরিক্ত পেপার</p>
+          <p className="font-bold text-foreground tabular-nums mt-0.5">১০ ক্রেডিট</p>
+        </div>
+        <div className="rounded-xl bg-card border border-border/60 p-2.5">
+          <p className="text-muted-foreground">অতিরিক্ত OMR</p>
+          <p className="font-bold text-foreground tabular-nums mt-0.5">০.৫ / খাতা</p>
+        </div>
+        <div className="rounded-xl bg-card border border-border/60 p-2.5">
+          <p className="text-muted-foreground">অনলাইন এক্সাম</p>
+          <p className="font-bold text-foreground tabular-nums mt-0.5">২০ ক্রেডিট</p>
+        </div>
+        <div className="rounded-xl bg-card border border-border/60 p-2.5">
+          <p className="text-muted-foreground">AI পেপার</p>
+          <p className="font-bold text-foreground tabular-nums mt-0.5">২৫ ক্রেডিট</p>
+        </div>
+      </div>
+
       {/* 2. Search + Horizontally Scrollable Category Filter Chips */}
       <div className="space-y-2.5 min-w-0">
         <div className="relative">

@@ -61,6 +61,14 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
   const [defaultStorageLimit, setDefaultStorageLimit] = useState(500)
   const [defaultCreditLimit, setDefaultCreditLimit] = useState(30)
 
+  // Limit-First Hybrid QuestionPaperBuilder Quotas (stored in features.questionPaperBuilder)
+  const [paperLimitMonthly, setPaperLimitMonthly] = useState(30)
+  const [omrSheetsMonthly, setOmrSheetsMonthly] = useState(150)
+  const [onlineExamsMonthly, setOnlineExamsMonthly] = useState(5)
+  const [aiChatbotPaperLimitMonthly, setAiChatbotPaperLimitMonthly] = useState(2)
+  const [creditsMonthly, setCreditsMonthly] = useState(100)
+  const [canRemoveFooterBranding, setCanRemoveFooterBranding] = useState(false)
+
   // Feature Flags
   const [canCreateExams, setCanCreateExams] = useState(true)
   const [canCollectFees, setCanCollectFees] = useState(false)
@@ -88,6 +96,13 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
       setDefaultExamLimit(plan.defaultExamLimit)
       setDefaultStorageLimit(plan.defaultStorageLimit)
       setDefaultCreditLimit(plan.defaultCreditLimit ?? 30)
+      const qb = ((plan as any).features as any)?.questionPaperBuilder || {}
+      setPaperLimitMonthly(qb.paperLimitMonthly ?? 30)
+      setOmrSheetsMonthly(qb.omrSheetsMonthly ?? 150)
+      setOnlineExamsMonthly(qb.onlineExamsMonthly ?? 5)
+      setAiChatbotPaperLimitMonthly(qb.aiChatbotPaperLimitMonthly ?? 2)
+      setCreditsMonthly(qb.creditsMonthly ?? plan.defaultCreditLimit ?? 100)
+      setCanRemoveFooterBranding(Boolean(qb.canRemoveFooterBranding))
       setCanCreateExams(plan.canCreateExams)
       setCanCollectFees(plan.canCollectFees)
       setCanUseLms(plan.canUseLms)
@@ -136,6 +151,28 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
       return
     }
 
+    const existingFeatures = ((plan as any)?.features as Record<string, any>) || {}
+    const existingQb = existingFeatures.questionPaperBuilder || {}
+    const mergedFeatures: Record<string, unknown> = {
+      ...existingFeatures,
+      questionPaperBuilder: {
+        ...existingQb,
+        questionBankAccess: existingQb.questionBankAccess ?? "FULL",
+        isFlatAllClass: true,
+        paperLimitMonthly,
+        paperLimitYearly: paperLimitMonthly * 12,
+        omrSheetsMonthly,
+        omrSheetsYearly: omrSheetsMonthly * 12,
+        onlineExamsMonthly,
+        onlineExamsYearly: onlineExamsMonthly * 12,
+        aiChatbotPaperLimitMonthly,
+        aiChatbotPaperLimitYearly: aiChatbotPaperLimitMonthly * 12,
+        creditsMonthly,
+        creditsYearly: creditsMonthly * 12,
+        canRemoveFooterBranding,
+      },
+    }
+
     if (isEdit) {
       updateMutation.mutate({
         id: planId as string,
@@ -144,6 +181,7 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
         description,
         monthlyPriceBDT,
         yearlyPriceBDT,
+        features: mergedFeatures,
         defaultStudentLimit,
         defaultTeacherLimit,
         defaultExamLimit,
@@ -169,6 +207,7 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
         description,
         monthlyPriceBDT,
         yearlyPriceBDT,
+        features: mergedFeatures,
         defaultStudentLimit,
         defaultTeacherLimit,
         defaultExamLimit,
@@ -406,6 +445,77 @@ export function SubscriptionPlanFormView({ planId }: SubscriptionPlanFormViewPro
                       className="w-full rounded-lg border border-border/80 py-1.5 pl-8 pr-2  text-xs text-foreground transition-all bg-white focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-hidden h-8 disabled:opacity-50 font-mono"
                     />
                   </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Limit-First Hybrid Monthly Quotas */}
+            <div className="border-t border-border/60 pt-4 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary block">
+                Limit-First Hybrid Monthly Quotas (All-Class Flat)
+              </span>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="block text-[10px] uppercase font-bold text-muted-foreground">Papers / Month</Label>
+                  <Input
+                    type="number"
+                    value={paperLimitMonthly}
+                    onChange={(e) => setPaperLimitMonthly(Number(e.target.value) || 0)}
+                    disabled={isSubmitting}
+                    className="h-8 text-xs font-mono bg-white"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="block text-[10px] uppercase font-bold text-muted-foreground">OMR Sheets / Month</Label>
+                  <Input
+                    type="number"
+                    value={omrSheetsMonthly}
+                    onChange={(e) => setOmrSheetsMonthly(Number(e.target.value) || 0)}
+                    disabled={isSubmitting}
+                    className="h-8 text-xs font-mono bg-white"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="block text-[10px] uppercase font-bold text-muted-foreground">Online Exams / Month</Label>
+                  <Input
+                    type="number"
+                    value={onlineExamsMonthly}
+                    onChange={(e) => setOnlineExamsMonthly(Number(e.target.value) || 0)}
+                    disabled={isSubmitting}
+                    className="h-8 text-xs font-mono bg-white"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="block text-[10px] uppercase font-bold text-muted-foreground">AI Papers / Month</Label>
+                  <Input
+                    type="number"
+                    value={aiChatbotPaperLimitMonthly}
+                    onChange={(e) => setAiChatbotPaperLimitMonthly(Number(e.target.value) || 0)}
+                    disabled={isSubmitting}
+                    className="h-8 text-xs font-mono bg-white"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="block text-[10px] uppercase font-bold text-muted-foreground">Bonus Credits / Month</Label>
+                  <Input
+                    type="number"
+                    value={creditsMonthly}
+                    onChange={(e) => setCreditsMonthly(Number(e.target.value) || 0)}
+                    disabled={isSubmitting}
+                    className="h-8 text-xs font-mono bg-white"
+                  />
+                </div>
+                <div className="flex items-end pb-1">
+                  <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={canRemoveFooterBranding}
+                      disabled={isSubmitting}
+                      onChange={(e) => setCanRemoveFooterBranding(e.target.checked)}
+                      className="size-4 rounded border-border/80 text-primary cursor-pointer"
+                    />
+                    <span>White-label (No Footer)</span>
+                  </label>
                 </div>
               </div>
             </div>

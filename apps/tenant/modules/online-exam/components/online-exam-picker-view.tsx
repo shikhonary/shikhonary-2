@@ -145,9 +145,10 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
 
   const initialQuestionCount = exam?.questions.length ?? 0
   const mcqDelta = selectedIds.length - initialQuestionCount
-  const extraCreditCost = Math.max(0, mcqDelta)
-  const refundCreditAmount =
-    mcqDelta < 0 && !exam?.questionPaperId ? Math.abs(mcqDelta) : 0
+  // Limit-First Hybrid mode: selecting/editing MCQs inside an online exam costs 0 credits.
+  const extraCreditCost = 0
+  const refundCreditAmount = 0
+  void mcqDelta
 
   const saveMutation = useMutation(
     trpc.onlineExam.replaceExamMcqs.mutationOptions({
@@ -181,16 +182,6 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
     }
     if (selectedIds.length === 0) {
       toast.error("অনুগ্রহ করে অন্তত একটি এমসিকিউ প্রশ্ন নির্বাচন করুন।")
-      return
-    }
-    if (
-      extraCreditCost > 0 &&
-      creditQuota !== undefined &&
-      creditQuota.balance + 1e-6 < extraCreditCost
-    ) {
-      toast.error(
-        `পর্যাপ্ত ক্রেডিট নেই! অতিরিক্ত ${toBengaliDigits(extraCreditCost)}টি প্রশ্নের জন্য ${toBengaliDigits(extraCreditCost)} ক্রেডিট প্রয়োজন (ব্যালেন্স: ${toBengaliDigits(creditQuota.balance)})।`,
-      )
       return
     }
     if (targetCount > 0 && selectedIds.length < targetCount) {
@@ -503,12 +494,8 @@ export function OnlineExamPickerView({ examId }: OnlineExamPickerViewProps) {
             </span>
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
-            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/40 shrink-0">
-              {extraCreditCost > 0
-                ? `খরচ: ${toBengaliDigits(extraCreditCost)} ক্রেডিট`
-                : refundCreditAmount > 0
-                  ? `ফেরত: +${toBengaliDigits(refundCreditAmount)} ক্রেডিট`
-                  : "অতিরিক্ত খরচ: ০"}
+            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 shrink-0">
+              প্রশ্ন বাছাই: ০ ক্রেডিট
               {creditQuota !== undefined
                 ? ` • ব্যালেন্স: ${toBengaliDigits(creditQuota.balance)}`
                 : ""}

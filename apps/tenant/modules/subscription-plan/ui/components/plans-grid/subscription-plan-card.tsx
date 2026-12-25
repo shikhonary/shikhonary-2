@@ -104,13 +104,16 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
               </span>
             </div>
 
-            {billingCycle === "YEARLY" && (
+            {billingCycle === "YEARLY" && price > 0 && (
               <p className="text-xs text-primary font-medium mt-1">
                 মাসিক মাত্র{" "}
                 {formatBengaliPrice(Math.round(plan.yearlyPriceBDT / 12))}/মাস
                 (২ মাস সাশ্রয়)
               </p>
             )}
+            <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mt-1">
+              এক দামেই সকল শ্রেণি ও বিষয় উন্মুক্ত
+            </p>
           </div>
 
           {/* Credit Inclusion Strip */}
@@ -118,9 +121,9 @@ export const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({
             <Zap className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <p className="text-xs font-semibold text-foreground">
               <span className="text-amber-700 dark:text-amber-300 tabular-nums">
-                +{toBengaliDigits(creditsIncluded)} ক্রেডিট
+                +{toBengaliDigits(creditsIncluded)} বোনাস ক্রেডিট
               </span>{" "}
-              ওয়ালেটে যুক্ত হবে (মেয়াদহীন)
+              (ওভারেজ ও AI-এর জন্য)
             </p>
           </div>
 

@@ -1,4 +1,5 @@
 import { auth } from "@workspace/auth/server"
+import { checkAndConsumeResourceQuota } from "../subscription/quota-enforcer.helper"
 import {
   createTRPCRouter,
   tenantMemberProcedure,
@@ -240,9 +241,18 @@ export const questionPaperRouter = createTRPCRouter({
   // Mutations (restricted to OWNER, ADMIN, TEACHER)
   create: tenantTeacherProcedure
     .input(createQuestionPaperSchema)
-    .mutation(({ ctx, input }) =>
-      createQuestionPaper(ctx.tenantDb, input, ctx.session.user.id)
-    ),
+    .mutation(async ({ ctx, input }) => {
+      await checkAndConsumeResourceQuota({
+        mainDb: ctx.db,
+        tenantDb: ctx.tenantDb,
+        tenantId: ctx.tenant.id,
+        resourceType: "PAPER",
+        count: 1,
+        description: `ওভারেজ চার্জ: অতিরিক্ত ১টি প্রশ্নপত্র (${input.title})`,
+        metadata: { source: "question_paper_create" },
+      })
+      return createQuestionPaper(ctx.tenantDb, input, ctx.session.user.id)
+    }),
 
   createFull: tenantTeacherProcedure
     .use(
@@ -254,9 +264,18 @@ export const questionPaperRouter = createTRPCRouter({
       }),
     )
     .input(createQuestionPaperFullSchema)
-    .mutation(({ ctx, input }) =>
-      createQuestionPaperFull(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
-    ),
+    .mutation(async ({ ctx, input }) => {
+      await checkAndConsumeResourceQuota({
+        mainDb: ctx.db,
+        tenantDb: ctx.tenantDb,
+        tenantId: ctx.tenant.id,
+        resourceType: "PAPER",
+        count: 1,
+        description: `ওভারেজ চার্জ: অতিরিক্ত ১টি প্রশ্নপত্র (${input.title || "নতুন প্রশ্নপত্র"})`,
+        metadata: { source: "question_paper_create_full" },
+      })
+      return createQuestionPaperFull(ctx.db, ctx.tenantDb, input, ctx.session.user.id)
+    }),
 
   update: tenantTeacherProcedure
     .input(updateQuestionPaperSchema)

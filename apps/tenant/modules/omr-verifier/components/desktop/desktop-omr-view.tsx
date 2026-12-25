@@ -136,8 +136,8 @@ export const DesktopOmrView: React.FC<DesktopOmrViewProps> = ({
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
               {creditBalance !== undefined
-                ? `ব্যালেন্স: ${toBengaliDigits(creditBalance)} ক্রেডিট · প্রতি খাতা ০.২৫`
-                : "প্রতি খাতা ০.২৫ ক্রেডিট"}
+                ? `ব্যালেন্স: ${toBengaliDigits(creditBalance)} ক্রেডিট · লিমিট শেষে ওভারেজ ০.৫/খাতা`
+                : "প্ল্যান লিমিটে ফ্রি · ওভারেজ ০.৫ ক্রেডিট/খাতা"}
             </span>
           </div>
           <p className="text-sm text-muted-foreground font-body tracking-normal">

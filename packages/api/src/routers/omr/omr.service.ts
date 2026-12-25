@@ -7,6 +7,10 @@ import {
   chargeTenantCredits,
   roundCredits,
 } from "../question-paper/services/helpers/credit-charge"
+import {
+  OVERAGE_CREDIT_RATES,
+  getResourceQuotaStatus,
+} from "../subscription/quota-enforcer.helper"
 import { getTenantSubscriptionDetails } from "../subscription/subscription.service"
 import {
   gradeOmrDetections,
@@ -311,29 +315,57 @@ export async function getOmrSessionById(
   }
 }
 
-export const OMR_VERIFY_CREDIT_COST = 0.25
+export const OMR_VERIFY_CREDIT_COST = OVERAGE_CREDIT_RATES.OMR_SHEET
 
 async function assertScanQuota(
   mainDb: PrismaClient,
   tenantId: string,
-  _tenantDb: TenantPrismaClient,
-  _requestedPages: number,
+  tenantDb: TenantPrismaClient,
+  requestedPages: number,
   options?: { isReplace?: boolean },
-): Promise<{ remainingQuota: number; creditBalance: number }> {
-  const tenant = await mainDb.tenant.findUnique({
-    where: { id: tenantId },
-    select: { creditBalance: true },
+): Promise<{
+  remainingQuota: number
+  remainingFreeQuota: number
+  creditBalance: number
+  isUsingOverage: boolean
+}> {
+  const status = await getResourceQuotaStatus({
+    mainDb,
+    tenantDb,
+    tenantId,
+    resourceType: "OMR_SHEET",
+    requestedCount: Math.max(1, requestedPages),
   })
-  const creditBalance = roundCredits(tenant?.creditBalance ?? 0)
-  const remainingQuota = Math.floor((creditBalance + 1e-9) / OMR_VERIFY_CREDIT_COST)
 
-  if (!options?.isReplace && creditBalance + 1e-9 < OMR_VERIFY_CREDIT_COST) {
+  const extraSheetsFromCredits = Math.floor(
+    (status.creditBalance + 1e-9) / OMR_VERIFY_CREDIT_COST,
+  )
+  const remainingQuota = status.remainingFreeQuota + extraSheetsFromCredits
+
+  if (!options?.isReplace && !status.allowed && status.limit === 0) {
     throw new TRPCError({
       code: "FORBIDDEN",
-      message: `OMR খাতা ভেরিফাই করতে প্রতি খাতায় ${OMR_VERIFY_CREDIT_COST} ক্রেডিট প্রয়োজন। আপনার অবশিষ্ট ব্যালেন্স ${creditBalance} ক্রেডিট — অনুগ্রহ করে ক্রেডিট টপ-আপ করুন।`,
+      message: "OMR খাতা ভেরিফাই করতে অনুগ্রহ করে সক্রিয় সাবস্ক্রিপশন বা ট্রায়াল চালু করুন।",
     })
   }
-  return { remainingQuota, creditBalance }
+
+  if (
+    !options?.isReplace &&
+    status.remainingFreeQuota === 0 &&
+    status.creditBalance + 1e-9 < OMR_VERIFY_CREDIT_COST
+  ) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: `আপনার চলতি পিরিয়ডের ${status.limit}টি ফ্রি OMR খাতা লিমিট শেষ হয়েছে। অতিরিক্ত প্রতি খাতায় ${OMR_VERIFY_CREDIT_COST} ক্রেডিট প্রয়োজন, কিন্তু আপনার ওয়ালেটে আছে ${status.creditBalance} ক্রেডিট — অনুগ্রহ করে প্ল্যান আপগ্রেড করুন বা ক্রেডিট টপ-আপ নিন।`,
+    })
+  }
+
+  return {
+    remainingQuota,
+    remainingFreeQuota: status.remainingFreeQuota,
+    creditBalance: status.creditBalance,
+    isUsingOverage: status.remainingFreeQuota === 0,
+  }
 }
 
 export async function checkQuickScanQuota(
@@ -733,17 +765,38 @@ async function chargeForVerifiedOmrSheets(
     return { creditsCharged: 0, remainingCreditBalance: null }
   }
 
-  const totalCharge = roundCredits(newlyCreatedBillableIds.length * OMR_VERIFY_CREDIT_COST)
   try {
+    // Records in newlyCreatedBillableIds were just persisted inside this batch.
+    // Subtract them from the live count when checking remaining free quota.
+    const status = await getResourceQuotaStatus({
+      mainDb,
+      tenantDb,
+      tenantId,
+      resourceType: "OMR_SHEET",
+      requestedCount: newlyCreatedBillableIds.length,
+    })
+
+    const usedBeforeBatch = Math.max(0, status.used - newlyCreatedBillableIds.length)
+    const freeRemainingBeforeBatch = Math.max(0, status.limit - usedBeforeBatch)
+    const overageSheets = Math.max(0, newlyCreatedBillableIds.length - freeRemainingBeforeBatch)
+
+    if (overageSheets === 0) {
+      return { creditsCharged: 0, remainingCreditBalance: status.creditBalance }
+    }
+
+    const totalCharge = roundCredits(overageSheets * OMR_VERIFY_CREDIT_COST)
     const res = await chargeTenantCredits(mainDb, {
       tenantId,
       amount: totalCharge,
-      description: `OMR খাতা ভেরিফিকেশন (${newlyCreatedBillableIds.length}টি খাতা × ${OMR_VERIFY_CREDIT_COST} ক্রেডিট)`,
+      description: `OMR ওভারেজ চার্জ: অতিরিক্ত ${overageSheets}টি খাতা × ${OMR_VERIFY_CREDIT_COST} ক্রেডিট`,
       metadata: {
         feature: "OMR_VERIFY",
+        billingMode: "overage",
         mode: context.mode,
         sessionId: context.sessionId ?? null,
         sheetsVerified: newlyCreatedBillableIds.length,
+        freeSheets: newlyCreatedBillableIds.length - overageSheets,
+        overageSheets,
         unitCost: OMR_VERIFY_CREDIT_COST,
       },
     })

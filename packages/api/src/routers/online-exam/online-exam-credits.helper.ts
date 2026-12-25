@@ -5,7 +5,7 @@ import {
   roundCredits,
 } from "../question-paper/services/helpers/credit-charge"
 
-export const ONLINE_EXAM_MCQ_CREDIT_COST = 1
+export const ONLINE_EXAM_MCQ_CREDIT_COST = 0
 
 /**
  * Charges credits for newly added online-exam MCQs and runs `persist`.

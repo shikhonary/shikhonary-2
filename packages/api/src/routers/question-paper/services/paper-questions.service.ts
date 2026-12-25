@@ -442,23 +442,10 @@ export async function addQuestionPaperQuestion(
     where: { id: input.distributionId },
   })
 
-  // Determine credit cost and charge tenant if tenantId is provided
+  // Limit-First Hybrid mode: adding questions within a paper costs 0 credits.
   const finalQuestionTypeId = resolvedQuestionTypeId ?? dist?.questionTypeId ?? null
-  const creditCost = await getQuestionTypeCreditCost(db, finalQuestionTypeId)
-
-  if (tenantId && creditCost > 0) {
-    await chargeTenantCredits(db, {
-      tenantId,
-      amount: creditCost,
-      description: `Question added to paper (${paper.title}): ${questionLabel}`,
-      metadata: {
-        questionPaperId: input.questionPaperId,
-        questionLabel,
-        questionTypeId: finalQuestionTypeId,
-        creditCost,
-      },
-    })
-  }
+  const creditCost = 0
+  void finalQuestionTypeId
 
   const finalSectionId = input.sectionId ?? dist?.sectionId ?? null
   const finalSubSectionId = input.subSectionId ?? null
@@ -637,26 +624,13 @@ export async function removeQuestionPaperQuestion(
       where: { id: existing.distributionId },
       select: { questionTypeId: true },
     })
-    refundAmount = await getQuestionTypeCreditCost(db, dist?.questionTypeId)
+    // Limit-First Hybrid mode: removing questions does not refund per-question credits.
+    refundAmount = 0
   }
 
   await tenantDb.questionPaperQuestion.delete({
     where: { id: existing.id },
   })
-
-  if (tenantId && refundAmount > 0) {
-    await refundTenantCredits(db, {
-      tenantId,
-      amount: refundAmount,
-      description: `Refund for removed ${input.questionType} question from paper (${paper.title})`,
-      metadata: {
-        questionPaperId: input.questionPaperId,
-        questionId: input.questionId,
-        questionType: input.questionType,
-        refundAmount,
-      },
-    })
-  }
 
   await logHistory(tenantDb, {
     questionPaperId: input.questionPaperId,
@@ -1477,29 +1451,12 @@ export async function bulkAssignQuestions(
     return { success: true, count: 0 }
   }
 
-  let creditCostPerItem = 0
-  let totalCredits = 0
-
-  if (tenantId) {
-    creditCostPerItem = await getQuestionTypeCreditCost(db, dist.questionTypeId)
-    totalCredits = recordsToCreate.length * creditCostPerItem
-
-    if (totalCredits > 0) {
-      await chargeTenantCredits(db, {
-        tenantId,
-        amount: totalCredits,
-        description: `Bulk added ${recordsToCreate.length} question(s) to paper (${paper.title})`,
-        metadata: {
-          questionPaperId: input.questionPaperId,
-          distributionId: input.distributionId,
-          questionTypeId: dist.questionTypeId,
-          count: recordsToCreate.length,
-          creditCostPerItem,
-          totalCredits,
-        },
-      })
-    }
-  }
+  // Limit-First Hybrid mode: bulk adding questions within a paper costs 0 credits.
+  const creditCostPerItem = 0
+  const totalCredits = 0
+  void tenantId
+  void creditCostPerItem
+  void totalCredits
 
   const createdQuestionIds: string[] = []
 
@@ -1878,18 +1835,9 @@ export async function bulkRemoveQuestions(
     },
   })
 
-  if (tenantId && totalRefund > 0) {
-    await refundTenantCredits(db, {
-      tenantId,
-      amount: totalRefund,
-      description: `Refund for bulk removed ${targetQuestions.length} question(s) from paper (${paper.title})`,
-      metadata: {
-        questionPaperId: input.questionPaperId,
-        count: targetQuestions.length,
-        totalRefund,
-      },
-    })
-  }
+  // Limit-First Hybrid mode: bulk removing questions does not refund per-question credits.
+  void tenantId
+  void totalRefund
 
   await logHistory(tenantDb, {
     questionPaperId: input.questionPaperId,

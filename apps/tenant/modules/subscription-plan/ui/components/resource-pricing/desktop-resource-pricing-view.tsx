@@ -87,7 +87,7 @@ export const DesktopResourcePricingView: React.FC<
             )}
           </div>
           <p className="text-sm text-muted-foreground">
-            প্রশ্ন প্রকারভিত্তিক একক ক্রেডিট রেট দেখুন এবং প্রশ্নপত্রের সম্ভাব্য খরচ হিসাব করুন
+            মাসিক প্ল্যানের লিমিটের ভেতরে প্রশ্নপত্র, এডিট, OMR ও পরীক্ষা ফ্রি (০ ক্রেডিট) — লিমিট শেষ হলে শুধু অতিরিক্ত ও AI ব্যবহারে ক্রেডিট কাটে
           </p>
         </div>
 
@@ -113,6 +113,26 @@ export const DesktopResourcePricingView: React.FC<
           </Button>
         </div>
       </header>
+
+      {/* Limit-First Hybrid Overage Rate Strip */}
+      <div className="grid grid-cols-4 gap-3 rounded-2xl border border-primary/20 bg-primary/[0.03] p-4">
+        <div className="rounded-xl bg-card border border-border/60 p-3">
+          <p className="text-xs text-muted-foreground">অতিরিক্ত প্রশ্নপত্র</p>
+          <p className="text-base font-bold text-foreground tabular-nums mt-0.5">১০ ক্রেডিট <span className="text-xs font-normal text-muted-foreground">/ পেপার</span></p>
+        </div>
+        <div className="rounded-xl bg-card border border-border/60 p-3">
+          <p className="text-xs text-muted-foreground">অতিরিক্ত OMR খাতা</p>
+          <p className="text-base font-bold text-foreground tabular-nums mt-0.5">০.৫ ক্রেডিট <span className="text-xs font-normal text-muted-foreground">/ খাতা</span></p>
+        </div>
+        <div className="rounded-xl bg-card border border-border/60 p-3">
+          <p className="text-xs text-muted-foreground">অতিরিক্ত অনলাইন এক্সাম</p>
+          <p className="text-base font-bold text-foreground tabular-nums mt-0.5">২০ ক্রেডিট <span className="text-xs font-normal text-muted-foreground">/ পরীক্ষা</span></p>
+        </div>
+        <div className="rounded-xl bg-card border border-border/60 p-3">
+          <p className="text-xs text-muted-foreground">অতিরিক্ত AI পেপার</p>
+          <p className="text-base font-bold text-foreground tabular-nums mt-0.5">২৫ ক্রেডিট <span className="text-xs font-normal text-muted-foreground">/ পেপার</span></p>
+        </div>
+      </div>
 
       {/* 2. Studio Workspace: 8-Col Flat Rate Ledger + 4-Col Sticky Estimator */}
       <div className="grid grid-cols-12 gap-6 items-stretch">

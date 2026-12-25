@@ -44,6 +44,7 @@ export interface SubscriptionPlanItem {
   canUseCustomDomain: boolean
   canUseAiFeatures: boolean
   canExportReports: boolean
+  features?: unknown
 }
 
 interface SubscriptionPlanGridProps {
@@ -142,6 +143,31 @@ export function SubscriptionPlanGrid({
                   <span>Credits Limit:</span>
                   <span className="font-bold text-foreground">{p.defaultCreditLimit ?? 30}</span>
                 </div>
+                {(() => {
+                  const qb = (p.features as any)?.questionPaperBuilder
+                  if (!qb) return null
+                  return (
+                    <div className="pt-2 mt-2 border-t border-border/50 space-y-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">Monthly Quotas</span>
+                      <div className="flex justify-between font-medium">
+                        <span>Papers / mo:</span>
+                        <span className="font-bold text-foreground">{qb.paperLimitMonthly ?? "-"}</span>
+                      </div>
+                      <div className="flex justify-between font-medium">
+                        <span>OMR Sheets / mo:</span>
+                        <span className="font-bold text-foreground">{qb.omrSheetsMonthly ?? "-"}</span>
+                      </div>
+                      <div className="flex justify-between font-medium">
+                        <span>Online Exams / mo:</span>
+                        <span className="font-bold text-foreground">{qb.onlineExamsMonthly ?? "-"}</span>
+                      </div>
+                      <div className="flex justify-between font-medium">
+                        <span>AI Papers / mo:</span>
+                        <span className="font-bold text-foreground">{qb.aiChatbotPaperLimitMonthly ?? "-"}</span>
+                      </div>
+                    </div>
+                  )
+                })()}
               </div>
 
               {/* Features */}

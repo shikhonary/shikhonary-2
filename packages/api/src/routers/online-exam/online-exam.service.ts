@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server"
 import type { PrismaClient } from "@workspace/db/main"
 import type { TenantPrismaClient } from "@workspace/db/tenant"
 import { finalizeAttemptInDb } from "./grading.helper"
+import { checkAndConsumeResourceQuota } from "../subscription/quota-enforcer.helper"
 import {
   chargeOnlineExamMcqsAndPersist,
   ONLINE_EXAM_MCQ_CREDIT_COST,
@@ -491,22 +492,21 @@ export async function createOnlineExam(
       },
     })
 
-  // QuestionPaper imports already billed in Builder; only charge explicit MCQ lists
-  if (!input.questionPaperId && frozenQuestions.length > 0) {
-    return chargeOnlineExamMcqsAndPersist({
-      mainDb,
-      tenantId,
-      mcqCount: frozenQuestions.length,
-      description: `Online exam creation (${frozenQuestions.length} MCQs)`,
-      metadata: {
-        feature: "online_exam_mcq",
-        examCode,
-        mcqCount: frozenQuestions.length,
-        unitCost: ONLINE_EXAM_MCQ_CREDIT_COST,
-      },
-      persist: persistExam,
-    })
-  }
+  // Limit-First Hybrid mode: enforce ONLINE_EXAM quota (0 credits within limit;
+  // overage credits only after monthly plan limit is exhausted).
+  await checkAndConsumeResourceQuota({
+    mainDb,
+    tenantDb,
+    tenantId,
+    resourceType: "ONLINE_EXAM",
+    count: 1,
+    description: `ওভারেজ চার্জ: অতিরিক্ত ১টি অনলাইন পরীক্ষা (${input.title})`,
+    metadata: {
+      feature: "online_exam",
+      examCode,
+      questionPaperId: input.questionPaperId ?? null,
+    },
+  })
 
   return persistExam()
 }
