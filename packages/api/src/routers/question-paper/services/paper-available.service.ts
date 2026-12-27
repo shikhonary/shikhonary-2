@@ -962,7 +962,7 @@ export async function getAvailableQuestions(
 ) {
   const { chapterId, category, search, board, source, page, limit, sort } = input
 
-  const sortOrder: "asc" | "desc" = sort === "oldest" ? "asc" : "desc"
+  const sortOrder: "asc" | "desc" = sort === "newest" ? "desc" : "asc"
   const resolvedPage = page && page > 0 ? page : 1
   const hasNarrowingFilter = Boolean(
     (chapterId && chapterId !== "all" && chapterId !== "All") ||

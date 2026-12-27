@@ -645,7 +645,6 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
     }
     if (normalizedTenantLogo) {
       dynamicDefaults.logoUrl = normalizedTenantLogo;
-      dynamicDefaults.showLogo = true;
     }
     if (paperData) {
       if (paperData.examName || paperData.title) dynamicDefaults.examName = paperData.examName || paperData.title;

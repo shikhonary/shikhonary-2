@@ -235,7 +235,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
   const [selectedChapterId, setSelectedChapterId] = useState<string>("All");
   const [selectedBoard, setSelectedBoard] = useState<string>("All");
   const [selectedSource, setSelectedSource] = useState<string>("All");
-  const [selectedSort, setSelectedSort] = useState<"newest" | "oldest">("newest");
+  const [selectedSort, setSelectedSort] = useState<"newest" | "oldest">("oldest");
   const [selectedMcqType, setSelectedMcqType] = useState<string>("All");
   const [ownershipFilter, setOwnershipFilter] = useState<"ALL" | "OWN" | "GLOBAL">("ALL");
   const [page, setPage] = useState<number>(1);
@@ -734,7 +734,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
   const hasActiveMcqType = isMcqCategory && Boolean(selectedMcqType && selectedMcqType !== "All");
   const hasActiveBoard = Boolean(selectedBoard && selectedBoard !== "All");
   const hasActiveSource = Boolean(selectedSource && selectedSource !== "All");
-  const hasActiveSort = Boolean(selectedSort && selectedSort !== "newest");
+  const hasActiveSort = Boolean(selectedSort && selectedSort !== "oldest");
   const hasActiveBookmarked = Boolean(onlyBookmarked);
   const hasActiveOwnership = ownershipFilter !== "ALL";
 
@@ -755,7 +755,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
     setSelectedChapterId("All");
     setSelectedBoard("All");
     setSelectedSource("All");
-    setSelectedSort("newest");
+    setSelectedSort("oldest");
     setSelectedMcqType("All");
     setOwnershipFilter("ALL");
     setOnlyBookmarked(false);
@@ -1391,7 +1391,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                               <button
                                 type="button"
                                 onClick={() => {
-                                  setSelectedSort("newest");
+                                  setSelectedSort("oldest");
                                   setPage(1);
                                 }}
                                 className="hover:opacity-75 cursor-pointer"
@@ -1787,7 +1787,7 @@ export const DistributionPickerView: React.FC<Props> = ({ paperId, distributionI
                         <button
                           type="button"
                           onClick={() => {
-                            setSelectedSort("newest");
+                            setSelectedSort("oldest");
                             setPage(1);
                           }}
                           className="rounded-full p-0.5 hover:bg-muted-foreground/20 text-muted-foreground hover:text-foreground transition-colors cursor-pointer ml-0.5 shrink-0"
