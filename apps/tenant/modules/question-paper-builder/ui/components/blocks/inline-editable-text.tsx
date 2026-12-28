@@ -7,6 +7,7 @@ import {
   AlignRight,
   AlignJustify,
   Bold,
+  Pencil,
   RotateCcw,
 } from "lucide-react";
 
@@ -65,13 +66,17 @@ export const InlineEditableText = ({
 
   useEffect(() => {
     if (!isActive) return;
-    const handleClick = (e: MouseEvent) => {
+    const handleClick = (e: MouseEvent | TouchEvent) => {
       if (toolbarRef.current?.contains(e.target as Node)) return;
       if (textRef.current?.contains(e.target as Node)) return;
       setIsActive(false);
     };
     document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    document.addEventListener("touchstart", handleClick);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("touchstart", handleClick);
+    };
   }, [isActive]);
 
   useLayoutEffect(() => {
@@ -258,6 +263,21 @@ export const InlineEditableText = ({
             title="Increase Font Size (+0.5 pt)"
           >
             +
+          </button>
+
+          <div className="w-px h-4 bg-border mx-1"></div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsActive(false);
+              setDraft(effectiveText);
+              setIsEditing(true);
+            }}
+            className="p-1 rounded hover:bg-muted text-primary"
+            title="টেক্সট এডিট করুন"
+          >
+            <Pencil size={13} />
           </button>
 
           {hasTextOverride && (

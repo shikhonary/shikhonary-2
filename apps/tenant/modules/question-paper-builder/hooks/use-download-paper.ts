@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { toPng } from "html-to-image";
+import { getFontEmbedCSS, toCanvas } from "html-to-image";
 import { jsPDF } from "jspdf";
 import { toBengaliDigits } from "@workspace/utils";
 import { useBuilderStore } from "../store/use-builder-store";
@@ -14,6 +14,33 @@ const PAPER_DIMENSIONS: Record<string, { w: number; h: number }> = {
   A5: { w: 148, h: 210 },
 };
 
+type ExportImageFormat = "JPEG" | "PNG";
+
+interface CapturedPageImage {
+  dataUrl: string;
+  format: ExportImageFormat;
+  width: number;
+  height: number;
+}
+
+/** Session-level cache so @font-face rules (SolaimanLipi, KaTeX, etc.) are serialized once instead of per page. */
+let cachedFontEmbedCSS: string | null = null;
+
+async function getSharedFontEmbedCSS(sampleNode: HTMLElement | undefined): Promise<string | undefined> {
+  if (cachedFontEmbedCSS) return cachedFontEmbedCSS;
+  if (!sampleNode) return undefined;
+  try {
+    const css = await getFontEmbedCSS(sampleNode);
+    if (css && css.trim().length > 0) {
+      cachedFontEmbedCSS = css;
+      return css;
+    }
+  } catch (err) {
+    console.warn("Failed to precompute fontEmbedCSS, falling back to per-call font resolution:", err);
+  }
+  return undefined;
+}
+
 /**
  * Waits for all fonts (especially SolaimanLipi) to be loaded and ready.
  */
@@ -22,27 +49,116 @@ async function waitForFonts(): Promise<void> {
 
   // Explicitly check SolaimanLipi — the primary Bengali font
   if (!document.fonts.check("12px SolaimanLipi")) {
-    // Give it a moment to load if not yet available
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 350));
   }
 }
 
-/** Resolves after the browser has painted a frame, keeping the loading UI animating. */
+/** Resolves after the browser has painted a frame, keeping the loading UI animating smoothly. */
 function nextPaint(): Promise<void> {
   return new Promise((resolve) =>
     requestAnimationFrame(() => setTimeout(resolve, 0))
   );
 }
 
-interface CapturedPageImage {
-  dataUrl: string;
-  width: number;
-  height: number;
+function releaseCanvas(canvas: HTMLCanvasElement | null | undefined) {
+  if (!canvas) return;
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
+/**
+ * Pre-fetches unique cross-origin <img> URLs once with CORS reload so we avoid:
+ * 1) Tainted non-CORS browser cache hits (which otherwise leave external UploadThing/CDN images blank), and
+ * 2) Re-downloading the same logo/image on every page when cacheBust is disabled.
+ */
+async function preInlineExternalImages(rootNodes: HTMLElement[]): Promise<() => void> {
+  if (typeof window === "undefined") return () => {};
+
+  const imgElements: HTMLImageElement[] = [];
+  for (const root of rootNodes) {
+    const imgs = Array.from(root.querySelectorAll<HTMLImageElement>("img"));
+    for (const img of imgs) {
+      if (img.closest(".print\\:hidden") || img.closest('[data-export-hide="true"]')) continue;
+      const src = img.currentSrc || img.getAttribute("src") || "";
+      if (!src || src.startsWith("data:") || src.startsWith("blob:")) continue;
+      try {
+        const parsed = new URL(src, window.location.href);
+        if (parsed.origin !== window.location.origin) {
+          imgElements.push(img);
+        }
+      } catch {
+        // Ignore malformed URLs
+      }
+    }
+  }
+
+  if (imgElements.length === 0) return () => {};
+
+  const uniqueUrls = Array.from(
+    new Set(imgElements.map((img) => img.currentSrc || img.getAttribute("src") || "").filter(Boolean))
+  );
+
+  const dataUrlMap = new Map<string, string>();
+
+  await Promise.all(
+    uniqueUrls.map(async (url) => {
+      try {
+        let res = await fetch(url, { mode: "cors", credentials: "omit", cache: "reload" });
+        if (!res.ok) {
+          const sep = url.includes("?") ? "&" : "?";
+          res = await fetch(`${url}${sep}__cb=${Date.now()}`, {
+            mode: "cors",
+            credentials: "omit",
+          });
+        }
+        if (!res.ok) return;
+        const blob = await res.blob();
+        const dataUrl = await new Promise<string | null>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () =>
+            resolve(typeof reader.result === "string" ? reader.result : null);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(blob);
+        });
+        if (dataUrl) {
+          dataUrlMap.set(url, dataUrl);
+        }
+      } catch (err) {
+        console.warn("Failed to pre-inline external image for PDF export:", url, err);
+      }
+    })
+  );
+
+  if (dataUrlMap.size === 0) return () => {};
+
+  const originals: Array<{ img: HTMLImageElement; srcAttr: string | null; srcsetAttr: string | null }> = [];
+  for (const img of imgElements) {
+    const key = img.currentSrc || img.getAttribute("src") || "";
+    const inlined = dataUrlMap.get(key);
+    if (!inlined) continue;
+    originals.push({
+      img,
+      srcAttr: img.getAttribute("src"),
+      srcsetAttr: img.getAttribute("srcset"),
+    });
+    if (img.hasAttribute("srcset")) {
+      img.removeAttribute("srcset");
+    }
+    img.setAttribute("src", inlined);
+  }
+
+  return () => {
+    for (const { img, srcAttr, srcsetAttr } of originals) {
+      if (srcAttr !== null) img.setAttribute("src", srcAttr);
+      else img.removeAttribute("src");
+      if (srcsetAttr !== null) img.setAttribute("srcset", srcsetAttr);
+    }
+  };
 }
 
 /** Places a page image inside the target box while strictly preserving its natural aspect ratio. */
 function placePage(pdf: jsPDF, img: CapturedPageImage, x: number, y: number, w: number, h: number) {
-  if (!img.dataUrl || !img.dataUrl.startsWith("data:image/png;base64,") || img.dataUrl.length < 100) {
+  if (!img.dataUrl || !img.dataUrl.startsWith("data:image/") || img.dataUrl.length < 100) {
     throw new Error("Invalid page image data. PDF export failed.");
   }
   const imgAspect = img.width > 0 && img.height > 0 ? img.width / img.height : w / h;
@@ -56,90 +172,80 @@ function placePage(pdf: jsPDF, img: CapturedPageImage, x: number, y: number, w: 
     dw = h * imgAspect;
   }
 
-  pdf.addImage(img.dataUrl, "PNG", x + (w - dw) / 2, y + (h - dh) / 2, dw, dh, undefined, "FAST");
+  pdf.addImage(
+    img.dataUrl,
+    img.format,
+    x + (w - dw) / 2,
+    y + (h - dh) / 2,
+    dw,
+    dh,
+    undefined,
+    "FAST",
+  );
 }
 
-/** Reads natural dimensions and applies gentle gamma darkening so thin regular strokes print crisp and dark. */
-function processExportImage(
-  dataUrl: string,
-  gamma = 1.55,
-): Promise<CapturedPageImage> {
-  return new Promise((resolve) => {
-    if (!dataUrl || !dataUrl.startsWith("data:image/png;base64,") || dataUrl.length < 100) {
-      resolve({ dataUrl, width: 0, height: 0 });
-      return;
-    }
+/**
+ * Hardware-accelerated canvas finalization:
+ * Ensures a pure white background, applies subtle GPU contrast sharpening so thin Bengali
+ * strokes print crisp without a 50M-byte main-thread pixel loop, and encodes directly
+ * to JPEG (for question papers) or lossless PNG (for OMR sheets).
+ */
+function finalizeCapturedCanvas(
+  rawCanvas: HTMLCanvasElement,
+  format: ExportImageFormat,
+): CapturedPageImage {
+  const width = rawCanvas.width;
+  const height = rawCanvas.height;
+  const mimeType = format === "JPEG" ? "image/jpeg" : "image/png";
+  const quality = format === "JPEG" ? 0.94 : undefined;
 
-    const image = new Image();
-    image.onload = () => {
-      const width = image.naturalWidth || image.width;
-      const height = image.naturalHeight || image.height;
-      if (!width || !height) {
-        resolve({ dataUrl, width: 0, height: 0 });
-        return;
-      }
+  const outCanvas = document.createElement("canvas");
+  outCanvas.width = width;
+  outCanvas.height = height;
+  const ctx = outCanvas.getContext("2d", { alpha: false });
 
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        resolve({ dataUrl, width, height });
-        return;
-      }
+  if (!ctx) {
+    const fallbackUrl = rawCanvas.toDataURL(mimeType, quality);
+    releaseCanvas(outCanvas);
+    return { dataUrl: fallbackUrl, format, width, height };
+  }
 
-      try {
-        ctx.drawImage(image, 0, 0);
-        const imageData = ctx.getImageData(0, 0, width, height);
-        const pixels = imageData.data;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
 
-        // Precompute lookup table for fast per-channel gamma adjustment
-        const lut = new Uint8ClampedArray(256);
-        for (let v = 0; v < 256; v++) {
-          lut[v] = v >= 248 ? v : Math.round(255 * Math.pow(v / 255, gamma));
-        }
+  if (format === "JPEG" && "filter" in ctx) {
+    // Keeps near-white (243..255) clamped at pure #ffffff while deepening anti-aliased dark gray text edges
+    ctx.filter = "contrast(1.1)";
+  }
+  ctx.drawImage(rawCanvas, 0, 0);
+  ctx.filter = "none";
 
-        for (let idx = 0; idx < pixels.length; idx += 4) {
-          if ((pixels[idx + 3] ?? 0) === 0) continue;
-          pixels[idx] = lut[pixels[idx] ?? 0] ?? 0;
-          pixels[idx + 1] = lut[pixels[idx + 1] ?? 0] ?? 0;
-          pixels[idx + 2] = lut[pixels[idx + 2] ?? 0] ?? 0;
-        }
+  const dataUrl = outCanvas.toDataURL(mimeType, quality);
+  releaseCanvas(outCanvas);
 
-        ctx.putImageData(imageData, 0, 0);
-        const processedUrl = canvas.toDataURL("image/png");
-        if (processedUrl && processedUrl.startsWith("data:image/png;base64,") && processedUrl.length > 100) {
-          resolve({
-            dataUrl: processedUrl,
-            width,
-            height,
-          });
-          return;
-        }
-      } catch (err) {
-        console.warn("Gamma darkening failed, falling back to raw capture:", err);
-      }
-
-      // Safe fallback to original valid dataUrl
-      resolve({ dataUrl, width, height });
-    };
-
-    image.onerror = (e) => {
-      console.warn("processExportImage image load error:", e);
-      resolve({ dataUrl, width: 0, height: 0 });
-    };
-
-    image.src = dataUrl;
-  });
+  return {
+    dataUrl,
+    format,
+    width,
+    height,
+  };
 }
 
-/** Temporary style ensuring crisp font rendering and pure-black body text during PDF capture. */
-function injectExportStyle(): HTMLStyleElement {
+/** Temporary style ensuring crisp font rendering, slight ink weight for thin matras, and pure-black body text during PDF capture. */
+function injectExportStyle(isOmr = false): HTMLStyleElement {
   const style = document.createElement("style");
   style.setAttribute("data-export-style", "true");
   style.textContent = `
     [data-page-content], [data-page-content] * {
       text-rendering: geometricPrecision;
+      -webkit-font-smoothing: antialiased;
+    }
+    ${
+      isOmr
+        ? ""
+        : `[data-page-content] {
+      -webkit-text-stroke: 0.12px currentColor;
+    }`
     }
     [data-page-content] {
       color: #000000 !important;
@@ -166,11 +272,8 @@ function injectExportStyle(): HTMLStyleElement {
  * that shouldn't appear in the downloaded PDF.
  */
 function exportFilter(node: HTMLElement): boolean {
-  // Skip elements with print:hidden that are purely interactive
   if (node.classList?.contains("print:hidden")) return false;
-  // Skip the measurement container
   if (node.id === "page-content-measurer") return false;
-  // Skip data-export-hide elements (we'll add this to action blocks)
   if (node.dataset?.exportHide === "true") return false;
   return true;
 }
@@ -217,28 +320,37 @@ function getExportRatios(): number[] {
       (typeof navigator.maxTouchPoints === "number" &&
         navigator.maxTouchPoints > 1 &&
         window.innerWidth < 1280));
-  return isMobile ? [3, 2.5, 2] : [4, 3, 2];
+  return isMobile ? [2, 1.75, 1.5] : [2.5, 2, 1.5];
 }
 
-async function captureElementToPng(
+async function captureElementToImage(
   node: HTMLElement,
   ratios: number[],
-): Promise<string> {
+  format: ExportImageFormat,
+  fontEmbedCSS?: string,
+): Promise<CapturedPageImage> {
   const cloneStyle: Record<string, string> = { transform: "none" };
   for (let r = 0; r < ratios.length; r++) {
+    let rawCanvas: HTMLCanvasElement | null = null;
     try {
-      const captured = await toPng(node, {
+      rawCanvas = await toCanvas(node, {
         pixelRatio: ratios[r],
         filter: exportFilter,
-        cacheBust: true,
+        cacheBust: false,
         backgroundColor: "#ffffff",
         style: cloneStyle,
+        ...(fontEmbedCSS ? { fontEmbedCSS } : {}),
       });
-      if (captured && captured.startsWith("data:image/png;base64,") && captured.length > 100) {
-        return captured;
+      if (rawCanvas && rawCanvas.width > 0 && rawCanvas.height > 0) {
+        const finalized = finalizeCapturedCanvas(rawCanvas, format);
+        releaseCanvas(rawCanvas);
+        if (finalized.dataUrl && finalized.dataUrl.startsWith("data:image/") && finalized.dataUrl.length > 100) {
+          return finalized;
+        }
       }
       throw new Error(`Incomplete canvas data at pixelRatio ${ratios[r]}`);
     } catch (err) {
+      releaseCanvas(rawCanvas);
       console.warn(`Capture attempt failed at ratio ${ratios[r]}:`, err);
       if (r === ratios.length - 1) throw err;
     }
@@ -267,9 +379,10 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
     setIsExporting(true);
     setExportProgress(null);
     await nextPaint();
-    await new Promise((resolve) => setTimeout(resolve, 80));
+    await new Promise((resolve) => setTimeout(resolve, 60));
 
     let restoreCssRules: () => void = () => {};
+    let restoreInlinedImages: () => void = () => {};
     let exportStyleEl: HTMLStyleElement | null = null;
 
     try {
@@ -286,7 +399,7 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
         !el.querySelector('[data-omr-sheet="true"]');
 
       for (let attempt = 0; attempt < 20; attempt++) {
-        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 150));
+        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 120));
 
         let found = Array.from(document.querySelectorAll<HTMLElement>("[data-page-content]"));
 
@@ -359,13 +472,23 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
         orientation: isSideBySide ? "landscape" : isLandscape ? "landscape" : "portrait",
         unit: "mm",
         format: [pdfWidth, pdfHeight],
+        compress: true,
       });
 
       setExportProgress({ current: 0, total: pageNodes.length });
+      await nextPaint();
+
+      // Pre-compute fonts & inline unique cross-origin images ONCE across all pages
+      const [fontEmbedCSS, cleanupImages] = await Promise.all([
+        getSharedFontEmbedCSS(pageNodes[0]),
+        preInlineExternalImages(pageNodes),
+      ]);
+      restoreInlinedImages = cleanupImages;
 
       const ratios = getExportRatios();
       const pageImages: Array<CapturedPageImage | null> = [];
-      exportStyleEl = injectExportStyle();
+      exportStyleEl = injectExportStyle(false);
+
       for (let i = 0; i < pageNodes.length; i++) {
         const pageNode = pageNodes[i];
         if (!pageNode) continue;
@@ -373,11 +496,17 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
         setExportProgress({ current: i, total: pageNodes.length });
         await nextPaint();
 
-        const dataUrl = await captureElementToPng(pageNode, ratios);
-        pageImages.push(await processExportImage(dataUrl));
+        const captured = await captureElementToImage(
+          pageNode,
+          ratios,
+          "JPEG",
+          fontEmbedCSS,
+        );
+        pageImages.push(captured);
         setExportProgress({ current: i + 1, total: pageNodes.length });
-        await nextPaint();
       }
+
+      await nextPaint();
       exportStyleEl.remove();
       exportStyleEl = null;
 
@@ -453,6 +582,7 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
       toast.error(error?.message || "পিডিএফ তৈরি করতে ব্যর্থ হয়েছে");
     } finally {
       (exportStyleEl as HTMLStyleElement | null)?.remove();
+      restoreInlinedImages();
       restoreCssRules();
 
       const {
@@ -492,9 +622,10 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
     setIsExporting(true);
     setExportProgress({ current: 0, total: 1 });
     await nextPaint();
-    await new Promise((resolve) => setTimeout(resolve, 80));
+    await new Promise((resolve) => setTimeout(resolve, 60));
 
     let restoreCssRules: () => void = () => {};
+    let restoreInlinedImages: () => void = () => {};
     let exportStyleEl: HTMLStyleElement | null = null;
 
     try {
@@ -503,7 +634,7 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
 
       let omrNodes: HTMLElement[] = [];
       for (let attempt = 0; attempt < 20; attempt++) {
-        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 150));
+        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 120));
         const visibleSheets = Array.from(
           document.querySelectorAll<HTMLElement>('[data-omr-sheet="true"]'),
         ).filter((el) => el.offsetWidth > 0 && el.offsetHeight > 0);
@@ -529,14 +660,27 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
         throw new Error("OMR শিটটি রেন্ডার করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
       }
 
-      exportStyleEl = injectExportStyle();
+      const [fontEmbedCSS, cleanupImages] = await Promise.all([
+        getSharedFontEmbedCSS(omrNodes[0]),
+        preInlineExternalImages(omrNodes),
+      ]);
+      restoreInlinedImages = cleanupImages;
+
+      exportStyleEl = injectExportStyle(true);
       await nextPaint();
       const ratios = getExportRatios();
       const capturedImgs: CapturedPageImage[] = [];
       for (let idx = 0; idx < omrNodes.length; idx++) {
         setExportProgress({ current: idx, total: omrNodes.length });
-        const dataUrl = await captureElementToPng(omrNodes[idx]!, ratios);
-        capturedImgs.push(await processExportImage(dataUrl));
+        await nextPaint();
+        // Keep lossless PNG for OMR sheets so ArUco corners & QR edges stay 100% artifact-free
+        const captured = await captureElementToImage(
+          omrNodes[idx]!,
+          ratios,
+          "PNG",
+          fontEmbedCSS,
+        );
+        capturedImgs.push(captured);
       }
       exportStyleEl.remove();
       exportStyleEl = null;
@@ -546,6 +690,7 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
         orientation: "portrait",
         unit: "mm",
         format: "a4",
+        compress: true,
       });
       capturedImgs.forEach((img, idx) => {
         if (idx > 0) pdf.addPage("a4", "portrait");
@@ -567,6 +712,7 @@ export function useDownloadPaper({ paperTitle }: UseDownloadPaperOptions = {}) {
       toast.error(error?.message || "OMR পিডিএফ তৈরি করতে ব্যর্থ হয়েছে");
     } finally {
       (exportStyleEl as HTMLStyleElement | null)?.remove();
+      restoreInlinedImages();
       restoreCssRules();
 
       const {

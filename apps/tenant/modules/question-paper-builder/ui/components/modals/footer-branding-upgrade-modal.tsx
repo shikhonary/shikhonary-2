@@ -58,7 +58,7 @@ export const FooterBrandingUpgradeModal: React.FC<
 
         <p className="text-xs leading-relaxed text-muted-foreground">
           প্রশ্নপত্র ও OMR শিটের নিচে থাকা{" "}
-          <strong className="text-foreground">Generated via Shikhonary</strong>{" "}
+          <strong className="text-foreground">Powered by Shikhonary</strong>{" "}
           ফুটার ব্র্যান্ডিং বন্ধ করার সুবিধা শুধুমাত্র{" "}
           <strong className="text-foreground">ক্যাম্পাস প্যাক</strong>{" "}
           সাবস্ক্রিপশনে সক্রিয় থাকে।

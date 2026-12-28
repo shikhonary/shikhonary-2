@@ -3898,7 +3898,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             className="absolute left-0 right-0 text-center text-[10px] text-black/40 italic pointer-events-none select-none"
             style={{ bottom: '8px' }}
           >
-            Generated via Shikhonary
+            Powered by Shikhonary
           </div>
         )}
       </div>
@@ -4524,7 +4524,7 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
               <td style={{ height: `${settings.margins.bottom}mm`, verticalAlign: 'bottom', paddingBottom: '8px' }}>
                 {effectiveShowAppBranding && (
                   <div className="text-center text-[10px] text-black/40 italic w-full">
-                    Generated via Shikhonary
+                    Powered by Shikhonary
                   </div>
                 )}
               </td>

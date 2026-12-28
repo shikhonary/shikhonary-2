@@ -137,8 +137,8 @@ export const BrandingCard: React.FC = () => {
 
         {/* App Branding Footer Toggle */}
         <div className="space-y-2 pt-2 border-t border-border/60">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 flex-1">
               <Tag className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
               <Label htmlFor="showAppBranding" className="text-xs sm:text-sm font-semibold text-foreground font-headline cursor-pointer truncate">
                 ফুটার ব্র্যান্ডিং (Shikhonary)

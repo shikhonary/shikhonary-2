@@ -52,13 +52,17 @@ export const ResizableAttachmentImage = ({
 
   useEffect(() => {
     if (!isActive) return;
-    const handleOutsideClick = (e: MouseEvent) => {
+    const handleOutsideClick = (e: MouseEvent | TouchEvent) => {
       if (toolbarRef.current?.contains(e.target as Node)) return;
       if (containerRef.current?.contains(e.target as Node)) return;
       setIsActive(false);
     };
     document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("touchstart", handleOutsideClick);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("touchstart", handleOutsideClick);
+    };
   }, [isActive]);
 
   const clampHeight = (h: number) =>
@@ -76,31 +80,43 @@ export const ResizableAttachmentImage = ({
     setItemStyle(itemKey, { height: DEFAULT_IMAGE_HEIGHT, textAlign: "left" });
   };
 
-  const handleDragStart = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleDragStart = (e: React.MouseEvent | React.TouchEvent) => {
+    if ("touches" in e) {
+      e.stopPropagation();
+    } else {
+      e.preventDefault();
+      e.stopPropagation();
+    }
 
-    const startY = e.clientY;
+    const startY = "touches" in e ? (e.touches[0]?.clientY ?? 0) : e.clientY;
     const startH = savedHeight;
     let latestH = startH;
 
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      const deltaY = moveEvent.clientY - startY;
+    const handleMove = (moveEvent: MouseEvent | TouchEvent) => {
+      const clientY =
+        "touches" in moveEvent
+          ? (moveEvent.touches[0]?.clientY ?? startY)
+          : moveEvent.clientY;
+      const deltaY = clientY - startY;
       latestH = clampHeight(startH + deltaY);
       setDragHeight(latestH);
     };
 
-    const handleMouseUp = () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
+    const handleEnd = () => {
+      document.removeEventListener("mousemove", handleMove);
+      document.removeEventListener("mouseup", handleEnd);
+      document.removeEventListener("touchmove", handleMove);
+      document.removeEventListener("touchend", handleEnd);
       setDragHeight(null);
       if (latestH !== savedHeight) {
         setItemStyle(itemKey, { height: latestH });
       }
     };
 
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("mousemove", handleMove);
+    document.addEventListener("mouseup", handleEnd);
+    document.addEventListener("touchmove", handleMove, { passive: true });
+    document.addEventListener("touchend", handleEnd);
   };
 
   const wrapperJustifyClass =
@@ -224,7 +240,8 @@ export const ResizableAttachmentImage = ({
         {isActive && (
           <div
             onMouseDown={handleDragStart}
-            className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-primary border-2 border-white shadow-sm cursor-nwse-resize z-40 print:hidden"
+            onTouchStart={handleDragStart}
+            className="absolute -bottom-1.5 -right-1.5 w-4 h-4 sm:w-3.5 sm:h-3.5 rounded-full bg-primary border-2 border-white shadow-sm cursor-nwse-resize z-40 print:hidden touch-none"
             title="টেনে ছবির সাইজ পরিবর্তন করুন"
           />
         )}

@@ -477,7 +477,7 @@ export const EditableSectionLabel = ({
             setValue(effectiveLabel);
             setIsEditing(true);
           }}
-          className="text-muted-foreground opacity-0 group-hover/label:opacity-100 hover:text-primary transition-opacity print:hidden shrink-0"
+          className="text-muted-foreground opacity-70 xl:opacity-0 xl:group-hover/label:opacity-100 hover:text-primary transition-opacity print:hidden shrink-0"
           title="লেবেল এডিট করুন"
         >
           <Pencil className="w-3 h-3" />

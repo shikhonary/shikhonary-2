@@ -32,6 +32,8 @@ import {
   Layers,
   FileText,
   Link2,
+  Copy,
+  Check,
 } from "lucide-react"
 
 export interface AttachmentItem {
@@ -95,6 +97,22 @@ export function QuestionAttachmentUploader({
   const [isDragging, setIsDragging] = useState(false)
   const [replacingIndex, setReplacingIndex] = useState<number | null>(null)
   const [collapsedIndices, setCollapsedIndices] = useState<Set<number>>(new Set())
+  const [copiedUrlIndex, setCopiedUrlIndex] = useState<number | null>(null)
+
+  const handleCopyUrl = async (index: number, url: string) => {
+    const trimmed = url.trim()
+    if (!trimmed) return
+    try {
+      await navigator.clipboard.writeText(trimmed)
+      setCopiedUrlIndex(index)
+      toast.success("ছবির URL কপি করা হয়েছে!")
+      setTimeout(() => {
+        setCopiedUrlIndex((prev) => (prev === index ? null : prev))
+      }, 2000)
+    } catch {
+      toast.error("URL কপি করা যায়নি")
+    }
+  }
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const replaceInputRef = useRef<HTMLInputElement>(null)
@@ -1277,13 +1295,31 @@ export function QuestionAttachmentUploader({
                       <Label className="block text-[11px] font-semibold text-muted-foreground font-body">
                         ছবির সরাসরি ওয়েব লিঙ্ক (Image URL - ঐচ্ছিক)
                       </Label>
-                      <Input
-                        disabled={disabled || isUploading}
-                        placeholder="https://..."
-                        value={att.url || ""}
-                        onChange={(e) => handleUpdateField(idx, "url", e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground text-xs h-9 px-3.5 font-mono"
-                      />
+                      <div className="flex items-center gap-1.5">
+                        <Input
+                          disabled={disabled || isUploading}
+                          placeholder="https://..."
+                          value={att.url || ""}
+                          onChange={(e) => handleUpdateField(idx, "url", e.target.value)}
+                          className="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-card text-foreground text-xs h-9 px-3.5 font-mono"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          disabled={!att.url?.trim()}
+                          onClick={() => handleCopyUrl(idx, att.url || "")}
+                          title="URL কপি করুন"
+                          aria-label="URL কপি করুন"
+                          className="h-9 w-9 shrink-0 rounded-xl border-slate-200 dark:border-white/[0.08] bg-card hover:bg-muted cursor-pointer"
+                        >
+                          {copiedUrlIndex === idx ? (
+                            <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                          ) : (
+                            <Copy className="size-3.5 text-muted-foreground" />
+                          )}
+                        </Button>
+                      </div>
                     </div>
 
                     {/* Top Caption Input */}

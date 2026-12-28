@@ -197,6 +197,8 @@ export function EditMcqView({ id }: EditMcqViewProps) {
     }
   }, [mcq, initialClassId])
 
+  const formRef = React.useRef<HTMLFormElement>(null)
+
   const {
     register,
     handleSubmit,
@@ -361,6 +363,19 @@ export function EditMcqView({ id }: EditMcqViewProps) {
   })
 
   const isSubmitting = updateMutation.isPending || isFormSubmitting
+
+  React.useEffect(() => {
+    const handleSaveShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault()
+        if (!isSubmitting) {
+          formRef.current?.requestSubmit()
+        }
+      }
+    }
+    window.addEventListener("keydown", handleSaveShortcut)
+    return () => window.removeEventListener("keydown", handleSaveShortcut)
+  }, [isSubmitting])
 
   const onSubmit = async (data: UpdateMcqFormData) => {
     setErrorMessage(null)
@@ -529,7 +544,7 @@ export function EditMcqView({ id }: EditMcqViewProps) {
         </CardHeader>
 
         <CardContent className="p-6 sm:p-8">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+          <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             {/* Class, Subject & Chapter Hierarchy - Exactly matching CreateMcqView */}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {/* Class */}
@@ -1195,6 +1210,8 @@ export function EditMcqView({ id }: EditMcqViewProps) {
                 </Button>
                 <Button
                   type="submit"
+                  aria-keyshortcuts="Control+S"
+                  title="সংরক্ষণ করুন (Ctrl+S)"
                   disabled={isSubmitting}
                   className="w-full sm:w-auto rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 h-11 text-sm shadow-sm shadow-indigo-200 dark:shadow-none transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                 >

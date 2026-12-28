@@ -17,7 +17,7 @@ export const BuilderSidebar: React.FC<BuilderSidebarProps> = ({
   return (
     <aside
       className={cn(
-        "w-[320px] 2xl:w-[340px] border-r border-border/70 bg-card flex flex-col z-10 h-full relative shrink-0 font-solaiman",
+        "w-[350px] 2xl:w-[380px] border-r border-border/70 bg-card flex flex-col z-10 h-full relative shrink-0 font-solaiman",
         className
       )}
     >

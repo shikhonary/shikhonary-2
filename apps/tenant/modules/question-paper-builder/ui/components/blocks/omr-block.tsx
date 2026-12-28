@@ -613,7 +613,7 @@ const OmrSinglePageSheet: React.FC<OmrSinglePageSheetProps> = ({
           }}
           className="text-center text-[10px] text-black/40 italic pointer-events-none select-none leading-none"
         >
-          Generated via Shikhonary
+          Powered by Shikhonary
         </div>
       )}
     </div>

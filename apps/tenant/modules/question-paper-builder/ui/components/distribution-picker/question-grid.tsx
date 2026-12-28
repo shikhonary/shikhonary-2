@@ -94,6 +94,40 @@ function getPaginationPages(currentPage: number, totalPages: number): (number | 
   return [1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages];
 }
 
+const SINGLE_COLUMN_PICKER_CATEGORIES = new Set<string>([
+  "CQ",
+  "CS",
+  "PBQ",
+  "SEEN_COMPREHENSION_1",
+  "SEEN_COMPREHENSION_2",
+  "UNSEEN_COMPREHENSION",
+  "SUBSTITUTION_TABLE",
+  "DAN_BAM_MILKORON",
+  "FILL_IN_THE_BLANKS_WITH_CLUES",
+  "FILL_IN_THE_BLANKS_WITHOUT_CLUES",
+  "REARRANGE",
+  "PARAGRAPH",
+  "ESSAY",
+  "STORY",
+  "DIALOGUE",
+  "LETTER",
+  "APPLICATION",
+  "EMAIL",
+  "NEWS_REPORT",
+  "SHORT_COMPOSITION",
+  "SUMMARY",
+  "ESSENCE",
+  "POEM_ESSENCE",
+  "PROSE_ESSENCE",
+  "AMPLIFICATION",
+  "THOUGHT_EXPANSION",
+  "POEM",
+  "FORM_FILLUP",
+  "FORM_FILLING",
+  "POEM_QUESTION",
+  "STORY_QUESTION",
+]);
+
 export interface QuestionGridProps {
   subjectId: string;
   questionTypeId: string;
@@ -672,8 +706,8 @@ export const QuestionGrid: React.FC<QuestionGridProps> = ({
           )}
           <div
             className={`grid gap-4 ${
-              category === "CQ" || category === "SEEN_COMPREHENSION_1" || category === "SEEN_COMPREHENSION_2" || category === "UNSEEN_COMPREHENSION"
-                ? "grid-cols-1 md:grid-cols-2"
+              SINGLE_COLUMN_PICKER_CATEGORIES.has(category)
+                ? "grid-cols-1"
                 : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
             }`}
           >

@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { useState, useMemo } from "react"
 import { useRouter, useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -193,6 +194,8 @@ export function EditCqView({ id }: EditCqViewProps = {}) {
     }
   }, [cqData, initialClassId])
 
+  const formRef = React.useRef<HTMLFormElement>(null)
+
   const {
     register,
     handleSubmit,
@@ -308,6 +311,19 @@ export function EditCqView({ id }: EditCqViewProps = {}) {
   }, [cqData])
 
   const isSubmitting = updateMutation.isPending || isFormSubmitting || isCqLoading
+
+  React.useEffect(() => {
+    const handleSaveShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault()
+        if (!isSubmitting) {
+          formRef.current?.requestSubmit()
+        }
+      }
+    }
+    window.addEventListener("keydown", handleSaveShortcut)
+    return () => window.removeEventListener("keydown", handleSaveShortcut)
+  }, [isSubmitting])
 
   const onSubmit = async (data: EditCqFormData) => {
     setErrorMessage(null)
@@ -486,7 +502,7 @@ export function EditCqView({ id }: EditCqViewProps = {}) {
         </CardHeader>
 
         <CardContent className="p-6 sm:p-8">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+          <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             {/* Academic Class, Subject & Chapter Selection */}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {/* Class */}
@@ -997,6 +1013,8 @@ export function EditCqView({ id }: EditCqViewProps = {}) {
                 </Button>
                 <Button
                   type="submit"
+                  aria-keyshortcuts="Control+S"
+                  title="সংরক্ষণ করুন (Ctrl+S)"
                   disabled={isSubmitting}
                   className="w-full sm:w-auto rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 h-11 text-sm shadow-sm shadow-indigo-200 dark:shadow-none transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 font-headline"
                 >
