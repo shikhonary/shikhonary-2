@@ -3767,6 +3767,9 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
   }, [settings.bookFoldLayout, settings.duplicateSinglePage, settings.columnGap, settings.columns]);
 
   const renderPage = (page: typeof pages[0] & { isBlank?: boolean }, seqIndex: number) => {
+    const pageWidthMm = page.isOMRPage ? 210 : canvasWidth;
+    const pageHeightMm = page.isOMRPage ? 297 : canvasMinHeight;
+
     return (
       <div 
         key={`page-renderer-${seqIndex}`}
@@ -3776,8 +3779,8 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
         data-omr-page={page.isOMRPage ? "true" : undefined}
         style={{
           color: "#000000",
-          width: `${canvasWidth}mm`,
-          height: `${canvasMinHeight}mm`,
+          width: `${pageWidthMm}mm`,
+          height: `${pageHeightMm}mm`,
           boxSizing: "border-box",
           transform: `scale(${zoomFactor})`,
           transformOrigin: "top left",
@@ -4343,13 +4346,21 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
           mobileViewMode === "sheet" || isExporting ? "flex" : "hidden xl:flex"
         )}
       >
-        {pages.map((page, pageIdx) => (
+        {pages.map((page, pageIdx) => {
+          const pageWidthMm = page.isOMRPage ? 210 : canvasWidth;
+          const pageHeightMm = page.isOMRPage ? 297 : canvasMinHeight;
+
+          return (
           <div
             key={`page-wrapper-${pageIdx}`}
             className="shrink-0 flex flex-col items-center gap-3 w-max"
             data-page-index={pageIdx}
           >
-            {settings.duplicateSinglePage ? (
+            {page.isOMRPage ? (
+              <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/40 shadow-xs border border-emerald-200/70 dark:border-emerald-800/40 px-3 py-1 rounded-xl select-none">
+                OMR উত্তরপত্র (A4 Portrait){typeof page.omrPageIndex === "number" && pages.filter((p) => p.isOMRPage).length > 1 ? ` — পাতা ${page.omrPageIndex + 1}` : ""}
+              </div>
+            ) : settings.duplicateSinglePage ? (
               <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/60 shadow-xs border border-indigo-200/60 dark:border-indigo-800/40 px-3.5 py-1 rounded-xl select-none flex items-center gap-1.5 font-headline">
                 <Scissors className="w-3.5 h-3.5" />
                 <span>{pages.length > 1 ? `কপি ${pageIdx + 1} (ডুপ্লিকেট)` : "১ পাতায় ২টি কপি (মাঝখানে কাটার দাগ)"}</span>
@@ -4366,15 +4377,16 @@ export const BuilderCanvas: React.FC<BuilderCanvasProps> = ({ paperId: propPaper
             <div
               className="bg-white shadow-xl relative shrink-0 border border-slate-200/80 overflow-hidden"
               style={{
-                width: `${Math.ceil(canvasWidth * 3.779528 * zoomFactor)}px`,
-                height: `${Math.ceil(canvasMinHeight * 3.779528 * zoomFactor)}px`,
+                width: `${Math.ceil(pageWidthMm * 3.779528 * zoomFactor)}px`,
+                height: `${Math.ceil(pageHeightMm * 3.779528 * zoomFactor)}px`,
                 position: "relative",
               }}
             >
               {renderPage(page, pageIdx)}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* ── Tablet Floating Canvas Switcher Dock (md to xl; mobile uses MobileStudioDock) ── */}
