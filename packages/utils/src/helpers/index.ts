@@ -353,6 +353,7 @@ export * from "./bengali"
 export * from "./reference"
 export * from "./resolve-dist-category"
 export * from "./resolve-paper-slots"
+export * from "./section-instruction"
 export * from "./spell-check"
 export * from "./subscription"
 

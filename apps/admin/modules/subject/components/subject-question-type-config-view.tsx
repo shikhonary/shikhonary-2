@@ -22,7 +22,11 @@ import {
   getQuestionTypePolicy,
   isSingleQuestionType,
   parseSeenComprehensionMarkDistribution,
+  SECTION_INSTRUCTION_SUMMARY_TOKEN,
+  hasDynamicSectionSummaryToken,
+  resolveSectionInstructionTemplate,
   type ComprehensionTypeMarkRule,
+  type SectionInstructionItem,
 } from "@workspace/utils"
 import {
   Loader2,
@@ -39,6 +43,7 @@ import {
   Award,
   BookOpen,
   Info,
+  Sparkles,
 } from "lucide-react"
 import {
   DndContext,
@@ -900,14 +905,72 @@ function SectionCard({
           <Controller
             control={control}
             name={`sections.${secIndex}.instructions`}
-            render={({ field }) => (
-              <Textarea
-                {...field}
-                value={field.value ?? ""}
-                placeholder="যেমন: এই বিভাগ থেকে যেকোনো ৫টি প্রশ্নের উত্তর দাও..."
-                className="h-16 px-3.5 py-2.5 text-xs bg-white dark:bg-slate-950 rounded-xl border-slate-200 dark:border-slate-800 min-h-[56px]"
-              />
-            )}
+            render={({ field }) => {
+              const currentVal = field.value ?? ""
+              const hasToken = hasDynamicSectionSummaryToken(currentVal)
+
+              const handleInsertSummaryToken = () => {
+                if (hasToken) return
+                const trimmed = currentVal.trim()
+                if (!trimmed) {
+                  field.onChange(
+                    `[ডান পাশের সংখ্যা প্রশ্নের পূর্ণমান জ্ঞাপক। ${SECTION_INSTRUCTION_SUMMARY_TOKEN}]`
+                  )
+                  return
+                }
+                if (trimmed.endsWith("]")) {
+                  const inner = trimmed.slice(0, -1).trimEnd()
+                  field.onChange(`${inner} ${SECTION_INSTRUCTION_SUMMARY_TOKEN}]`)
+                  return
+                }
+                field.onChange(`${trimmed} ${SECTION_INSTRUCTION_SUMMARY_TOKEN}`)
+              }
+
+              return (
+                <div className="space-y-2">
+                  <Textarea
+                    {...field}
+                    value={currentVal}
+                    placeholder="যেমন: [ডান পাশের সংখ্যা প্রশ্নের পূর্ণমান জ্ঞাপক। {{summary}}]"
+                    className="h-16 px-3.5 py-2.5 text-xs bg-white dark:bg-slate-950 rounded-xl border-slate-200 dark:border-slate-800 min-h-[56px]"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={handleInsertSummaryToken}
+                        disabled={hasToken}
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors",
+                          hasToken
+                            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 cursor-default"
+                            : "border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 cursor-pointer"
+                        )}
+                      >
+                        <Sparkles className="h-3 w-3 shrink-0" />
+                        <span>
+                          {hasToken
+                            ? "ডাইনামিক {{summary}} সক্রিয়"
+                            : "+ {{summary}} (সাব-সেকশন সারসংক্ষেপ যোগ করুন)"}
+                        </span>
+                      </button>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        প্রশ্নপত্রের বর্তমান উপ-বিভাগ ও উত্তর দেওয়ার সংখ্যা অনুযায়ী স্বয়ংক্রিয়ভাবে পূরণ হবে
+                      </span>
+                    </div>
+                  </div>
+
+                  {hasToken && (
+                    <SectionInstructionLivePreview
+                      control={control}
+                      secIndex={secIndex}
+                      template={currentVal}
+                      questionTypesList={questionTypesList}
+                    />
+                  )}
+                </div>
+              )
+            }}
           />
         </div>
 
@@ -1586,6 +1649,87 @@ function QuestionTypeRow({
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+function SectionInstructionLivePreview({
+  control,
+  secIndex,
+  template,
+  questionTypesList,
+}: {
+  control: any
+  secIndex: number
+  template: string
+  questionTypesList: any[]
+}) {
+  const watchedSubSections = useWatch({
+    control,
+    name: `sections.${secIndex}.subSections`,
+  }) as any[] | undefined
+  const watchedDirectQts = useWatch({
+    control,
+    name: `sections.${secIndex}.questionTypes`,
+  }) as any[] | undefined
+
+  const previewText = useMemo(() => {
+    const items: SectionInstructionItem[] = []
+    const getQtLabel = (qtId: string) => {
+      const found = questionTypesList.find((q: any) => q.id === qtId)
+      return (found?.nameBn || found?.nameEn || "").trim()
+    }
+
+    if (Array.isArray(watchedSubSections) && watchedSubSections.length > 0) {
+      for (const sub of watchedSubSections) {
+        const subQts = Array.isArray(sub?.questionTypes) ? sub.questionTypes : []
+        let provided = 0
+        let attempt = 0
+        let fallbackQtLabel = ""
+        for (const qt of subQts) {
+          provided += Number(qt?.totalQuestions || 0)
+          attempt += Number(qt?.requiredCount || qt?.totalQuestions || 0)
+          if (!fallbackQtLabel && qt?.questionTypeId) {
+            fallbackQtLabel = getQtLabel(qt.questionTypeId)
+          }
+        }
+        const label = (sub?.nameBn || sub?.nameEn || fallbackQtLabel || "").trim()
+        if (provided > 0 || attempt > 0) {
+          items.push({
+            label,
+            providedCount: provided,
+            attemptCount: attempt,
+            isShared: false,
+          })
+        }
+      }
+    } else if (Array.isArray(watchedDirectQts) && watchedDirectQts.length > 0) {
+      for (const qt of watchedDirectQts) {
+        const provided = Number(qt?.totalQuestions || 0)
+        const attempt = Number(qt?.requiredCount || qt?.totalQuestions || 0)
+        if (provided <= 0 && attempt <= 0) continue
+        items.push({
+          label: getQtLabel(qt?.questionTypeId || ""),
+          providedCount: provided,
+          attemptCount: attempt,
+          isShared: false,
+        })
+      }
+    }
+
+    return resolveSectionInstructionTemplate(template, items, {
+      useBengaliWords: true,
+    })
+  }, [template, watchedSubSections, watchedDirectQts, questionTypesList])
+
+  return (
+    <div className="rounded-xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/50 dark:bg-indigo-950/20 px-3 py-2 text-xs space-y-0.5">
+      <div className="text-[10px] font-bold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
+        লাইভ প্রিভিউ (বিল্ডার ক্যানভাসে যেভাবে দেখাবে)
+      </div>
+      <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+        {previewText || "উপ-বিভাগ বা প্রশ্ন ফরম্যাট যোগ করলে এখানে ডাইনামিক নির্দেশনার প্রিভিউ দেখাবে।"}
+      </p>
     </div>
   )
 }

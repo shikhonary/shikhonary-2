@@ -13,6 +13,11 @@
 import { QUESTION_TYPE_CODES, isSingleQuestionType, type QuestionTypeCode } from "../constants/question-type"
 import { toBengaliDigits } from "./bengali"
 import { resolveDistCategory } from "./resolve-dist-category"
+import {
+  hasDynamicSectionSummaryToken,
+  resolveSectionInstructionTemplate,
+  type SectionInstructionItem,
+} from "./section-instruction"
 
 export type SectionMode =
   | "DIRECT"
@@ -531,6 +536,110 @@ function buildSectionInstruction(params: {
   const existingInst = typeof sec.instructions === "string" ? sec.instructions.trim() : ""
   const prefix = "[দ্রষ্টব্য: ডান পাশের সংখ্যা প্রশ্নের পূর্ণমান জ্ঞাপক।"
 
+  const getDistReq = (d: any) => {
+    const st = statuses?.find((s: any) => s.distributionId === d.id)
+    const explicitAttempt =
+      d.questionsToAttempt !== undefined && d.questionsToAttempt !== null && Number(d.questionsToAttempt) > 0
+        ? Number(d.questionsToAttempt)
+        : null
+    return explicitAttempt ?? st?.targetCount ?? d.questionCount ?? 0
+  }
+
+  // Dynamic template token support: e.g. "... {{summary}}" or "... {{subsection_rules}}"
+  if (existingInst && hasDynamicSectionSummaryToken(existingInst)) {
+    const dynamicItems: SectionInstructionItem[] = []
+    let sharedTotalAttempt: number | undefined
+
+    const activeSubs = resolvedSubs.filter(
+      (rs) => !rs.hideSubSection && (rs.slots.length > 0 || rs.hasQuestions)
+    )
+
+    if (activeSubs.length > 0) {
+      for (const rs of activeSubs) {
+        const subLabel = (
+          rs.subSection.titleBn ||
+          rs.subSection.title ||
+          rs.distName ||
+          ""
+        ).trim()
+
+        if (rs.mode === "SUBSECTION_SHARED") {
+          const attempt = Number(rs.subSection.questionsToAttempt || 0)
+          const provided = Number(rs.subSection.questionCount || 0)
+          if (attempt > 0 || provided > 0) {
+            dynamicItems.push({
+              label: subLabel,
+              providedCount: provided,
+              attemptCount: attempt,
+              isShared: true,
+            })
+            if (!sharedTotalAttempt) {
+              const firstSlot = rs.slots[0]
+              if (firstSlot && firstSlot.distTotalAttempt > 0) {
+                sharedTotalAttempt = firstSlot.distTotalAttempt
+              }
+            }
+          }
+        } else {
+          // Dedicated sub-section: aggregate its unique distributions
+          const seenDistIds = new Set<string>()
+          let subProvided = 0
+          let subAttempt = 0
+          let fallbackDistLabel = ""
+
+          for (const sl of rs.slots) {
+            if (seenDistIds.has(sl.distributionId)) continue
+            seenDistIds.add(sl.distributionId)
+            const d = sl.dist
+            if (!d) continue
+            subProvided += Number(d.questionCount || 0)
+            subAttempt += Number(getDistReq(d) || 0)
+            if (!fallbackDistLabel) {
+              fallbackDistLabel = (
+                d.questionTypeNameBn ||
+                d.questionType?.nameBn ||
+                d.questionTypeName ||
+                ""
+              ).trim()
+            }
+          }
+
+          if (subProvided > 0 || subAttempt > 0) {
+            dynamicItems.push({
+              label: subLabel || fallbackDistLabel,
+              providedCount: subProvided,
+              attemptCount: subAttempt,
+              isShared: false,
+            })
+          }
+        }
+      }
+    } else if (secDists.length > 0) {
+      for (const d of secDists) {
+        const provided = Number(d.questionCount || 0)
+        const attempt = Number(getDistReq(d) || 0)
+        if (provided <= 0 && attempt <= 0) continue
+        const label = (
+          d.questionTypeNameBn ||
+          d.questionType?.nameBn ||
+          d.questionTypeName ||
+          ""
+        ).trim()
+        dynamicItems.push({
+          label,
+          providedCount: provided,
+          attemptCount: attempt,
+          isShared: false,
+        })
+      }
+    }
+
+    return resolveSectionInstructionTemplate(existingInst, dynamicItems, {
+      sharedTotalAttempt,
+      useBengaliWords: true,
+    })
+  }
+
   const sharedSubsWithAttempts = resolvedSubs.filter(
     (rs) =>
       !rs.hideSubSection &&
@@ -591,15 +700,6 @@ function buildSectionInstruction(params: {
     : secDists.length === 1
     ? secDists
     : []
-
-  const getDistReq = (d: any) => {
-    const st = statuses?.find((s: any) => s.distributionId === d.id)
-    const explicitAttempt =
-      d.questionsToAttempt !== undefined && d.questionsToAttempt !== null && Number(d.questionsToAttempt) > 0
-        ? Number(d.questionsToAttempt)
-        : null
-    return explicitAttempt ?? st?.targetCount ?? d.questionCount ?? 0
-  }
 
   const reqCount =
     distsForInstruction.length > 0
