@@ -28,6 +28,7 @@ const PUBLIC_ROUTES = [
   "/accept-invitation",
   "/join",
   "/exam",
+  "/gate",
 ] as const;
 const AUTH_ROUTES = [
   "/auth/sign-in",
