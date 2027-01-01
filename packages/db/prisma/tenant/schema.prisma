@@ -859,3 +859,84 @@ model QuestionPaperAnswerKey {
   @@index([rootPaperId])
   @@map("question_paper_answer_key")
 }
+
+// =============================================================================
+// QR Attendance & Teacher Class Check-In/Out (CMS Foundation)
+// =============================================================================
+
+model Student {
+  id            String   @id @default(cuid())
+  qrCode        String   @unique // e.g., "S:1001"
+  name          String
+  className     String?
+  batchName     String?
+  roll          String?
+  guardianPhone String?
+  feeDueAmount  Float    @default(0)
+  photoUrl      String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  logs AttendanceLog[]
+
+  @@index([batchName])
+  @@index([isActive])
+  @@map("attendance_student")
+}
+
+model Teacher {
+  id           String   @id @default(cuid())
+  qrCode       String   @unique // e.g., "T:2001"
+  name         String
+  subject      String?
+  phone        String?
+  perClassRate Float    @default(0)
+  photoUrl     String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  logs AttendanceLog[]
+
+  @@index([isActive])
+  @@map("attendance_teacher")
+}
+
+model AttendanceGate {
+  id        String   @id @default(cuid())
+  name      String
+  token     String   @unique
+  isActive  Boolean  @default(true)
+  lateTime  String?  // e.g., "08:15" (24h HH:mm)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  logs AttendanceLog[]
+
+  @@map("attendance_gate")
+}
+
+model AttendanceLog {
+  id              String    @id @default(cuid())
+  gateId          String?
+  gate            AttendanceGate? @relation(fields: [gateId], references: [id], onDelete: SetNull)
+  personType      String    // "STUDENT" | "TEACHER"
+  studentId       String?
+  student         Student?  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teacherId       String?
+  teacher         Teacher?  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  qrCode          String
+  action          String    // "PRESENT" | "CHECK_IN" | "CHECK_OUT"
+  scannedAt       DateTime  // actual device scan timestamp
+  syncedAt        DateTime  @default(now())
+  durationMinutes Int?
+  isOfflineSynced Boolean   @default(false)
+  idempotencyKey  String    @unique
+
+  @@index([scannedAt])
+  @@index([personType, scannedAt])
+  @@index([studentId, scannedAt])
+  @@index([teacherId, scannedAt])
+  @@map("attendance_log")
+}

@@ -47,6 +47,7 @@
     "jsonrepair": "^3.13.2",
     "jspdf": "^4.2.0",
     "jspdf-autotable": "^5.0.7",
+    "jsqr": "^1.4.0",
     "jszip": "^3.10.1",
     "katex": "^0.16.32",
     "lucide-react": "^0.563.0",

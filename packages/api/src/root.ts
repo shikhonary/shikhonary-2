@@ -93,9 +93,11 @@ import { teamRouter } from "./routers/team/team.router"
 import { onlineExamRouter } from "./routers/online-exam/online-exam.router"
 import { examRunnerRouter } from "./routers/exam-runner/exam-runner.router"
 import { omrRouter } from "./routers/omr/omr.router"
+import { attendanceRouter } from "./routers/attendance/attendance.router"
 import { supportRouter } from "./routers/support/support.router"
 
 export const appRouter = createTRPCRouter({
+  attendance: attendanceRouter,
   omr: omrRouter,
   onlineExam: onlineExamRouter,
   examRunner: examRunnerRouter,
@@ -196,6 +198,7 @@ export const appRouter = createTRPCRouter({
  */
 export const tenantAppRouter = createTRPCRouter({
   health: healthRouter,
+  attendance: attendanceRouter,
   omr: omrRouter,
   onlineExam: onlineExamRouter,
   examRunner: examRunnerRouter,
