@@ -79,18 +79,32 @@ function isAfterLateTime(iso: string, lateTime?: string | null): boolean {
   return scanMinutes > lateMinutes
 }
 
+let cachedBnVoice: SpeechSynthesisVoice | null = null
+
+function resolveStrictBanglaVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null
+  if (cachedBnVoice) return cachedBnVoice
+  const voices = window.speechSynthesis.getVoices()
+  const exact =
+    voices.find((v) => v.lang.toLowerCase() === "bn-bd") ??
+    voices.find((v) => v.lang.toLowerCase() === "bn-in") ??
+    voices.find((v) => v.lang.toLowerCase().startsWith("bn")) ??
+    null
+  if (exact) cachedBnVoice = exact
+  return exact
+}
+
 function speakBangla(text: string) {
   try {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return
+    const bnVoice = resolveStrictBanglaVoice()
+    // Never fall back to Hindi/English voices — broken pronunciation breaks the demo!
+    if (!bnVoice) return
     window.speechSynthesis.cancel()
     const utter = new SpeechSynthesisUtterance(text)
-    const voices = window.speechSynthesis.getVoices()
-    const bnVoice =
-      voices.find((v) => v.lang.toLowerCase().startsWith("bn")) ??
-      voices.find((v) => v.lang.toLowerCase().includes("in"))
-    if (bnVoice) utter.voice = bnVoice
-    utter.lang = bnVoice?.lang || "bn-BD"
-    utter.rate = 0.98
+    utter.voice = bnVoice
+    utter.lang = bnVoice.lang
+    utter.rate = 0.96
     window.speechSynthesis.speak(utter)
   } catch {
     // ignore speech errors
@@ -176,11 +190,22 @@ export function GateScannerView({
 
     const handleOnline = () => setIsOnline(true)
     const handleOffline = () => setIsOnline(false)
+    const handleVoicesChanged = () => {
+      cachedBnVoice = null
+      resolveStrictBanglaVoice()
+    }
     window.addEventListener("online", handleOnline)
     window.addEventListener("offline", handleOffline)
+    if ("speechSynthesis" in window) {
+      resolveStrictBanglaVoice()
+      window.speechSynthesis.addEventListener?.("voiceschanged", handleVoicesChanged)
+    }
     return () => {
       window.removeEventListener("online", handleOnline)
       window.removeEventListener("offline", handleOffline)
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.removeEventListener?.("voiceschanged", handleVoicesChanged)
+      }
     }
   }, [queueKey])
 
