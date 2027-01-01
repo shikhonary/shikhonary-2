@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import jsQR from "jsqr"
+import { AnimatePresence, motion } from "framer-motion"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { trpc } from "@/trpc/client"
 import {
@@ -48,6 +49,7 @@ interface CornerPoint {
 }
 
 const COOLDOWN_MS = 5_000
+const OVERLAY_DURATION_MS = 3_000
 
 function playBeep(kind: "ok" | "warn" | "out") {
   try {
@@ -119,6 +121,7 @@ export function GateScannerView({
   const [queue, setQueue] = useState<QueuedScan[]>([])
   const [recentScans, setRecentScans] = useState<ScanFeedback[]>([])
   const [lastResult, setLastResult] = useState<ScanFeedback | null>(null)
+  const [overlayResult, setOverlayResult] = useState<ScanFeedback | null>(null)
   const [trackedCorners, setTrackedCorners] = useState<{
     corners: CornerPoint[]
     width: number
@@ -134,6 +137,24 @@ export function GateScannerView({
   const rafRef = useRef<number | null>(null)
   const cooldownRef = useRef<Record<string, number>>({})
   const cornerClearTimerRef = useRef<number | null>(null)
+  const overlayTimerRef = useRef<number | null>(null)
+  const overlayOpenRef = useRef<boolean>(false)
+
+  const showKioskOverlay = useCallback((result: ScanFeedback) => {
+    setOverlayResult(result)
+    overlayOpenRef.current = true
+    if (overlayTimerRef.current) window.clearTimeout(overlayTimerRef.current)
+    overlayTimerRef.current = window.setTimeout(() => {
+      setOverlayResult(null)
+      overlayOpenRef.current = false
+    }, OVERLAY_DURATION_MS)
+  }, [])
+
+  const dismissKioskOverlay = useCallback(() => {
+    if (overlayTimerRef.current) window.clearTimeout(overlayTimerRef.current)
+    setOverlayResult(null)
+    overlayOpenRef.current = false
+  }, [])
 
   const { data: gateInfo, isLoading, isError, error } = useQuery({
     ...trpc.attendance.getGatePublicInfo.queryOptions({ tenantSlug, gateToken }),
@@ -319,6 +340,7 @@ export function GateScannerView({
           synced: !offlineMode,
         }
         setLastResult(optimistic)
+        showKioskOverlay(optimistic)
         if (offlineMode) {
           setRecentScans((prev) => [optimistic, ...prev].slice(0, 12))
         }
@@ -343,7 +365,7 @@ export function GateScannerView({
         })
       }
     },
-    [gateInfo?.gate.lateTime, gateToken, isOnline, recentScans, resolveLocalPerson, submitBatchMutation, tenantSlug, voiceEnabled]
+    [gateInfo?.gate.lateTime, gateToken, isOnline, recentScans, resolveLocalPerson, showKioskOverlay, submitBatchMutation, tenantSlug, voiceEnabled]
   )
 
   const stopCamera = useCallback(() => {
@@ -380,7 +402,7 @@ export function GateScannerView({
       const scanFrame = () => {
         const video = videoRef.current
         const canvas = canvasRef.current
-        if (video && canvas && video.readyState >= 2) {
+        if (!overlayOpenRef.current && video && canvas && video.readyState >= 2) {
           const w = video.videoWidth
           const h = video.videoHeight
           if (w > 0 && h > 0) {
@@ -463,7 +485,11 @@ export function GateScannerView({
   )
 
   useEffect(() => {
-    return () => stopCamera()
+    return () => {
+      stopCamera()
+      if (overlayTimerRef.current) window.clearTimeout(overlayTimerRef.current)
+      if (cornerClearTimerRef.current) window.clearTimeout(cornerClearTimerRef.current)
+    }
   }, [stopCamera])
 
   if (isLoading) {
@@ -654,6 +680,118 @@ export function GateScannerView({
                   </Button>
                 </>
               )}
+
+              {/* Animated 3-Second Kiosk Confirmation Overlay (over live camera or idle viewport) */}
+              <AnimatePresence>
+                {overlayResult && (
+                  <motion.div
+                    key={`${overlayResult.qrCode}-${overlayResult.scannedAt}`}
+                    initial={{ opacity: 0, scale: 0.92 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    onClick={dismissKioskOverlay}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") dismissKioskOverlay()
+                    }}
+                    className={`absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center cursor-pointer backdrop-blur-md ${
+                      overlayResult.personType === "STUDENT"
+                        ? (overlayResult.feeDueAmount ?? 0) > 0 || overlayResult.isLate
+                          ? "bg-amber-950/92"
+                          : "bg-emerald-950/92"
+                        : overlayResult.action === "CHECK_IN"
+                          ? "bg-indigo-950/92"
+                          : "bg-sky-950/92"
+                    }`}
+                  >
+                    <motion.div
+                      initial={{ scale: 0.5, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ type: "spring", stiffness: 280, damping: 18 }}
+                      className={`mb-3 flex size-16 items-center justify-center rounded-full border-2 shadow-lg ${
+                        overlayResult.personType === "STUDENT"
+                          ? (overlayResult.feeDueAmount ?? 0) > 0 || overlayResult.isLate
+                            ? "border-amber-300 bg-amber-500/25 text-amber-200"
+                            : "border-emerald-300 bg-emerald-500/25 text-emerald-200"
+                          : overlayResult.action === "CHECK_IN"
+                            ? "border-indigo-300 bg-indigo-500/25 text-indigo-200"
+                            : "border-sky-300 bg-sky-500/25 text-sky-200"
+                      }`}
+                    >
+                      {overlayResult.personType === "STUDENT" ? (
+                        (overlayResult.feeDueAmount ?? 0) > 0 || overlayResult.isLate ? (
+                          <AlertTriangle className="size-8" />
+                        ) : (
+                          <CheckCircle2 className="size-8" />
+                        )
+                      ) : overlayResult.action === "CHECK_IN" ? (
+                        <LogIn className="size-8" />
+                      ) : (
+                        <LogOut className="size-8" />
+                      )}
+                    </motion.div>
+
+                    <span className="text-xs font-bold tracking-wide uppercase text-white/80 mb-1">
+                      {overlayResult.personType === "STUDENT"
+                        ? "শিক্ষার্থী উপস্থিত"
+                        : overlayResult.action === "CHECK_IN"
+                          ? "শিক্ষক ক্লাস শুরু (CHECK-IN)"
+                          : "শিক্ষক ক্লাস শেষ (CHECK-OUT)"}
+                    </span>
+
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                      {overlayResult.name}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-white/80 mt-1">
+                      {overlayResult.subtitle} · {overlayResult.qrCode}
+                    </p>
+
+                    <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white tabular-nums">
+                        <Clock className="size-3.5" />
+                        {formatTimeBn(overlayResult.scannedAt)}
+                      </span>
+                      {overlayResult.isLate && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/35 border border-rose-300/40 px-3 py-1 text-xs font-bold text-rose-100">
+                          দেরি (Late)
+                        </span>
+                      )}
+                      {(overlayResult.feeDueAmount ?? 0) > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/35 border border-amber-300/40 px-3 py-1 text-xs font-bold text-amber-100">
+                          বকেয়া ফি: ৳{overlayResult.feeDueAmount}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="text-[11px] text-white/60 mt-3">
+                      {overlayResult.synced
+                        ? "ডাটাবেজে সেভ হয়েছে · ট্যাপ করলে সাথে সাথে স্ক্যানার আসবে"
+                        : "অফলাইন কিউতে জমা হয়েছে · নেট এলেই অটো-সিঙ্ক হবে"}
+                    </p>
+
+                    {/* 3-second countdown progress bar */}
+                    <div className="absolute inset-x-0 bottom-0 h-1.5 bg-white/15 overflow-hidden">
+                      <motion.div
+                        initial={{ scaleX: 1 }}
+                        animate={{ scaleX: 0 }}
+                        transition={{ duration: OVERLAY_DURATION_MS / 1000, ease: "linear" }}
+                        style={{ transformOrigin: "left" }}
+                        className={`h-full w-full ${
+                          overlayResult.personType === "STUDENT"
+                            ? (overlayResult.feeDueAmount ?? 0) > 0 || overlayResult.isLate
+                              ? "bg-amber-400"
+                              : "bg-emerald-400"
+                            : overlayResult.action === "CHECK_IN"
+                              ? "bg-indigo-400"
+                              : "bg-sky-400"
+                        }`}
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {cameraError && (
